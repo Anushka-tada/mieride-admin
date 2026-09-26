@@ -1,0 +1,13 @@
+/** The endpoint's `booking_city` values. */
+export type UserRegion = 'ontario' | 'thunder_bay';
+
+/** The Current Group tab's filters. They live in the URL. */
+export interface CurrentGroupFilters {
+  page: number;
+  perPage: number;
+  /** "YYYY-MM-DD", or '' for every date. */
+  date: string;
+  region: UserRegion | '';
+}
+
+export type CurrentGroupFilterChange = Partial<Omit<CurrentGroupFilters, 'perPage'>>;

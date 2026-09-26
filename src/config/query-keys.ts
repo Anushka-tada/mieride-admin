@@ -1,0 +1,25 @@
+/**
+ * Every React Query key in the app, grouped by API resource.
+ *
+ * Pages build their queries on these keys, so one page can refresh another page's data after a change
+ * without importing it:
+ *
+ *   queryClient.invalidateQueries({ queryKey: queryKeys.bookingGroups.lists() })
+ *
+ * All keys of a resource start with its name, so `queryKeys.bookingGroups.all` covers all of them.
+ */
+
+const BOOKING_GROUPS = 'booking-groups';
+const PROVINCES = 'provinces';
+
+export const queryKeys = {
+  bookingGroups: {
+    all: [BOOKING_GROUPS] as const,
+    lists: () => [BOOKING_GROUPS, 'list'] as const,
+    list: (params: object) => [BOOKING_GROUPS, 'list', params] as const,
+    dates: (groupType: string) => [BOOKING_GROUPS, 'dates', groupType] as const,
+  },
+  provinces: {
+    all: [PROVINCES] as const,
+  },
+};

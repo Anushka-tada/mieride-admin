@@ -1,0 +1,97 @@
+import { redirect, type RouteObject } from 'react-router';
+
+import { RequireAuth, RequireGuest, requirePermission } from '@/auth';
+import { PageLoader } from '@/components/common/feedback/page-loader';
+import { RouteError } from '@/components/common/feedback/route-error';
+import { paths } from '@/config/paths';
+
+import { RootLayout } from './root-layout';
+
+/** A route whose screen isn't built yet: the coming-soon page, titled `title`. */
+function comingSoon(path: string, title: string): RouteObject {
+  return {
+    path,
+    handle: { title },
+    lazy: { Component: async () => (await import('@/pages/coming-soon')).ComingSoonPage },
+  };
+}
+
+/**
+ * Every page behind the login: its path, the permission it needs, and its page (src/pages/<page>).
+ * Pages load lazily — a page's code downloads the first time someone opens it. Order doesn't matter;
+ * React Router ranks the paths itself.
+ */
+const pages = (): RouteObject[] => [
+  { index: true, loader: () => redirect(paths.bookings) },
+  { path: paths.workspace, loader: () => redirect(paths.bookings) },
+  {
+    path: paths.bookingsTab,
+    middleware: [requirePermission('booking.dashboard.sharing_ride.view')],
+    lazy: { Component: async () => (await import('@/pages/bookings')).BookingsPage },
+  },
+  comingSoon(paths.bookingDetails, 'Booking details'),
+  comingSoon(paths.driverAvailability, 'Driver Availability'),
+  comingSoon(paths.outOfArea, 'Out of Area'),
+  comingSoon(paths.dashboard, 'Dashboard'),
+  comingSoon(paths.helpdesk, 'Helpdesk'),
+  comingSoon(paths.payments, 'Payments'),
+  comingSoon(paths.directory, 'Directory'),
+  comingSoon(paths.outreach, 'Outreach'),
+  comingSoon(paths.growth, 'Growth'),
+  comingSoon(paths.operation, 'Operation'),
+  comingSoon(paths.administration, 'Administration'),
+  comingSoon(paths.notifications, 'Notifications'),
+  comingSoon(paths.profile, 'Profile'),
+  {
+    path: '*',
+    lazy: { Component: async () => (await import('@/pages/not-found')).NotFoundPage },
+  },
+];
+
+/**
+ * The route tree. Layouts (src/layouts/<layout>) wrap groups of pages:
+ *
+ *   RootLayout                        error screen for anything below, fallback while the first page loads
+ *   ├─ RequireGuest                   signed-out only
+ *   │  └─ auth layout                 brand panel + the page
+ *   │     └─ /login
+ *   └─ RequireAuth                    signed-in only
+ *      └─ app layout                  top bar, main menu, sub menu
+ *         └─ (error boundary)         so an error in a page keeps the menus
+ *            └─ pages                 (above)
+ */
+export function createRoutes(): RouteObject[] {
+  // A fresh tree per router: React Router writes resolved `lazy` results back onto the route objects.
+  return [
+    {
+      Component: RootLayout,
+      ErrorBoundary: RouteError,
+      HydrateFallback: PageLoader,
+      children: [
+        {
+          Component: RequireGuest,
+          children: [
+            {
+              lazy: { Component: async () => (await import('@/layouts/auth-layout')).AuthLayout },
+              children: [
+                {
+                  path: paths.login,
+                  lazy: { Component: async () => (await import('@/pages/login')).LoginPage },
+                },
+              ],
+            },
+          ],
+        },
+        {
+          Component: RequireAuth,
+          children: [
+            {
+              lazy: { Component: async () => (await import('@/layouts/app-layout')).AppLayout },
+              children: [{ ErrorBoundary: RouteError, children: pages() }],
+            },
+          ],
+        },
+      ],
+    },
+  ];
+}

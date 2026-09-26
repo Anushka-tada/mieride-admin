@@ -1,0 +1,56 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens, taken from the MieRide admin design. Tailwind builds utilities from them:
+ * --color-chrome gives bg-chrome, text-chrome, border-chrome… Use these names in components rather
+ * than raw colours, so a brand change happens here.
+ */
+@theme {
+  --font-sans: 'Nunito Sans Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* Page */
+  --color-background: #f9faf4; /* the canvas behind the content */
+  --color-surface: #ffffff; /* cards, table rows, inputs */
+  --color-foreground: #1c1c1c; /* body text */
+  --color-muted: #e5e5e5; /* table header, chips */
+  --color-muted-foreground: #6e6e6e; /* secondary text: ids, captions */
+  --color-border: #e5e6e1; /* hairlines: tab underline, dividers */
+  --color-input: #cfcfcf; /* form control borders */
+
+  /* Chrome: the top bar, the main menu and the sub menu */
+  --color-chrome: #353535;
+  --color-chrome-foreground: #ffffff;
+  --color-chrome-muted-foreground: #dddddd;
+  --color-chrome-deep: #1c1c1c; /* controls on the chrome: date pill, region select */
+  --color-chrome-border: #515151;
+
+  /* Actions and brand */
+  --color-primary: #1c1c1c;
+  --color-primary-foreground: #ffffff;
+  --color-accent: #d0ff13; /* MieRide lime */
+  --color-accent-foreground: #1c1c1c;
+
+  /* Ride types */
+  --color-assured: #effda6;
+  --color-assured-foreground: #262f00;
+  --color-saver: #fff0cf;
+  --color-saver-foreground: #8a6000; /* darker than the design's #f8ce55, which fails WCAG AA */
+
+  /* Status */
+  --color-pickup: #02a83c; /* source pin */
+  --color-drop: #e24137; /* destination pin */
+  --color-danger: #dc2626;
+  --color-danger-foreground: #ffffff;
+  --color-success: #15803d;
+  --color-ring: #1c1c1c;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+}
