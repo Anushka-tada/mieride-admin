@@ -9,12 +9,15 @@ import { env } from '@/config/env';
 import { paths } from '@/config/paths';
 
 import { BOOKING_TABS, DEFAULT_BOOKING_TAB } from '@/components/bookings/config/booking-tabs';
-import { CurrentGroupPanel } from '@/components/bookings/current-group-panel';
+// 👇 Purana import hata kar naya import lagao
+// src/pages/bookings/index.tsx
+import { CurrentGroupPanel } from '@/components/bookings/current-group/current-group-panel';
+import { UpcomingGroupPanel } from '@/components/bookings/upcoming-group/upcoming-group-panel';
 
 /**
  * Workspace → Bookings (/workspace/bookings/:tab). One tab per booking status, as Radix Tabs driven by
- * the URL. Only Current Group is built; the other tabs show "coming soon". Tabs the admin may not view
- * are hidden.
+ * the URL. Upcoming Group is built; Current Group and the rest show "coming soon". 
+ * Tabs the admin may not view are hidden.
  */
 export function BookingsPage() {
   const { tab } = useParams();
@@ -45,13 +48,15 @@ export function BookingsPage() {
           ))}
         </TabsList>
         {tabs.map((item) => (
-          <TabsContent key={item.key} value={item.key}>
-            {item.key === 'current-group' ? (
-              <CurrentGroupPanel />
-            ) : (
-              <ComingSoon title={item.label} embedded />
-            )}
-          </TabsContent>
+         <TabsContent key={item.key} value={item.key}>
+  {item.key === 'upcoming-group' ? (
+    <UpcomingGroupPanel />
+  ) : item.key === 'current-group' ? (
+    <CurrentGroupPanel /> 
+  ) : (
+    <ComingSoon title={item.label} embedded />
+  )}
+</TabsContent>
         ))}
       </Tabs>
     </>

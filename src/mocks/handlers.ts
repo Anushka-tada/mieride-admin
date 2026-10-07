@@ -3,6 +3,10 @@ import type { RequestHandler } from 'msw';
 import { authHandlers } from './auth.handlers';
 import { bookingHandlers } from './bookings.handlers';
 import { provinceHandlers } from './provinces.handlers';
+import { rideCategoryHandlers } from './ride-categories.handlers';
+import { pricingModelHandlers } from './pricing-model.handlers';
+import { serviceAreaHandlers } from './service-areas.handlers';
+import { driverSettingsHandlers } from './driver-settings.handlers';
 
 /**
  * Every mock API handler. They answer in the browser when VITE_API_MOCKING=enabled, and in tests.
@@ -11,4 +15,4 @@ import { provinceHandlers } from './provinces.handlers';
  * resource (not per page). To mock an endpoint that isn't ready: add `<resource>.handlers.ts` here,
  * answer with exactly the body the real API will send, and list its handlers below.
  */
-export const handlers: RequestHandler[] = [...authHandlers, ...bookingHandlers, ...provinceHandlers];
+export const handlers: RequestHandler[] = [...authHandlers, ...bookingHandlers, ...provinceHandlers, ...rideCategoryHandlers , ...pricingModelHandlers, ...serviceAreaHandlers, ...driverSettingsHandlers];

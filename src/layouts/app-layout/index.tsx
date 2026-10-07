@@ -30,7 +30,7 @@ export function AppLayout() {
         <SubMenu className="hidden md:flex" />
       </aside>
       <main className="pt-15 pl-15 md:pl-60">
-        <div className="px-4 pt-3 pb-8 md:px-5">
+        <div className="p-[22px] pb-8 md:px-5">
           <Outlet />
         </div>
       </main>

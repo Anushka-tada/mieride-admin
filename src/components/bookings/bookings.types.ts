@@ -11,3 +11,13 @@ export interface CurrentGroupFilters {
 }
 
 export type CurrentGroupFilterChange = Partial<Omit<CurrentGroupFilters, 'perPage'>>;
+
+export interface UpcomingGroupFilters {
+  page: number;
+  perPage: number;
+  /** "YYYY-MM-DD", or '' for every date. */
+  date: string;
+  region: UserRegion | '';
+}
+
+export type UpcomingGroupFilterChange = Partial<Omit<UpcomingGroupFilters, 'perPage'>>;

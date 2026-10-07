@@ -39,6 +39,17 @@ http.interceptors.response.use(
     if (isFailureBody(response.data)) {
       return Promise.reject(fromFailureBody(response.status, response.data));
     }
+
+     const method = response.config.method?.toUpperCase();
+    const isMutation =
+      method === 'POST' || method === 'PATCH' || method === 'PUT' || method === 'DELETE';
+
+    if (isMutation) {
+      const message = response.data?.message ?? 'Saved successfully';
+      toast.success(message);
+    }
+
+
     return response;
   },
   (error: unknown) => {

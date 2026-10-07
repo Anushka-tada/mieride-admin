@@ -7,15 +7,20 @@ export interface BookingTab {
 
 /** The Bookings page's tabs, in the design's order. Only Current Group is built; the rest are coming soon. */
 export const BOOKING_TABS: readonly BookingTab[] = [
-  {
-    key: 'upcoming-group',
-    label: 'Upcoming Group',
-    permission: 'booking.dashboard.sharing_ride.upcoming_group.view',
+   {
+    key: 'ai-console',
+    label: 'AI Console',
+    permission: 'booking.dashboard.ai_console.view',
   },
   {
     key: 'current-group',
     label: 'Current Group',
     permission: 'booking.dashboard.sharing_ride.current_group.view',
+  },
+    {
+    key: 'upcoming-group',
+    label: 'Upcoming Group',
+    permission: 'booking.dashboard.sharing_ride.upcoming_group.view',
   },
   { key: 'assigned', label: 'Assigned', permission: 'booking.dashboard.sharing_ride.assigned.view' },
   { key: 'accepted', label: 'Accepted', permission: 'booking.dashboard.sharing_ride.accepted.view' },

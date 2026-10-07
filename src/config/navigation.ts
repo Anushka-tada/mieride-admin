@@ -1,73 +1,91 @@
+// src/components/app-layout/navigation.ts
 import {
   CalendarCheck,
   CarFront,
-  ChartNoAxesCombined,
-  CircleUserRound,
-  Headset,
-  LayoutGrid,
+  LayoutDashboard,
   MapPinned,
-  Megaphone,
   Settings,
-  ShieldUser,
-  SquareUserRound,
-  Wallet,
   type LucideIcon,
 } from 'lucide-react';
 
+// Custom icons (PNG, white on transparent) — brightness-0 turns them black when active
+import workspaceIcon from '@/assets/icons/workspace.svg';
+import helpdeskIcon from '@/assets/icons/helpdesk.svg';        
+import paymentsIcon from '@/assets/icons/payment.svg';
+import directoryIcon from '@/assets/icons/directory.svg';
+import outreachIcon from '@/assets/icons/outreach.svg';      
+import growthIcon from '@/assets/icons/growth.svg';
+import administrationIcon from '@/assets/icons/Administrator.svg';
+
+// Naye Operation SVG icons imports
+import rideSetupIcon from '@/assets/icons/rideSetup.svg';
+import pricingModelIcon from '@/assets/icons/pricingModel.svg';
+import serviceAreasIcon from '@/assets/icons/serviceAreas.svg';
+import driverSettingsIcon from '@/assets/icons/driverSettings.svg';
+
 import { paths } from './paths';
 
-/** A link in the sub menu. */
+/** A Lucide icon component, or the imported path of a custom image. */
+export type MenuIcon = LucideIcon | string;
+
 export interface SubMenuItem {
   label: string;
   to: string;
-  icon: LucideIcon;
-  /** Hidden from admins without it. */
+  icon: MenuIcon;
   permission?: string;
 }
 
-/** An entry of the main menu (the icon rail) and the sub menu it opens. */
 export interface MenuSection {
   label: string;
-  icon: LucideIcon;
-  /** Every path under this prefix belongs to the section: it lights up in the main menu. */
+  icon: MenuIcon;
   base: string;
-  /** Where the main menu entry leads. */
   to: string;
   items: SubMenuItem[];
 }
 
-/** The app's navigation, top to bottom. A section without items has no screens yet. */
 export const MENU_SECTIONS: MenuSection[] = [
-  { label: 'Dashboard', icon: LayoutGrid, base: paths.dashboard, to: paths.dashboard, items: [] },
+  // Dashboard — Lucide
+  { label: 'Dashboard', icon: LayoutDashboard, base: paths.dashboard, to: paths.dashboard, items: [] },
+
+  // Workspace — custom PNG for section, Lucide for submenu
   {
     label: 'Workspace',
-    icon: SquareUserRound,
+    icon: workspaceIcon,
     base: paths.workspace,
     to: paths.bookings,
     items: [
       {
         label: 'Bookings',
         to: paths.bookings,
-        icon: CalendarCheck,
+        icon: CalendarCheck,   // 👈 Lucide icon, not a path
         permission: 'booking.dashboard.sharing_ride.view',
       },
       { label: 'Driver Availability', to: paths.driverAvailability, icon: CarFront },
       { label: 'Out of Area', to: paths.outOfArea, icon: MapPinned },
     ],
   },
-  { label: 'Helpdesk', icon: Headset, base: paths.helpdesk, to: paths.helpdesk, items: [] },
-  { label: 'Payments', icon: Wallet, base: paths.payments, to: paths.payments, items: [] },
-  { label: 'Directory', icon: CircleUserRound, base: paths.directory, to: paths.directory, items: [] },
-  { label: 'Outreach', icon: Megaphone, base: paths.outreach, to: paths.outreach, items: [] },
-  { label: 'Growth', icon: ChartNoAxesCombined, base: paths.growth, to: paths.growth, items: [] },
-  { label: 'Operation', icon: Settings, base: paths.operation, to: paths.operation, items: [] },
+
+  { label: 'Helpdesk', icon: helpdeskIcon, base: paths.helpdesk, to: paths.helpdesk, items: [] },
+  { label: 'Payments', icon: paymentsIcon, base: paths.payments, to: paths.payments, items: [] },
+  { label: 'Directory', icon: directoryIcon, base: paths.directory, to: paths.directory, items: [] },
+  { label: 'Outreach', icon: outreachIcon, base: paths.outreach, to: paths.outreach, items: [] },
+  { label: 'Growth', icon: growthIcon, base: paths.growth, to: paths.growth, items: [] },
+
+  // Operation — ab yahan custom SVG icons lag gaye hain
   {
-    label: 'Administration',
-    icon: ShieldUser,
-    base: paths.administration,
-    to: paths.administration,
-    items: [],
+    label: 'Operation',
+    icon: Settings,
+    base: paths.operation,
+    to: paths.operation,
+    items: [
+      { label: 'Ride Setup', to: paths.operationRideCategories, icon: rideSetupIcon },
+      { label: 'Pricing Model', to: paths.operationPricingModel, icon: pricingModelIcon },
+      { label: 'Service Areas', to: paths.operationServiceAreas, icon: serviceAreasIcon },
+      { label: 'Driver Settings', to: paths.operationDriverSettings, icon: driverSettingsIcon },
+    ],
   },
+
+  { label: 'Administration', icon: administrationIcon, base: paths.administration, to: paths.administration, items: [] },
 ];
 
 /** The menu section a path belongs to: /workspace/bookings/current-group → Workspace. */

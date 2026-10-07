@@ -38,10 +38,30 @@ const pages = (): RouteObject[] => [
   comingSoon(paths.directory, 'Directory'),
   comingSoon(paths.outreach, 'Outreach'),
   comingSoon(paths.growth, 'Growth'),
-  comingSoon(paths.operation, 'Operation'),
   comingSoon(paths.administration, 'Administration'),
   comingSoon(paths.notifications, 'Notifications'),
   comingSoon(paths.profile, 'Profile'),
+    {
+    path: paths.operation,
+    loader: () => redirect(paths.operationRideCategories),
+  },
+   {
+    path: paths.operationRideCategories,
+    lazy: { Component: async () => (await import('@/pages/operation')).OperationPage },
+  },
+  {
+    path: paths.operationPricingModel,
+    lazy: { Component: async () => (await import('@/pages/operation')).OperationPage },
+  },
+  {
+    path: paths.operationServiceAreas,
+    lazy: { Component: async () => (await import('@/pages/operation')).OperationPage },
+  },
+  
+  {
+  path: paths.operationDriverSettings,
+  lazy: { Component: async () => (await import('@/pages/operation')).OperationPage },
+},
   {
     path: '*',
     lazy: { Component: async () => (await import('@/pages/not-found')).NotFoundPage },

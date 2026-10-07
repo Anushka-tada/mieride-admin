@@ -1,4 +1,5 @@
-import { CircleUserRound, LogOut, UserRound } from 'lucide-react';
+import {  LogOut, UserRound } from 'lucide-react';
+import Adminuser from "@/assets/icons/adminIcon.svg"
 import { Link } from 'react-router';
 
 import { signOut, useCurrentAdmin } from '@/auth';
@@ -28,7 +29,8 @@ export function ProfileMenu() {
         <Avatar className="size-9 bg-transparent">
           <AvatarImage src={storageUrl(admin?.image)} alt="" />
           <AvatarFallback className="bg-transparent text-chrome-foreground">
-            <CircleUserRound aria-hidden className="size-8" />
+            {/* <CircleUserRound aria-hidden className="size-8" /> */}
+            <img src={Adminuser} alt="Admin" />
           </AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>

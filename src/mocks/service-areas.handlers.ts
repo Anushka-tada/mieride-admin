@@ -1,0 +1,491 @@
+// src/mocks/service-areas.handlers.ts
+import { http, HttpResponse } from 'msw';
+
+import type {
+  CityRoute,
+  CityRoutePayload,
+  Corridor,
+  CorridorPayload,
+  Province,
+  ProvincePayload,
+} from '@/types/service-areas.types';
+
+import {
+  CITIES_FIXTURE,
+  CITY_ROUTES_FIXTURE,
+  CORRIDORS_FIXTURE,
+  PRICING_MODELS_FIXTURE,
+  PROVINCES_FIXTURE,
+} from './fixtures/service-areas';
+import { apiUrl } from './utils';
+
+let provinces: Province[] = [...PROVINCES_FIXTURE];
+let corridors: Corridor[] = [...CORRIDORS_FIXTURE];
+let cityRoutes: CityRoute[] = [...CITY_ROUTES_FIXTURE];
+
+export const serviceAreaHandlers = [
+  // ─────────────────────────── Provinces ───────────────────────────
+
+  http.get(apiUrl('/admin/provinces'), ({ request }) => {
+    const url = new URL(request.url);
+    const page = Number(url.searchParams.get('page') ?? 1);
+    const perPage = Number(url.searchParams.get('per_page') ?? 10);
+    const q = (url.searchParams.get('q') ?? '').toLowerCase().trim();
+
+    const filtered = q
+      ? provinces.filter((p) => p.name.toLowerCase().includes(q))
+      : provinces;
+
+    const total = filtered.length;
+    const lastPage = Math.max(Math.ceil(total / perPage), 1);
+    const slice = filtered.slice((page - 1) * perPage, page * perPage);
+
+    return HttpResponse.json({
+      message: 'Provinces retrieved successfully',
+      status: 'success',
+      statusCode: '200',
+      current_page: page,
+      per_page: perPage,
+      total,
+      last_page: lastPage,
+      has_more_pages: page < lastPage,
+      data: slice,
+    });
+  }),
+
+  http.post(apiUrl('/admin/provinces'), async ({ request }) => {
+    const payload = (await request.json()) as ProvincePayload;
+    const newProvince: Province = {
+      id: Math.max(0, ...provinces.map((p) => p.id)) + 1,
+      name: payload.name,
+      hst_percent: Number(payload.hst_percent).toFixed(7),
+    };
+    provinces = [...provinces, newProvince];
+    return HttpResponse.json(
+      {
+        message: 'Province created',
+        status: 'success',
+        statusCode: '201',
+        data: newProvince,
+      },
+      { status: 201 },
+    );
+  }),
+
+  http.patch(apiUrl('/admin/provinces'), async ({ request }) => {
+    const payload = (await request.json()) as { id: number; hst_percent: string };
+    const idx = provinces.findIndex((p) => p.id === payload.id);
+    if (idx === -1) {
+      return HttpResponse.json(
+        { error: { code: 'NOT_FOUND', message: 'Province not found.' } },
+        { status: 404 },
+      );
+    }
+    const updated: Province = {
+      ...provinces[idx]!,
+      hst_percent: Number(payload.hst_percent).toFixed(7),
+    };
+    provinces = provinces.map((p) => (p.id === payload.id ? updated : p));
+    return HttpResponse.json({
+      message: 'Province updated',
+      status: 'success',
+      statusCode: '200',
+      data: updated,
+    });
+  }),
+
+  http.delete(apiUrl('/admin/provinces/:id'), ({ params }) => {
+    const id = Number(params.id);
+
+    const usedByCorridor = corridors.some((c) => c.province_id === id);
+    const usedByCityRoute = cityRoutes.some((r) => r.province_id === id);
+
+    if (usedByCorridor || usedByCityRoute) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: 'RESOURCE_IN_USE',
+            message: 'Cannot delete — province is still referenced.',
+          },
+        },
+        { status: 409 },
+      );
+    }
+
+    provinces = provinces.filter((p) => p.id !== id);
+    return new HttpResponse(null, { status: 204 });
+  }),
+
+  // ─────────────────────────── Cities search ───────────────────────────
+
+  http.get(apiUrl('/admin/cities'), ({ request }) => {
+    const url = new URL(request.url);
+    const q = (url.searchParams.get('q') ?? '').toLowerCase().trim();
+    const limit = Number(url.searchParams.get('limit') ?? 50);
+
+    const filtered = q
+      ? CITIES_FIXTURE.filter((c) => c.name.toLowerCase().includes(q))
+      : CITIES_FIXTURE;
+
+    return HttpResponse.json({
+      message: 'Cities retrieved',
+      status: 'success',
+      statusCode: '200',
+      data: filtered.slice(0, limit),
+      meta: {
+        page: 1,
+        perPage: filtered.length,
+        total: filtered.length,
+      },
+    });
+  }),
+
+  // ─────────────────────────── Pricing models list ───────────────────────────
+
+  http.get(apiUrl('/admin/pricing-models'), () => {
+    return HttpResponse.json({
+      message: 'Pricing models retrieved',
+      status: 'success',
+      statusCode: '200',
+      data: PRICING_MODELS_FIXTURE,
+    });
+  }),
+
+  // ─────────────────────────── Corridors ───────────────────────────
+
+  http.get(apiUrl('/admin/corridors'), ({ request }) => {
+    const url = new URL(request.url);
+    const page = Number(url.searchParams.get('page') ?? 1);
+    const perPage = Number(url.searchParams.get('per_page') ?? 10);
+    const q = (url.searchParams.get('q') ?? '').toLowerCase().trim();
+    const province = url.searchParams.get('province');
+
+    let filtered = corridors;
+    if (province && province !== 'all') {
+      const id = Number(province);
+      filtered = filtered.filter((c) => c.province_id === id);
+    }
+    if (q) {
+      filtered = filtered.filter(
+        (c) =>
+          c.name.toLowerCase().includes(q) ||
+          c.corridor_code.toLowerCase().includes(q) ||
+          c.cities.some((city) => city.name.toLowerCase().includes(q)),
+      );
+    }
+
+    const total = filtered.length;
+    const slice = filtered.slice((page - 1) * perPage, page * perPage);
+    const allTotal = corridors.length;
+
+    return HttpResponse.json({
+      data: slice,
+      meta: {
+        page,
+        perPage,
+        total,
+        summary: {
+          total_all: allTotal,
+          provinces: [
+            { id: 'all', label: 'All', count: allTotal, dotColor: '#00A431' },
+            {
+              id: '1',
+              label: 'Ontario',
+              count: corridors.filter((c) => c.province_id === 1).length,
+              dotColor: '#22C55E',
+            },
+            {
+              id: '2',
+              label: 'British Columbia',
+              count: corridors.filter((c) => c.province_id === 2).length,
+              dotColor: '#3B82F6',
+            },
+            {
+              id: '3',
+              label: 'Nova Scotia',
+              count: corridors.filter((c) => c.province_id === 3).length,
+              dotColor: '#8B5CF6',
+            },
+          ],
+        },
+      },
+    });
+  }),
+
+  http.post(apiUrl('/admin/corridors'), async ({ request }) => {
+    const payload = (await request.json()) as CorridorPayload;
+    const model = PRICING_MODELS_FIXTURE.find((m) => m.id === payload.pricing_model_id);
+
+    const newCorridor: Corridor = {
+      id: Math.max(0, ...corridors.map((c) => c.id)) + 1,
+      corridor_code: `CRD-${String(Math.floor(Math.random() * 9000) + 1000)}`,
+      name: payload.name,
+      pricing_model_id: payload.pricing_model_id,
+      pricing_model: model?.name ?? 'Unknown',
+      direction: payload.direction,
+      cities: payload.city_ids.map((id, idx) => ({
+        id,
+        name: CITIES_FIXTURE.find((c) => c.id === id)?.name ?? 'Unknown',
+        position: idx,
+      })),
+      ride_frequency_minutes: payload.ride_frequency_minutes,
+      status: 'active',
+      province_id: 1,
+    };
+
+    corridors = [...corridors, newCorridor];
+
+    return HttpResponse.json(
+      {
+        message: 'Corridor created',
+        status: 'success',
+        statusCode: '201',
+        data: newCorridor,
+      },
+      { status: 201 },
+    );
+  }),
+
+  http.patch(apiUrl('/admin/corridors/:id'), async ({ params, request }) => {
+    const id = Number(params.id);
+    const payload = (await request.json()) as CorridorPayload;
+
+    const index = corridors.findIndex((c) => c.id === id);
+    if (index === -1) {
+      return HttpResponse.json(
+        { error: { code: 'NOT_FOUND', message: 'Corridor not found.' } },
+        { status: 404 },
+      );
+    }
+
+    const model = PRICING_MODELS_FIXTURE.find((m) => m.id === payload.pricing_model_id);
+
+    const updated: Corridor = {
+      ...corridors[index]!,
+      name: payload.name,
+      pricing_model_id: payload.pricing_model_id,
+      pricing_model: model?.name ?? corridors[index]!.pricing_model,
+      direction: payload.direction,
+      cities: payload.city_ids.map((cityId, pos) => ({
+        id: cityId,
+        name: CITIES_FIXTURE.find((c) => c.id === cityId)?.name ?? 'Unknown',
+        position: pos,
+      })),
+      ride_frequency_minutes: payload.ride_frequency_minutes,
+    };
+
+    corridors = corridors.map((c) => (c.id === id ? updated : c));
+
+    return HttpResponse.json({
+      message: 'Corridor updated',
+      status: 'success',
+      statusCode: '200',
+      data: updated,
+    });
+  }),
+
+  http.patch(apiUrl('/admin/corridors/:id/status'), async ({ params, request }) => {
+    const id = Number(params.id);
+    const body = (await request.json()) as { status: 'active' | 'maintenance' };
+
+    const idx = corridors.findIndex((c) => c.id === id);
+    if (idx === -1) {
+      return HttpResponse.json(
+        { error: { code: 'NOT_FOUND', message: 'Corridor not found.' } },
+        { status: 404 },
+      );
+    }
+
+    const updated: Corridor = {
+      ...corridors[idx]!,
+      status: body.status,
+      display_status: body.status,
+    };
+    corridors = corridors.map((c) => (c.id === id ? updated : c));
+
+    return HttpResponse.json({
+      message: 'Corridor status updated',
+      status: 'success',
+      statusCode: '200',
+      data: updated,
+    });
+  }),
+
+  http.delete(apiUrl('/admin/corridors/:id'), ({ params }) => {
+    const id = Number(params.id);
+    corridors = corridors.filter((c) => c.id !== id);
+    return new HttpResponse(null, { status: 204 });
+  }),
+
+  // ─────────────────────────── City Routes ───────────────────────────
+
+  http.get(apiUrl('/admin/city-routes'), ({ request }) => {
+    const url = new URL(request.url);
+    const page = Number(url.searchParams.get('page') ?? 1);
+    const perPage = Number(url.searchParams.get('per_page') ?? 10);
+    const q = (url.searchParams.get('q') ?? '').toLowerCase().trim();
+    const province = url.searchParams.get('province');
+
+    let filtered = cityRoutes;
+    if (province && province !== 'all') {
+      const id = Number(province);
+      filtered = filtered.filter((r) => r.province_id === id);
+    }
+    if (q) {
+      filtered = filtered.filter(
+        (r) =>
+          r.city_name.toLowerCase().includes(q) ||
+          r.pricing_model.toLowerCase().includes(q),
+      );
+    }
+
+    const total = filtered.length;
+    const slice = filtered.slice((page - 1) * perPage, page * perPage);
+
+    const allTotal = cityRoutes.length;
+    const ontario = cityRoutes.filter((r) => r.province_id === 1).length;
+    const bc = cityRoutes.filter((r) => r.province_id === 2).length;
+    const ns = cityRoutes.filter((r) => r.province_id === 3).length;
+
+    return HttpResponse.json({
+      data: slice,
+      meta: {
+        page,
+        perPage,
+        total,
+        summary: {
+          total_all: allTotal,
+          provinces: [
+            { id: 'all', label: 'All', count: allTotal, dotColor: '#00A431' },
+            { id: '1', label: 'Ontario', count: ontario, dotColor: '#22C55E' },
+            { id: '2', label: 'British Columbia', count: bc, dotColor: '#3B82F6' },
+            { id: '3', label: 'Nova Scotia', count: ns, dotColor: '#8B5CF6' },
+          ],
+        },
+      },
+    });
+  }),
+
+  http.post(apiUrl('/admin/city-routes'), async ({ request }) => {
+    const payload = (await request.json()) as CityRoutePayload;
+    const city = CITIES_FIXTURE.find((c) => c.id === payload.city_id);
+    const model = PRICING_MODELS_FIXTURE.find((m) => m.id === payload.pricing_model_id);
+
+    const time_option =
+      payload.pickup_at && payload.dropoff_by
+        ? 'both'
+        : payload.pickup_at
+          ? 'pickup_at'
+          : 'dropoff_by';
+
+    const newRoute: CityRoute = {
+      id: Math.max(0, ...cityRoutes.map((r) => r.id)) + 1,
+      city_id: payload.city_id,
+      city_name: city?.name ?? 'Unknown',
+      pricing_model_id: payload.pricing_model_id,
+      pricing_model: model?.name ?? 'Unknown',
+      ride_frequency_minutes: payload.ride_frequency_minutes,
+      time_option,
+      pickup_at: payload.pickup_at,
+      dropoff_by: payload.dropoff_by,
+      status: 'active',
+      display_status: 'active',
+      province_id: city?.province_id ?? 1,
+    };
+
+    cityRoutes = [...cityRoutes, newRoute];
+
+    return HttpResponse.json(
+      {
+        message: 'City route created',
+        status: 'success',
+        statusCode: '201',
+        data: newRoute,
+      },
+      { status: 201 },
+    );
+  }),
+
+  http.patch(apiUrl('/admin/city-routes/:id/status'), async ({ params, request }) => {
+    const id = Number(params.id);
+    const body = (await request.json()) as { status: 'active' | 'maintenance' };
+
+    const idx = cityRoutes.findIndex((r) => r.id === id);
+    if (idx === -1) {
+      return HttpResponse.json(
+        { error: { code: 'NOT_FOUND', message: 'City route not found.' } },
+        { status: 404 },
+      );
+    }
+
+    const updated: CityRoute = {
+      ...cityRoutes[idx]!,
+      status: body.status,
+      display_status: body.status,
+    };
+    cityRoutes = cityRoutes.map((r) => (r.id === id ? updated : r));
+
+    return HttpResponse.json({
+      message: 'City route status updated',
+      status: 'success',
+      statusCode: '200',
+      data: updated,
+    });
+  }),
+
+  http.patch(apiUrl('/admin/city-routes/:id'), async ({ params, request }) => {
+    const id = Number(params.id);
+    const payload = (await request.json()) as CityRoutePayload;
+
+    const idx = cityRoutes.findIndex((r) => r.id === id);
+    if (idx === -1) {
+      return HttpResponse.json(
+        { error: { code: 'NOT_FOUND', message: 'City route not found.' } },
+        { status: 404 },
+      );
+    }
+
+    const city = CITIES_FIXTURE.find((c) => c.id === payload.city_id);
+    const model = PRICING_MODELS_FIXTURE.find((m) => m.id === payload.pricing_model_id);
+
+    const time_option =
+      payload.pickup_at && payload.dropoff_by
+        ? 'both'
+        : payload.pickup_at
+          ? 'pickup_at'
+          : 'dropoff_by';
+
+    const updated: CityRoute = {
+      ...cityRoutes[idx]!,
+      city_id: payload.city_id,
+      city_name: city?.name ?? cityRoutes[idx]!.city_name,
+      pricing_model_id: payload.pricing_model_id,
+      pricing_model: model?.name ?? cityRoutes[idx]!.pricing_model,
+      ride_frequency_minutes: payload.ride_frequency_minutes,
+      time_option,
+      pickup_at: payload.pickup_at,
+      dropoff_by: payload.dropoff_by,
+    };
+
+    cityRoutes = cityRoutes.map((r) => (r.id === id ? updated : r));
+
+    return HttpResponse.json({
+      message: 'City route updated',
+      status: 'success',
+      statusCode: '200',
+      data: updated,
+    });
+  }),
+
+  http.delete(apiUrl('/admin/city-routes/:id'), ({ params }) => {
+    const id = Number(params.id);
+    cityRoutes = cityRoutes.filter((r) => r.id !== id);
+    return new HttpResponse(null, { status: 204 });
+  }),
+];
+
+export function resetServiceAreaMocks() {
+  provinces = [...PROVINCES_FIXTURE];
+  corridors = [...CORRIDORS_FIXTURE];
+  cityRoutes = [...CITY_ROUTES_FIXTURE];
+}

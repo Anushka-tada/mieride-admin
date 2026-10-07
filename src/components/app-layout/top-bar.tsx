@@ -1,4 +1,4 @@
-import { Bell } from 'lucide-react';
+import NoticationIcon from "@/assets/icons/notification.svg"
 import { Link } from 'react-router';
 
 import { useCurrentAdmin } from '@/auth';
@@ -22,20 +22,22 @@ export function TopBar() {
         {greetingFor(now)}
         {name && `, ${name}`}
       </p>
-      <div className="ml-auto flex items-center gap-3">
+      <div className="ml-auto flex items-center gap-5">
         <time
           dateTime={now.toISOString()}
-          className="hidden h-10 items-center rounded-lg bg-chrome-deep px-4 text-sm font-medium whitespace-nowrap text-chrome-foreground lg:flex"
+          className="hidden h-[30px] w-[200px] items-center rounded-[7px] bg-chrome-deep px-4 text-sm font-semibold whitespace-nowrap text-chrome-foreground lg:flex"
         >
           {formatClock(now)}
         </time>
         <RegionSelect />
-        <Button asChild variant="chrome" size="icon">
+       <div className="flex gap-[6px]">
+         <Button asChild variant="chrome" className="px-0">
           <Link to={paths.notifications} aria-label="Notifications">
-            <Bell aria-hidden className="fill-current" />
+          <img src={NoticationIcon} alt="Notifications" />
           </Link>
         </Button>
         <ProfileMenu />
+       </div>
       </div>
     </div>
   );

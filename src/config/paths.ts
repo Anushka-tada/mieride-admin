@@ -25,6 +25,10 @@ export const paths = {
   outreach: '/outreach',
   growth: '/growth',
   operation: '/operation',
+  operationRideCategories: '/operation/ride-categories',
+  operationPricingModel: '/operation/pricing-model',
+  operationServiceAreas: '/operation/service-areas',
+  operationDriverSettings: '/operation/driver-settings',
   administration: '/administration',
 
   notifications: '/notifications',

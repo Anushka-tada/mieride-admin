@@ -4,16 +4,14 @@ import { Can } from '@/auth';
 import { menuSectionFor, type SubMenuItem } from '@/config/navigation';
 import { cn } from '@/utils/cn';
 
-/**
- * The second column: the pages of the current menu section. A section with no pages yet shows
- * itself as its only entry.
- */
 export function SubMenu({ className }: { className?: string }) {
   const section = menuSectionFor(useLocation().pathname);
   if (!section) return <div className={cn('w-45', className)} />;
 
   const items: SubMenuItem[] =
-    section.items.length > 0 ? section.items : [{ label: section.label, to: section.to, icon: section.icon }];
+    section.items.length > 0
+      ? section.items
+      : [{ label: section.label, to: section.to, icon: section.icon }];
 
   return (
     <nav
@@ -39,14 +37,35 @@ function SubMenuLink({ item }: { item: SubMenuItem }) {
       to={item.to}
       className={({ isActive }) =>
         cn(
-          'flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors',
+          'flex items-center gap-[5px] rounded-lg px-3 py-2 text-xs font-medium transition-colors h-[30px]',
           'focus-visible:outline-2 focus-visible:outline-accent',
-          isActive ? 'bg-surface font-semibold text-foreground' : 'text-chrome-foreground hover:bg-white/10',
+          isActive
+            ? 'bg-surface font-semibold text-foreground'
+            : 'text-chrome-foreground hover:bg-white/10',
         )
       }
     >
-      <item.icon aria-hidden className="size-4 shrink-0" />
-      <span className="truncate">{item.label}</span>
+      {/* Yahan children ko function bana diya taaki isActive mil sake */}
+      {({ isActive }) => (
+        <>
+          {/* Same pattern as MainMenu — string path → <img>, Lucide → component */}
+          {typeof item.icon === 'string' ? (
+            <img
+              src={item.icon}
+              alt=""
+              aria-hidden
+              className={cn(
+                'size-4 shrink-0 transition-all',
+                // Agar active hai, toh white icon ko black kar do
+                isActive && 'brightness-0' 
+              )}
+            />
+          ) : (
+            <item.icon aria-hidden className="size-4 shrink-0" />
+          )}
+          <span className="truncate font-medium">{item.label}</span>
+        </>
+      )}
     </NavLink>
   );
 }
