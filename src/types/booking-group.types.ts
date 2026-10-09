@@ -1,3 +1,4 @@
+// src/types/booking-group.types.ts
 // Booking groups as the API sends them (POST /admin/groups/search and /admin/groups/upcoming-dates).
 // Shared: the Bookings page reads them and the mock API produces them.
 

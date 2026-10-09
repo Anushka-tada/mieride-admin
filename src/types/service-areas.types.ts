@@ -86,6 +86,8 @@ export interface CorridorSummaryChip {
 export interface CorridorFormCity {
   id: number | null;
   name: string;
+    province?: string; 
+  source?: string; 
 }
 
 export interface CorridorFormData {
@@ -108,12 +110,19 @@ export interface CorridorRouteInput {
   return_dropoff_by: boolean;
 }
 
+export interface CityPayload {
+  name: string;
+  province: string;
+}
+
+
 export interface CorridorPayload {
   name: string;
+   province: string; 
   pricing_model_id: number;
   ride_frequency_minutes: number;
   direction: CorridorDirection;
-  city_ids: number[];
+   city_ids: (number | CityPayload)[];
   routes: CorridorRouteInput[];
 }
 // ─────────── City Routes ───────────

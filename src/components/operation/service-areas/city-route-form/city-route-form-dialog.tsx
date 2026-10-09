@@ -413,7 +413,7 @@ export function CityRouteFormDialog({
       setCityQuery(cityRoute.city);
     } else {
       setData(EMPTY_FORM);
-      setCityQuery('Delhi');
+      setCityQuery('');
     }
     setCityOpen(false);
   }, [open, cityRoute]);

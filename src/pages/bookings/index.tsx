@@ -1,3 +1,4 @@
+// src/pages/bookings/index.tsx
 import { generatePath, Navigate, useNavigate, useParams } from 'react-router';
 import { VisuallyHidden } from 'radix-ui';
 
@@ -11,8 +12,8 @@ import { paths } from '@/config/paths';
 import { BOOKING_TABS, DEFAULT_BOOKING_TAB } from '@/components/bookings/config/booking-tabs';
 // 👇 Purana import hata kar naya import lagao
 // src/pages/bookings/index.tsx
-import { CurrentGroupPanel } from '@/components/bookings/current-group/current-group-panel';
-import { UpcomingGroupPanel } from '@/components/bookings/upcoming-group/upcoming-group-panel';
+import { CurrentGroupPanel } from '@/components/bookings/components/current-group/current-group-panel';
+import { UpcomingGroupPanel } from '@/components/bookings/components/upcoming-group/upcoming-group-panel';
 
 /**
  * Workspace → Bookings (/workspace/bookings/:tab). One tab per booking status, as Radix Tabs driven by

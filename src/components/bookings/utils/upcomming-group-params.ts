@@ -4,7 +4,7 @@ import {
   UPCOMING_GROUP_PAGE_SIZE,
   UPCOMING_GROUP_PARAMS as PARAM,
   USER_REGIONS,
-} from '../upcoming-group/upcoming-group.config'; 
+} from '../components/upcoming-group/upcoming-group.config'; 
 
 function isUserRegion(value: unknown): value is UserRegion {
   return USER_REGIONS.some((region) => region.value === value);

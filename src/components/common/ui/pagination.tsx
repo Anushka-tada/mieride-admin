@@ -17,7 +17,7 @@ interface PaginationProps {
 export function Pagination({ page, totalPages, onPageChange, disabled = false }: PaginationProps) {
   return (
     <nav aria-label="Pagination" className="flex items-center gap-3">
-      <div className="flex h-10 items-center rounded-lg border border-border bg-surface px-1">
+      <div className="flex h-8.75 items-center rounded-lg border border-border bg-surface px-1">
         <Button
           variant="ghost"
           size="icon-sm"
@@ -61,7 +61,7 @@ function GoToPage({
 
   return (
     <form
-      className="relative flex h-10 items-center rounded-full border border-input bg-surface pr-1 pl-4"
+      className="relative flex h-8.75 items-center rounded-full border border-input bg-surface pr-1 pl-4"
       onSubmit={(event) => {
         event.preventDefault();
         const requested = Math.trunc(Number(value));

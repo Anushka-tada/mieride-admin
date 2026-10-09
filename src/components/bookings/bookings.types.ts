@@ -1,3 +1,4 @@
+// src/components/bookings/bookings.types.ts
 /** The endpoint's `booking_city` values. */
 export type UserRegion = 'ontario' | 'thunder_bay';
 

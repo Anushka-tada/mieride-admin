@@ -148,7 +148,7 @@ export function CorridorCityRow({
                     type="button"
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => {
-                      onChange({ id: city.id!, name: city.name });
+                      onChange({ id: city.id!, name: city.name ,  province: city.province, source: city.source, });
                       setQuery(city.name);
                       setOpen(false);
                     }}

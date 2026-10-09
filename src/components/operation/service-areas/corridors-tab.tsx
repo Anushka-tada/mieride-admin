@@ -313,7 +313,9 @@ import type {
   CorridorPayload,
   CorridorRouteInput,
   CorridorSummaryChip,
+  
 } from '@/types/service-areas.types';
+import { useCreateCity } from './hooks/use-service-areas'; 
 
 import { chipColorFor, CORRIDOR_STATUS_COLORS } from './config/service-areas.config';
 import { CorridorFormDialog } from './corridor-form/corridor-form-dialog';
@@ -365,6 +367,7 @@ export function CorridorsTab() {
 
   const createMutation = useCreateCorridor();
   const updateMutation = useUpdateCorridor();
+  const createCityMutation = useCreateCity(); 
 
   // Chips from meta.summary.provinces — fallback if not loaded yet
   const chips: FilterChip[] = useMemo(() => {
@@ -397,26 +400,83 @@ export function CorridorsTab() {
     setDialogOpen(true);
   };
 
-  const handleSubmit = (form: CorridorFormData) => {
-    const filledCities = form.cities.filter((c) => c.id !== null);
-    const city_ids = filledCities.map((c) => c.id!);
+ // src/components/operation/service-areas/corridors-tab.tsx
 
-    const body: CorridorPayload = {
-      name: form.name.trim(),
-      pricing_model_id: form.pricing_model_id!,
-      ride_frequency_minutes: form.ride_frequency_minutes!,
-      direction: form.direction!,
-      city_ids,
-      routes: buildRoutes(form.cities),
-    };
+ const handleSubmit = async (form: CorridorFormData) => {
+    const filledCities = form.cities.filter((c) => c.name.trim().length > 0);
 
-    if (editingCorridor) {
-      updateMutation.mutate(
-        { id: editingCorridor.id, payload: body },
-        { onSuccess: () => setDialogOpen(false) },
-      );
-    } else {
-      createMutation.mutate(body, { onSuccess: () => setDialogOpen(false) });
+   
+    const newCitiesToCreate: { name: string; province: string }[] = [];
+    
+    // Deduplicate new cities (agar user ne same city 2 baar add ki ho)
+    const uniqueNewCitiesMap = new Map<string, { name: string; province: string }>();
+
+    filledCities.forEach((c) => {
+      if (c.source === 'geoapify' || !c.id) {
+        const cityName = c.name.trim();
+        if (!uniqueNewCitiesMap.has(cityName)) {
+          uniqueNewCitiesMap.set(cityName, {
+            name: cityName,
+            province: c.province || 'Ontario', // Fallback province
+          });
+        }
+      }
+    });
+
+    const newCities = Array.from(uniqueNewCitiesMap.values());
+
+    try {
+      // 2. Nayi cities ko backend par create karein
+      let createdCities: { id: number; name: string }[] = [];
+      if (newCities.length > 0) {
+        createdCities = await Promise.all(
+          newCities.map((city) => createCityMutation.mutateAsync(city))
+        );
+      }
+
+      // 3. Final city_ids banaayein (order maintain karte hue)
+      const finalCityIdsInOrder: number[] = [];
+      
+      filledCities.forEach((c) => {
+        if (c.source === 'geoapify' || !c.id) {
+          // Nayi create hui city ka ID dhundhein
+          const created = createdCities.find((cc) => cc.name === c.name.trim());
+          if (created) {
+            finalCityIdsInOrder.push(created.id);
+          }
+        } else {
+          // Existing city ka ID
+          finalCityIdsInOrder.push(c.id);
+        }
+      });
+
+      // 4. Ab routes banaayein (sirf IDs ke saath)
+      const citiesForRoutes = finalCityIdsInOrder.map((id) => ({ id, name: '' }));
+      const routes = buildRoutes(citiesForRoutes);
+
+      // 5. Final Payload taiyaar karein
+      const body: CorridorPayload = {
+        name: form.name.trim(),
+        province: 'Ontario', // TODO: Backend se poochne ke baad dynamic karein
+        pricing_model_id: form.pricing_model_id!,
+        ride_frequency_minutes: form.ride_frequency_minutes!,
+        direction: form.direction!,
+        city_ids: finalCityIdsInOrder,
+        routes,
+      };
+
+      // 6. Corridor create ya update karein
+      if (editingCorridor) {
+        updateMutation.mutate(
+          { id: editingCorridor.id, payload: body },
+          { onSuccess: () => setDialogOpen(false) }
+        );
+      } else {
+        createMutation.mutate(body, { onSuccess: () => setDialogOpen(false) });
+      }
+    } catch (error) {
+      console.error('Failed to create new cities or corridor:', error);
+      // Yahan user ko toast/message dikhayein ki city create nahi ho payi
     }
   };
 

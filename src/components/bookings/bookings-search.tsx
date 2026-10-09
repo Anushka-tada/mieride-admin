@@ -1,3 +1,4 @@
+// src/components/bookings/bookings-search.tsx
 import { Search } from 'lucide-react';
 
 import { Input } from '@/components/common/ui/input';
@@ -14,14 +15,14 @@ interface BookingsSearchProps {
 export function BookingsSearch({ value, onChange }: BookingsSearchProps) {
   return (
     <div className="relative w-full max-w-64">
-      <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2" />
+      <Search aria-hidden  strokeWidth={1.5}  className="pointer-events-none absolute top-1/2 left-2 size-[24px] -translate-y-1/2 " />
       <Input
         type="search"
         aria-label="Search the groups on this page"
         placeholder="Search..."
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="rounded-full border-chrome pl-11"
+        className="rounded-full border-chrome pl-11 h-[35px]"
       />
     </div>
   );

@@ -1,7 +1,8 @@
+// src/components/bookings/user-region-select.tsx
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/common/ui/select';
 
 import type { UserRegion } from './bookings.types';
-import { ALL_REGIONS, USER_REGIONS } from './config/current-group.config';
+import { ALL_REGIONS, USER_REGIONS } from './components/current-group/config/current-group.config';
 
 interface UserRegionSelectProps {
   value: UserRegion | '';
@@ -15,7 +16,7 @@ export function UserRegionSelect({ value, onChange }: UserRegionSelectProps) {
       value={value}
       onValueChange={(next) => onChange(USER_REGIONS.find((region) => region.value === next)?.value ?? '')}
     >
-      <SelectTrigger aria-label="User region" className="w-50">
+      <SelectTrigger aria-label="User region" className="w-58 h-8.75">
         <SelectValue placeholder="User Region" />
       </SelectTrigger>
       <SelectContent>

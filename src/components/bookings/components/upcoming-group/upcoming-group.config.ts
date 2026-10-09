@@ -1,13 +1,14 @@
-import type { UserRegion } from '../bookings.types';
+// src/components/bookings/upcoming-group/upcoming-group.config.ts
+import type { UserRegion } from '../../bookings.types';
 
 /** Groups per page. The endpoint allows up to 100. */
-export const CURRENT_GROUP_PAGE_SIZE = 10;
+export const UPCOMING_GROUP_PAGE_SIZE = 10;
 
 /** How often the list refreshes itself: it is a live operations board. */
-export const CURRENT_GROUP_REFRESH_MS = 30_000;
+export const UPCOMING_GROUP_REFRESH_MS = 30_000;
 
-/** Each filter's key in the URL: /workspace/bookings/current-group?date=2026-09-17&region=ontario&page=2 */
-export const CURRENT_GROUP_PARAMS = { page: 'page', date: 'date', region: 'region' } as const;
+/** Each filter's key in the URL: /workspace/bookings/upcoming-group?date=2026-09-17&region=ontario&page=2 */
+export const UPCOMING_GROUP_PARAMS = { page: 'page', date: 'date', region: 'region' } as const;
 
 export const USER_REGIONS: { value: UserRegion; label: string }[] = [
   { value: 'ontario', label: 'Ontario' },

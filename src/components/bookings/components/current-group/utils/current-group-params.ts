@@ -1,4 +1,4 @@
-import type { CurrentGroupFilterChange, CurrentGroupFilters, UserRegion } from '../bookings.types';
+import type { CurrentGroupFilterChange, CurrentGroupFilters, UserRegion } from '../../../bookings.types';
 import {
   CURRENT_GROUP_PAGE_SIZE,
   CURRENT_GROUP_PARAMS as PARAM,

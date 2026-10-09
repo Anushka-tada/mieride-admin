@@ -9,7 +9,7 @@ import type { BookingGroup, GroupDate } from '@/types/booking-group.types';
 // Types update karo
 import type { UpcomingGroupFilters } from '../bookings.types';
 // Config ka path check karo (kyunki ye file ab apis folder me hai)
-import { UPCOMING_GROUP_REFRESH_MS } from '../upcoming-group/upcoming-group.config'; 
+import { UPCOMING_GROUP_REFRESH_MS } from '../components/upcoming-group/upcoming-group.config'; 
 
 /**
  * The API calls of the Bookings page (Laravel `get-sharing-booking-group` and

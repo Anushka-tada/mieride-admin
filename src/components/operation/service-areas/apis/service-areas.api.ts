@@ -15,13 +15,14 @@ import type {
   CityRouteStatus,
   CityOption,
   PricingModelOption,
-  CityRouteSummaryChip
+  CityRouteSummaryChip,
 } from '@/types/service-areas.types';
 import {
   PROVINCES_PAGE_SIZE,
   CORRIDORS_PAGE_SIZE,
   CITY_ROUTES_PAGE_SIZE,
 } from '../config/service-areas.config';
+import type { CityPayload } from '@/types/service-areas.types'; 
 
 // ─────────── Provinces ───────────
 
@@ -141,6 +142,18 @@ export async function searchCorridors(
       totalAll: body.meta.summary.total_all,
     },
   };
+}
+
+export async function createCity(
+  payload: CityPayload,
+  signal?: AbortSignal,
+): Promise<{ id: number; name: string; province: string }> {
+  const { data: body } = await http.post<ApiEnvelope<{ id: number; name: string; province: string }>>(
+    '/admin/cities',
+    payload,
+    { signal },
+  );
+  return body.data;
 }
 
 export async function createCorridor(

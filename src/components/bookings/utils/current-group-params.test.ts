@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { filtersFromParams, paramsWithChange } from './current-group-params';
+import { filtersFromParams, paramsWithChange } from '../components/current-group/utils/current-group-params';
 
 describe('filtersFromParams', () => {
   it('reads the filters from the query string', () => {

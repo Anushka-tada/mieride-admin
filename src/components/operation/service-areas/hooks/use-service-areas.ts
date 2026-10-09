@@ -40,6 +40,8 @@ import type {
   
 } from '@/types/service-areas.types';
 import { updateCorridorStatus, type CorridorStatusPayload } from '../apis/service-areas.api';
+import { createCity } from '../apis/service-areas.api'; 
+import type { CityPayload } from '@/types/service-areas.types'; //
 
 // ─────────── Provinces ───────────
 
@@ -104,6 +106,16 @@ export function useUpdateCorridor() {
   });
 }
 
+export function useCreateCity() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: CityPayload) => createCity(payload),
+    onSuccess: () => {
+    
+      void qc.invalidateQueries({ queryKey: SERVICE_AREA_QUERY_KEYS.all });
+    },
+  });
+}
 
 export function useDeleteCorridor() {
   const qc = useQueryClient();

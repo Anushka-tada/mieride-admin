@@ -1,0 +1,179 @@
+// src/components/bookings/current-group/components/current-group-table.tsx
+import {  MoveRight } from 'lucide-react';
+
+import { Badge } from '@/components/common/ui/badge';
+import { Button } from '@/components/common/ui/button';
+import { Skeleton } from '@/components/common/ui/skeleton';
+import { cn } from '@/utils/cn';
+import { formatWallClock } from '@/utils/date-time';
+import type { BookingGroup, GroupBooking } from '@/types/current-group.types';
+
+import { formatPassengers, isAssured } from '../../utils/booking-groups';
+import location from '@/assets/icons/green_location.svg';
+import redLocation from '@/assets/icons/red_location.svg'
+import propertyView from '@/assets/icons/property-view.svg'
+import neonLocation from '@/assets/icons/neon_location.svg'
+import { useState } from 'react';
+import { CurrentRideDetailsDialog } from './current-ride-details-dialog';
+
+export interface NumberedGroup {
+  srNo: number;
+  bookings: BookingGroup;
+}
+
+interface CurrentGroupTableProps {
+  groups: NumberedGroup[];
+  isStale?: boolean;
+}
+
+const HEAD = 'bg-muted px-2 font-semibold whitespace-nowrap text-center text-[12px]';
+const CELL = 'px-2 py-2 align-middle text-[12px] font-medium';
+
+export function CurrentGroupTable({ groups, isStale = false }: CurrentGroupTableProps) {
+
+   const [selectedBooking, setSelectedBooking] = useState<GroupBooking | null>(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+
+  const handleViewDetails = (booking: GroupBooking) => {
+    setSelectedBooking(booking);
+    setDialogOpen(true);
+  };
+
+  return (
+    <div className="relative overflow-x-auto">
+      <table
+        className={cn(
+          'w-full min-w-[1100px] table-fixed border-separate border-spacing-0 text-left text-xs transition-opacity',
+          isStale && 'opacity-60',
+        )}
+      >
+        <colgroup>
+          <col className="w-14" />
+          <col className="w-20" />
+          <col className="w-24" />
+          <col className="w-40" />
+          <col className="w-40" />
+          <col className="w-24" />
+          <col className="w-32" />
+          <col className="w-36" />
+          <col className="w-20" />
+          <col className="w-28" />
+          <col className="w-24" />
+        </colgroup>
+        <thead className="text-sm h-10">
+          <tr>
+            <th scope="col" className={cn(HEAD, 'rounded-l-xl')}>Sr no.</th>
+            <th scope="col" className={HEAD}>Group ID</th>
+            <th scope="col" className={HEAD}>Booking ID</th>
+            <th scope="col" colSpan={2} className={HEAD}>
+              <span className="inline-flex items-center justify-center gap-2">
+                Source <MoveRight aria-label="to" className="size-4" /> Destination
+              </span>
+            </th>
+            <th scope="col" className={HEAD}>Category</th>
+            <th scope="col" className={HEAD}>Ride Type</th>
+            <th scope="col" className={HEAD}>Ride Schedule</th>
+            <th scope="col" className={HEAD}>Passengers</th>
+            <th scope="col" className={HEAD}>AI Confidence</th>
+            <th scope="col" className={cn(HEAD, 'rounded-r-xl')}>Action</th>
+          </tr>
+        </thead>
+        {groups.map(({ srNo, bookings }) => (
+          <tbody key={bookings[0]?.group_id ?? srNo}>
+            {bookings.map((booking, index) => (
+              <BookingRow key={booking.id} booking={booking} group={index === 0 ? { srNo, size: bookings.length } : undefined} 
+               onViewDetails={handleViewDetails}
+               />
+            ))}
+          </tbody>
+        ))}
+      </table>
+
+        <CurrentRideDetailsDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        booking={selectedBooking}
+      />
+    </div>
+  );
+}
+
+function BookingRow({ booking, group,  onViewDetails  }: { booking: GroupBooking; group?: { srNo: number; size: number }; onViewDetails: (booking: GroupBooking) => void; }) {
+  const cell = cn(CELL, 'bg-surface', group && 'border-t-[5px] border-background');
+  const schedule = formatWallClock(booking.booking_date, booking.booking_time);
+
+  return (
+    <tr>
+      {group && (
+        <>
+          <td rowSpan={group.size} className={cn(cell, 'text-center font-medium')}>{group.srNo}.</td>
+          <td rowSpan={group.size} className={cn(cell, 'text-center')}><Badge className="font-medium w-[50px] h-[22px]">{booking.group_id}</Badge></td>
+        </>
+      )}
+      <td className={cn(cell, 'font-medium whitespace-nowrap text-center')}>{booking.custom_booking_id ?? `#${booking.id}`}</td>
+      <td className={cell}><div className='flex gap-[5px] items-center'> <img src={location} className="size-3" alt="" /> {booking.source}
+      </div> </td>
+      <td className={cell}><div className='flex gap-[5px] items-center'> <img src={redLocation} className="size-3" alt="" /> {booking.destination}
+      </div></td> 
+      <td className={cn(cell, 'text-center')}>{booking.category_details?.name ?? '--'}</td>
+      <td className={cn(cell, 'text-center')}>
+        {isAssured(booking) ? <Badge tone="assured" className='w-[104px] py-0.5'>Sharing Assured</Badge> : <Badge tone="saver"  className='w-[104px] py-0.5'>Sharing Saver</Badge>}
+      </td>
+      <td className={cn(cell, 'text-left whitespace-nowrap')}>
+        {schedule ? <><p>{booking.time_choice === 'dropoffat' ? 'Drop-off at' : 'Pickup at'}</p><p>{schedule}</p></> : '--'}
+      </td>
+      <td className={cn(cell, 'text-center tabular-nums')}>{formatPassengers(booking.number_of_people)}</td>
+      <td className={cn(cell, 'text-center')}>
+        <AIConfidenceBadge confidence={booking.ai_confidence} />
+      </td>
+      <td className={cn(cell, 'text-center')}>
+        <div className="flex items-center justify-center gap-1.5">
+         <Button 
+  type="button"
+  size="icon" 
+  className="h-7.5 w-7.5 rounded-md bg-[#3B82F6] text-blue-600 hover:bg-blue-200"
+  onClick={() => onViewDetails(booking)}
+>
+  <img src={propertyView} className="h-4 w-4" />
+</Button>
+          <Button size="icon" className="h-7.5 w-7.5 rounded-md bg-[#1C1C1C] text-white hover:bg-[#333333]">
+              <img src={neonLocation} className="h-4 w-4" />
+          </Button>
+        </div>
+      </td>
+    </tr>
+  );
+}
+
+
+
+function AIConfidenceBadge({ confidence }: { confidence: string | null }) {
+  if (!confidence) return <span className="text-muted-foreground">--</span>;
+  
+  const styles = {
+    high: 'bg-[#00A431] text-white',
+    moderate: 'bg-[#FFD900] text-white',
+    low: 'bg-[#DD4132] text-white',
+  }[confidence] || 'bg-gray-100 text-gray-700';
+
+  return (
+    <span className={cn('inline-block w-[80px] px-2 py-0.5 rounded-[5px] text-[10px] font-semibold capitalize', styles)}>
+      {confidence}
+    </span>
+  );
+}
+
+export function CurrentGroupTableSkeleton({ rows = 6 }: { rows?: number }) {
+  return (
+    <div role="status" aria-label="Loading groups" className="space-y-2">
+      <Skeleton className="h-12 rounded-xl" />
+      {Array.from({ length: rows }, (_, row) => (
+        <div key={row} className="flex items-center gap-6 bg-surface px-4 py-3">
+          <Skeleton className="h-4 w-6" /><Skeleton className="h-6 w-14" /><Skeleton className="size-9 rounded-full" />
+          <div className="flex-1 space-y-2"><Skeleton className="h-3 w-24" /><Skeleton className="h-4 w-40" /></div>
+          <Skeleton className="hidden h-8 w-40 md:block" /><Skeleton className="h-6 w-28" /><Skeleton className="h-8 w-20" />
+        </div>
+      ))}
+    </div>
+  );
+}

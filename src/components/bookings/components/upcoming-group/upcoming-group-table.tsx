@@ -13,7 +13,7 @@ import { formatWallClock } from '@/utils/date-time';
 import type { BookingGroup, GroupBooking } from '@/types/booking-group.types';
 import { storageUrl } from '@/utils/storage-url';
 
-import { formatPassengers, isAssured, riderName } from '../utils/booking-groups';
+import { formatPassengers, isAssured, riderName } from '../../utils/booking-groups';
 
 /** A group and its number in the full list (the page may hide some groups when filtering). */
 export interface NumberedGroup {

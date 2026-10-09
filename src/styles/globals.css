@@ -31,10 +31,10 @@
   --color-accent-foreground: #1c1c1c;
 
   /* Ride types */
-  --color-assured: #effda6;
-  --color-assured-foreground: #262f00;
-  --color-saver: #fff0cf;
-  --color-saver-foreground: #8a6000; /* darker than the design's #f8ce55, which fails WCAG AA */
+  --color-assured: #EFFF9F;
+  --color-assured-foreground: #1C1C1C;
+  --color-saver: #FFF1CF;
+  --color-saver-foreground: #FFB500; /* darker than the design's #f8ce55, which fails WCAG AA */
 
   /* Status */
   --color-pickup: #02a83c; /* source pin */

@@ -1,3 +1,4 @@
+// src/mocks/bookings.handlers.ts
 import { delay, http, HttpResponse } from 'msw';
 
 import type { BookingGroup } from '@/types/booking-group.types';

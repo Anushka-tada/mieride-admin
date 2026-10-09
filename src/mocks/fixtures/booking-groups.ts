@@ -1,3 +1,4 @@
+// src/mocks/fixtures/booking-groups.ts
 import { BUSINESS_TIME_ZONE } from '@/config/locale';
 import type { BookingGroup, GroupBooking } from '@/types/booking-group.types';
 
