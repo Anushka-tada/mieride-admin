@@ -23,6 +23,10 @@ let provinces: Province[] = [...PROVINCES_FIXTURE];
 let corridors: Corridor[] = [...CORRIDORS_FIXTURE];
 let cityRoutes: CityRoute[] = [...CITY_ROUTES_FIXTURE];
 
+function provinceNameForId(id?: number): string {
+  return PROVINCES_FIXTURE.find((p) => p.id === id)?.name ?? 'Ontario';
+}
+
 export const serviceAreaHandlers = [
   // ─────────────────────────── Provinces ───────────────────────────
 
@@ -96,9 +100,17 @@ export const serviceAreaHandlers = [
 
   http.delete(apiUrl('/admin/provinces/:id'), ({ params }) => {
     const id = Number(params.id);
+    const province = provinces.find((p) => p.id === id);
 
-    const usedByCorridor = corridors.some((c) => c.province_id === id);
-    const usedByCityRoute = cityRoutes.some((r) => r.province_id === id);
+    if (!province) {
+      return HttpResponse.json(
+        { error: { code: 'NOT_FOUND', message: 'Province not found.' } },
+        { status: 404 },
+      );
+    }
+
+    const usedByCorridor = corridors.some((c) => c.province === province.name);
+    const usedByCityRoute = cityRoutes.some((r) => r.province === province.name);
 
     if (usedByCorridor || usedByCityRoute) {
       return HttpResponse.json(
@@ -162,14 +174,13 @@ export const serviceAreaHandlers = [
 
     let filtered = corridors;
     if (province && province !== 'all') {
-      const id = Number(province);
-      filtered = filtered.filter((c) => c.province_id === id);
+      filtered = filtered.filter((c) => c.province === province);
     }
     if (q) {
       filtered = filtered.filter(
         (c) =>
           c.name.toLowerCase().includes(q) ||
-          c.corridor_code.toLowerCase().includes(q) ||
+          c.code.toLowerCase().includes(q) ||
           c.cities.some((city) => city.name.toLowerCase().includes(q)),
       );
     }
@@ -187,24 +198,17 @@ export const serviceAreaHandlers = [
         summary: {
           total_all: allTotal,
           provinces: [
-            { id: 'all', label: 'All', count: allTotal, dotColor: '#00A431' },
             {
-              id: '1',
-              label: 'Ontario',
-              count: corridors.filter((c) => c.province_id === 1).length,
-              dotColor: '#22C55E',
+              province: 'Ontario',
+              count: corridors.filter((c) => c.province === 'Ontario').length,
             },
             {
-              id: '2',
-              label: 'British Columbia',
-              count: corridors.filter((c) => c.province_id === 2).length,
-              dotColor: '#3B82F6',
+              province: 'British Columbia',
+              count: corridors.filter((c) => c.province === 'British Columbia').length,
             },
             {
-              id: '3',
-              label: 'Nova Scotia',
-              count: corridors.filter((c) => c.province_id === 3).length,
-              dotColor: '#8B5CF6',
+              province: 'Nova Scotia',
+              count: corridors.filter((c) => c.province === 'Nova Scotia').length,
             },
           ],
         },
@@ -218,19 +222,31 @@ export const serviceAreaHandlers = [
 
     const newCorridor: Corridor = {
       id: Math.max(0, ...corridors.map((c) => c.id)) + 1,
-      corridor_code: `CRD-${String(Math.floor(Math.random() * 9000) + 1000)}`,
+      code: `CRD-${String(Math.floor(Math.random() * 9000) + 1000)}`,
       name: payload.name,
+      province: payload.province,
       pricing_model_id: payload.pricing_model_id,
       pricing_model: model?.name ?? 'Unknown',
       direction: payload.direction,
-      cities: payload.city_ids.map((id, idx) => ({
-        id,
-        name: CITIES_FIXTURE.find((c) => c.id === id)?.name ?? 'Unknown',
-        position: idx,
-      })),
+      cities: payload.city_ids.map((item, idx) => {
+        if (typeof item === 'number') {
+          const city = CITIES_FIXTURE.find((c) => c.id === item);
+          return {
+            id: item,
+            name: city?.name ?? 'Unknown',
+            province: provinceNameForId(city?.province_id),
+            position: idx,
+          };
+        }
+        return {
+          id: Math.floor(Math.random() * 1_000_000) + 1000,
+          name: item.name,
+          province: item.province,
+          position: idx,
+        };
+      }),
       ride_frequency_minutes: payload.ride_frequency_minutes,
       status: 'active',
-      province_id: 1,
     };
 
     corridors = [...corridors, newCorridor];
@@ -263,14 +279,27 @@ export const serviceAreaHandlers = [
     const updated: Corridor = {
       ...corridors[index]!,
       name: payload.name,
+      province: payload.province,
       pricing_model_id: payload.pricing_model_id,
       pricing_model: model?.name ?? corridors[index]!.pricing_model,
       direction: payload.direction,
-      cities: payload.city_ids.map((cityId, pos) => ({
-        id: cityId,
-        name: CITIES_FIXTURE.find((c) => c.id === cityId)?.name ?? 'Unknown',
-        position: pos,
-      })),
+      cities: payload.city_ids.map((item, pos) => {
+        if (typeof item === 'number') {
+          const city = CITIES_FIXTURE.find((c) => c.id === item);
+          return {
+            id: item,
+            name: city?.name ?? 'Unknown',
+            province: provinceNameForId(city?.province_id),
+            position: pos,
+          };
+        }
+        return {
+          id: Math.floor(Math.random() * 1_000_000) + 1000,
+          name: item.name,
+          province: item.province,
+          position: pos,
+        };
+      }),
       ride_frequency_minutes: payload.ride_frequency_minutes,
     };
 
@@ -328,13 +357,12 @@ export const serviceAreaHandlers = [
 
     let filtered = cityRoutes;
     if (province && province !== 'all') {
-      const id = Number(province);
-      filtered = filtered.filter((r) => r.province_id === id);
+      filtered = filtered.filter((r) => r.province === province);
     }
     if (q) {
       filtered = filtered.filter(
         (r) =>
-          r.city_name.toLowerCase().includes(q) ||
+          r.city.toLowerCase().includes(q) ||
           r.pricing_model.toLowerCase().includes(q),
       );
     }
@@ -343,9 +371,6 @@ export const serviceAreaHandlers = [
     const slice = filtered.slice((page - 1) * perPage, page * perPage);
 
     const allTotal = cityRoutes.length;
-    const ontario = cityRoutes.filter((r) => r.province_id === 1).length;
-    const bc = cityRoutes.filter((r) => r.province_id === 2).length;
-    const ns = cityRoutes.filter((r) => r.province_id === 3).length;
 
     return HttpResponse.json({
       data: slice,
@@ -356,10 +381,18 @@ export const serviceAreaHandlers = [
         summary: {
           total_all: allTotal,
           provinces: [
-            { id: 'all', label: 'All', count: allTotal, dotColor: '#00A431' },
-            { id: '1', label: 'Ontario', count: ontario, dotColor: '#22C55E' },
-            { id: '2', label: 'British Columbia', count: bc, dotColor: '#3B82F6' },
-            { id: '3', label: 'Nova Scotia', count: ns, dotColor: '#8B5CF6' },
+            {
+              province: 'Ontario',
+              count: cityRoutes.filter((r) => r.province === 'Ontario').length,
+            },
+            {
+              province: 'British Columbia',
+              count: cityRoutes.filter((r) => r.province === 'British Columbia').length,
+            },
+            {
+              province: 'Nova Scotia',
+              count: cityRoutes.filter((r) => r.province === 'Nova Scotia').length,
+            },
           ],
         },
       },
@@ -381,7 +414,8 @@ export const serviceAreaHandlers = [
     const newRoute: CityRoute = {
       id: Math.max(0, ...cityRoutes.map((r) => r.id)) + 1,
       city_id: payload.city_id,
-      city_name: city?.name ?? 'Unknown',
+      city: city?.name ?? 'Unknown',
+      province: provinceNameForId(city?.province_id),
       pricing_model_id: payload.pricing_model_id,
       pricing_model: model?.name ?? 'Unknown',
       ride_frequency_minutes: payload.ride_frequency_minutes,
@@ -389,8 +423,7 @@ export const serviceAreaHandlers = [
       pickup_at: payload.pickup_at,
       dropoff_by: payload.dropoff_by,
       status: 'active',
-      display_status: 'active',
-      province_id: city?.province_id ?? 1,
+      corridor_id: null,
     };
 
     cityRoutes = [...cityRoutes, newRoute];
@@ -421,7 +454,6 @@ export const serviceAreaHandlers = [
     const updated: CityRoute = {
       ...cityRoutes[idx]!,
       status: body.status,
-      display_status: body.status,
     };
     cityRoutes = cityRoutes.map((r) => (r.id === id ? updated : r));
 
@@ -458,7 +490,8 @@ export const serviceAreaHandlers = [
     const updated: CityRoute = {
       ...cityRoutes[idx]!,
       city_id: payload.city_id,
-      city_name: city?.name ?? cityRoutes[idx]!.city_name,
+      city: city?.name ?? cityRoutes[idx]!.city,
+      province: city ? provinceNameForId(city.province_id) : cityRoutes[idx]!.province,
       pricing_model_id: payload.pricing_model_id,
       pricing_model: model?.name ?? cityRoutes[idx]!.pricing_model,
       ride_frequency_minutes: payload.ride_frequency_minutes,

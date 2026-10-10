@@ -406,7 +406,7 @@ export function CorridorsTab() {
     const filledCities = form.cities.filter((c) => c.name.trim().length > 0);
 
    
-    const newCitiesToCreate: { name: string; province: string }[] = [];
+    // const newCitiesToCreate: { name: string; province: string }[] = [];
     
     // Deduplicate new cities (agar user ne same city 2 baar add ki ho)
     const uniqueNewCitiesMap = new Map<string, { name: string; province: string }>();

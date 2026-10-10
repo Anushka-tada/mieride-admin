@@ -2,7 +2,7 @@
 import * as Icons from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
-import type { RideCategory } from '../../../../types/ride-categories.types';
+import type { RideItem } from '../../../../types/ride-categories.types';
 
 /** Returns the lucide icon component for a category's icon name. */
 export function iconForCategory(name: string): LucideIcon {
@@ -11,9 +11,9 @@ export function iconForCategory(name: string): LucideIcon {
 }
 
 /** Splits the list into default and specialized categories. */
-export function splitCategories(categories: RideCategory[]) {
+export function splitCategories(categories: RideItem[]) {
   return {
-    defaultCategory: categories.find((c) => c.is_default) ?? null,
-    specialized: categories.filter((c) => !c.is_default),
+    defaultCategory: categories.find((c) => c.is_primary) ?? null,
+    specialized: categories.filter((c) => !c.is_primary),
   };
 }

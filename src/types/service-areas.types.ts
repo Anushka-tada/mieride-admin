@@ -178,6 +178,7 @@ export interface CityOption {
   name: string;
   province_id?: number;
   province?: string;
+   source?: string; 
 }
 
 export interface PricingModelOption {

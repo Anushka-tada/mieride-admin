@@ -144,7 +144,7 @@ const handleAddProvince = () => {
       <ProvinceList
         query={query}
        onUpdate={(id, hstPercent) =>
-  updateMutation.mutate({ id, hst_percent: hstPercent })
+ updateMutation.mutate({ id, hst_percent: String(hstPercent) })
 }
         onDelete={handleDelete}
         updatingId={
@@ -164,7 +164,7 @@ const handleAddProvince = () => {
 
 interface ListProps {
   query: UseQueryResult<Paginated<Province>>;
-  onUpdate: (id: number, hstPercent: number) => void;
+ onUpdate: (id: number, hstPercent: string) => void;
   onDelete: (id: number) => void;
   updatingId?: number;
   deletingId?: number;

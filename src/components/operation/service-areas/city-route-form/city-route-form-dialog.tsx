@@ -403,7 +403,7 @@ export function CityRouteFormDialog({
     if (cityRoute) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setData({
-        city_id: cityRoute.city_id,
+       city_id: cityRoute.city_id ?? null,
         city_name: cityRoute.city,
         pricing_model_id: cityRoute.pricing_model_id,
         ride_frequency_minutes: cityRoute.ride_frequency_minutes,

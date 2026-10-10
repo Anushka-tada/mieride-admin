@@ -115,6 +115,7 @@ interface Props {
   onSubmit: (payload: StatusUpdatePayload) => void; 
   isSubmitting?: boolean;
    itemLabel?: string;  
+    isLoading?: boolean;
 }
 
 export function RideCategoryStatusDialog({
