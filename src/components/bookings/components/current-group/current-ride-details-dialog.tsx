@@ -20,6 +20,10 @@ interface Props {
   booking?: GroupBooking | null;
 }
 
+const SCROLL_HIDDEN =
+  '[scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden';
+const BODY_BORDER = 'border-r border-[#6B6B6B] border-t border-t-[#6B6B6B]';
+
 export function CurrentRideDetailsDialog({ open, onOpenChange, booking }: Props) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -57,7 +61,7 @@ export function CurrentRideDetailsDialog({ open, onOpenChange, booking }: Props)
           </button>
         </DialogClose>
 
-        <div className="grid h-full grid-cols-[32fr_28fr_40fr] overflow-hidden bg-white shadow-[0_-8px_30px_rgba(0,0,0,0.15)]">
+        <div className="grid h-full grid-cols-3 overflow-hidden bg-white shadow-[0_-8px_30px_rgba(0,0,0,0.15)]">
           <CurrentRideDetailsColumn booking={booking} />
           <ProfileColumn booking={booking} />
           <RideHistoryColumn />
@@ -92,44 +96,52 @@ function CurrentRideDetailsColumn({ booking }: { booking?: GroupBooking | null }
   ];
 
   return (
-    <section className="flex flex-col overflow-y-auto border-r border-[#E5E5E5]">
-      <h2 className="shrink-0 border-b border-[#E5E5E5] px-5 py-4 text-center text-[18px] font-bold text-[#1C1C1C]">
+    <section className="flex h-full min-h-0 flex-col">
+      <h2 className="shrink-0 px-5 py-3 text-center text-[20px] font-semibold text-[#1C1C1C]  ">
         Current Ride Details
       </h2>
 
-      <div className="flex-1 space-y-4 p-5">
-        <div className="flex items-center justify-between gap-3 rounded-[8px] bg-[#F5F5F5] p-3">
-          <div>
-            <p className="text-[11px] text-[#6B6B6B]">Group ID</p>
-            <p className="text-[14px] font-bold text-[#1C1C1C]">
-              GR-{String(booking?.group_id ?? '').padStart(5, '0')}
-            </p>
-          </div>
-          <div className="rounded-[6px] bg-[#1C1C1C] px-3 py-1.5 text-center">
-            <p className="text-[10px] text-white/80">Booking ID</p>
-            <p className="text-[12px] font-bold text-white">
-              {booking?.custom_booking_id ?? '--'}
-            </p>
-          </div>
-        </div>
-
-        <div>
-          {rows.map((row) => (
-            <div
-              key={row.label}
-              className="flex items-start justify-between gap-4 border-b border-[#F0F0F0] py-2.5 last:border-b-0"
-            >
-              <span className="text-[12px] text-[#6B6B6B]">{row.label}</span>
-              <span className="max-w-[60%] text-right text-[12px] font-medium text-[#1C1C1C]">
-                {row.value}
-              </span>
+      <div
+        className={cn(
+          'min-h-0 flex-1 overflow-y-auto p-[25px]',
+          SCROLL_HIDDEN,
+          BODY_BORDER,
+        )}
+      >
+        <div className="space-y-4">
+          <div className="flex items-center justify-between gap-3  bg-[#F7F7F7] h-[50px]">
+            <div>
+              <p className="text-[12px] font-medium text-[#1C1C1C]">Group ID</p>
+              <p className="text-[14px] font-semibold text-[#1C1C1C]">
+                GR-{String(booking?.group_id ?? '').padStart(5, '0')}
+              </p>
             </div>
-          ))}
-        </div>
+            <div className="bg-[#1C1C1C] w-[90px] h-[40px] text-center flex flex-col items-center justify-center gap-1">
+              <p className="text-[10px] text-white/80 leading-3">Booking ID</p>
+              <p className="text-[12px] font-semibold text-white leading-3">
+                {booking?.custom_booking_id ?? '--'}
+              </p>
+            </div>
+          </div>
 
-        <div className="flex items-center justify-between rounded-[6px] bg-[#F5F5F5] px-4 py-2.5">
-          <span className="text-[12px] text-[#1C1C1C]">AI Confidence</span>
-          <AIConfidencePill confidence={booking?.ai_confidence ?? null} />
+          <div>
+            {rows.map((row) => (
+              <div
+                key={row.label}
+              className="flex items-start justify-between gap-4 border-b border-dashed border-[#E5E5E5] py-[7px] last:border-b-0"
+              >
+                <span className="text-[12px] text-[#000000] font-light">{row.label}</span>
+                <span className="max-w-[60%] text-right text-[14px] font-semibold text-[#000000]">
+                  {row.value}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex items-center justify-center gap-2.5 rounded-[6px] bg-[#F5F5F5] px-4 h-[40px]">
+            <span className="text-[14px] font-light text-[#1C1C1C]">AI Confidence</span>
+            <AIConfidencePill confidence={booking?.ai_confidence ?? null} />
+          </div>
         </div>
       </div>
     </section>
@@ -154,87 +166,95 @@ function ProfileColumn({ booking }: { booking?: GroupBooking | null }) {
   };
 
   return (
-    <section className="flex flex-col overflow-y-auto border-r border-[#E5E5E5]">
-      <h2 className="shrink-0 border-b border-[#E5E5E5] px-5 py-4 text-center text-[18px] font-bold text-[#1C1C1C]">
+    <section className="flex h-full min-h-0 flex-col">
+      <h2 className="shrink-0 px-5 py-3 text-center text-[20px] font-semibold text-[#1C1C1C]">
         Profile
       </h2>
 
-      <div className="flex-1 space-y-4 p-5">
-        <div className="flex flex-col items-center gap-3">
-          <Avatar className="size-24 ring-4 ring-[#E0F7F1]">
-            <AvatarImage src={storageUrl(rider?.image)} alt={name} />
-            <AvatarFallback>{initials || '--'}</AvatarFallback>
-          </Avatar>
-          <p className="text-[16px] font-bold text-[#1C1C1C]">{name}</p>
-          <span className="rounded-full bg-[#F5F5F5] px-3 py-1 text-[11px] font-medium text-[#6B6B6B]">
-            ID : {booking?.unique_id ?? rider?.unique_id ?? '--'}
-          </span>
-        </div>
-
-        <div className="space-y-3 border-t border-[#F0F0F0] pt-4">
-          <div className="flex items-center gap-2.5">
-            <User className="size-4 text-[#1C1C1C]" />
-            <span className="text-[12px] font-medium text-[#1C1C1C]">Male</span>
-          </div>
-
-          <div className="flex items-center gap-2.5">
-            <Phone className="size-4 shrink-0 text-[#1C1C1C]" />
-            <span className="flex-1 text-[12px] text-[#1C1C1C]">+1 (416) 555-0199</span>
-            <button
-              type="button"
-              aria-label="Copy phone"
-              onClick={() => handleCopy('+14165550199')}
-              className="text-[#6B6B6B] hover:text-[#1C1C1C]"
-            >
-              <Copy className="size-3.5" />
-            </button>
-            <a
-              href="tel:+14165550199"
-              className="rounded-full bg-[#D4F84C] px-3.5 py-1 text-[11px] font-semibold text-[#1C1C1C] hover:bg-[#c2ea3b]"
-            >
-              Call
-            </a>
-          </div>
-
-          <div className="flex items-center gap-2.5">
-            <Mail className="size-4 shrink-0 text-[#1C1C1C]" />
-            <span className="flex-1 truncate text-[12px] text-[#1C1C1C]">
-              johndoe123@gmail.com
-            </span>
-            <button
-              type="button"
-              aria-label="Copy email"
-              onClick={() => handleCopy('johndoe123@gmail.com')}
-              className="text-[#6B6B6B] hover:text-[#1C1C1C]"
-            >
-              <Copy className="size-3.5" />
-            </button>
-          </div>
-
-          <div className="flex items-center gap-2.5">
-            <Wallet className="size-4 text-[#1C1C1C]" />
-            <span className="text-[12px] text-[#1C1C1C]">
-              Balance : <span className="font-medium">$125.00</span>
+      <div
+        className={cn(
+          'min-h-0 flex-1 overflow-y-auto p-[25px]',
+          SCROLL_HIDDEN,
+          BODY_BORDER,
+        )}
+      >
+        <div className="space-y-4">
+          <div className="flex flex-col items-center ">
+            <Avatar className="size-[120px] shadow-[2.14px_2.14px_8.57px_0px_rgba(0,0,0,0.2)] mb-[10px]">
+              <AvatarImage src={storageUrl(rider?.image)} alt={name} />
+              <AvatarFallback>{initials || '--'}</AvatarFallback>
+            </Avatar>
+            <p className="text-[25px] font-bold text-[#1C1C1C]">{name}</p>
+            <span className="rounded-full bg-[#F7F7F7] px-3 py-1 text-[12px] font-medium text-[#1C1C1C]">
+              ID : {booking?.unique_id ?? rider?.unique_id ?? '--'}
             </span>
           </div>
+
+          <div className=" pt-4">
+            <div className="flex items-center gap-2.5 py-3">
+              <User className="size-4 text-[#1C1C1C]"/>
+              <span className="text-[14px] font-semibold text-[#1C1C1C]">Male</span>
+            </div>
+
+            <div className="flex items-center gap-2.5 py-3">
+              <Phone className="size-4 shrink-0 text-[#1C1C1C]" />
+              <span className="flex-1 text-[14px] font-semibold text-[#1C1C1C]">+1 (416) 555-0199</span>
+              <button
+                type="button"
+                aria-label="Copy phone"
+                onClick={() => handleCopy('+14165550199')}
+                className="text-[#6B6B6B] hover:text-[#1C1C1C] "
+              >
+                <Copy className="size-5" />
+              </button>
+              <a
+                href="tel:+14165550199"
+                className="rounded-[15px] bg-[#D0FF13] px-7 py-2 text-[11px] font-semibold text-[#1C1C1C] hover:bg-[#E5E5E5]"
+              >
+                Call
+              </a>
+            </div>
+
+            <div className="flex items-center gap-2.5 py-3">
+              <Mail className="size-4 shrink-0 text-[#1C1C1C]" />
+              <span className="flex-1 truncate text-[12px] text-[#1C1C1C]">
+                johndoe123@gmail.com
+              </span>
+              <button
+                type="button"
+                aria-label="Copy email"
+                onClick={() => handleCopy('johndoe123@gmail.com')}
+                className="text-[#6B6B6B] hover:text-[#1C1C1C]"
+              >
+                <Copy className="size-3.5" />
+              </button>
+            </div>
+
+            <div className="flex items-center gap-2.5 py-3">
+              <Wallet className="size-4 text-[#1C1C1C]" />
+              <span className="text-[12px] text-[#1C1C1C]">
+                Balance : <span className="font-medium">$125.00</span>
+              </span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2 rounded-[8px] border border-[#E5E5E5] p-3">
+            <StatBox label="Total Rides" value="115" />
+            <StatBox label="Completed" value="100" />
+            <StatBox label="Cancelled" value="15" />
+          </div>
+
+          <p className="text-center text-[11px] text-[#6B6B6B]">
+            Completed Last Ride : 27 Sep 2026(06:00 AM)
+          </p>
+
+          <button
+            type="button"
+            className="flex w-full items-center justify-center gap-2 rounded-[10px] bg-[#D4F84C] py-3 text-[14px] font-semibold text-[#1C1C1C] hover:bg-[#c2ea3b]"
+          >
+            View Profile <ArrowRight className="size-4" />
+          </button>
         </div>
-
-        <div className="grid grid-cols-3 gap-2 rounded-[8px] border border-[#E5E5E5] p-3">
-          <StatBox label="Total Rides" value="115" />
-          <StatBox label="Completed" value="100" />
-          <StatBox label="Cancelled" value="15" />
-        </div>
-
-        <p className="text-center text-[11px] text-[#6B6B6B]">
-          Completed Last Ride : 27 Sep 2026(06:00 AM)
-        </p>
-
-        <button
-          type="button"
-          className="flex w-full items-center justify-center gap-2 rounded-[10px] bg-[#D4F84C] py-3 text-[14px] font-semibold text-[#1C1C1C] hover:bg-[#c2ea3b]"
-        >
-          View Profile <ArrowRight className="size-4" />
-        </button>
       </div>
     </section>
   );
@@ -315,11 +335,11 @@ function RideHistoryColumn() {
   ];
 
   return (
-    <section className="flex flex-col overflow-y-auto">
-      <h2 className="shrink-0 border-b border-[#E5E5E5] px-5 py-4 text-center text-[18px] font-bold text-[#1C1C1C]">
+    <section className="flex h-full min-h-0 flex-col">
+      <h2 className="shrink-0 px-5 py-3 text-center text-[20px] font-semibold text-[#1C1C1C]">
         Ride History
       </h2>
-      <div className="flex-1 space-y-3 p-5">
+      <div className={cn('min-h-0 flex-1 space-y-3 overflow-y-auto p-[25px] border-t border-t-[#6B6B6B]', SCROLL_HIDDEN)}>
         {history.map((item, i) => (
           <RideHistoryCard key={i} item={item} />
         ))}
@@ -379,11 +399,11 @@ function RideHistoryCard({ item }: { item: HistoryItem }) {
 }
 
 function AIConfidencePill({ confidence }: { confidence: string | null }) {
-  if (!confidence) return <span className="text-[10px] text-[#6B6B6B]">--</span>;
+  if (!confidence) return <span className="text-[10px] text-[#6B6B6B] w-[60px]">--</span>;
 
   const styles: Record<string, string> = {
     high: 'bg-[#00A431] text-white',
-    moderate: 'bg-[#FFD900] text-[#1C1C1C]',
+    moderate: 'bg-[#FFB500] text-white',
     low: 'bg-[#DD4132] text-white',
   };
   const cls = styles[confidence] ?? 'bg-gray-100 text-gray-700';
@@ -391,7 +411,7 @@ function AIConfidencePill({ confidence }: { confidence: string | null }) {
   return (
     <span
       className={cn(
-        'inline-block rounded-[4px] px-3 py-0.5 text-[10px] font-semibold capitalize',
+        'inline-block rounded-[5px] px-4.5 py-[3px] text-[10px] font-semibold capitalize',
         cls,
       )}
     >
