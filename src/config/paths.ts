@@ -16,6 +16,10 @@ export const paths = {
   bookings: '/workspace/bookings',
   bookingsTab: '/workspace/bookings/:tab?',
   bookingDetails: '/workspace/bookings/details/:bookingId',
+  /** The three screens a route opens into. Static `routes/` outranks the `:tab?` pattern above. */
+  routeAssign: '/workspace/bookings/routes/:routeId/assign',
+  routeEnroute: '/workspace/bookings/routes/:routeId/enroute',
+  routeSettlement: '/workspace/bookings/routes/:routeId/complete',
   driverAvailability: '/workspace/driver-availability',
   outOfArea: '/workspace/out-of-area',
 

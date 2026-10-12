@@ -57,3 +57,55 @@ export function formatWallClock(
   const t = partsOf(utc, { timeZone: 'UTC', hour: '2-digit', minute: '2-digit', hour12: true });
   return `${p.day} ${p.month}, ${t.hour}:${t.minute} ${t.dayPeriod}`;
 }
+
+/**
+ * An ISO instant on the business clock — "02 Jun, 06:00 AM".
+ *
+ * The new dispatch sends absolute instants (`first_pickup_at`, `arrived_at`) rather than the
+ * date+time pairs `formatWallClock` takes, because a route crosses a day boundary and a wall
+ * clock with no zone is ambiguous the moment it does. Rendering happens here, in Toronto, so
+ * every screen shows the same moment.
+ */
+export function formatInstant(iso: string | null | undefined, timeZone = BUSINESS_TIME_ZONE): string | null {
+  if (!iso) return null;
+  const at = new Date(iso);
+  if (Number.isNaN(at.getTime())) return null;
+  const p = partsOf(at, {
+    timeZone,
+    day: '2-digit',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  });
+  return `${p.day} ${p.month}, ${p.hour}:${p.minute} ${p.dayPeriod}`;
+}
+
+/** Just the clock part — "06:00 AM". For a column that already shows the date. */
+export function formatInstantTime(iso: string | null | undefined, timeZone = BUSINESS_TIME_ZONE): string | null {
+  if (!iso) return null;
+  const at = new Date(iso);
+  if (Number.isNaN(at.getTime())) return null;
+  const p = partsOf(at, { timeZone, hour: '2-digit', minute: '2-digit', hour12: true });
+  return `${p.hour}:${p.minute} ${p.dayPeriod}`;
+}
+
+/**
+ * Seconds until `iso`, or null when there is no deadline.
+ *
+ * Null is not zero: a board post has no countdown at all and prints "Open for Claim", while zero
+ * means the deadline has passed. The caller must be able to tell those apart.
+ */
+export function secondsUntil(iso: string | null | undefined, now = Date.now()): number | null {
+  if (!iso) return null;
+  const at = new Date(iso).getTime();
+  if (Number.isNaN(at)) return null;
+  return Math.max(0, Math.round((at - now) / 1000));
+}
+
+/** `04:49` from a second count. */
+export function formatCountdown(seconds: number): string {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}

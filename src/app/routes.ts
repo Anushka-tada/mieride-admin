@@ -30,6 +30,23 @@ const pages = (): RouteObject[] => [
     lazy: { Component: async () => (await import('@/pages/bookings')).BookingsPage },
   },
   comingSoon(paths.bookingDetails, 'Booking details'),
+  {
+    path: paths.routeAssign,
+    middleware: [requirePermission('dispatch.routes.update')],
+    lazy: { Component: async () => (await import('@/pages/bookings/route-assign')).RouteAssignPage },
+  },
+  {
+    path: paths.routeEnroute,
+    middleware: [requirePermission('dispatch.routes.read')],
+    lazy: { Component: async () => (await import('@/pages/bookings/route-enroute')).RouteEnroutePage },
+  },
+  {
+    path: paths.routeSettlement,
+    middleware: [requirePermission('dispatch.routes.read')],
+    lazy: {
+      Component: async () => (await import('@/pages/bookings/route-settlement')).RouteSettlementPage,
+    },
+  },
   comingSoon(paths.driverAvailability, 'Driver Availability'),
   comingSoon(paths.outOfArea, 'Out of Area'),
   comingSoon(paths.dashboard, 'Dashboard'),
@@ -41,11 +58,11 @@ const pages = (): RouteObject[] => [
   comingSoon(paths.administration, 'Administration'),
   comingSoon(paths.notifications, 'Notifications'),
   comingSoon(paths.profile, 'Profile'),
-    {
+  {
     path: paths.operation,
     loader: () => redirect(paths.operationRideCategories),
   },
-   {
+  {
     path: paths.operationRideCategories,
     lazy: { Component: async () => (await import('@/pages/operation')).OperationPage },
   },
@@ -57,11 +74,11 @@ const pages = (): RouteObject[] => [
     path: paths.operationServiceAreas,
     lazy: { Component: async () => (await import('@/pages/operation')).OperationPage },
   },
-  
+
   {
-  path: paths.operationDriverSettings,
-  lazy: { Component: async () => (await import('@/pages/operation')).OperationPage },
-},
+    path: paths.operationDriverSettings,
+    lazy: { Component: async () => (await import('@/pages/operation')).OperationPage },
+  },
   {
     path: '*',
     lazy: { Component: async () => (await import('@/pages/not-found')).NotFoundPage },

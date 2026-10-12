@@ -16,7 +16,7 @@ export function UserRegionSelect({ value, onChange }: UserRegionSelectProps) {
       value={value}
       onValueChange={(next) => onChange(USER_REGIONS.find((region) => region.value === next)?.value ?? '')}
     >
-      <SelectTrigger aria-label="User region" className="w-58 h-8.75">
+      <SelectTrigger aria-label="User region" className="h-8.75 w-58">
         <SelectValue placeholder="User Region" />
       </SelectTrigger>
       <SelectContent>

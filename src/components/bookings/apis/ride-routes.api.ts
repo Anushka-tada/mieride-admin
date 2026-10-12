@@ -1,0 +1,337 @@
+// src/components/bookings/apis/ride-routes.api.ts
+//
+// Every call the new dispatch makes. One file because the eleven tabs are four endpoints and a
+// set of actions over the same two resources, and splitting them per tab would mean each one
+// re-declaring the same envelope types.
+//
+// THESE ARE THE NEW ENDPOINTS. The tabs used to read `/admin/groups/search`, which is a Laravel
+// port of the retired desk and is deleted at cutover. See `../../README.md`.
+import { keepPreviousData, queryOptions } from '@tanstack/react-query';
+
+import { http, type ApiEnvelope, type Paginated } from '@/apis/client';
+import { queryKeys } from '@/config/query-keys';
+import type {
+  AddToRoutePreview,
+  AssignmentPanel,
+  BookingDetail,
+  Cancellation,
+  QueueHorizon,
+  Receipt,
+  Route,
+  RouteFilters,
+  RouteState,
+  Settlement,
+  WaitingBooking,
+} from '@/types/ride-routes.types';
+
+/** The house collection envelope: `{data: [...], meta: {page, perPage, total}}`. */
+interface Collection<T> {
+  data: T[];
+  meta: { page: number; perPage: number; total: number };
+}
+
+const PER_PAGE = 20;
+
+function paginate<T>(body: Collection<T>): Paginated<T> {
+  const perPage = body.meta.perPage || PER_PAGE;
+  return {
+    items: body.data,
+    page: body.meta.page,
+    perPage,
+    total: body.meta.total,
+    lastPage: Math.max(1, Math.ceil(body.meta.total / perPage)),
+  };
+}
+
+/** Only send a filter that has a value: an empty `q` would be a search for nothing. */
+function filterParams(filters: RouteFilters): Record<string, string | number> {
+  return {
+    page: filters.page,
+    ...(filters.q ? { q: filters.q } : {}),
+    ...(filters.region ? { region: filters.region } : {}),
+  };
+}
+
+// ---- Current / Upcoming Group -----------------------------------------------------------------
+
+export async function fetchQueue(
+  horizon: QueueHorizon,
+  filters: RouteFilters,
+  signal?: AbortSignal,
+): Promise<Paginated<WaitingBooking>> {
+  const { data } = await http.get<Collection<WaitingBooking>>('/admin/ride-routes/queue', {
+    params: { horizon, ...filterParams(filters) },
+    signal,
+  });
+  return paginate(data);
+}
+
+export function queueQuery(horizon: QueueHorizon, filters: RouteFilters) {
+  return queryOptions({
+    queryKey: queryKeys.dispatch.queue(horizon, filters),
+    queryFn: ({ signal }) => fetchQueue(horizon, filters, signal),
+    placeholderData: keepPreviousData,
+  });
+}
+
+// ---- the route tabs ----------------------------------------------------------------------------
+
+export async function fetchRoutes(
+  state: RouteState,
+  filters: RouteFilters,
+  signal?: AbortSignal,
+): Promise<Paginated<Route>> {
+  const { data } = await http.get<Collection<Route>>('/admin/ride-routes', {
+    params: { state, ...filterParams(filters) },
+    signal,
+  });
+  return paginate(data);
+}
+
+export function routesQuery(state: RouteState, filters: RouteFilters) {
+  return queryOptions({
+    queryKey: queryKeys.dispatch.routes(state, filters),
+    queryFn: ({ signal }) => fetchRoutes(state, filters, signal),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export async function fetchRoute(id: number, signal?: AbortSignal): Promise<Route> {
+  const { data } = await http.get<ApiEnvelope<Route>>(`/admin/ride-routes/${id}`, { signal });
+  return data.data;
+}
+
+export function routeQuery(id: number) {
+  return queryOptions({
+    queryKey: queryKeys.dispatch.route(id),
+    queryFn: ({ signal }) => fetchRoute(id, signal),
+  });
+}
+
+// ---- building and offering ----------------------------------------------------------------------
+
+/** NOT a group id: a route may carry bookings from several groups, so the desk sends what it picked. */
+export async function buildRoute(bookingIds: number[]): Promise<Route> {
+  const { data } = await http.post<ApiEnvelope<Route>>('/admin/ride-routes', { booking_ids: bookingIds });
+  return data.data;
+}
+
+export async function fetchAssignmentPanel(id: number, signal?: AbortSignal): Promise<AssignmentPanel> {
+  const { data } = await http.get<ApiEnvelope<AssignmentPanel>>(`/admin/ride-routes/${id}/assignment`, {
+    signal,
+  });
+  return data.data;
+}
+
+export function assignmentPanelQuery(id: number) {
+  return queryOptions({
+    queryKey: queryKeys.dispatch.assignment(id),
+    queryFn: ({ signal }) => fetchAssignmentPanel(id, signal),
+  });
+}
+
+export async function assignRoute(
+  id: number,
+  body: { driver_ids: number[]; pay: string; suggestion?: string },
+): Promise<Route> {
+  const { data } = await http.post<ApiEnvelope<Route>>(`/admin/ride-routes/${id}/assign`, body);
+  return data.data;
+}
+
+export async function postToBoard(id: number, body: { pay: string; suggestion?: string }): Promise<Route> {
+  const { data } = await http.post<ApiEnvelope<Route>>(`/admin/ride-routes/${id}/post-to-board`, body);
+  return data.data;
+}
+
+export async function withdrawRoute(id: number): Promise<Route> {
+  const { data } = await http.post<ApiEnvelope<Route>>(`/admin/ride-routes/${id}/withdraw`, {});
+  return data.data;
+}
+
+// ---- editing ------------------------------------------------------------------------------------
+
+export interface EditRouteBody {
+  stops?: { id: number; kind: 'pickup' | 'dropoff'; position: number }[];
+  first_pickup_at?: string;
+  route_minutes?: number | null;
+  distance_km?: string | null;
+  driver_pay?: string | null;
+  pickup_extension_minutes?: number;
+}
+
+/** Only what is sent is written. `null` and absent differ: absent is unchanged, null is cleared. */
+export async function editRoute(id: number, body: EditRouteBody): Promise<Route> {
+  const { data } = await http.patch<ApiEnvelope<Route>>(`/admin/ride-routes/${id}`, body);
+  return data.data;
+}
+
+export interface AddToRouteBody {
+  booking_ids: number[];
+  first_pickup_at?: string;
+  route_minutes?: number | null;
+  distance_km?: string | null;
+  driver_pay?: string | null;
+}
+
+/** Writes nothing — a POST because the body carries a selection and the desk's proposed figures. */
+export async function previewAddition(id: number, body: AddToRouteBody): Promise<AddToRoutePreview> {
+  const { data } = await http.post<ApiEnvelope<AddToRoutePreview>>(
+    `/admin/ride-routes/${id}/stops/preview`,
+    body,
+  );
+  return data.data;
+}
+
+export async function addToRoute(id: number, body: AddToRouteBody): Promise<Route> {
+  const { data } = await http.post<ApiEnvelope<Route>>(`/admin/ride-routes/${id}/stops`, body);
+  return data.data;
+}
+
+// ---- the trip -----------------------------------------------------------------------------------
+
+export async function moveStop(
+  routeId: number,
+  stopId: number,
+  move: 'near' | 'arrived' | 'complete',
+): Promise<Route> {
+  const { data } = await http.post<ApiEnvelope<Route>>(
+    `/admin/ride-routes/${routeId}/stops/${stopId}/${move}`,
+    {},
+  );
+  return data.data;
+}
+
+// ---- settlement ---------------------------------------------------------------------------------
+
+export async function fetchSettlement(id: number, signal?: AbortSignal): Promise<Settlement> {
+  const { data } = await http.get<ApiEnvelope<Settlement>>(`/admin/ride-routes/${id}/settlement`, {
+    signal,
+  });
+  return data.data;
+}
+
+export function settlementQuery(id: number) {
+  return queryOptions({
+    queryKey: queryKeys.dispatch.settlement(id),
+    queryFn: ({ signal }) => fetchSettlement(id, signal),
+  });
+}
+
+export interface SettleBody {
+  driver_pay: string;
+  waiting_charge?: string;
+  driver_bonus?: string;
+  driver_hst?: string;
+  adjustment?: string;
+}
+
+export async function completeRoute(id: number, body: SettleBody): Promise<Route> {
+  const { data } = await http.post<ApiEnvelope<Route>>(`/admin/ride-routes/${id}/complete`, body);
+  return data.data;
+}
+
+/** Signed, both ways. A delta beside the settlement — the route stays `completed`. */
+export async function adjustRoute(id: number, body: { amount: string; reason?: string }): Promise<Route> {
+  const { data } = await http.post<ApiEnvelope<Route>>(`/admin/ride-routes/${id}/adjust`, body);
+  return data.data;
+}
+
+export async function reassignRoute(id: number): Promise<Route> {
+  const { data } = await http.post<ApiEnvelope<Route>>(`/admin/ride-routes/${id}/reassign`, {});
+  return data.data;
+}
+
+export async function confirmMissed(id: number, reason?: string): Promise<Route> {
+  const { data } = await http.post<ApiEnvelope<Route>>(`/admin/ride-routes/${id}/confirm-missed`, {
+    ...(reason ? { reason } : {}),
+  });
+  return data.data;
+}
+
+// ---- receipts -----------------------------------------------------------------------------------
+
+export async function fetchRouteReceipt(
+  id: number,
+  audience: 'admin' | 'driver',
+  signal?: AbortSignal,
+): Promise<Receipt> {
+  const { data } = await http.get<ApiEnvelope<Receipt>>(`/admin/ride-routes/${id}/receipt`, {
+    params: { audience },
+    signal,
+  });
+  return data.data;
+}
+
+export async function fetchBookingReceipt(
+  id: number,
+  audience: 'admin' | 'rider',
+  signal?: AbortSignal,
+): Promise<Receipt> {
+  const { data } = await http.get<ApiEnvelope<Receipt>>(`/admin/ride-bookings/${id}/receipt`, {
+    params: { audience },
+    signal,
+  });
+  return data.data;
+}
+
+// ---- cancellations ------------------------------------------------------------------------------
+
+export async function fetchCancellations(
+  filters: RouteFilters,
+  signal?: AbortSignal,
+): Promise<Paginated<Cancellation>> {
+  const { data } = await http.get<Collection<Cancellation>>('/admin/ride-bookings/cancellations', {
+    params: { page: filters.page },
+    signal,
+  });
+  return paginate(data);
+}
+
+export function cancellationsQuery(filters: RouteFilters) {
+  return queryOptions({
+    queryKey: queryKeys.dispatch.cancellations(filters),
+    queryFn: ({ signal }) => fetchCancellations(filters, signal),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export interface CancelBookingBody {
+  refund_outcome: 'full' | 'partial' | 'none' | 'double';
+  refund_destination: 'wallet' | 'gateway' | 'none';
+  cancellation_fee?: string;
+  reason?: string;
+  cancelled_by?: 'rider' | 'admin' | 'driver';
+}
+
+export async function cancelBooking(id: number, body: CancelBookingBody): Promise<unknown> {
+  const { data } = await http.post<ApiEnvelope<unknown>>(`/admin/ride-bookings/${id}/cancel`, body);
+  return data.data;
+}
+
+/** Tops the cancellation up to the full fare — the button has no amount. */
+export async function refundCancellation(
+  id: number,
+  body: { refund_destination: 'wallet' | 'gateway'; reason?: string },
+): Promise<unknown> {
+  const { data } = await http.post<ApiEnvelope<unknown>>(`/admin/ride-bookings/${id}/refund`, body);
+  return data.data;
+}
+
+export async function restoreBooking(id: number): Promise<unknown> {
+  const { data } = await http.post<ApiEnvelope<unknown>>(`/admin/ride-bookings/${id}/restore`, {});
+  return data.data;
+}
+
+// ---- the three-pane booking detail ---------------------------------------------------------------
+
+export async function fetchBookingDetail(id: number, signal?: AbortSignal): Promise<BookingDetail> {
+  const { data } = await http.get<ApiEnvelope<BookingDetail>>(`/admin/ride-bookings/${id}`, { signal });
+  return data.data;
+}
+
+export function bookingDetailQuery(id: number) {
+  return queryOptions({
+    queryKey: queryKeys.dispatch.booking(id),
+    queryFn: ({ signal }) => fetchBookingDetail(id, signal),
+  });
+}

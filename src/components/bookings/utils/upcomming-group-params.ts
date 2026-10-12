@@ -1,10 +1,10 @@
-// src/components/bookings/upcoming-group/upcoming-group-params.ts
+// src/components/bookings/utils/upcomming-group-params.ts
 import type { UpcomingGroupFilterChange, UpcomingGroupFilters, UserRegion } from '../bookings.types';
 import {
   UPCOMING_GROUP_PAGE_SIZE,
   UPCOMING_GROUP_PARAMS as PARAM,
   USER_REGIONS,
-} from '../components/upcoming-group/upcoming-group.config'; 
+} from '../components/upcoming-group/upcoming-group.config';
 
 function isUserRegion(value: unknown): value is UserRegion {
   return USER_REGIONS.some((region) => region.value === value);
@@ -32,7 +32,8 @@ export function paramsWithChange(
   change: UpcomingGroupFilterChange, // <-- Renamed
 ): URLSearchParams {
   const next = new URLSearchParams(current);
-  for (const key of Object.keys(change) as (keyof UpcomingGroupFilterChange)[]) { // <-- Renamed
+  for (const key of Object.keys(change) as (keyof UpcomingGroupFilterChange)[]) {
+    // <-- Renamed
     const value = change[key];
     if (value === undefined || value === '' || (key === 'page' && value === 1)) next.delete(PARAM[key]);
     else next.set(PARAM[key], String(value));
@@ -41,6 +42,7 @@ export function paramsWithChange(
   return next;
 }
 
-export function hasActiveFilters({ date, region }: UpcomingGroupFilters): boolean { // <-- Renamed
+export function hasActiveFilters({ date, region }: UpcomingGroupFilters): boolean {
+  // <-- Renamed
   return date !== '' || region !== '';
 }

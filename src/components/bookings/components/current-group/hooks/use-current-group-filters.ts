@@ -27,7 +27,6 @@
 //   return { filters, setFilters, resetFilters, hasActiveFilters: hasActiveFilters(filters) };
 // }
 
-
 // src/components/bookings/current-group/hooks/use-current-group-filters.ts
 import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router';

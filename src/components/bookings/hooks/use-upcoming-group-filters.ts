@@ -1,9 +1,9 @@
-// src/components/bookings/upcoming-group/use-upcoming-group-filters.ts
+// src/components/bookings/hooks/use-upcoming-group-filters.ts
 import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router';
 
 // Yahan type aur utils ka naam change karna padega (agli files me karenge)
-import type { UpcomingGroupFilterChange } from '../bookings.types'; 
+import type { UpcomingGroupFilterChange } from '../bookings.types';
 import { filtersFromParams, hasActiveFilters, paramsWithChange } from '../utils/upcomming-group-params';
 
 /**

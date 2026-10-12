@@ -1,4 +1,4 @@
-// src/components/bookings/current-group/api/booking-groups.api.ts
+// src/components/bookings/components/current-group/api/booking-groups.api.ts
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 
 import { http, type ApiEnvelope, type Paginated } from '@/apis/client';

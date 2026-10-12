@@ -17,7 +17,7 @@ function renderBookings({ email = 'admin@mieride.test', url = '/workspace/bookin
 }
 
 const pagination = () => screen.getByRole('navigation', { name: 'Pagination' });
-const groupCount = () => screen.getByRole('table').querySelectorAll('tbody').length;
+const bodyRows = () => screen.getByRole('table').querySelectorAll('tbody > tr');
 
 describe('BookingsPage', () => {
   it('shows every tab, with Current Group selected', async () => {
@@ -29,8 +29,9 @@ describe('BookingsPage', () => {
         .getAllByRole('tab')
         .map((tab) => tab.textContent),
     ).toEqual([
-      'Upcoming Group',
+      'AI Console',
       'Current Group',
+      'Upcoming Group',
       'Assigned',
       'Accepted',
       'Manual',
@@ -43,69 +44,81 @@ describe('BookingsPage', () => {
     expect(within(tabs).getByRole('tab', { name: 'Current Group' })).toHaveAttribute('aria-selected', 'true');
   });
 
-  it('lists the current groups page by page', async () => {
+  it('lists the bookings waiting for a route, page by page', async () => {
     const { user, router } = renderBookings();
 
-    expect(await screen.findByRole('navigation', { name: 'Pagination' })).toHaveTextContent('1 of 5');
-    expect(groupCount()).toBe(10);
+    await screen.findByRole('table');
+    expect(bodyRows().length).toBeGreaterThan(0);
+    expect(pagination()).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Next page' }));
 
-    await waitFor(() => expect(pagination()).toHaveTextContent('2 of 5'));
-    expect(router.state.location.search).toBe('?page=2');
+    await waitFor(() => expect(router.state.location.search).toBe('?page=2'));
   });
 
-  it('searches the groups on the page', async () => {
+  it('puts the search in the URL', async () => {
+    const { user, router } = renderBookings();
+    await screen.findByRole('table');
+
+    await user.type(screen.getByRole('searchbox'), 'Bolton');
+
+    await waitFor(() => expect(router.state.location.search).toBe('?q=Bolton'));
+  });
+
+  it('offers to build a route once bookings are ticked', async () => {
     const { user } = renderBookings();
     await screen.findByRole('table');
-    const [bookingId] = screen.getAllByText(/^BID\d{5}$/);
 
-    await user.type(
-      screen.getByRole('searchbox', { name: 'Search the groups on this page' }),
-      bookingId!.textContent!,
-    );
+    const [first] = screen.getAllByRole('checkbox', { name: /^Select BID/ });
+    await user.click(first!);
 
-    expect(groupCount()).toBe(1);
-    expect(within(screen.getByRole('table')).getByText(bookingId!.textContent!)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Build Route' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add to Route' })).toBeInTheDocument();
   });
 
-  it('filters by user region', async () => {
+  it('lists the routes waiting for a driver on Manual', async () => {
     const { user, router } = renderBookings();
-    await screen.findByRole('table');
 
-    await user.click(screen.getByRole('combobox', { name: 'User region' }));
-    await user.click(await screen.findByRole('option', { name: 'Thunder Bay' }));
+    await user.click(await screen.findByRole('tab', { name: 'Manual' }));
 
-    await waitFor(() => expect(router.state.location.search).toBe('?region=thunder_bay'));
-    const table = screen.queryByRole('table');
-    if (table) {
-      for (const group of table.querySelectorAll('tbody')) expect(group.textContent).toContain('Thunder Bay');
-    } else {
-      expect(screen.getByText('Nothing on this page matches')).toBeInTheDocument();
-    }
+    await waitFor(() => expect(router.state.location.pathname).toBe('/workspace/bookings/manual'));
+    await screen.findByRole('columnheader', { name: 'Total Route Time' });
+    expect(screen.getAllByRole('button', { name: 'Assign Dr.' }).length).toBeGreaterThan(0);
   });
 
-  it('filters by pickup date', async () => {
-    const { user, router } = renderBookings();
-    await screen.findByRole('table');
+  it('expands a route to its stops', async () => {
+    const { user } = renderBookings({ url: '/workspace/bookings/manual' });
 
-    await user.click(screen.getByRole('button', { name: 'Filters' }));
-    const dates = within(await screen.findByRole('radiogroup', { name: 'Pickup date' }));
-    const [, firstDate] = await dates.findAllByRole('radio');
-    await user.click(firstDate!);
+    await screen.findByRole('columnheader', { name: 'Total Route Time' });
+    const [expand] = screen.getAllByRole('button', { name: /^Expand GRP/ });
+    await user.click(expand!);
 
-    await waitFor(() => expect(router.state.location.search).toMatch(/^\?date=\d{4}-\d{2}-\d{2}$/));
-    await waitFor(() => expect(pagination()).toHaveTextContent('1 of 3'));
-    expect(screen.getByRole('button', { name: 'Filters (1 active)' })).toBeInTheDocument();
+    expect(await screen.findByText(/Pickup-1/)).toBeInTheDocument();
   });
 
-  it('shows "coming soon" for the other tabs', async () => {
+  it('counts down the offer on Assigned', async () => {
+    renderBookings({ url: '/workspace/bookings/assigned' });
+
+    await screen.findByRole('columnheader', { name: 'Schedule' });
+    expect(screen.getAllByText('Open for Claim').length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('button', { name: 'Withdraw' }).length).toBeGreaterThan(0);
+  });
+
+  it('shows the refund outcome on Cancelled', async () => {
+    renderBookings({ url: '/workspace/bookings/cancelled' });
+
+    await screen.findByRole('columnheader', { name: 'Status' });
+    expect(screen.getAllByText('Fully Refunded').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('No Refund').length).toBeGreaterThan(0);
+  });
+
+  it('shows "coming soon" for a tab with no screen behind it', async () => {
     const { user, router } = renderBookings();
 
-    await user.click(await screen.findByRole('tab', { name: 'Assigned' }));
+    await user.click(await screen.findByRole('tab', { name: 'Hold' }));
 
-    await waitFor(() => expect(router.state.location.pathname).toBe('/workspace/bookings/assigned'));
-    expect(await screen.findByRole('heading', { level: 2, name: 'Assigned' })).toBeInTheDocument();
+    await waitFor(() => expect(router.state.location.pathname).toBe('/workspace/bookings/hold'));
+    expect(await screen.findByRole('heading', { level: 2, name: 'Hold' })).toBeInTheDocument();
   });
 
   it('shows an admin only the tabs they may view', async () => {
@@ -116,7 +129,7 @@ describe('BookingsPage', () => {
       within(tabs)
         .getAllByRole('tab')
         .map((tab) => tab.textContent),
-    ).toEqual(['Upcoming Group', 'Current Group', 'Hold']);
+    ).toEqual(['Current Group', 'Upcoming Group', 'Hold']);
   });
 
   it('shows "Page not found" for an unknown tab', async () => {

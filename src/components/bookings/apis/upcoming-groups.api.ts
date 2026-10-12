@@ -1,4 +1,3 @@
-
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 
 import { http, type ApiEnvelope, type Paginated } from '@/apis/client';
@@ -9,7 +8,7 @@ import type { BookingGroup, GroupDate } from '@/types/booking-group.types';
 // Types update karo
 import type { UpcomingGroupFilters } from '../bookings.types';
 // Config ka path check karo (kyunki ye file ab apis folder me hai)
-import { UPCOMING_GROUP_REFRESH_MS } from '../components/upcoming-group/upcoming-group.config'; 
+import { UPCOMING_GROUP_REFRESH_MS } from '../components/upcoming-group/upcoming-group.config';
 
 /**
  * The API calls of the Bookings page (Laravel `get-sharing-booking-group` and
@@ -65,7 +64,8 @@ export async function listGroupDates(groupType: GroupType, signal?: AbortSignal)
 }
 
 /** One page of upcoming groups. Refreshes itself while the tab is visible. */
-export function upcomingGroupsQuery(filters: UpcomingGroupFilters) { // <-- Renamed
+export function upcomingGroupsQuery(filters: UpcomingGroupFilters) {
+  // <-- Renamed
   return queryOptions({
     queryKey: queryKeys.bookingGroups.list({ groupType: 'upcoming', ...filters }), // <-- 'upcoming' karo
     queryFn: ({ signal }) => searchBookingGroups('upcoming', filters, signal), // <-- 'upcoming' karo
@@ -76,7 +76,8 @@ export function upcomingGroupsQuery(filters: UpcomingGroupFilters) { // <-- Rena
 }
 
 /** The dates that have upcoming groups, for the pickup-date filter. */
-export function upcomingGroupDatesQuery() { // <-- Renamed
+export function upcomingGroupDatesQuery() {
+  // <-- Renamed
   return queryOptions({
     queryKey: queryKeys.bookingGroups.dates('upcoming'), // <-- 'upcoming' karo
     queryFn: ({ signal }) => listGroupDates('upcoming', signal), // <-- 'upcoming' karo

@@ -28,7 +28,7 @@ describe('the app', () => {
 
     await waitFor(() => expect(router.state.location.pathname).toBe(BOOKINGS));
     expect(await screen.findByText(/^Good (Morning|Afternoon|Evening), John Doe$/)).toBeInTheDocument();
-    expect(await screen.findByRole('navigation', { name: 'Pagination' })).toHaveTextContent('1 of 5');
+    expect(await screen.findByRole('navigation', { name: 'Pagination' })).toHaveTextContent('1 of 2');
   });
 
   it('shows an API refusal on the sign-in form', async () => {
@@ -84,14 +84,18 @@ describe('the app', () => {
     expect(screen.getByRole('navigation', { name: 'Helpdesk menu' })).toBeInTheDocument();
   });
 
-  it('opens "coming soon" for a booking\'s details', async () => {
+  it("opens a booking's three panes from the queue", async () => {
     const { user } = renderApp(BOOKINGS);
 
     const table = await screen.findByRole('table');
-    const [firstView] = within(table).getAllByRole('link', { name: /^View booking/ });
+    const [firstView] = within(table).getAllByRole('button', { name: 'View' });
     await user.click(firstView!);
 
-    expect(await screen.findByRole('heading', { name: 'Booking details' })).toBeInTheDocument();
+    const dialog = await screen.findByRole('dialog');
+    // The three panes arrive together: one call fills the ride, the rider and their history.
+    expect(await within(dialog).findByText('Current Ride Details')).toBeInTheDocument();
+    expect(within(dialog).getByText('Profile')).toBeInTheDocument();
+    expect(within(dialog).getByText('Ride History')).toBeInTheDocument();
   });
 
   it('signs out from the account menu', async () => {

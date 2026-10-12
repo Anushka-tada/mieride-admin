@@ -31,7 +31,7 @@ export function UpcomingGroupPanel() {
   // Hook ka naam update karo
   const { filters, setFilters, resetFilters, hasActiveFilters } = useUpcomingGroupFilters();
   const [search, setSearch] = useState('');
-  
+
   // API Query update karo
   const groupsQuery = useQuery(upcomingGroupsQuery(filters));
 

@@ -1,4 +1,4 @@
-// src/components/bookings/upcoming-group/upcoming-group.config.ts
+// src/components/bookings/components/upcoming-group/upcoming-group.config.ts
 import type { UserRegion } from '../../bookings.types';
 
 /** Groups per page. The endpoint allows up to 100. */

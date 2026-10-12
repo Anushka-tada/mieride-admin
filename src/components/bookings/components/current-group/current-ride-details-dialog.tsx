@@ -1,5 +1,5 @@
-// src/components/bookings/current-group/components/current-ride-details-dialog.tsx
-import { X,  Copy, ArrowRight, Clock } from 'lucide-react';
+// src/components/bookings/components/current-group/current-ride-details-dialog.tsx
+import { X, Copy, ArrowRight, Clock } from 'lucide-react';
 
 import {
   Dialog,
@@ -13,12 +13,12 @@ import { cn } from '@/utils/cn';
 import { formatWallClock } from '@/utils/date-time';
 import { storageUrl } from '@/utils/storage-url';
 import type { GroupBooking } from '@/types/current-group.types';
-import userBg from "@/assets/icons/user-bg.png"
-import balance from "@/assets/icons/balance.svg"
-import genderMale from "@/assets/icons/gender-male.svg"
-import call from "@/assets/icons/call.svg"
-import mail from "@/assets/icons/mail.svg"
-import { useState , useEffect } from 'react';
+import userBg from '@/assets/icons/user-bg.png';
+import balance from '@/assets/icons/balance.svg';
+import genderMale from '@/assets/icons/gender-male.svg';
+import call from '@/assets/icons/call.svg';
+import mail from '@/assets/icons/mail.svg';
+import { useState, useEffect } from 'react';
 import { CallDialog, type CallStatus } from '@/components/common/ui/call-dialog';
 
 interface Props {
@@ -27,35 +27,31 @@ interface Props {
   booking?: GroupBooking | null;
 }
 
-const SCROLL_HIDDEN =
-  '[scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden';
+const SCROLL_HIDDEN = '[scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden';
 const BODY_BORDER = 'border-r border-[#6B6B6B] border-t border-t-[#6B6B6B]';
 
 export function CurrentRideDetailsDialog({ open, onOpenChange, booking }: Props) {
+  const [callStatus, setCallStatus] = useState<CallStatus>('idle');
 
-   const [callStatus, setCallStatus] = useState<CallStatus>('idle');
-
-    useEffect(() => {
+  useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (!open) setCallStatus('idle');
   }, [open]);
 
   const rider = booking?.user_details;
   const riderName =
-    booking?.username ||
-    [rider?.first_name, rider?.last_name].filter(Boolean).join(' ') ||
-    '--';
+    booking?.username || [rider?.first_name, rider?.last_name].filter(Boolean).join(' ') || '--';
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         overlayClassName={cn(
-          'fixed left-[240px] right-0 top-[62px] z-40 h-[74px]',
+          'fixed top-[62px] right-0 left-[240px] z-40 h-[74px]',
           'bg-black/20 backdrop-blur-sm',
           '!bottom-auto',
         )}
         className={cn(
-          'fixed bottom-0 left-[240px] right-0 top-[136px] z-50',
+          'fixed top-[136px] right-0 bottom-0 left-[240px] z-50',
           'w-auto max-w-none translate-x-0 translate-y-0',
           'flex flex-col p-0',
           'data-[state=open]:animate-[slide-up_300ms_cubic-bezier(0.16,1,0.3,1)]',
@@ -84,14 +80,10 @@ export function CurrentRideDetailsDialog({ open, onOpenChange, booking }: Props)
 
         <div className="grid h-full grid-cols-3 overflow-hidden bg-white shadow-[0_-8px_30px_rgba(0,0,0,0.15)]">
           <CurrentRideDetailsColumn booking={booking} />
-        <ProfileColumn
-            booking={booking}
-            callStatus={callStatus}
-            onCall={() => setCallStatus('calling')}
-          />
+          <ProfileColumn booking={booking} callStatus={callStatus} onCall={() => setCallStatus('calling')} />
           <RideHistoryColumn />
         </div>
-          <CallDialog
+        <CallDialog
           open={callStatus !== 'idle'}
           status={callStatus}
           riderName={riderName}
@@ -129,28 +121,22 @@ function CurrentRideDetailsColumn({ booking }: { booking?: GroupBooking | null }
 
   return (
     <section className="flex h-full min-h-0 flex-col">
-      <h2 className="shrink-0 px-5 py-3 text-center text-[20px] font-semibold text-[#1C1C1C]  ">
+      <h2 className="shrink-0 px-5 py-3 text-center text-[20px] font-semibold text-[#1C1C1C]">
         Current Ride Details
       </h2>
 
-      <div
-        className={cn(
-          'min-h-0 flex-1 overflow-y-auto p-[25px]',
-          SCROLL_HIDDEN,
-          BODY_BORDER,
-        )}
-      >
+      <div className={cn('min-h-0 flex-1 overflow-y-auto p-[25px]', SCROLL_HIDDEN, BODY_BORDER)}>
         <div className="space-y-4">
-          <div className="flex items-center justify-between gap-3  bg-[#F7F7F7] h-[50px]">
+          <div className="flex h-[50px] items-center justify-between gap-3 bg-[#F7F7F7]">
             <div>
               <p className="text-[12px] font-medium text-[#1C1C1C]">Group ID</p>
               <p className="text-[14px] font-semibold text-[#1C1C1C]">
                 GR-{String(booking?.group_id ?? '').padStart(5, '0')}
               </p>
             </div>
-            <div className="bg-[#1C1C1C] w-[90px] h-[40px] text-center flex flex-col items-center justify-center gap-1">
-              <p className="text-[10px] text-white/80 leading-3">Booking ID</p>
-              <p className="text-[12px] font-semibold text-white leading-3">
+            <div className="flex h-[40px] w-[90px] flex-col items-center justify-center gap-1 bg-[#1C1C1C] text-center">
+              <p className="text-[10px] leading-3 text-white/80">Booking ID</p>
+              <p className="text-[12px] leading-3 font-semibold text-white">
                 {booking?.custom_booking_id ?? '--'}
               </p>
             </div>
@@ -160,9 +146,9 @@ function CurrentRideDetailsColumn({ booking }: { booking?: GroupBooking | null }
             {rows.map((row) => (
               <div
                 key={row.label}
-              className="flex items-start justify-between gap-4 border-b border-dashed border-[#E5E5E5] py-[7px] last:border-b-0"
+                className="flex items-start justify-between gap-4 border-b border-dashed border-[#E5E5E5] py-[7px] last:border-b-0"
               >
-                <span className="text-[12px] text-[#000000] font-light">{row.label}</span>
+                <span className="text-[12px] font-light text-[#000000]">{row.label}</span>
                 <span className="max-w-[60%] text-right text-[14px] font-semibold text-[#000000]">
                   {row.value}
                 </span>
@@ -170,7 +156,7 @@ function CurrentRideDetailsColumn({ booking }: { booking?: GroupBooking | null }
             ))}
           </div>
 
-          <div className="flex items-center justify-center gap-2.5 rounded-[6px] bg-[#F5F5F5] px-4 h-[40px]">
+          <div className="flex h-[40px] items-center justify-center gap-2.5 rounded-[6px] bg-[#F5F5F5] px-4">
             <span className="text-[14px] font-light text-[#1C1C1C]">AI Confidence</span>
             <AIConfidencePill confidence={booking?.ai_confidence ?? null} />
           </div>
@@ -180,13 +166,17 @@ function CurrentRideDetailsColumn({ booking }: { booking?: GroupBooking | null }
   );
 }
 
-function ProfileColumn({ booking ,callStatus, onCall }: { booking?: GroupBooking | null;  callStatus: CallStatus;
-  onCall: () => void; }) {
+function ProfileColumn({
+  booking,
+  callStatus,
+  onCall,
+}: {
+  booking?: GroupBooking | null;
+  callStatus: CallStatus;
+  onCall: () => void;
+}) {
   const rider = booking?.user_details;
-  const name =
-    booking?.username ||
-    [rider?.first_name, rider?.last_name].filter(Boolean).join(' ') ||
-    '--';
+  const name = booking?.username || [rider?.first_name, rider?.last_name].filter(Boolean).join(' ') || '--';
   const initials = name
     .split(/\s+/)
     .filter(Boolean)
@@ -200,20 +190,12 @@ function ProfileColumn({ booking ,callStatus, onCall }: { booking?: GroupBooking
 
   return (
     <section className="flex h-full min-h-0 flex-col">
-      <h2 className="shrink-0 px-5 py-3 text-center text-[20px] font-semibold text-[#1C1C1C]">
-        Profile
-      </h2>
+      <h2 className="shrink-0 px-5 py-3 text-center text-[20px] font-semibold text-[#1C1C1C]">Profile</h2>
 
-      <div
-        className={cn(
-          'min-h-0 flex-1 overflow-y-auto p-[25px]',
-          SCROLL_HIDDEN,
-          BODY_BORDER,
-        )}
-      >
+      <div className={cn('min-h-0 flex-1 overflow-y-auto p-[25px]', SCROLL_HIDDEN, BODY_BORDER)}>
         <div className="space-y-4">
-          <div className="flex flex-col items-center ">
-            <Avatar className="size-[120px] shadow-[2.14px_2.14px_8.57px_0px_rgba(0,0,0,0.2)] mb-[10px]">
+          <div className="flex flex-col items-center">
+            <Avatar className="mb-[10px] size-[120px] shadow-[2.14px_2.14px_8.57px_0px_rgba(0,0,0,0.2)]">
               <AvatarImage src={storageUrl(rider?.image)} alt={name} />
               <AvatarFallback>{initials || '--'}</AvatarFallback>
             </Avatar>
@@ -223,73 +205,71 @@ function ProfileColumn({ booking ,callStatus, onCall }: { booking?: GroupBooking
             </span>
           </div>
 
-          <div className=" pt-4">
-            <div className="flex items-center gap-2.5 py-3 border-b border-b-[#E5E5E5] border-b-[0.5px]">
+          <div className="pt-4">
+            <div className="flex items-center gap-2.5 border-b border-b-[0.5px] border-b-[#E5E5E5] py-3">
               {/* <User className="size-4 text-[#1C1C1C]"/> */}
-              <img src={genderMale}/>
+              <img src={genderMale} />
               <span className="text-[14px] font-semibold text-[#1C1C1C]">Male</span>
             </div>
 
-            <div className="flex items-center justify-between gap-2.5 py-3 border-b border-b-[#E5E5E5] border-b-[0.5px]">
-             <div className="flex items-center gap-2.5 ">
-               {/* <Phone className="size-4 shrink-0 text-[#1C1C1C]" /> */}
-               <img src={call}/>
-              <span className=" text-[14px] font-semibold text-[#1C1C1C]">+1 (416) 555-0199</span>
-              <button
-                type="button"
-                aria-label="Copy phone"
-                onClick={() => handleCopy('+14165550199')}
-                className="text-[#6B6B6B] hover:text-[#1C1C1C] "
-              >
-              <Copy className="size-4.5" strokeWidth={1.5} />
-              </button>
-             </div>
-            {callStatus === 'idle' ? (
-  <button
-    type="button"
-    onClick={onCall}
-    className="flex justify-self-end items-center rounded-[15px] bg-[#D0FF13] px-7 h-[30px] text-[12px] font-semibold text-[#1C1C1C] hover:bg-[#E5E5E5]"
-  >
-    Call
-  </button>
-) : (
-  <span className="flex justify-self-end items-center rounded-[15px] bg-[#E5E5E5] px-5 h-[30px] text-[12px] font-medium text-[#1C1C1C]">
-    In Progress
-  </span>
-)}
+            <div className="flex items-center justify-between gap-2.5 border-b border-b-[0.5px] border-b-[#E5E5E5] py-3">
+              <div className="flex items-center gap-2.5">
+                {/* <Phone className="size-4 shrink-0 text-[#1C1C1C]" /> */}
+                <img src={call} />
+                <span className="text-[14px] font-semibold text-[#1C1C1C]">+1 (416) 555-0199</span>
+                <button
+                  type="button"
+                  aria-label="Copy phone"
+                  onClick={() => handleCopy('+14165550199')}
+                  className="text-[#6B6B6B] hover:text-[#1C1C1C]"
+                >
+                  <Copy className="size-4.5" strokeWidth={1.5} />
+                </button>
+              </div>
+              {callStatus === 'idle' ? (
+                <button
+                  type="button"
+                  onClick={onCall}
+                  className="flex h-[30px] items-center justify-self-end rounded-[15px] bg-[#D0FF13] px-7 text-[12px] font-semibold text-[#1C1C1C] hover:bg-[#E5E5E5]"
+                >
+                  Call
+                </button>
+              ) : (
+                <span className="flex h-[30px] items-center justify-self-end rounded-[15px] bg-[#E5E5E5] px-5 text-[12px] font-medium text-[#1C1C1C]">
+                  In Progress
+                </span>
+              )}
             </div>
 
-            <div className="flex items-center gap-2.5 py-3 border-b border-b-[#E5E5E5] border-b-[0.5px]">
-            <img src={mail}></img>
-              <span className=" truncate text-[14px] font-semibold text-[#1C1C1C]">
-                johndoe123@gmail.com
-              </span>
+            <div className="flex items-center gap-2.5 border-b border-b-[0.5px] border-b-[#E5E5E5] py-3">
+              <img src={mail}></img>
+              <span className="truncate text-[14px] font-semibold text-[#1C1C1C]">johndoe123@gmail.com</span>
               <button
                 type="button"
                 aria-label="Copy email"
                 onClick={() => handleCopy('johndoe123@gmail.com')}
                 className="text-[#6B6B6B] hover:text-[#1C1C1C]"
               >
-               <Copy className="size-4.5" strokeWidth={1.5} />
+                <Copy className="size-4.5" strokeWidth={1.5} />
               </button>
             </div>
 
-            <div className="flex items-center gap-2.5 py-3 border-b border-b-[#E5E5E5] border-b-[0.5px]">
-            <img src={balance}/>
-              <span className="text-[14px]  text-[#1C1C1C]">
+            <div className="flex items-center gap-2.5 border-b border-b-[0.5px] border-b-[#E5E5E5] py-3">
+              <img src={balance} />
+              <span className="text-[14px] text-[#1C1C1C]">
                 Balance : <span className="font-semibold">$125.00</span>
               </span>
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-2  p-3">
+          <div className="grid grid-cols-3 gap-2 p-3">
             <StatBox label="Total Rides" value="115" />
             <StatBox label="Completed" value="100" />
             <StatBox label="Cancelled" value="15" />
           </div>
 
           <p className="text-center text-[14px] text-[#6B6B6B]">
-            Completed Last Ride : <span className='text-[#1C1C1E] font-semibold'>27 Sep 2026(06:00 AM)</span>
+            Completed Last Ride : <span className="font-semibold text-[#1C1C1E]">27 Sep 2026(06:00 AM)</span>
           </p>
 
           <button
@@ -306,8 +286,8 @@ function ProfileColumn({ booking ,callStatus, onCall }: { booking?: GroupBooking
 
 function StatBox({ label, value }: { label: string; value: string }) {
   return (
-    <div className="text-center shadow-[0px_6px_20px_0px_rgba(0,0,0,0.05)] px-2 py-2">
-      <p className="text-[14px] text-[#1C1C1C] border-b pb-2  border-b-[#E5E5E5] border-b-[0.3px]">{label}</p>
+    <div className="px-2 py-2 text-center shadow-[0px_6px_20px_0px_rgba(0,0,0,0.05)]">
+      <p className="border-b border-b-[0.3px] border-b-[#E5E5E5] pb-2 text-[14px] text-[#1C1C1C]">{label}</p>
       <p className="text-[25px] font-bold text-[#1C1C1C]">{value}</p>
     </div>
   );
@@ -385,7 +365,7 @@ function RideHistoryColumn() {
       </h2>
       <div
         className={cn(
-          'min-h-0 flex-1 space-y-[12px] overflow-y-auto p-[25px] border-t border-t-[#6B6B6B]',
+          'min-h-0 flex-1 space-y-[12px] overflow-y-auto border-t border-t-[#6B6B6B] p-[25px]',
           SCROLL_HIDDEN,
         )}
       >
@@ -411,60 +391,39 @@ function RideHistoryCard({ item }: { item: HistoryItem }) {
   };
 
   return (
-    <div className="rounded-[15px] border border-[#E5E5E5] border-[0.5px] bg-white px-[14px] py-[12px]">
+    <div className="rounded-[15px] border border-[0.5px] border-[#E5E5E5] bg-white px-[14px] py-[12px]">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <p className="text-[14px] font-semibold leading-[18px] text-[#1C1C1C]">
-            {item.source}
-          </p>
-          <p className="truncate text-[12px] font-light leading-[16px] text-[#1C1C1C]">
-            {item.sourceAddr}
-          </p>
+          <p className="text-[14px] leading-[18px] font-semibold text-[#1C1C1C]">{item.source}</p>
+          <p className="truncate text-[12px] leading-[16px] font-light text-[#1C1C1C]">{item.sourceAddr}</p>
         </div>
-        <ArrowRight
-          className="mt-[3px] size-[18px] shrink-0 text-[#1C1C1C]"
-          strokeWidth={1.5}
-        />
+        <ArrowRight className="mt-[3px] size-[18px] shrink-0 text-[#1C1C1C]" strokeWidth={1.5} />
         <div className="min-w-0 flex-1 text-right">
-          <p className="text-[14px] font-semibold leading-[18px] text-[#1C1C1C]">
-            {item.dest}
-          </p>
-          <p className="truncate text-[12px] font-light leading-[16px] text-[#1C1C1C]">
-            {item.destAddr}
-          </p>
+          <p className="text-[14px] leading-[18px] font-semibold text-[#1C1C1C]">{item.dest}</p>
+          <p className="truncate text-[12px] leading-[16px] font-light text-[#1C1C1C]">{item.destAddr}</p>
         </div>
       </div>
 
       <div className="mt-[8px] flex items-center justify-between gap-2 border-b border-[#F0F0F0] pb-[8px]">
-        <span className="text-[12px]  text-[#6B6B6B]">
-          Pickup At: {item.pickupAt}
-        </span>
-        <span className="flex items-center gap-[3px] rounded-[4px] bg-[#E5E5E5] px-[6px]  text-[12px] font-semibold text-[#1C1C1C]">
-         <img src={userBg}></img> {item.passengers}
+        <span className="text-[12px] text-[#6B6B6B]">Pickup At: {item.pickupAt}</span>
+        <span className="flex items-center gap-[3px] rounded-[4px] bg-[#E5E5E5] px-[6px] text-[12px] font-semibold text-[#1C1C1C]">
+          <img src={userBg}></img> {item.passengers}
         </span>
       </div>
 
-      <div className="mt-[10px] grid grid-cols-3 gap-2.5 items-end">
+      <div className="mt-[10px] grid grid-cols-3 items-end gap-2.5">
         <div className="min-w-0 text-center">
-          <p className="text-[10px] font-light leading-[14px] text-[#1C1C1C] mb-0.5">
-            Booking ID
-          </p>
-          <p className="text-[12px] font-bold leading-[16px] text-[#1C1C1C]">
-            {item.id}
-          </p>
+          <p className="mb-0.5 text-[10px] leading-[14px] font-light text-[#1C1C1C]">Booking ID</p>
+          <p className="text-[12px] leading-[16px] font-bold text-[#1C1C1C]">{item.id}</p>
         </div>
         <div className="min-w-0 text-center">
-          <p className="text-[10px] font-light leading-[14px] text-[#1C1C1C] mb-0.5">
-            {item.amountLabel}
-          </p>
-          <p className="text-[12px] font-bold leading-[16px] text-[#1C1C1C]">
-            {item.amount}
-          </p>
+          <p className="mb-0.5 text-[10px] leading-[14px] font-light text-[#1C1C1C]">{item.amountLabel}</p>
+          <p className="text-[12px] leading-[16px] font-bold text-[#1C1C1C]">{item.amount}</p>
         </div>
-        <div className="flex justify-center items-center">
+        <div className="flex items-center justify-center">
           <span
             className={cn(
-              'rounded-[6px]  h-[30px] text-[12px] font-medium leading-none w-full flex justify-center items-center',
+              'flex h-[30px] w-full items-center justify-center rounded-[6px] text-[12px] leading-none font-medium',
               statusStyles[item.status],
             )}
           >
@@ -486,7 +445,7 @@ function RideHistoryEmpty() {
 }
 
 function AIConfidencePill({ confidence }: { confidence: string | null }) {
-  if (!confidence) return <span className="text-[10px] text-[#6B6B6B] w-[60px]">--</span>;
+  if (!confidence) return <span className="w-[60px] text-[10px] text-[#6B6B6B]">--</span>;
 
   const styles: Record<string, string> = {
     high: 'bg-[#00A431] text-white',
@@ -497,10 +456,7 @@ function AIConfidencePill({ confidence }: { confidence: string | null }) {
 
   return (
     <span
-      className={cn(
-        'inline-block rounded-[5px] px-4.5 py-[3px] text-[10px] font-semibold capitalize',
-        cls,
-      )}
+      className={cn('inline-block rounded-[5px] px-4.5 py-[3px] text-[10px] font-semibold capitalize', cls)}
     >
       {confidence}
     </span>

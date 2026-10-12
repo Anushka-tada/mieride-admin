@@ -97,7 +97,7 @@ export function PickupDateFilter({ value, onChange }: PickupDateFilterProps) {
       <PopoverTrigger asChild>
         <Button
           size="icon"
-          className="relative bg-chrome hover:bg-chrome/85 size-[35px]"
+          className="relative size-[35px] bg-chrome hover:bg-chrome/85"
           aria-label={value ? 'Filters (1 active)' : 'Filters'}
         >
           <ListFilter aria-hidden />

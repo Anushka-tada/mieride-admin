@@ -11,6 +11,8 @@
 
 const BOOKING_GROUPS = 'booking-groups';
 const PROVINCES = 'provinces';
+/** The NEW dispatch. Separate from `booking-groups`, which is the retired desk's. */
+const DISPATCH = 'dispatch';
 
 export const queryKeys = {
   bookingGroups: {
@@ -18,6 +20,20 @@ export const queryKeys = {
     lists: () => [BOOKING_GROUPS, 'list'] as const,
     list: (params: object) => [BOOKING_GROUPS, 'list', params] as const,
     dates: (groupType: string) => [BOOKING_GROUPS, 'dates', groupType] as const,
+  },
+  dispatch: {
+    all: [DISPATCH] as const,
+    queue: (horizon: string, params: object) => [DISPATCH, 'queue', horizon, params] as const,
+    routeLists: () => [DISPATCH, 'routes'] as const,
+    routes: (state: string, params: object) => [DISPATCH, 'routes', state, params] as const,
+    route: (id: number) => [DISPATCH, 'route', id] as const,
+    assignment: (id: number) => [DISPATCH, 'assignment', id] as const,
+    settlement: (id: number) => [DISPATCH, 'settlement', id] as const,
+    cancellations: (params: object) => [DISPATCH, 'cancellations', params] as const,
+    booking: (id: number) => [DISPATCH, 'booking', id] as const,
+    receipt: (scope: 'route' | 'booking', id: number, audience: string) =>
+      [DISPATCH, 'receipt', scope, id, audience] as const,
+    drivers: (params: object) => [DISPATCH, 'drivers', params] as const,
   },
   provinces: {
     all: [PROVINCES] as const,

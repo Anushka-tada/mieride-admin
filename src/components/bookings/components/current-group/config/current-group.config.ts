@@ -1,4 +1,4 @@
-// src/components/bookings/current-group/config/current-group.config.ts
+// src/components/bookings/components/current-group/config/current-group.config.ts
 
 import type { UserRegion } from '../../../bookings.types';
 
