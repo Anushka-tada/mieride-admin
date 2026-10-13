@@ -3,7 +3,14 @@
 // Fixtures for the NEW dispatch (`/admin/ride-routes`, `/admin/ride-bookings`). They are shaped
 // exactly like the real presenters — money as two-place TEXT, instants as ISO-8601, and the
 // nullable fields genuinely null — so a screen that reads them reads the backend too.
-import type { Cancellation, Route, RouteStop, Settlement, WaitingBooking } from '@/types/ride-routes.types';
+import type {
+  Cancellation,
+  Route,
+  RouteBooking,
+  RouteStop,
+  Settlement,
+  WaitingBooking,
+} from '@/types/ride-routes.types';
 
 const DAY = 24 * 60 * 60 * 1000;
 /** Fixed, so a snapshot of a list does not change with the clock. */
@@ -76,6 +83,132 @@ function stopsFor(routeId: number, bookings: number[]): RouteStop[] {
   return [...dropoffs, ...pickups];
 }
 
+
+
+// ...existing consts
+
+const BOOKING_RIDER = { id: 700, unique_id: 'MIEDR1001', name: 'John Doe', image: null };
+
+const srcB = (
+  id: number,
+  ride_type: string,
+  sub: string,
+  opts: { time?: string | null; passengers?: number | null } = {},
+): RouteBooking => ({
+  id,
+  booking_code: `BID${String(id).padStart(5, '0')}`,
+  rider: BOOKING_RIDER,
+  source: '9 Iguana Trail, Brampton, ON',
+  destination: '',
+  ride_type,
+  ride_sub_type: sub,
+  scheduled_time: opts.time ?? null,
+  passengers: opts.passengers ?? null,
+});
+
+const dstB = (
+  id: number,
+  ride_type: string,
+  sub: string,
+  opts: { time?: string | null; passengers?: number | null } = {},
+): RouteBooking => ({
+  ...srcB(id, ride_type, sub, opts),
+  source: '',
+  destination: '12258 Coleraine Dr, Bolton, ON',
+});
+
+const multiB = (
+  id: number,
+  ride_type: string,
+  stopCount: number,
+  opts: { time?: string | null } = {},
+): RouteBooking => ({
+  id,
+  booking_code: `BID${String(id).padStart(5, '0')}`,
+  rider: BOOKING_RIDER,
+  source: '',
+  destination: '',
+  ride_type,
+  ride_sub_type: 'Multi-Stop',
+  scheduled_time: opts.time ?? null,
+  passengers: null,
+  stops: Array.from({ length: stopCount + 1 }, (_, i) => ({
+    order: i,
+    address: '9 Iguana Trail, Brampton, ON',
+  })),
+});
+
+/** 9 patterns matching Figma's group rows. Index cycles on routeId. */
+const BOOKING_PATTERNS: ((b: number) => RouteBooking[])[] = [
+  // 0 — 2 Categories
+  (b) => [
+    srcB(b + 1, 'Sharing Assured', 'Special Deals', { time: '02:45 PM', passengers: 1 }),
+    srcB(b + 2, 'Sharing Saver', 'Standard', { time: '02:45 PM', passengers: 1 }),
+    dstB(b + 3, 'Sharing Assured', 'Special Deals'),
+    dstB(b + 4, 'Sharing Saver', 'Standard'),
+  ],
+  // 1 — 4 Categories
+  (b) => [
+    srcB(b + 1, 'Sharing Assured', 'MieWeek', { passengers: 1 }),
+    srcB(b + 2, 'Sharing Assured', 'Corporate', { passengers: 1 }),
+    srcB(b + 3, 'Sharing Saver', 'MieWeek', { passengers: 1 }),
+    srcB(b + 4, 'Sharing Assured', 'Special Deals', { passengers: 1 }),
+    dstB(b + 5, 'Sharing Assured', 'MieWeek', { time: '02:45 PM' }),
+    dstB(b + 6, 'Sharing Assured', 'Corporate', { time: '02:45 PM' }),
+    dstB(b + 7, 'Sharing Assured', 'MieWeek', { time: '02:45 PM' }),
+    dstB(b + 8, 'Sharing Assured', 'Special Deals', { time: '02:45 PM' }),
+  ],
+  // 2 — Standard / Sharing Saver
+  (b) => [
+    srcB(b + 1, 'Sharing Saver', 'Standard', { time: '02:45 PM', passengers: 1 }),
+    srcB(b + 2, 'Sharing Saver', 'Standard', { time: '02:45 PM', passengers: 1 }),
+    srcB(b + 3, 'Sharing Saver', 'Standard', { time: '02:45 PM', passengers: 1 }),
+    dstB(b + 4, 'Sharing Saver', 'Standard'),
+    dstB(b + 5, 'Sharing Saver', 'Standard'),
+    dstB(b + 6, 'Sharing Saver', 'Standard'),
+  ],
+  // 3 — Multi-Stop / Personal Express 6-Seater
+  (b) => [multiB(b + 1, 'Personal Express', 5)],
+  // 4 — Multi-Stop / Personal Saver 4-Seater
+  (b) => [multiB(b + 1, 'Personal Saver', 3, { time: '02:45 PM' })],
+  // 5 — 3 Categories
+  (b) => [
+    srcB(b + 1, 'Sharing Assured', 'Special Deals', { time: '02:45 PM', passengers: 1 }),
+    srcB(b + 2, 'Sharing Assured', 'Standard', { time: '02:45 PM', passengers: 1 }),
+    srcB(b + 3, 'Sharing Assured', 'MieWeek', { time: '02:45 PM', passengers: 1 }),
+    dstB(b + 4, 'Sharing Assured', 'Special Deals'),
+    dstB(b + 5, 'Sharing Assured', 'Standard'),
+    dstB(b + 6, 'Sharing Assured', 'MieWeek'),
+  ],
+  // 6 — Standard / 2 Ride Type
+  (b) => [
+    srcB(b + 1, 'Sharing Assured', 'Standard', { passengers: 1 }),
+    srcB(b + 2, 'Sharing Saver', 'Standard', { passengers: 1 }),
+    dstB(b + 3, 'Sharing Assured', 'Standard', { time: '02:45 PM' }),
+    dstB(b + 4, 'Sharing Saver', 'Standard', { time: '02:45 PM' }),
+  ],
+  // 7 — Standard / Premium
+  (b) => [
+    srcB(b + 1, 'Premium', 'Standard', { time: '02:45 PM' }),
+    dstB(b + 2, 'Premium', 'Standard'),
+  ],
+  // 8 — Corporate
+  (b) => [
+    srcB(b + 1, 'Sharing Assured', 'Corporate', { passengers: 1 }),
+    srcB(b + 2, 'Sharing Assured', 'Corporate', { passengers: 1 }),
+    srcB(b + 3, 'Sharing Assured', 'Corporate', { passengers: 1 }),
+    dstB(b + 4, 'Sharing Assured', 'Corporate', { time: '02:45 PM' }),
+    dstB(b + 5, 'Sharing Assured', 'Corporate', { time: '02:45 PM' }),
+    dstB(b + 6, 'Sharing Assured', 'Corporate', { time: '02:45 PM' }),
+  ],
+];
+
+function bookingsFor(routeId: number): RouteBooking[] {
+  const idx = (routeId - 1) % BOOKING_PATTERNS.length;
+  const pattern = BOOKING_PATTERNS[idx];
+  return pattern ? pattern(routeId * 100) : [];
+}
+
 function routeFor(id: number, state: Route['state']): Route {
   const [from, to] = CITIES[id % CITIES.length]!;
   const bookings = [1000 + id, 1001 + id, 1002 + id];
@@ -145,6 +278,7 @@ function routeFor(id: number, state: Route['state']): Route {
     },
     all_delivered: stops.every((s) => s.completed_at !== null),
     stops,
+    bookings: bookingsFor(id),
   };
 }
 
@@ -154,7 +288,7 @@ export const ROUTES_FIXTURE: Record<Route['state'], Route[]> = {
   accepted: [21, 22, 23].map((id) => routeFor(id, 'accepted')),
   enroute: [31, 32, 33, 34].map((id) => routeFor(id, 'enroute')),
   completed: [41, 42, 43, 44, 45, 46].map((id) => routeFor(id, 'completed')),
-  missed: [51, 52].map((id) => routeFor(id, 'missed')),
+  missed: [51, 52, 53, 54, 55, 56, 57, 58, 59].map((id) => routeFor(id, 'missed')),
   hold: [],
   cancelled: [],
 };

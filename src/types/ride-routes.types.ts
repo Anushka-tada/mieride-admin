@@ -10,6 +10,28 @@
 
 /** Which tab a route is in. `hold` is reachable in the backend's state machine but nothing moves a
  *  route there yet, so that tab is permanently empty — see the README. */
+
+export interface RouteBookingRider {
+  id: number;
+  unique_id: string | null;
+  name: string;
+  image: string | null;
+}
+
+export interface RouteBooking {
+  id: number;
+  booking_code: string;
+  rider: RouteBookingRider;
+  source: string;
+  destination: string;
+  ride_type: string;
+  ride_sub_type: string;
+  scheduled_time: string | null;
+  passengers: number | null;
+  /** Only present on Multi-Stop bookings */
+  stops?: { order: number; address: string }[];
+}
+
 export type RouteState =
   'manual' | 'offered' | 'accepted' | 'enroute' | 'completed' | 'missed' | 'hold' | 'cancelled';
 
@@ -87,6 +109,7 @@ export interface Route {
   /** The driving is done. NOT settled — `state` stays `enroute` until the desk completes it. */
   all_delivered: boolean;
   stops: RouteStop[];
+   bookings?: RouteBooking[];
 }
 
 /** One row of Current / Upcoming Group: a booking with no route yet. */

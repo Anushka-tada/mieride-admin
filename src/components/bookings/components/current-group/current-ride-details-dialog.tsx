@@ -274,7 +274,7 @@ function ProfileColumn({
 
           <button
             type="button"
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-[#D0FF13] py-3 text-[16px] font-semibold text-[#1C1C1C] hover:bg-[#D0FF13]"
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-[#D0FF13] h-[40px] text-[16px] font-semibold text-[#1C1C1C] hover:bg-[#D0FF13]"
           >
             View Profile <ArrowRight className="size-4" />
           </button>

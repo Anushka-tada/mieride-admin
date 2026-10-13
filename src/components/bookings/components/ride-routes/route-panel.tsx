@@ -1,9 +1,11 @@
 // src/components/bookings/components/ride-routes/route-panel.tsx
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Maximize2, Minimize2, Route as RouteIcon, SearchX } from 'lucide-react';
+import {  Route as RouteIcon, SearchX } from 'lucide-react';
 import { useState } from 'react';
 import { generatePath, useNavigate } from 'react-router';
 
+import Expand from '@/assets/icons/expand.svg';
+import Collapse from '@/assets/icons/collapse.svg';
 import { getErrorMessage } from '@/apis/client';
 import { EmptyState } from '@/components/common/feedback/empty-state';
 import { ErrorState } from '@/components/common/feedback/error-state';
@@ -113,17 +115,18 @@ export function RoutePanel({ state }: RoutePanelProps) {
               onPageChange={(page) => setFilters({ page })}
             />
           )}
-          <Button
-            variant="primary"
-            size="sm"
-            disabled={rows.length === 0}
-            onClick={() => setExpanded(allOpen ? new Set() : new Set(rows.map((r) => r.id)))}
-          >
-            {allOpen ? <Minimize2 /> : <Maximize2 />}
-            {allOpen ? 'Collapse All' : 'Expand All'}
-          </Button>
+            <Button
+              type="button"
+             onClick={() => setExpanded(allOpen ? new Set() : new Set(rows.map((r) => r.id)))}
+           
+              className="flex h-[35px] w-[120px] items-center gap-2 rounded-[8px] bg-[#1C1C1C] px-4 text-[12px] font-semibold text-white hover:bg-[#333]"
+            >
+              {allOpen ? <img src={Expand} className='w-[12px]'></img> : <img  src={Collapse} className='w-[12px]' ></img>}
+              {allOpen ? 'Collapse All' : 'Expand All'}
+            </Button>
         </div>
       </div>
+           
 
       {act.isError && (
         <p className="bg-destructive/10 text-destructive rounded-md px-3 py-2 text-xs">

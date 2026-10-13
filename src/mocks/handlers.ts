@@ -8,6 +8,8 @@ import { pricingModelHandlers } from './pricing-model.handlers';
 import { serviceAreaHandlers } from './service-areas.handlers';
 import { driverSettingsHandlers } from './driver-settings.handlers';
 import { currentGroupHandlers } from './current-group.handlers';
+import { assignedHandlers } from './assigned.handlers';
+import { acceptedHandlers } from './accepted.handlers';
 import { dispatchHandlers } from './dispatch.handlers';
 
 /**
@@ -17,14 +19,16 @@ import { dispatchHandlers } from './dispatch.handlers';
  * resource (not per page). To mock an endpoint that isn't ready: add `<resource>.handlers.ts` here,
  * answer with exactly the body the real API will send, and list its handlers below.
  */
-export const handlers: RequestHandler[] = [
-  ...authHandlers,
-  ...provinceHandlers,
-  ...rideCategoryHandlers,
-  ...pricingModelHandlers,
-  ...serviceAreaHandlers,
-  ...driverSettingsHandlers,
-  ...currentGroupHandlers,
-  ...bookingHandlers,
-  ...dispatchHandlers,
-];
+export const handlers: RequestHandler[] = [...authHandlers,
+     ...provinceHandlers,
+     ...rideCategoryHandlers ,
+     ...pricingModelHandlers,
+     ...serviceAreaHandlers, 
+     ...driverSettingsHandlers , 
+     ...currentGroupHandlers,  
+     ...bookingHandlers,
+     ...assignedHandlers,
+     ...acceptedHandlers,
+     ...dispatchHandlers,
+    ];
+

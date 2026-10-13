@@ -16,6 +16,8 @@ import neonLocation from '@/assets/icons/neon_location.svg';
 import { useState } from 'react';
 import { CurrentRideDetailsDialog } from './current-ride-details-dialog';
 
+import { RouteSetupDialog } from './route-setup-dialog';
+
 export interface NumberedGroup {
   srNo: number;
   bookings: BookingGroup;
@@ -37,6 +39,16 @@ export function CurrentGroupTable({ groups, isStale = false }: CurrentGroupTable
     setSelectedBooking(booking);
     setDialogOpen(true);
   };
+
+ 
+  const [routeOpen, setRouteOpen] = useState(false);
+
+  const handleViewRoute = (booking: GroupBooking) => {
+    setSelectedBooking(booking);
+    setRouteOpen(true);
+  };
+
+
 
   return (
     <div className="relative overflow-x-auto">
@@ -103,6 +115,7 @@ export function CurrentGroupTable({ groups, isStale = false }: CurrentGroupTable
                 booking={booking}
                 group={index === 0 ? { srNo, size: bookings.length } : undefined}
                 onViewDetails={handleViewDetails}
+                  onViewRoute={handleViewRoute} 
               />
             ))}
           </tbody>
@@ -110,6 +123,12 @@ export function CurrentGroupTable({ groups, isStale = false }: CurrentGroupTable
       </table>
 
       <CurrentRideDetailsDialog open={dialogOpen} onOpenChange={setDialogOpen} booking={selectedBooking} />
+
+        <RouteSetupDialog
+        open={routeOpen}
+        onOpenChange={setRouteOpen}
+        booking={selectedBooking}
+      />
     </div>
   );
 }
@@ -118,10 +137,12 @@ function BookingRow({
   booking,
   group,
   onViewDetails,
+   onViewRoute,
 }: {
   booking: GroupBooking;
   group?: { srNo: number; size: number };
   onViewDetails: (booking: GroupBooking) => void;
+  onViewRoute: (booking: GroupBooking) => void;
 }) {
   const cell = cn(CELL, 'bg-surface', group && 'border-t-[5px] border-background');
   const schedule = formatWallClock(booking.booking_date, booking.booking_time);
@@ -189,7 +210,7 @@ function BookingRow({
           >
             <img src={propertyView} className="h-4 w-4" />
           </Button>
-          <Button size="icon" className="h-7.5 w-7.5 rounded-md bg-[#1C1C1C] text-white hover:bg-[#333333]">
+          <Button size="icon" className="h-7.5 w-7.5 rounded-md bg-[#1C1C1C] text-white hover:bg-[#333333]"  onClick={() => onViewRoute(booking)} >
             <img src={neonLocation} className="h-4 w-4" />
           </Button>
         </div>
