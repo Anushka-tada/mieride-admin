@@ -66,7 +66,7 @@ export function RideTypeChip({
   return (
     <div className={className}>
       <span
-        className="inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold"
+        className="inline-block rounded-[5px] px-2 py-0.5 text-[10px] font-medium  min-h-[20px]"
         style={accent ? { backgroundColor: `${accent}22`, color: accent } : undefined}
       >
         {name}

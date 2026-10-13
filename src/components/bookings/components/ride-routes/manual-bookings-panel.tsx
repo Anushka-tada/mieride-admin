@@ -1,0 +1,263 @@
+// src/components/bookings/components/ride-routes/manual-bookings-panel.tsx
+//
+// The Manual tab's expanded panel.
+//
+// Visually close to Missed's panel, with two differences: no driver card on the right (the
+// booking list spans the full row), and each avatar carries a ring tinted to its ride type
+// so the tier reads before the badge. Passengers render as a dark pill with lime text —
+// the Manual-only treatment.
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/common/ui/avatar';
+import { cn } from '@/utils/cn';
+import { storageUrl } from '@/utils/storage-url';
+import type { Route, RouteBooking } from '@/types/ride-routes.types';
+
+import location from '@/assets/icons/green_location.svg';
+import redLocation from '@/assets/icons/red_location.svg';
+import locationBlack from '@/assets/icons/locationBlack.svg';
+import userBg from '@/assets/icons/user-bg.png';
+
+const BOOKING_BADGE_STYLES: Record<string, string> = {
+  'Sharing Assured': 'bg-[#EFFF9F] text-[#1C1C1C]',
+  'Sharing Saver': 'bg-[#FFF1CF] text-[#B45309]',
+  Premium: 'bg-[#F4EAFF] text-[#8B57ED]',
+  'Personal Express': 'bg-[#E8F1FF] text-[#3B82F6]',
+  'Personal Saver': 'bg-[#E2FFEB] text-[#00A431]',
+  'Mie Sharing Assured': 'bg-[#EFFF9F] text-[#1C1C1C]',
+  'Mie Sharing Saver': 'bg-[#FFF1CF] text-[#B45309]',
+  'Mie Personal Express': 'bg-[#E8F1FF] text-[#3B82F6]',
+};
+const bookingBadgeClass = (ride_type: string) =>
+  BOOKING_BADGE_STYLES[ride_type] ?? 'bg-[#F7F7F7] text-[#1C1C1C]';
+
+
+
+export function ManualBookingsPanel({ route }: { route: Route }) {
+  const bookings = route.bookings ?? [];
+  const sourceBookings = bookings.filter(
+    (b) => b.source.length > 0 && (b.stops?.length ?? 0) === 0,
+  );
+  const destBookings = bookings.filter(
+    (b) => b.source.length === 0 && b.destination.length > 0 && (b.stops?.length ?? 0) === 0,
+  );
+  const multiStopBookings = bookings.filter((b) => (b.stops?.length ?? 0) > 0);
+  const hasBookings = bookings.length > 0;
+
+  return (
+    <div className="py-2 border-b border-[#F2F2F2] last:border-b-0">
+      <div className="space-y-2">
+        {sourceBookings.length > 0 && (
+          <div className="bg-white">
+            {sourceBookings.map((b) => (
+              <ManualBookingRow key={b.id} booking={b} />
+            ))}
+          </div>
+        )}
+        {destBookings.length > 0 && (
+          <div className="bg-white">
+            {destBookings.map((b) => (
+              <ManualBookingRow key={b.id} booking={b} />
+            ))}
+          </div>
+        )}
+        {multiStopBookings.length > 0 && (
+          <div className="bg-white">
+            {multiStopBookings.map((b) => (
+              <ManualBookingRow key={b.id} booking={b} />
+            ))}
+          </div>
+        )}
+        {!hasBookings && (
+          <div className="bg-white py-10 text-center">
+            <p className="text-[11px] text-[#6B6B6B]">No bookings on this route</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ─────────────── Row router ─────────────── */
+
+function ManualBookingRow({ booking }: { booking: RouteBooking }) {
+  if (booking.stops && booking.stops.length > 0) {
+    return <ManualMultiStopRow booking={booking} />;
+  }
+  return <ManualRegularRow booking={booking} />;
+}
+
+/* ─────────────── ManualRegularRow ─────────────── */
+
+
+function ManualRegularRow({ booking }: { booking: RouteBooking }) {
+  const initials = booking.rider.name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase())
+    .join('');
+
+  const hasSource = booking.source.length > 0;
+
+  return (
+<div className="grid grid-cols-6 items-center gap-4 px-4 py-[7px] last:border-b-0">
+      {/* 1. Booking code — fixed 100px */}
+      <span className="min-w-0  text-[10px] font-medium text-[#1C1C1C] text-center">
+        {booking.booking_code}
+      </span>
+
+      {/* 2. Avatar + name — fixed 170px, single grouped column */}
+      <div className="flex min-w-0 items-center gap-2.5">
+        <Avatar
+          className={cn(
+            'size-[35px] shrink-0  ring-offset-white',
+          )}
+        >
+          <AvatarImage src={storageUrl(booking.rider.image)} alt={booking.rider.name} />
+          <AvatarFallback className="text-[10px]">{initials}</AvatarFallback>
+        </Avatar>
+        <div className="min-w-0">
+          <p className="truncate text-[10px] font-medium text-[#6B6B6B]">
+            {booking.rider.unique_id}
+          </p>
+          <p className="truncate text-[12px] font-semibold text-[#1C1C1C]">
+            {booking.rider.name}
+          </p>
+        </div>
+      </div>
+
+      {/* 3. Location — flex-1, fills the middle */}
+      <div className="flex min-w-0  items-start gap-1.5">
+        {hasSource ? (
+          <>
+            <img src={location} alt="" className="mt-[3px] size-3 shrink-0" />
+            <span className="text-[10px] font-medium leading-snug text-[#1C1C1C]">
+              {booking.source}
+            </span>
+          </>
+        ) : (
+          <>
+            <img src={redLocation} alt="" className="mt-[3px] size-3 shrink-0" />
+            <span className="text-[10px] font-medium leading-snug text-[#1C1C1C]">
+              {booking.destination}
+            </span>
+          </>
+        )}
+      </div>
+
+      {/* 4. Ride type — fixed 120px, centred */}
+      <div className="min-w-0 text-center">
+        <span
+          className={cn(
+            'inline-block h-[20px] w-[100px] rounded-[5px] px-2.5 py-1 text-[10px] font-medium leading-[13px]',
+            bookingBadgeClass(booking.ride_type),
+          )}
+        >
+          {booking.ride_type}
+        </span>
+        {booking.ride_sub_type && (
+          <p className="mt-0.5 text-[10px] font-medium text-[#1C1C1E]">
+            {booking.ride_sub_type}
+          </p>
+        )}
+      </div>
+
+      {/* 5. Time — fixed 80px */}
+      <span className="min-w-0 not-first:text-center text-[10px] font-medium tabular-nums text-[#1C1C1C]">
+        {booking.scheduled_time ?? '--'}
+      </span>
+
+      {/* 6. Passengers — fixed 60px */}
+      <div className="flex min-w-0 justify-center">
+        {booking.passengers !== null ? (
+           <span className="h-[24px] w-[45px] flex items-center justify-center gap-[3px] rounded-[5px] bg-[#E5E5E5] px-[4px] text-[11px] font-medium text-[#1C1C1C]">
+            <img src={userBg} className="w-[21px]" alt="" />
+            {String(booking.passengers).padStart(2, '0')}
+          </span>
+        ) : (
+          <span className="text-[11px] text-[#6B6B6B]">--</span>
+        )}
+      </div>
+      
+    </div>
+  );
+}
+
+/* ─────────────── Multi-stop row ─────────────── */
+
+function ManualMultiStopRow({ booking }: { booking: RouteBooking }) {
+  const initials = booking.rider.name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase())
+    .join('');
+
+  const stops = booking.stops ?? [];
+
+  return (
+    <div className="flex items-start gap-4  px-4 py-3 last:border-b-0">
+      {/* 1. Booking code — fixed 100px, aligned top */}
+     <span className="min-w-0 flex-1 pt-[6px] text-center text-[10px] font-medium text-[#1C1C1C]">
+        {booking.booking_code}
+      </span>
+
+      {/* 2. Avatar + name — SAME 170px column, SAME structure as regular row */}
+     <div className="flex min-w-0 flex-1 items-center gap-2.5 pt-[4px]">
+        <Avatar className="size-[35px] shrink-0 shadow-[0_1px_2px_0_rgba(0,0,0,0.08)]">
+          <AvatarImage src={storageUrl(booking.rider.image)} alt={booking.rider.name} />
+          <AvatarFallback className="text-[10px]">{initials}</AvatarFallback>
+        </Avatar>
+        <div className="min-w-0">
+          <p className="truncate text-[10px] font-medium text-[#6B6B6B]">
+            {booking.rider.unique_id}
+          </p>
+          <p className="truncate text-[12px] font-semibold text-[#1C1C1C]">
+            {booking.rider.name}
+          </p>
+        </div>
+      </div>
+
+      {/* 3. Numbered stops — SAME flex-1 column */}
+     <div className="flex w-[180px] shrink-0 flex-col divide-y divide-[#E5E5E5]">
+        {stops.map((stop, idx) => (
+          <div key={idx} className="flex items-center gap-1.5 py-[7px]">
+            {stop.order === 0 ? (
+              <img src={locationBlack} alt="" className="size-[12px] shrink-0" />
+            ) : (
+              <span className="flex size-[14px] shrink-0 items-center justify-center rounded-full bg-[#E5E5E5] text-[8px] font-semibold leading-none text-[#1C1C1C]">
+                {stop.order}
+              </span>
+            )}
+            <span className="text-[10px] font-medium leading-tight text-[#1C1C1C]">
+              {stop.address}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      <div className='w-[160px]'></div>
+
+      {/* 4. Ride type — SAME 120px column, vertically centred against stops block */}
+     <div className="min-w-0 flex-1 self-center text-center">
+        <span
+          className={cn(
+            'inline-block h-[20px] w-[100px] rounded-[5px] px-2.5 py-1 text-[10px] font-medium leading-[13px]',
+            bookingBadgeClass(booking.ride_type),
+          )}
+        >
+          {booking.ride_type}
+        </span>
+        {booking.ride_sub_type && (
+          <p className="mt-0.5 text-[10px] font-medium text-[#1C1C1E]">
+            {booking.ride_sub_type}
+          </p>
+        )}
+      </div>
+
+      {/* 5. Time — SAME 80px column */}
+    <span className="min-w-0 flex-1 self-center text-center text-[10px] font-medium tabular-nums text-[#1C1C1C]">
+        {booking.scheduled_time ?? '--'}
+      </span>
+
+    
+    </div>
+  );
+}

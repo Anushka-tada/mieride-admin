@@ -46,6 +46,7 @@ function panelFor(key: string) {
       return <AssignedPanel />;
     case 'accepted':
       return <AcceptedPanel />;
+      //  return <RoutePanel state="accepted" />;
     case 'missed':
       return <RoutePanel state="missed" />;
     case 'enroute':

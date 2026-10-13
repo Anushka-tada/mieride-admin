@@ -1,11 +1,165 @@
+// // src/components/bookings/components/completed/completed-panel.tsx
+// import { useQuery } from '@tanstack/react-query';
+// import { CheckCheck, SearchX } from 'lucide-react';
+// import { generatePath, useNavigate } from 'react-router';
+
+// import { EmptyState } from '@/components/common/feedback/empty-state';
+// import { ErrorState } from '@/components/common/feedback/error-state';
+// import { Badge } from '@/components/common/ui/badge';
+// import { Button } from '@/components/common/ui/button';
+// import { Pagination } from '@/components/common/ui/pagination';
+// import { SearchInput } from '@/components/common/ui/search-input';
+// import { paths } from '@/config/paths';
+// import { cn } from '@/utils/cn';
+// import { formatInstant } from '@/utils/date-time';
+
+// import { routesQuery } from '../../apis/ride-routes.api';
+// import { useRouteFilters } from '../../hooks/use-route-filters';
+// import { RegionSelect } from '../../region-select';
+// import { CityPair, TableSkeleton } from '../../route-cells';
+// import { CELL, HEAD } from '../../utils/route-labels';
+
+// /** Completed: settled routes, newest work first. The money lives on the detail screen. */
+// export function CompletedPanel() {
+//   const { filters, setFilters, resetFilters, hasActiveFilters } = useRouteFilters();
+//   const navigate = useNavigate();
+
+//   const routes = useQuery(routesQuery('completed', filters));
+//   const rows = routes.data?.items ?? [];
+//   const offset = ((routes.data?.page ?? 1) - 1) * 20;
+
+//   return (
+//     <div className="space-y-4 pt-4">
+//       <div className="flex flex-wrap items-center gap-3">
+//         <SearchInput
+//           value={filters.q}
+//           onChange={(q) => setFilters({ q })}
+//           placeholder="Search a city, a driver or a group id"
+//         />
+//         <RegionSelect value={filters.region} onChange={(region) => setFilters({ region })} />
+//         {routes.data && (
+//           <div className="ml-auto">
+//             <Pagination
+//               page={routes.data.page}
+//               totalPages={routes.data.lastPage}
+//               disabled={routes.isPlaceholderData}
+//               onPageChange={(page) => setFilters({ page })}
+//             />
+//           </div>
+//         )}
+//       </div>
+
+//       {routes.isPending ? (
+//         <TableSkeleton />
+//       ) : routes.isError ? (
+//         <ErrorState
+//           title="Couldn't load completed rides"
+//           error={routes.error}
+//           onRetry={() => void routes.refetch()}
+//         />
+//       ) : rows.length === 0 ? (
+//         <EmptyState
+//           icon={hasActiveFilters ? SearchX : CheckCheck}
+//           title={hasActiveFilters ? 'Nothing matches those filters' : 'Nothing has been settled yet'}
+//           description={
+//             hasActiveFilters
+//               ? 'Try a different city or clear the filters.'
+//               : 'A route arrives here once the desk settles it from Enroute.'
+//           }
+//           action={
+//             hasActiveFilters ? (
+//               <Button variant="outline" size="sm" onClick={resetFilters}>
+//                 Clear filters
+//               </Button>
+//             ) : undefined
+//           }
+//         />
+//       ) : (
+//         <div className="overflow-x-auto">
+//           <table
+//             className={cn(
+//               'w-full min-w-[1150px] table-fixed border-separate border-spacing-0 text-left text-xs transition-opacity',
+//               routes.isPlaceholderData && 'opacity-60',
+//             )}
+//           >
+//             <colgroup>
+//               <col className="w-14" />
+//               <col className="w-28" />
+//               <col className="w-36" />
+//               <col className="w-52" />
+//               <col className="w-28" />
+//               <col className="w-32" />
+//               <col className="w-36" />
+//               <col className="w-32" />
+//               <col className="w-32" />
+//             </colgroup>
+//             <thead>
+//               <tr className="h-10">
+//                 <th className={cn(HEAD, 'rounded-l-lg')}>Sr no.</th>
+//                 <th className={HEAD}>Group ID</th>
+//                 <th className={HEAD}>Driver Name</th>
+//                 <th className={HEAD}>Source → Destination</th>
+//                 <th className={HEAD}>Category</th>
+//                 <th className={HEAD}>Ride Type</th>
+//                 <th className={HEAD}>Ride Schedule</th>
+//                 <th className={HEAD}>Driver Payout</th>
+//                 <th className={cn(HEAD, 'rounded-r-lg')}>Action</th>
+//               </tr>
+//             </thead>
+//             <tbody>
+//               {rows.map((route, i) => (
+//                 <tr key={route.id} className="border-b border-border/60">
+//                   <td className={CELL}>{offset + i + 1}.</td>
+//                   <td className={CELL}>
+//                     <Badge>{route.group_id}</Badge>
+//                   </td>
+//                   <td className={CELL}>{route.driver?.name ?? '--'}</td>
+//                   <td className={CELL}>
+//                     <CityPair from={route.from_city} to={route.to_city} />
+//                   </td>
+//                   <td className={CELL}>{route.category}</td>
+//                   <td className={CELL}>{route.ride_type}</td>
+//                   <td className={CELL}>
+//                     <div className="text-[10px] text-muted-foreground">Pickup at</div>
+//                     <div>{formatInstant(route.first_pickup_at)}</div>
+//                   </td>
+//                   {/*
+//                     The design's column here is Earning Status — Profit / Loss / Break-even with the
+//                     margin. That verdict needs the rider total, which the ROUTE list does not carry;
+//                     it is on the settlement. Rather than leave the column blank the row shows the
+//                     figure the list does know, and the verdict is on the detail screen.
+//                     See BACKEND-NOTES.md.
+//                   */}
+//                   <td className={CELL}>{route.driver_pay === null ? '--' : `$${route.driver_pay}`}</td>
+//                   <td className={CELL}>
+//                     <Button
+//                       size="sm"
+//                       onClick={() =>
+//                         void navigate(generatePath(paths.routeSettlement, { routeId: String(route.id) }))
+//                       }
+//                     >
+//                       View Details →
+//                     </Button>
+//                   </td>
+//                 </tr>
+//               ))}
+//             </tbody>
+//           </table>
+//         </div>
+//       )}
+//     </div>
+//   );
+// }
+
+
+// design fixed
 // src/components/bookings/components/completed/completed-panel.tsx
 import { useQuery } from '@tanstack/react-query';
-import { CheckCheck, SearchX } from 'lucide-react';
+import { ArrowRight, CheckCheck, MoveRight, SearchX } from 'lucide-react';
 import { generatePath, useNavigate } from 'react-router';
 
 import { EmptyState } from '@/components/common/feedback/empty-state';
 import { ErrorState } from '@/components/common/feedback/error-state';
-import { Badge } from '@/components/common/ui/badge';
 import { Button } from '@/components/common/ui/button';
 import { Pagination } from '@/components/common/ui/pagination';
 import { SearchInput } from '@/components/common/ui/search-input';
@@ -13,11 +167,66 @@ import { paths } from '@/config/paths';
 import { cn } from '@/utils/cn';
 import { formatInstant } from '@/utils/date-time';
 
+import location from '@/assets/icons/green_location.svg';
+import redLocation from '@/assets/icons/red_location.svg';
+
 import { routesQuery } from '../../apis/ride-routes.api';
 import { useRouteFilters } from '../../hooks/use-route-filters';
 import { RegionSelect } from '../../region-select';
-import { CityPair, TableSkeleton } from '../../route-cells';
-import { CELL, HEAD } from '../../utils/route-labels';
+import { TableSkeleton } from '../../route-cells';
+
+/** Assigned/Manual chrome — muted header band, white card rows with a 10px background gap. */
+const HEAD =
+  'bg-muted px-3 py-3 text-[12px] font-semibold whitespace-nowrap text-center text-[#1C1C1C]';
+const CELL =
+  'px-3 h-[60px] align-middle text-[10px] font-medium text-[#1C1C1C] bg-surface border-t-[10px] border-t-background';
+
+/**
+ * Earning Status tone. The verdict (Profit / Loss / Break-even) is the SETTLEMENT's, but the
+ * route list only carries the driver payout — see BACKEND-NOTES.md. So the tone is inferred
+ * from the payout's sign, and the full verdict is on the detail screen. If the backend later
+ * sends a signed margin, swap it in and keep this function as-is.
+ */
+type EarningTone = 'profit' | 'loss' | 'break_even' | 'unknown';
+
+function earningTone(amount: string | number | null): EarningTone {
+  if (amount === null) return 'unknown';
+  const n = Number(amount);
+  if (!Number.isFinite(n)) return 'unknown';
+  if (n > 0) return 'profit';
+  if (n < 0) return 'loss';
+  return 'break_even';
+}
+
+/**
+ * Figma-exact palette for the earning pill and its amount. Break-even shows no amount — the
+ * design prints only the pill, since "Break-even Ride" already says the figure is zero.
+ */
+const EARNING_STYLE: Record<
+  EarningTone,
+  { pill: string; text: string; label: string }
+> = {
+  profit: {
+    pill: 'bg-[#E5FFEC] text-[#00A431]',
+    text: 'text-[#00A431]',
+    label: 'Profit Ride',
+  },
+  loss: {
+    pill: 'bg-[#FFEEED] text-[#DD4132]',
+    text: 'text-[#DD4132]',
+    label: 'Loss Ride',
+  },
+  break_even: {
+    pill: 'bg-[#FFF6E6] text-[#E4A200]',
+    text: 'text-[#E4A200]',
+    label: 'Break-even Ride',
+  },
+  unknown: {
+    pill: 'bg-[#F5F5F5] text-[#6B6B6B]',
+    text: 'text-[#6B6B6B]',
+    label: '--',
+  },
+};
 
 /** Completed: settled routes, newest work first. The money lives on the detail screen. */
 export function CompletedPanel() {
@@ -30,6 +239,7 @@ export function CompletedPanel() {
 
   return (
     <div className="space-y-4 pt-4">
+      {/* Filters */}
       <div className="flex flex-wrap items-center gap-3">
         <SearchInput
           value={filters.q}
@@ -60,7 +270,9 @@ export function CompletedPanel() {
       ) : rows.length === 0 ? (
         <EmptyState
           icon={hasActiveFilters ? SearchX : CheckCheck}
-          title={hasActiveFilters ? 'Nothing matches those filters' : 'Nothing has been settled yet'}
+          title={
+            hasActiveFilters ? 'Nothing matches those filters' : 'Nothing has been settled yet'
+          }
           description={
             hasActiveFilters
               ? 'Try a different city or clear the filters.'
@@ -75,74 +287,152 @@ export function CompletedPanel() {
           }
         />
       ) : (
-        <div className="overflow-x-auto">
-          <table
-            className={cn(
-              'w-full min-w-[1150px] table-fixed border-separate border-spacing-0 text-left text-xs transition-opacity',
-              routes.isPlaceholderData && 'opacity-60',
-            )}
-          >
+        <div className="relative overflow-x-auto">
+          <table className="w-full min-w-[1060px] table-fixed border-separate border-spacing-0 text-left text-xs">
             <colgroup>
-              <col className="w-14" />
-              <col className="w-28" />
-              <col className="w-36" />
-              <col className="w-52" />
-              <col className="w-28" />
-              <col className="w-32" />
-              <col className="w-36" />
-              <col className="w-32" />
-              <col className="w-32" />
+              <col className="w-[60px]" />
+              <col className="w-[90px]" />
+              <col className="w-[90px]" />
+              {/* Source + Destination — one paired block; header spans both cols */}
+              <col className="w-[100px]" />
+              <col className="w-[100px]" />
+              <col className="w-[90px]" />
+              <col className="w-[100px]" />
+              <col className="w-[100px]" />
+              <col className="w-[140px]" />
+              <col className="w-[120px]" />
             </colgroup>
+
             <thead>
-              <tr className="h-10">
-                <th className={cn(HEAD, 'rounded-l-lg')}>Sr no.</th>
+              <tr>
+                <th className={cn(HEAD, 'rounded-l-xl')}>Sr no.</th>
                 <th className={HEAD}>Group ID</th>
                 <th className={HEAD}>Driver Name</th>
-                <th className={HEAD}>Source → Destination</th>
+                {/* Single header spanning both Source and Destination columns */}
+                <th scope="col" colSpan={2} className={HEAD}>
+                  <span className="inline-flex items-center justify-center gap-2">
+                    Source <MoveRight aria-label="to" className="size-4" /> Destination
+                  </span>
+                </th>
                 <th className={HEAD}>Category</th>
                 <th className={HEAD}>Ride Type</th>
                 <th className={HEAD}>Ride Schedule</th>
-                <th className={HEAD}>Driver Payout</th>
-                <th className={cn(HEAD, 'rounded-r-lg')}>Action</th>
+                <th className={HEAD}>Earning Status</th>
+                <th className={cn(HEAD, 'rounded-r-xl')}>Action</th>
               </tr>
             </thead>
+
             <tbody>
-              {rows.map((route, i) => (
-                <tr key={route.id} className="border-b border-border/60">
-                  <td className={CELL}>{offset + i + 1}.</td>
-                  <td className={CELL}>
-                    <Badge>{route.group_id}</Badge>
-                  </td>
-                  <td className={CELL}>{route.driver?.name ?? '--'}</td>
-                  <td className={CELL}>
-                    <CityPair from={route.from_city} to={route.to_city} />
-                  </td>
-                  <td className={CELL}>{route.category}</td>
-                  <td className={CELL}>{route.ride_type}</td>
-                  <td className={CELL}>
-                    <div className="text-[10px] text-muted-foreground">Pickup at</div>
-                    <div>{formatInstant(route.first_pickup_at)}</div>
-                  </td>
-                  {/*
-                    The design's column here is Earning Status — Profit / Loss / Break-even with the
-                    margin. That verdict needs the rider total, which the ROUTE list does not carry;
-                    it is on the settlement. Rather than leave the column blank the row shows the
-                    figure the list does know, and the verdict is on the detail screen.
-                    See BACKEND-NOTES.md.
-                  */}
-                  <td className={CELL}>{route.driver_pay === null ? '--' : `$${route.driver_pay}`}</td>
-                  <td className={CELL}>
-                    <Button
-                      size="sm"
-                      onClick={() =>
-                        void navigate(generatePath(paths.routeSettlement, { routeId: String(route.id) }))
-                      }
-                    >
-                      View Details →
-                    </Button>
-                  </td>
-                </tr>
-              ))}
+              {rows.map((route, i) => {
+                const tone = earningTone(route.driver_pay);
+                const style = EARNING_STYLE[tone];
+                const amount =
+                  route.driver_pay === null
+                    ? null
+                    : Math.abs(Number(route.driver_pay)).toFixed(2);
+                const sign = tone === 'profit' ? '+' : tone === 'loss' ? '-' : '';
+
+                return (
+                  <tr key={route.id}>
+                    {/* Sr no. */}
+                    <td className={cn(CELL, 'text-center tabular-nums')}>{offset + i + 1}.</td>
+
+                    {/* Group ID chip */}
+                    <td className={cn(CELL, 'text-center')}>
+                      <span className="inline-flex h-[20px] min-w-[50px] items-center justify-center rounded-[5px] bg-[#F0F0F0] px-3 text-[10px] font-medium text-[#1C1C1C]">
+                        {route.group_id ?? '--'}
+                      </span>
+                    </td>
+
+                    {/* Driver Name */}
+                    <td className={cn(CELL, 'text-center')}>
+                      {route.driver?.name ?? '--'}
+                    </td>
+
+                    {/* Source — pin top-aligned, address wraps to 2 lines */}
+                    <td className={cn(CELL, 'text-left')}>
+                      <div className="flex items-start gap-1.5">
+                        <img src={location} alt="" className="mt-[2px] size-3.5 shrink-0" />
+                        <span className="text-[11px] font-medium leading-snug text-[#1C1C1C]">
+                          {route.from_city}
+                        </span>
+                      </div>
+                    </td>
+
+                    {/* Destination — same treatment */}
+                    <td className={cn(CELL, 'text-left')}>
+                      <div className="flex items-start gap-1.5">
+                        <img
+                          src={redLocation}
+                          alt=""
+                          className="mt-[2px] size-3.5 shrink-0"
+                        />
+                        <span className="text-[11px] font-medium leading-snug text-[#1C1C1C]">
+                          {route.to_city}
+                        </span>
+                      </div>
+                    </td>
+
+                    {/* Category */}
+                    <td className={cn(CELL, 'text-center')}>{route.category ?? '--'}</td>
+
+                    {/* Ride Type */}
+                    <td className={cn(CELL, 'text-center')}>{route.ride_type ?? '--'}</td>
+
+                    {/* Ride Schedule — two lines, "Pickup at" muted above the time */}
+                    <td className={CELL}>
+                      <div className="leading-tight">
+                        <div className="text-[10px] font-medium text-[#1C1C1C]">Pickup at</div>
+                        <div className="mt-0.5 text-[10px] font-medium tabular-nums text-[#1C1C1C]">
+                          {formatInstant(route.first_pickup_at) ?? '--'}
+                        </div>
+                      </div>
+                    </td>
+
+                    {/* Earning Status — pill always; amount only for profit / loss */}
+                    <td className={CELL}>
+                      <div className="flex items-center gap-3">
+                        <span
+                          className={cn(
+                            'inline-flex h-[20px] items-center whitespace-nowrap rounded-[5px] px-3 text-[10px] font-medium',
+                            style.pill,
+                          )}
+                        >
+                          {style.label}
+                        </span>
+                        {amount !== null && tone !== 'break_even' && (
+                          <span
+                            className={cn(
+                              'text-[10px] font-semibold tabular-nums whitespace-nowrap',
+                              style.text,
+                            )}
+                          >
+                            {sign} ${amount}
+                          </span>
+                        )}
+                      </div>
+                    </td>
+
+                    {/* Action — blue pill with arrow */}
+                    <td className={cn(CELL, 'text-center')}>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void navigate(
+                            generatePath(paths.routeSettlement, {
+                              routeId: String(route.id),
+                            }),
+                          )
+                        }
+                        className="inline-flex h-[30px] items-center gap-1.5 rounded-[8px] bg-[#3B82F6] px-[11px] text-[12px] font-medium text-white shadow-[1px_1px_4px_0px_rgba(0,0,0,0.12)] transition-colors hover:bg-[#2563EB]"
+                      >
+                        View Details
+                        <ArrowRight className="size-3.5" strokeWidth={2} />
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

@@ -321,6 +321,8 @@ import {
 
 import { Pin } from '../../route-cells';
 import { bookingLabel, routeTime, twoDigits } from '../../utils/route-labels';
+import { ManualBookingsPanel } from './manual-bookings-panel';
+
 
 /**
  * Assigned-style table chrome.
@@ -567,6 +569,7 @@ function RouteRows({
               <RouteActionButton
                 key={action}
                 action={action}
+                 state={state}
                 disabled={busy}
                 onClick={() => onAction(action, route)}
               />
@@ -580,7 +583,9 @@ function RouteRows({
           <td colSpan={colCount} className="p-0 bg-background">
             {state === 'missed' ? (
               <RouteBookingsPanel route={route} />
-            ) : (
+            ) : state === 'manual' ? (
+        <ManualBookingsPanel route={route} /> 
+      ) : (
               <div className="m-3 rounded-lg border border-border bg-surface">
                 <StopList stops={pickups} kind="pickup" />
                 {pickups.length > 0 && dropoffs.length > 0 && (
@@ -607,10 +612,12 @@ function RouteActionButton({
   action,
   disabled,
   onClick,
+   state,
 }: {
   action: RouteAction;
   disabled: boolean;
   onClick: () => void;
+    state: RouteState;   
 }) {
   // Confirm is the lime-accented primary; Withdraw / Re-Assign are solid black; everything
   // else (Payment, Assign, Edit) is the shadowed outline used in Assigned.
@@ -621,14 +628,17 @@ function RouteActionButton({
         ? 'bg-[#1C1C1C] text-white hover:bg-[#1C1C1C]'
         : 'border border-[#1C1C1C] bg-white text-[#1C1C1C] hover:bg-[#F5F5F5]';
 
+         const width = state === 'manual' ? 'w-[80px]' : 'w-[75px]';
+
+
   return (
     <button
       type="button"
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        'h-[30px] w-[75px] rounded-[7px]  text-[12px] font-medium shadow-[1px_1px_4px_0px_rgba(0,0,0,0.12)] transition-colors disabled:cursor-not-allowed disabled:opacity-50',
-        style,
+        'h-[30px]  rounded-[7px]  text-[12px] font-medium shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+        style,   width,
       )}
     >
       {LABELS[action]}
