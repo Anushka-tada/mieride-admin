@@ -98,36 +98,55 @@
 // api integration
 
 // src/components/operation/pricing-model/pricing-model-panel.tsx
+// src/components/operation/pricing-model/pricing-model-panel.tsx
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
-import type { PricingModelUpdate, PricingRow } from '@/types/pricing-model.types';
+import type {
+  PricingModelUpdate,
+  PricingRow,
+} from '@/types/pricing-model.types';
 
+import {  NUMERIC_ROW_KEYS} from './config/pricing-model.config';
 import { pricingModelQuery, useUpdatePricingModel } from './hooks/use-pricing-model';
 import { PricingModelSection } from './pricing-model-section';
 import { hasChanges } from './utils/pricing-model.utils';
 
-/** Build the PATCH body — merge draft values over originals, string-only. */
+type CellValue = string | number | null | undefined;
+
+/** Kind ke hisaab se value ko number ya string me convert karo. */
+function coerce(value: CellValue, rowKey: string): string | number | null {
+  if (value === null || value === '' || value === undefined) return null;
+
+  if (NUMERIC_ROW_KEYS.has(rowKey)) {
+    const n = Number(value);
+    return Number.isNaN(n) ? String(value) : n;
+  }
+
+  return String(value);
+}
+
+/** Build the PATCH body — merge draft values over originals, kind-aware. */
 function buildUpdate(
   rows: PricingRow[],
   draft: Record<string, Record<string, string>>,
-): Array<{ key: string; values: Record<string, string> }> {
+): Array<{ key: string; values: Record<string, string | number> }> {
   return rows.map((row) => {
     const override = draft[row.key] ?? {};
-    const merged: Record<string, string> = {};
+    const merged: Record<string, string | number> = {};
 
     for (const columnId of Object.keys(row.values)) {
       const next = override[columnId];
       const original = row.values[columnId];
       const value = next !== undefined ? next : original;
-      if (value !== null && value !== '' && value !== undefined) {
-        merged[columnId] = String(value);
-      }
+      const coerced = coerce(value, row.key); // 👈 row.key, not row.kind
+      if (coerced !== null) merged[columnId] = coerced;
     }
 
     for (const [columnId, next] of Object.entries(override)) {
       if (!(columnId in merged) && next !== '') {
-        merged[columnId] = next;
+        const coerced = coerce(next, row.key); // 👈
+        if (coerced !== null) merged[columnId] = coerced;
       }
     }
 
@@ -187,7 +206,7 @@ export function PricingModelPanel() {
               ? (err as { response?: { status?: number } }).response?.status
               : undefined;
 
-          if (status === 409) {
+          if (status === 409 || status === 412) {
             setSaveError(
               'Another admin saved changes since this page loaded. Reloading the board…',
             );
@@ -286,7 +305,7 @@ export function PricingModelPanel() {
             onClick={handleEdit}
             className="h-[50px] w-[200px] rounded-[10px] bg-[#1C1C1C] text-[16px] font-semibold text-white transition-colors hover:bg-[#333333]"
           >
-            Edit 
+            Edit
           </button>
         )}
       </div>

@@ -553,16 +553,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ArrowLeft,
-  Calendar,
   Car,
   Check,
-  CircleDollarSign,
   Download,
-  Eye,
   Flag,
   MapPin,
   MessageCircle,
-  Wallet,
 } from 'lucide-react';
 import { useState } from 'react';
 import { generatePath, useNavigate, useParams } from 'react-router';
@@ -599,7 +595,13 @@ import {
 import { ReceiptDialog } from '../../receipt-dialog';
 import { RideTypeChip } from '../../route-cells';
 import { bookingLabel, twoDigits } from '../../utils/route-labels';
-
+import adjustment from '@/assets/icons/adjusment.svg';
+import schedulePickup from '@/assets/icons/schedulePickup.svg';
+import actualCompletion from '@/assets/icons/actualCompletion.svg';
+import rideTotal from '@/assets/icons/rideTotal.svg';
+import driverPay from '@/assets/icons/driverPay.svg';
+import netCollection from '@/assets/icons/netCollection.svg';
+import carFillWhite from '@/assets/icons/carFillWhite.svg'
 
 
 /** "25.50" → 2550, so column totals cannot drift. */
@@ -787,38 +789,39 @@ function SettlementView({ id, data }: { id: number; data: Settlement }) {
       </section>
 
       {/* 3-column: Stats · Driver · Settlement */}
-      <div className="grid gap-5 xl:grid-cols-[1.4fr_1fr_1.2fr]">
+      <div className="grid gap-5 xl:grid-cols-[1.7fr_1fr_1.3fr]">
         {/* Stat cards — 2 × 3 */}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-[15px]">
           <StatCard
+         
             value={`$${data.rider_total}`}
             label="Rider Total"
-            icon={<Wallet className="size-4" strokeWidth={1.8} />}
+            icon={<img src={rideTotal}/>}
             tone="purple"
           />
           <StatCard
             value={route.driver_pay === null ? '--' : `$${route.driver_pay}`}
             label="Driver Pay"
-            icon={<CircleDollarSign className="size-4" strokeWidth={1.8} />}
+            icon={<img src={driverPay}/>}
             tone="green"
           />
           <StatCard
             value={`$${data.net_collection}`}
             label="Net Collection (Admin)"
-            icon={<Eye className="size-4" strokeWidth={1.8} />}
+           icon={<img src={netCollection}/>}
             tone="blue"
           />
           <StatCard
             value={`$${route.adjustment}`}
             label="Adjustment"
-            icon={<CircleDollarSign className="size-4" strokeWidth={1.8} />}
+            icon={<img src={adjustment}/>}
             tone="amber"
           />
           <StatCard
             value={formatInstant(route.first_pickup_at) ?? '--'}
             label="Scheduled Pickup"
-            icon={<Calendar className="size-4" strokeWidth={1.8} />}
-            tone="blue"
+           icon={<img src={schedulePickup}/>}
+            tone="skyblue"
           />
           <StatCard
             value={
@@ -833,7 +836,7 @@ function SettlementView({ id, data }: { id: number; data: Settlement }) {
               ) ?? '--'
             }
             label="Actual Completion"
-            icon={<Calendar className="size-4" strokeWidth={1.8} />}
+            icon={<img src={actualCompletion}/>}
             tone="red"
           />
         </div>
@@ -1069,9 +1072,9 @@ function DriverInfoCard({ route }: { route: Route }) {
   if (driver.acceptance_rate !== null) metaParts.push(`${driver.acceptance_rate}% AR`);
 
   return (
-    <div className="rounded-[12px] border border-[#E5E5E5] bg-white p-4">
-      <div className="flex items-start gap-3">
-        <div className="size-[70px] shrink-0 overflow-hidden rounded-[10px] bg-[#E5E5E5]">
+    <div className="rounded-[15px] border border-[#E5E5E5] bg-white p-5">
+      <div className="flex items-start gap-[8px]">
+        <div className="size-[65px] shrink-0 overflow-hidden rounded-[10px] bg-[#E5E5E5]">
           {driver.image ? (
             <img
               src={driver.image}
@@ -1085,19 +1088,19 @@ function DriverInfoCard({ route }: { route: Route }) {
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <span className="inline-block rounded-[5px] bg-[#353535] px-3 py-1 text-[10px] font-medium text-white">
+          <span className="inline-block rounded-[5px] bg-[#353535] px-4 py-[5px] text-[10px] font-medium text-white">
             ID: {driver.unique_id ?? '--'}
           </span>
           <p className="mt-1 text-[16px] font-bold leading-tight text-[#1C1C1C]">{driver.name}</p>
-          <p className="text-[12px] font-medium text-[#6B6B6B]">{metaParts.join(' · ')}</p>
+          <p className="text-[12px] font-medium text-[#1C1C1C]">{metaParts.join(' · ')}</p>
         </div>
       </div>
 
-      <div className="mt-3 flex items-center gap-2 rounded-[6px] bg-[#1C1C1C] px-3 py-2 text-white">
-        <Car className="size-4" strokeWidth={1.8} />
-        <span className="text-[13px] font-semibold">{driver.vehicle_no ?? '--'}</span>
+      <div className="h-[35px] w-[160px] justify-center mt-5 flex items-center gap-[6px] rounded-[5px] bg-[#1C1C1C] px-3 py-2 text-white">
+       <img src={carFillWhite}/>
+        <span className="text-[16px] font-bold">{driver.vehicle_no ?? '--'}</span>
       </div>
-      <p className="mt-2 text-[13px] font-medium text-[#1C1C1C]">{vehicle}</p>
+      <p className="mt-2 text-[14px] font-semibold text-[#1C1C1C]">{vehicle}</p>
     </div>
   );
 }
@@ -1110,6 +1113,7 @@ const STAT_TONE: Record<string, { bg: string; fg: string }> = {
   blue: { bg: 'bg-[#EFF6FF]', fg: 'text-[#3B82F6]' },
   amber: { bg: 'bg-[#FBF4E1]', fg: 'text-[#FFB500]' },
   red: { bg: 'bg-[#FFECEB]', fg: 'text-[#DD4132]' },
+  skyblue: { bg: 'bg-[#E5FCFF]', fg: 'text-[#65C6E9]' },
 };
 
 function StatCard({
@@ -1126,12 +1130,22 @@ function StatCard({
   const t = STAT_TONE[tone];
 
   return (
-    <div className="flex items-center justify-between gap-3 rounded-[12px] border border-[#E5E5E5] bg-white px-4 py-2">
+    <div className="flex h-[80px] w-[250px] items-center justify-between gap-3 rounded-[10px] border-[0.5px] border-[#E5E5E5] bg-white px-[15px]">
       <div className="min-w-0">
-        <div className="truncate text-[20px] font-bold text-[#1C1C1C]">{value}</div>
-        <div className="mt-0.5 text-[14px] font-medium text-[#1C1C1C]">{label}</div>
+        <div className="truncate text-[20px] font-bold leading-tight text-[#1C1C1C]">
+          {value}
+        </div>
+        <div className="mt-0.5 text-[14px] font-medium leading-tight text-[#1C1C1C]">
+          {label}
+        </div>
       </div>
-      <span className={cn(`grid size-[40px] shrink-0 place-items-center rounded-[10px] border border-[${t?.fg}]`)}>
+      <span
+        className={cn(
+          `grid size-[40px] shrink-0 place-items-center rounded-[10px] border ${t?.bg} ${t?.fg}`,
+       
+        )}
+        style={{ borderColor: 'currentColor' }}
+      >
         {icon}
       </span>
     </div>

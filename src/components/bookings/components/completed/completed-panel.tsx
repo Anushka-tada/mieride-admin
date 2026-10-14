@@ -179,7 +179,7 @@ import { TableSkeleton } from '../../route-cells';
 const HEAD =
   'bg-muted px-3 py-3 text-[12px] font-semibold whitespace-nowrap text-center text-[#1C1C1C]';
 const CELL =
-  'px-3 h-[60px] align-middle text-[10px] font-medium text-[#1C1C1C] bg-surface border-t-[10px] border-t-background';
+  'px-3 h-[60px] align-middle text-[10px] font-medium text-[#1C1C1C] bg-surface border-t-[10px] border-t-background border-b border-b-[#E5E5E5]';
 
 /**
  * Earning Status tone. The verdict (Profit / Loss / Break-even) is the SETTLEMENT's, but the
