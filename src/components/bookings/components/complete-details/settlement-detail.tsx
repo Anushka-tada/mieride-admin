@@ -551,15 +551,7 @@
 
 // src/components/bookings/components/complete-details/settlement-detail.tsx
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  ArrowLeft,
-  Car,
-  Check,
-  Download,
-  Flag,
-  MapPin,
-  MessageCircle,
-} from 'lucide-react';
+import { ArrowLeft, Check, Download } from 'lucide-react';
 import { useState } from 'react';
 import { generatePath, useNavigate, useParams } from 'react-router';
 
@@ -583,9 +575,28 @@ import type { Route, Settlement } from '@/types/ride-routes.types';
 import { cn } from '@/utils/cn';
 import { formatInstant, formatInstantTime } from '@/utils/date-time';
 
+import {
+  TripChatDialog,
+  SAMPLE_TRIP_MESSAGES,
+} from './trip-chat-dialog';
+
 import sourceIcon from '@/assets/icons/green_location.svg';
 import destinationIcon from '@/assets/icons/red_location.svg';
-import tripTime from '@/assets/icons/tripTime.svg'
+import tripTime from '@/assets/icons/tripTime.svg';
+import adjustment from '@/assets/icons/adjusment.svg';
+import schedulePickup from '@/assets/icons/schedulePickup.svg';
+import actualCompletion from '@/assets/icons/actualCompletion.svg';
+import rideTotal from '@/assets/icons/rideTotal.svg';
+import driverPay from '@/assets/icons/driverPay.svg';
+import netCollection from '@/assets/icons/netCollection.svg';
+import carFillWhite from '@/assets/icons/carFillWhite.svg';
+import redLocation from '@/assets/icons/red_location.svg';
+import redFlag from '@/assets/icons/redFlag.svg';
+import messages from '@/assets/icons/messages.svg';
+import dropoff from '@/assets/icons/dropoff.svg';
+import pickedUp from '@/assets/icons/pickedUp.svg';
+import driverArrived from '@/assets/icons/driverArrived.svg';
+
 import {
   adjustRoute,
   completeRoute,
@@ -595,14 +606,6 @@ import {
 import { ReceiptDialog } from '../../receipt-dialog';
 import { RideTypeChip } from '../../route-cells';
 import { bookingLabel, twoDigits } from '../../utils/route-labels';
-import adjustment from '@/assets/icons/adjusment.svg';
-import schedulePickup from '@/assets/icons/schedulePickup.svg';
-import actualCompletion from '@/assets/icons/actualCompletion.svg';
-import rideTotal from '@/assets/icons/rideTotal.svg';
-import driverPay from '@/assets/icons/driverPay.svg';
-import netCollection from '@/assets/icons/netCollection.svg';
-import carFillWhite from '@/assets/icons/carFillWhite.svg'
-
 
 /** "25.50" → 2550, so column totals cannot drift. */
 const cents = (amount: string): number => Math.round(Number(amount) * 100);
@@ -644,6 +647,7 @@ export function SettlementDetail() {
 /* ─────────────── View ─────────────── */
 
 function SettlementView({ id, data }: { id: number; data: Settlement }) {
+  const [chatOpen, setChatOpen] = useState(false);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { route } = data;
@@ -686,7 +690,7 @@ function SettlementView({ id, data }: { id: number; data: Settlement }) {
                 driver_hst: hst.trim() || '0.00',
               })
             }
-            className="h-[30px] rounded-[7px] w-[130px] text-center border border-[#00A431] bg-[#E2FFEB] px-6 text-[12px] font-semibold text-[#00A431] hover:bg-[#E6F9EC]"
+            className="h-[30px] w-[130px] rounded-[7px] border border-[#00A431] bg-[#E2FFEB] px-6 text-center text-[12px] font-semibold text-[#00A431] hover:bg-[#E6F9EC]"
           >
             {settle.isPending ? 'Settling…' : 'Complete'}
           </Button>
@@ -735,22 +739,28 @@ function SettlementView({ id, data }: { id: number; data: Settlement }) {
             </thead>
             <tbody>
               {data.bookings.map((booking, i) => (
-                <tr key={booking.booking_id} className="bg-white ">
+                <tr key={booking.booking_id} className="bg-white">
                   <td className={cn(TABLE_CELL, 'text-center font-medium text-[12px]')}>{i + 1}.</td>
                   <td className={cn(TABLE_CELL, 'text-center')}>{booking.rider}</td>
-                  <td className={cn(TABLE_CELL, 'text-center')}>{bookingLabel(booking.booking_id)}</td>
+                  <td className={cn(TABLE_CELL, 'text-center')}>
+                    {bookingLabel(booking.booking_id)}
+                  </td>
                   <td className={TABLE_CELL}>
                     <div className="flex text-center">
-                    
-                      <span className="text-[10px] max-w-[80px] leading-snug text-[#1C1C1C]" title={booking.source}>
+                      <span
+                        className="max-w-[80px] text-[10px] leading-snug text-[#1C1C1C]"
+                        title={booking.source}
+                      >
                         {booking.source}
                       </span>
                     </div>
                   </td>
                   <td className={TABLE_CELL}>
                     <div className="flex text-center">
-                    
-                      <span className="text-[10px] max-w-[80px] leading-snug text-[#1C1C1C]" title={booking.destination}>
+                      <span
+                        className="max-w-[80px] text-[10px] leading-snug text-[#1C1C1C]"
+                        title={booking.destination}
+                      >
                         {booking.destination}
                       </span>
                     </div>
@@ -770,7 +780,7 @@ function SettlementView({ id, data }: { id: number; data: Settlement }) {
                 </tr>
               ))}
               {/* Black Totals row */}
-              <tr className="bg-[#1C1C1C] text-white ">
+              <tr className="bg-[#1C1C1C] text-white">
                 <td className={cn(TOTAL_CELL, 'text-left font-bold')} colSpan={5}>
                   Total
                 </td>
@@ -793,34 +803,33 @@ function SettlementView({ id, data }: { id: number; data: Settlement }) {
         {/* Stat cards — 2 × 3 */}
         <div className="grid grid-cols-2 gap-[15px]">
           <StatCard
-         
             value={`$${data.rider_total}`}
             label="Rider Total"
-            icon={<img src={rideTotal}/>}
+            icon={<img src={rideTotal} alt="" />}
             tone="purple"
           />
           <StatCard
             value={route.driver_pay === null ? '--' : `$${route.driver_pay}`}
             label="Driver Pay"
-            icon={<img src={driverPay}/>}
+            icon={<img src={driverPay} alt="" />}
             tone="green"
           />
           <StatCard
             value={`$${data.net_collection}`}
             label="Net Collection (Admin)"
-           icon={<img src={netCollection}/>}
+            icon={<img src={netCollection} alt="" />}
             tone="blue"
           />
           <StatCard
             value={`$${route.adjustment}`}
             label="Adjustment"
-            icon={<img src={adjustment}/>}
+            icon={<img src={adjustment} alt="" />}
             tone="amber"
           />
           <StatCard
             value={formatInstant(route.first_pickup_at) ?? '--'}
             label="Scheduled Pickup"
-           icon={<img src={schedulePickup}/>}
+            icon={<img src={schedulePickup} alt="" />}
             tone="skyblue"
           />
           <StatCard
@@ -836,7 +845,7 @@ function SettlementView({ id, data }: { id: number; data: Settlement }) {
               ) ?? '--'
             }
             label="Actual Completion"
-            icon={<img src={actualCompletion}/>}
+            icon={<img src={actualCompletion} alt="" />}
             tone="red"
           />
         </div>
@@ -846,14 +855,16 @@ function SettlementView({ id, data }: { id: number; data: Settlement }) {
 
         {/* Settlement Summary */}
         <section>
-          <h2 className="mb-2 text-[16px] font-semibold text-[#1C1C1C]">Settlement Summary</h2>
+          <h2 className="mb-2 mb-[10px] text-[16px] font-semibold text-[#1C1C1C]">
+            Settlement Summary
+          </h2>
           <table className="w-full border-separate border-spacing-0 text-left text-[12px]">
             <thead>
               <tr>
-                <th className="rounded-l-[6px] bg-[#F5F5F5] px-3 py-2 text-center font-semibold text-[#1C1C1C]">
+                <th className="bg-[#E5E5E5] px-3 py-[6px] text-center text-[12px] font-semibold text-[#1C1C1C]">
                   Description
                 </th>
-                <th className="rounded-r-[6px] bg-[#F5F5F5] px-3 py-2 text-center font-semibold text-[#1C1C1C]">
+                <th className="bg-[#E5E5E5] px-3 py-[6px] text-center text-[12px] font-semibold text-[#1C1C1C]">
                   Amount
                 </th>
               </tr>
@@ -891,35 +902,30 @@ function SettlementView({ id, data }: { id: number; data: Settlement }) {
 
               {/* Lime — Final Paid To Driver */}
               <tr>
-                <td
-                  className="border-y border-[#E5E5E5] bg-[#D0FF13] px-3 py-2 text-left font-semibold text-[#1C1C1C]"
-                >
+                <td className="border-b border-b-[5px] border-b-[#FFFFFF] bg-[#D0FF13] px-3 py-[3px] text-left text-[12px] font-medium text-[#1C1C1C]">
                   Final Paid To Driver
                 </td>
-                <td
-                  className="border-y border-[#E5E5E5] bg-[#D0FF13] px-3 py-2 text-right font-bold text-[#1C1C1C]"
-                >
+                <td className="border-b border-b-[5px] border-b-[#FFFFFF] bg-[#D0FF13] px-3 py-[3px] text-right text-[14px] font-semibold text-[#1C1C1C]">
                   {money(finalToDriver)}
                 </td>
               </tr>
 
               {/* Black — Net Collection */}
               <tr>
-                <td className="rounded-bl-[6px] bg-[#1C1C1C] px-3 py-2 text-left font-semibold text-white">
+                <td className="bg-[#1C1C1C] px-3 py-[3px] text-left text-[12px] font-medium text-white">
                   Net Collection (Admin)
                 </td>
-                <td className="rounded-br-[6px] bg-[#1C1C1C] px-3 py-2 text-right font-semibold text-white">
+                <td className="bg-[#1C1C1C] px-3 py-[3px] text-right text-[14px] font-semibold text-white">
                   ${data.net_collection}
                 </td>
               </tr>
             </tbody>
           </table>
-          <p className="mt-2 text-[11px] text-[#6B6B6B]">{data.score.note}</p>
         </section>
       </div>
 
       {/* Timeline */}
-      <StopTimeline route={route} />
+      <StopTimeline route={route} onOpenChat={() => setChatOpen(true)} />
 
       {settle.isError && (
         <p className="rounded-md bg-[#FFEAE8] px-3 py-2 text-[11px] font-medium text-[#DD4132]">
@@ -935,7 +941,7 @@ function SettlementView({ id, data }: { id: number; data: Settlement }) {
             onClick={() =>
               void navigate(generatePath(paths.bookingsTab, { tab: done ? 'completed' : 'enroute' }))
             }
-            className="h-[50px] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] rounded-[10px] border border-[#1C1C1C] bg-white px-7 text-[16px] font-semibold text-[#1C1C1C] hover:bg-[#F7F7F7]"
+            className="h-[50px] rounded-[10px] border border-[#1C1C1C] bg-white px-7 text-[16px] font-semibold text-[#1C1C1C] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] hover:bg-[#F7F7F7]"
           >
             <ArrowLeft className="size-4" />
             Back
@@ -943,7 +949,7 @@ function SettlementView({ id, data }: { id: number; data: Settlement }) {
           {done && (
             <Button
               onClick={() => setAdjusting(true)}
-              className="h-[50px] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] rounded-[10px] bg-[#1C1C1C] px-5 text-[16px] font-semibold text-white hover:bg-[#333]"
+              className="h-[50px] rounded-[10px] bg-[#1C1C1C] px-5 text-[16px] font-semibold text-white shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] hover:bg-[#333]"
             >
               Post-Ride Adjustment
             </Button>
@@ -952,14 +958,14 @@ function SettlementView({ id, data }: { id: number; data: Settlement }) {
         <div className="flex items-center gap-2">
           <Button
             onClick={() => setReceipt(true)}
-            className="h-[50px] w-[180px] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] rounded-[10px] bg-[#1C1C1C] px-5 text-[16px] font-semibold text-white hover:bg-[#333]"
+            className="h-[50px] w-[180px] rounded-[10px] bg-[#1C1C1C] px-5 text-[16px] font-semibold text-white shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] hover:bg-[#333]"
           >
             <Download className="size-5" />
             Admin Receipt
           </Button>
           <Button
             onClick={() => setReceipt(true)}
-            className="h-[50px] w-[180px] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] rounded-[10px] bg-[#1C1C1C] px-5 text-[16px] font-semibold text-white hover:bg-[#333]"
+            className="h-[50px] w-[180px] rounded-[10px] bg-[#1C1C1C] px-5 text-[16px] font-semibold text-white shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] hover:bg-[#333]"
           >
             <Download className="size-5" />
             Driver Receipt
@@ -973,6 +979,22 @@ function SettlementView({ id, data }: { id: number; data: Settlement }) {
         onOpenChange={setAdjusting}
         current={route.adjustment}
       />
+
+      {/* Trip Chat — opens as a bottom sheet, wired to sample messages for now */}
+      <TripChatDialog
+        open={chatOpen}
+        onOpenChange={setChatOpen}
+        rider={{
+          name: data.bookings[0]?.rider ?? 'Rider',
+          image: null,
+        }}
+        driver={{
+          name: route.driver?.name ?? 'Driver',
+          image: route.driver?.image ?? null,
+        }}
+        messages={SAMPLE_TRIP_MESSAGES}
+      />
+
       <ReceiptDialog scope="route" id={id} open={receipt} onOpenChange={setReceipt} />
     </div>
   );
@@ -1008,7 +1030,6 @@ function RouteSummaryBanner({ route }: { route: Route }) {
               <div className="text-[16px] font-bold text-[#1C1C1C]">{route.to_city}</div>
             </div>
           </div>
-          {/* Vertical divider on the right edge */}
           <span
             aria-hidden
             className="absolute right-0 top-[2px] bottom-[2px] w-px bg-[#6B6B6B]/50"
@@ -1016,7 +1037,7 @@ function RouteSummaryBanner({ route }: { route: Route }) {
         </div>
 
         {/* Trip Estimate */}
-        <div className="relative flex px-10 items-center justify-center gap-2">
+        <div className="relative flex items-center justify-center gap-2 px-10">
           <img src={tripTime} alt="" />
           <div>
             <div className="text-[12px] font-medium text-[#6B6B6B]">Trip Estimate</div>
@@ -1024,7 +1045,6 @@ function RouteSummaryBanner({ route }: { route: Route }) {
               {route.route_minutes ?? '--'} min | {route.distance_km ?? '--'} km
             </div>
           </div>
-          {/* Vertical divider on the right edge */}
           <span
             aria-hidden
             className="absolute right-0 top-[2px] bottom-[2px] w-px bg-[#6B6B6B]/50"
@@ -1032,7 +1052,7 @@ function RouteSummaryBanner({ route }: { route: Route }) {
         </div>
 
         {/* Chips */}
-        <div className="flex pl-5 items-center justify-center gap-2">
+        <div className="flex items-center justify-center gap-2 pl-5">
           <span className="rounded-[7px] border border-[#6B6B6B] bg-[#EFFF9F] px-6 py-[5px] text-[12px] font-medium text-[#1C1C1C]">
             {route.category ?? '--'}
           </span>
@@ -1076,11 +1096,7 @@ function DriverInfoCard({ route }: { route: Route }) {
       <div className="flex items-start gap-[8px]">
         <div className="size-[65px] shrink-0 overflow-hidden rounded-[10px] bg-[#E5E5E5]">
           {driver.image ? (
-            <img
-              src={driver.image}
-              alt={driver.name}
-              className="h-full w-full object-cover"
-            />
+            <img src={driver.image} alt={driver.name} className="h-full w-full object-cover" />
           ) : (
             <div className="grid h-full place-items-center text-[20px] font-bold text-[#6B6B6B]">
               {initials}
@@ -1096,8 +1112,8 @@ function DriverInfoCard({ route }: { route: Route }) {
         </div>
       </div>
 
-      <div className="h-[35px] w-[160px] justify-center mt-5 flex items-center gap-[6px] rounded-[5px] bg-[#1C1C1C] px-3 py-2 text-white">
-       <img src={carFillWhite}/>
+      <div className="mt-5 flex h-[35px] w-[160px] items-center justify-center gap-[6px] rounded-[5px] bg-[#1C1C1C] px-3 py-2 text-white">
+        <img src={carFillWhite} alt="" />
         <span className="text-[16px] font-bold">{driver.vehicle_no ?? '--'}</span>
       </div>
       <p className="mt-2 text-[14px] font-semibold text-[#1C1C1C]">{vehicle}</p>
@@ -1132,17 +1148,12 @@ function StatCard({
   return (
     <div className="flex h-[80px] w-[250px] items-center justify-between gap-3 rounded-[10px] border-[0.5px] border-[#E5E5E5] bg-white px-[15px]">
       <div className="min-w-0">
-        <div className="truncate text-[20px] font-bold leading-tight text-[#1C1C1C]">
-          {value}
-        </div>
-        <div className="mt-0.5 text-[14px] font-medium leading-tight text-[#1C1C1C]">
-          {label}
-        </div>
+        <div className="truncate text-[20px] font-bold leading-tight text-[#1C1C1C]">{value}</div>
+        <div className="mt-0.5 text-[14px] font-medium leading-tight text-[#1C1C1C]">{label}</div>
       </div>
       <span
         className={cn(
           `grid size-[40px] shrink-0 place-items-center rounded-[10px] border ${t?.bg} ${t?.fg}`,
-       
         )}
         style={{ borderColor: 'currentColor' }}
       >
@@ -1154,7 +1165,7 @@ function StatCard({
 
 /* ─────────────── Timeline ─────────────── */
 
-function StopTimeline({ route }: { route: Route }) {
+function StopTimeline({ route, onOpenChat }: { route: Route; onOpenChat: () => void }) {
   const ordered = [
     ...route.stops.filter((s) => s.kind === 'pickup'),
     ...route.stops.filter((s) => s.kind === 'dropoff'),
@@ -1163,44 +1174,66 @@ function StopTimeline({ route }: { route: Route }) {
 
   const dropoffs = ordered.filter((s) => s.kind === 'dropoff');
 
+  const COL = 176;
+  const CIRCLE = 34;
+
   return (
-    <section className="overflow-x-auto rounded-[12px] border border-[#E5E5E5] bg-white px-5 py-5">
-      <ol className="flex min-w-max items-start gap-0">
+    <section className="overflow-x-auto rounded-[15px] border border-[#E5E5E5] bg-white px-5 py-5">
+      <ol className="relative flex min-w-max items-start">
+        {/* Continuous lime line behind the circles */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute left-[8%] right-[8%] top-[calc(34px/2-2px)] h-[6px] bg-[#D0FF13]"
+        />
+
         {ordered.map((stop) => {
           const done = stop.completed_at !== null;
           const last = stop.kind === 'dropoff' && stop === dropoffs[dropoffs.length - 1];
           const isPickup = stop.kind === 'pickup';
 
           return (
-            <li key={stop.id} className="flex w-[160px] shrink-0 flex-col">
-              {/* Circle + connector */}
-              <div className="flex items-center">
-                <span
+            <li
+              key={stop.id}
+              className="relative flex shrink-0 flex-col items-center"
+              style={{ width: `${COL}px` }}
+            >
+              <span
+                className={cn(
+                  'relative z-10 grid size-[34px] shrink-0 place-items-center rounded-full border-[3px] bg-white',
+                  done
+                    ? isPickup
+                      ? 'border-[#D0FF13]'
+                      : 'border-[#D0FF13]'
+                    : 'border-[#E5E5E5]',
+                )}
+              >
+                <div
                   className={cn(
-                    'grid size-[34px] shrink-0 place-items-center rounded-full border-2',
+                    'flex size-[20px] items-center justify-center rounded-full',
                     done
                       ? isPickup
                         ? 'border-[#D0FF13] bg-[#00A431] text-white'
-                        : 'border-[#D0FF13] bg-[#DD4132] text-white'
+                        : 'border-[#D0FF13] text-white'
                       : 'border-[#E5E5E5] bg-white text-[#9B9B9B]',
                   )}
                 >
                   {done && isPickup ? (
-                    <Check className="size-4" strokeWidth={3} />
+                    <Check className="size-[13px]" strokeWidth={3} />
                   ) : (
-                    <MapPin className="size-4" strokeWidth={2.2} />
+                    <img src={redLocation} alt="" />
                   )}
-                </span>
-                <span
-                  className={cn('h-[3px] flex-1', done ? 'bg-[#D0FF13]' : 'bg-[#E5E5E5]')}
-                  aria-hidden
-                />
-              </div>
+                </div>
+              </span>
 
-              {/* Card */}
-              <div className="mt-3 mr-3 rounded-[10px] border border-[#E5E5E5] bg-white px-3 py-2">
+              {/* Card with upward pointer triangle */}
+              <div className="relative mt-[14px] w-[calc(100%-25px)] rounded-[10px] border border-[#E5E5E5] bg-white px-2 py-2">
+                <span
+                  aria-hidden
+                  className="absolute left-1/2 top-[-8px] size-[14px] -translate-x-1/2 rotate-45 border-l border-t border-[#E5E5E5] bg-white"
+                />
+
                 <p
-                  className="text-[11px] font-medium leading-snug text-[#1C1C1C]"
+                  className="relative text-[12px] font-semibold leading-snug text-[#1C1C1C]"
                   title={stop.address}
                 >
                   {stop.address}
@@ -1214,11 +1247,7 @@ function StopTimeline({ route }: { route: Route }) {
                     />
                   )}
                   <TimeChip
-                    tone={
-                      isPickup
-                        ? 'bg-[#E5FFEC] text-[#00A431]'
-                        : 'bg-[#FFEBE9] text-[#DD4132]'
-                    }
+                    tone={isPickup ? 'bg-[#E2FFEB] text-[#00A431]' : 'bg-[#F7F7F7] text-[#DD4132]'}
                     label={isPickup ? 'Picked up' : last ? 'Final Drop-off' : 'Drop-off'}
                     at={stop.completed_at}
                   />
@@ -1229,9 +1258,10 @@ function StopTimeline({ route }: { route: Route }) {
               {isPickup && (
                 <button
                   type="button"
-                  className="mr-3 mt-2 inline-flex h-[32px] items-center justify-center gap-1.5 rounded-[8px] bg-[#D0FF13] text-[12px] font-semibold text-[#1C1C1C] transition-colors hover:bg-[#C4E80E]"
+                  onClick={onOpenChat}
+                  className="mt-2 inline-flex h-[30px] w-[calc(100%-24px)] items-center justify-center gap-1.5 rounded-[7px] bg-[#D0FF13] text-[12px] font-semibold text-[#1C1C1C] shadow-[1.5px_1.5px_7.5px_0px_rgba(0,0,0,0.25)] transition-colors hover:bg-[#C4E80E]"
                 >
-                  <MessageCircle className="size-3.5" strokeWidth={2.2} />
+                  <img src={messages} className="brightness-0" alt="" />
                   Trip Chat
                 </button>
               )}
@@ -1239,17 +1269,20 @@ function StopTimeline({ route }: { route: Route }) {
           );
         })}
 
-        {/* Final flag */}
-        <li className="flex flex-col">
+        {/* Final flag circle */}
+        <li
+          className="relative ml-10 flex shrink-0 flex-col items-center"
+          style={{ width: `${CIRCLE}px` }}
+        >
           <span
             className={cn(
-              'grid size-[34px] place-items-center rounded-full border-2',
+              'relative z-10 grid size-[34px] place-items-center rounded-full border-[3px]',
               route.all_delivered
-                ? 'border-[#D0FF13] bg-[#00A431] text-white'
-                : 'border-[#E5E5E5] bg-white text-[#9B9B9B]',
+                ? 'border-[#D0FF13] bg-white'
+                : 'border-[#E5E5E5] bg-white',
             )}
           >
-            <Flag className="size-4" strokeWidth={2.2} />
+            <img src={redFlag} className="size-[15px]" alt="" />
           </span>
         </li>
       </ol>
@@ -1258,16 +1291,23 @@ function StopTimeline({ route }: { route: Route }) {
 }
 
 function TimeChip({ tone, label, at }: { tone: string; label: string; at: string | null }) {
+  const icon =
+    label === 'Driver arrived' ? driverArrived : label === 'Picked up' ? pickedUp : dropoff;
+
   return (
     <div
       className={cn(
-        'flex items-center gap-1.5 rounded-[6px] px-2 py-1 text-[10px] font-semibold',
+        'flex items-center gap-1.5 rounded-[6px] px-2 py-[2px] text-[10px] font-semibold',
         tone,
       )}
     >
-      <Car className="size-3 shrink-0" strokeWidth={2} />
-      <span className="truncate">{label}</span>
-      <span className="ml-auto tabular-nums">{formatInstantTime(at) ?? '--'}</span>
+      <img src={icon} className="size-[14px] shrink-0" alt="" />
+      <div className="min-w-0">
+        <p className="truncate text-[10px] font-medium">{label}</p>
+        <span className="ml-auto text-[10px] font-semibold text-[#1C1C1C]">
+          {formatInstantTime(at) ?? '--'}
+        </span>
+      </div>
     </div>
   );
 }
@@ -1288,26 +1328,30 @@ function SummaryRow({
   onInput?: (value: string) => void;
 }) {
   return (
-    <tr className="border-b border-[#E5E5E5] bg-white">
-      <td className="px-3 py-2 text-center text-[12px] font-medium text-[#1C1C1C]">{label}</td>
-      <td className="px-3 py-2 text-center text-[12px] font-medium text-[#1C1C1C]">
-        {editable ? (
-          <Input
-            inputMode="decimal"
-            className="mx-auto h-7 w-20 text-center text-[12px]"
-            placeholder="0.00"
-            value={input ?? ''}
-            onChange={(e) => onInput?.(e.target.value)}
-          />
-        ) : (
-          value
-        )}
+    <tr className="border-b border-dashed border-[#E5E5E5] bg-white">
+      <td className="border-b border-b-[#E5E5E5] border-dashed px-3 py-[5px] text-center text-[12px] text-[#1C1C1C]">
+        {label}
+      </td>
+      <td className="border-b border-b-[#E5E5E5] border-dashed px-3 py-[5px] text-center text-[14px] font-semibold text-[#1C1C1C]">
+        <div className="border-l border-l-[#E5E5E5]">
+          {editable ? (
+            <Input
+              inputMode="decimal"
+              className="mx-auto h-7 w-20 text-center text-[12px]"
+              placeholder="0.00"
+              value={input ?? ''}
+              onChange={(e) => onInput?.(e.target.value)}
+            />
+          ) : (
+            value
+          )}
+        </div>
       </td>
     </tr>
   );
 }
 
-/* ─────────────── Adjustment dialog (unchanged) ─────────────── */
+/* ─────────────── Adjustment dialog ─────────────── */
 
 function AdjustmentDialog({
   routeId,
@@ -1388,6 +1432,8 @@ function AdjustmentDialog({
 const TABLE_HEAD =
   'bg-[#E5E5E5] px-3 py-[8px] text-center text-[10px] font-semibold text-[#1C1C1C] whitespace-nowrap first:rounded-l-[6px] last:rounded-r-[6px]';
 
-const TABLE_CELL = 'h-[35px] border-t border-t-[#F9FAF4] border-t-[5px] border-b border-b-[#E5E5E5] bg-white px-3 align-middle text-[10px] font-medium text-[#1C1C1C]';
+const TABLE_CELL =
+  'h-[35px] border-t-[5px] border-t-[#F9FAF4] border-b border-b-[#E5E5E5] bg-white px-3 align-middle text-[10px] font-medium text-[#1C1C1C]';
 
-const TOTAL_CELL = 'h-[30px] px-3 align-middle text-[10px] font-semibold   border-t-[#F9FAF4] border-t-[5px] ';
+const TOTAL_CELL =
+  'h-[30px] border-t-[5px] border-t-[#F9FAF4] px-3 align-middle text-[10px] font-semibold';

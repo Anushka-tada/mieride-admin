@@ -206,9 +206,9 @@ export function PricingModelSection({
                         {hasValue ? (
                           <span className="flex h-full w-full items-center justify-center rounded-[7px] bg-[#E5E5E5] text-[#1C1C1C]">
                             {formatValue(row, cellValue)}
-    {row.unit === '%' && (
+    {/* {row.unit === '%' && (
       <span className="ml-0.5 text-[#6B6B6B]">%</span>
-    )}
+    )} */}
                           </span>
                         ) : (
                           <span className="flex h-full w-full items-center justify-center rounded-[7px] border-[0.5px] border-[#9B9B9B] text-[#6B6B6B]">

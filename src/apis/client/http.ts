@@ -52,11 +52,17 @@ http.interceptors.response.use(
 
     return response;
   },
-  (error: unknown) => {
+   (error: unknown) => {
     if (!isAxiosError(error)) return Promise.reject(error);
 
     const apiError = fromAxiosError(error);
-    if (isSessionRejected(apiError)) endRejectedSession();
+
+    if (isSessionRejected(apiError)) {
+      endRejectedSession();
+    } else if (shouldToastError(apiError)) {
+      toast.error(apiError.message);
+    }
+
     return Promise.reject(apiError);
   },
 );
@@ -74,4 +80,12 @@ function endRejectedSession(): void {
   if (!session) return; // already signed out, e.g. by a parallel request
   clearSession();
   toast.error('Your session has expired. Please sign in again.', { id: 'session-expired' });
+}
+
+
+function shouldToastError(error: ApiError): boolean {
+  if (error.kind === 'cancelled') return false;
+  if (error.status === 401) return false;
+  if (error.status === 409 || error.status === 412) return false;
+  return true;
 }

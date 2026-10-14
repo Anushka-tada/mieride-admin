@@ -50,7 +50,7 @@ export function isApiError(error: unknown): error is ApiError {
 
 /** A message that is safe to show an admin, whatever was thrown. */
 export function getErrorMessage(error: unknown): string {
-  return isApiError(error) ? error.message : 'Something went wrong. Please try again.';
+  return isApiError(error) ? error?.message : 'Something went wrong. Please try again.';
 }
 
 /** An ApiError from anything axios rejects with. */
@@ -95,7 +95,22 @@ export function fromFailureBody(status: number, body: FailureBody): ApiError {
 }
 
 function messageIn(body: unknown): string | undefined {
-  if (isRecord(body) && typeof body.message === 'string' && body.message.trim() !== '') return body.message;
+  if (!isRecord(body)) return undefined;
+
+  // NestJS envelope: { error: { code, message, requestId } }
+  if (
+    isRecord(body.error) &&
+    typeof body.error.message === 'string' &&
+    body.error.message.trim() !== ''
+  ) {
+    return body.error.message;
+  }
+
+  // Laravel-era envelope: { message: "…" }
+  if (typeof body.message === 'string' && body.message.trim() !== '') {
+    return body.message;
+  }
+
   return undefined;
 }
 
