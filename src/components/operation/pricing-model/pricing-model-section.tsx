@@ -150,7 +150,7 @@ export function PricingModelSection({
       <div className="w-full overflow-x-auto">
         <div className="min-w-fit">
           {/* Header strip */}
-          <div className="flex h-[60px] items-stretch rounded-[10px] bg-[#E5E5E5]">
+          <div className="flex py-4 items-stretch rounded-[10px] bg-[#E5E5E5]">
             <div className="w-[130px] shrink-0 px-6" />
             {columns.map((col) => (
               <div
@@ -206,6 +206,9 @@ export function PricingModelSection({
                         {hasValue ? (
                           <span className="flex h-full w-full items-center justify-center rounded-[7px] bg-[#E5E5E5] text-[#1C1C1C]">
                             {formatValue(row, cellValue)}
+    {row.unit === '%' && (
+      <span className="ml-0.5 text-[#6B6B6B]">%</span>
+    )}
                           </span>
                         ) : (
                           <span className="flex h-full w-full items-center justify-center rounded-[7px] border-[0.5px] border-[#9B9B9B] text-[#6B6B6B]">

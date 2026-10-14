@@ -49,6 +49,7 @@ function mapResponse(body: ApiPricingResponse): PricingModel {
   const rides: PricingColumn[] = body.data.rides.map((r) => ({
     id: String(r.id),
     label: r.label,
+     isShared: r.is_shared,
   }));
 
   return {

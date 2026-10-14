@@ -3,6 +3,7 @@
 export interface PricingColumn {
   id: string;
   label: string;
+   isShared: boolean
 }
 
 export type PricingRowKind = 'rate' | 'money' | 'count' | 'percent';

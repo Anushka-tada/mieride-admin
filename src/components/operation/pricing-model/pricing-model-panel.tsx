@@ -97,7 +97,7 @@
 
 // api integration
 
-// src/components/operation/pricing-model/pricing-model-panel.tsx
+
 // src/components/operation/pricing-model/pricing-model-panel.tsx
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -271,7 +271,7 @@ export function PricingModelPanel() {
       <PricingModelSection
         title="Shared Ride rule"
         description="Set passenger limits and maximum route hike for shared rides"
-        columns={data.rides}
+         columns={data.rides.filter((r) => r.isShared)} 
         rows={data.sharedRules}
         draft={draft}
         onChange={handleChange}

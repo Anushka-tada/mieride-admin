@@ -19,7 +19,7 @@ export const DECIMALS_BY_KIND: Record<string, number> = {
   rate: 2,
   money: 2,
   count: 0,
-  percent: 0,
+  percent: 2,
 };
 
 /** Input step per row kind. */
