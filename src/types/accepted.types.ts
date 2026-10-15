@@ -37,7 +37,7 @@ export interface AcceptedDriver {
 
 export interface AcceptedGroup {
   id: number;
-  group_id: number | null;
+   group_id: string | null; 
   source_city: string;
   destination_city: string;
   categories_label: string | null;

@@ -1,18 +1,20 @@
+
 // // src/components/operation/service-areas/corridor-form/corridor-cities-list.tsx
 // import { Minus, Plus } from 'lucide-react';
 
 // import { Button } from '@/components/common/ui/button';
+// import type { CorridorFormCity } from '@/types/service-areas.types';
 
 // import { CorridorCityRow } from './corridor-city-row';
 // import { MIN_CITIES } from './corridor-form.config';
 
 // interface Props {
-//   cities: string[];
-//   onChange: (cities: string[]) => void;
+//   cities: CorridorFormCity[];
+//   onChange: (cities: CorridorFormCity[]) => void;
 // }
 
 // export function CorridorCitiesList({ cities, onChange }: Props) {
-//   const updateCity = (index: number, value: string) => {
+//   const updateCity = (index: number, value: CorridorFormCity) => {
 //     const next = [...cities];
 //     next[index] = value;
 //     onChange(next);
@@ -24,7 +26,7 @@
 //   };
 
 //   const addCity = () => {
-//     onChange([...cities, '']);
+//     onChange([...cities, { id: null, name: '' }]);
 //   };
 
 //   return (
@@ -34,14 +36,14 @@
 //         <span className="text-[12px] font-semibold text-[#1C1C1C]">
 //           Corridor Cities
 //         </span>
-//         <div className="flex items-center gap-2">
+//         <div className="flex items-center gap-1">
 //           <Button
 //             type="button"
 //             onClick={() => removeCity(cities.length - 1)}
 //             disabled={cities.length <= MIN_CITIES}
-//             className="flex size-4 items-center justify-center rounded-full bg-[#E5E5E5] text-[#1C1C1C] hover:bg-[#E5E5E5] disabled:opacity-60"
+//             className="flex px-[2px] py-0 h-5 items-center justify-center rounded-full bg-[#E5E5E5] text-[#1C1C1C] hover:bg-[#E5E5E5] disabled:opacity-60"
 //           >
-//             <Minus className="size-3.5" />
+//             <Minus className="size-3" />
 //           </Button>
 
 //           <span className="min-w-[24px] text-center text-[12px] font-semibold text-[#1C1C1C]">
@@ -51,9 +53,9 @@
 //           <Button
 //             type="button"
 //             onClick={addCity}
-//             className="flex size-4 items-center justify-center rounded-full bg-[#E5E5E5] text-[#1C1C1C] hover:bg-[#E5E5E5]"
+//             className="flex px-[2px] py-0 h-5 items-center justify-center rounded-full bg-[#E5E5E5] text-[#1C1C1C] hover:bg-[#E5E5E5]"
 //           >
-//             <Plus className="size-3.5" />
+//             <Plus className="size-3" />
 //           </Button>
 //         </div>
 //       </div>
@@ -64,7 +66,7 @@
 //           <CorridorCityRow
 //             key={idx}
 //             index={idx}
-//             total={cities.length}  
+//             total={cities.length}
 //             value={city}
 //             onChange={(v) => updateCity(idx, v)}
 //             onRemove={() => removeCity(idx)}
@@ -104,6 +106,19 @@ export function CorridorCitiesList({ cities, onChange }: Props) {
 
   const addCity = () => {
     onChange([...cities, { id: null, name: '' }]);
+  };
+
+  /**
+   * Row ke X ka handler:
+   *  - Agar total > MIN_CITIES  → row hata do
+   *  - Agar total === MIN_CITIES → us row ki city clear kar do (field rahegi)
+   */
+  const handleRemoveOrClear = (index: number) => {
+    if (cities.length > MIN_CITIES) {
+      removeCity(index);
+    } else {
+      updateCity(index, { id: null, name: '' });
+    }
   };
 
   return (
@@ -146,7 +161,7 @@ export function CorridorCitiesList({ cities, onChange }: Props) {
             total={cities.length}
             value={city}
             onChange={(v) => updateCity(idx, v)}
-            onRemove={() => removeCity(idx)}
+            onRemove={() => handleRemoveOrClear(idx)}
             canRemove={cities.length > MIN_CITIES}
           />
         ))}

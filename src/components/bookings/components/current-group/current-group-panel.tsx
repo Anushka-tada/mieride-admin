@@ -16,7 +16,7 @@ import { BookingsSearch } from '../../bookings-search';
 import { useCurrentGroupFilters } from './hooks/use-current-group-filters';
 import { PickupDateFilter } from '../../pickup-date-filter';
 import { UserRegionSelect } from '../../user-region-select';
-import { matchesRegion, matchesSearch } from '../../utils/booking-groups';
+import {  matchesSearch } from '../../utils/booking-groups';
 
 export function CurrentGroupPanel() {
   const { filters, setFilters, resetFilters, hasActiveFilters } = useCurrentGroupFilters();
@@ -62,7 +62,7 @@ interface GroupsProps {
   onClear: () => void;
 }
 
-function Groups({ query, filters, search, hasActiveFilters, onClear }: GroupsProps) {
+function Groups({ query, search, hasActiveFilters, onClear }: GroupsProps) {
   if (query.isPending) return <CurrentGroupTableSkeleton />;
   if (query.isError)
     return (
@@ -97,7 +97,7 @@ function Groups({ query, filters, search, hasActiveFilters, onClear }: GroupsPro
       srNo: (page - 1) * perPage + index + 1,
       bookings,
     }))
-    .filter(({ bookings }) => matchesRegion(bookings, filters.region) && matchesSearch(bookings, search));
+   .filter(({ bookings }) => matchesSearch(bookings, search));
 
   if (groups.length === 0) {
     return (

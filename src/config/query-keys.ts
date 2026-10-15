@@ -1,3 +1,5 @@
+
+//C:\Users\J s\OneDrive\Desktop\Project\mieride-admin-panel\src\config\query-keys.ts
 /**
  * Every React Query key in the app, grouped by API resource.
  *

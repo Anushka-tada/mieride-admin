@@ -1,3 +1,5 @@
+
+// C:\Users\J s\OneDrive\Desktop\Project\mieride-admin-panel\src\app\provider.tsx
 import { QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import type { ReactNode } from 'react';

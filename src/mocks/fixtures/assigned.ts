@@ -80,7 +80,7 @@ export const ASSIGNED_GROUPS_FIXTURE: AssignedGroup[] = [
   /* ── Group 1: 2 Categories ── */
   {
     id: 1,
-    group_id: 1256,
+    group_id: "1256",
     source_city: 'Brampton',
     destination_city: 'Bolton',
     categories_label: '2 Categories',
@@ -104,7 +104,7 @@ export const ASSIGNED_GROUPS_FIXTURE: AssignedGroup[] = [
   /* ── Group 2: 4 Categories ── */
   {
     id: 2,
-    group_id: 1256,
+    group_id: "1256",
     source_city: 'Brampton',
     destination_city: 'Bolton',
     categories_label: '4 Categories',
@@ -132,7 +132,7 @@ export const ASSIGNED_GROUPS_FIXTURE: AssignedGroup[] = [
   /* ── Group 3: Standard / Attempt 1 of 3 ── */
   {
     id: 3,
-    group_id: 1256,
+    group_id: "1256",
     source_city: 'Brampton',
     destination_city: 'Bolton',
     categories_label: 'Standard',
@@ -196,7 +196,7 @@ export const ASSIGNED_GROUPS_FIXTURE: AssignedGroup[] = [
   /* ── Group 6: 3 Categories ── */
   {
     id: 6,
-    group_id: 1256,
+    group_id: "1256",
     source_city: 'Brampton',
     destination_city: 'Bolton',
     categories_label: '3 Categories',
@@ -222,7 +222,7 @@ export const ASSIGNED_GROUPS_FIXTURE: AssignedGroup[] = [
   /* ── Group 7: Standard / 2 Ride Type ── */
   {
     id: 7,
-    group_id: 1256,
+    group_id: "1256",
     source_city: 'Brampton',
     destination_city: 'Bolton',
     categories_label: 'Standard',
@@ -268,7 +268,7 @@ export const ASSIGNED_GROUPS_FIXTURE: AssignedGroup[] = [
   /* ── Group 9: Corporate / Attempt 3 of 3 ── */
   {
     id: 9,
-    group_id: 1256,
+    group_id: "1256",
     source_city: 'Brampton',
     destination_city: 'Bolton',
     categories_label: 'Corporate',

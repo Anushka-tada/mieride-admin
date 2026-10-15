@@ -309,6 +309,7 @@ import {
   ArrowRight,
   Check,
   Phone,
+  ArrowLeft
 } from 'lucide-react';
 import { Fragment, useState } from 'react';
 import { generatePath, useNavigate, useParams } from 'react-router';
@@ -440,30 +441,41 @@ export function EnrouteDetail() {
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-[20px] font-bold text-[#1C1C1C]">Enroute Details</h1>
-          <p className="text-[14px] font-medium text-[#1C1C1C]">
-            Track the driver, riders, pickups, and drop-offs for this group.
-          </p>
-        </div>
-        <div className="flex items-center gap-2.5">
-          <Button
-            variant="outline"
-            onClick={() => setReceiptOpen(true)}
-            className="h-[40px] w-[120px] rounded-[8px] border border-[#1C1C1C] bg-white text-[15px] font-semibold text-[#1C1C1C] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] hover:bg-[#F7F7F7]"
-          >
-            Payment
-          </Button>
-          <Button
-            disabled={withdraw.isPending}
-            onClick={() => withdraw.mutate()}
-            className="h-[40px] w-[120px] rounded-[8px] bg-[#1C1C1C] text-[15px] font-semibold text-white shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] hover:bg-[#333]"
-          >
-            {withdraw.isPending ? 'Withdrawing…' : 'Withdraw'}
-          </Button>
-        </div>
-      </div>
+     {/* Header */}
+<div className="flex flex-wrap items-start justify-between gap-4">
+  <div>
+    <h1 className="text-[20px] font-bold text-[#1C1C1C]">Enroute Details</h1>
+    <p className="text-[14px] font-medium text-[#1C1C1C]">
+      Track the driver, riders, pickups, and drop-offs for this group.
+    </p>
+  </div>
+  <div className="flex items-center gap-2.5">
+    <Button
+      variant="outline"
+      onClick={() =>
+        void navigate(generatePath(paths.bookingsTab, { tab: 'enroute' }))
+      }
+      className="h-[40px] rounded-[8px] border border-[#1C1C1C] bg-white px-5 text-[15px] font-semibold text-[#1C1C1C] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] hover:bg-[#F7F7F7]"
+    >
+      <ArrowLeft className="size-4" />
+      Back
+    </Button>
+    <Button
+      variant="outline"
+      onClick={() => setReceiptOpen(true)}
+      className="h-[40px] w-[120px] rounded-[8px] border border-[#1C1C1C] bg-white text-[15px] font-semibold text-[#1C1C1C] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] hover:bg-[#F7F7F7]"
+    >
+      Payment
+    </Button>
+    <Button
+      disabled={withdraw.isPending}
+      onClick={() => withdraw.mutate()}
+      className="h-[40px] w-[120px] rounded-[8px] bg-[#1C1C1C] text-[15px] font-semibold text-white shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] hover:bg-[#333]"
+    >
+      {withdraw.isPending ? 'Withdrawing…' : 'Withdraw'}
+    </Button>
+  </div>
+</div>
 
       {/* Lime summary banner */}
       <RouteSummaryBanner route={data} />

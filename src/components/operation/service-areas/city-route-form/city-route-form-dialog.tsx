@@ -338,7 +338,7 @@
 //   );
 // }
 
-import { X } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { useQuery } from '@tanstack/react-query';
@@ -637,6 +637,39 @@ export function CityRouteFormDialog({
   );
 }
 
+// function TimeOptionButton({
+//   label,
+//   selected,
+//   onClick,
+// }: {
+//   label: string;
+//   selected: boolean;
+//   onClick: () => void;
+// }) {
+//   return (
+//     <button
+//       type="button"
+//       onClick={onClick}
+//       className={cn(
+//         'flex h-[40px] items-center justify-center gap-2.5 rounded-[10px] text-[14px] font-semibold transition-colors',
+//         selected
+//           ? 'bg-[#1C1C1C] text-[#D0FF13]'
+//           : 'border-[0.5px] border-[#E5E5E5] bg-white text-[#1C1C1C] hover:bg-[#F7F7F7]',
+//       )}
+//     >
+//       <span
+//         className={cn(
+//           'flex size-3.5 items-center justify-center rounded-full border transition-colors',
+//           selected ? 'border-[#D0FF13]' : 'border-[#1C1C1C] bg-transparent',
+//         )}
+//       >
+//         {selected && <span className="size-2.5 rounded-full bg-[#D0FF13]" />}
+//       </span>
+//       {label}
+//     </button>
+//   );
+// }
+
 function TimeOptionButton({
   label,
   selected,
@@ -650,6 +683,8 @@ function TimeOptionButton({
     <button
       type="button"
       onClick={onClick}
+      role="checkbox"
+      aria-checked={selected}
       className={cn(
         'flex h-[40px] items-center justify-center gap-2.5 rounded-[10px] text-[14px] font-semibold transition-colors',
         selected
@@ -657,13 +692,18 @@ function TimeOptionButton({
           : 'border-[0.5px] border-[#E5E5E5] bg-white text-[#1C1C1C] hover:bg-[#F7F7F7]',
       )}
     >
+      {/* Checkbox */}
       <span
         className={cn(
-          'flex size-3.5 items-center justify-center rounded-full border transition-colors',
-          selected ? 'border-[#D0FF13]' : 'border-[#1C1C1C] bg-transparent',
+          'flex size-3.5 items-center justify-center rounded-[3px] border transition-colors',
+          selected
+            ? 'border-[#D0FF13] bg-[#D0FF13]'
+            : 'border-[#1C1C1C] bg-transparent',
         )}
       >
-        {selected && <span className="size-2.5 rounded-full bg-[#D0FF13]" />}
+        {selected && (
+          <Check className="size-3 text-[#1C1C1C]" strokeWidth={3} />
+        )}
       </span>
       {label}
     </button>

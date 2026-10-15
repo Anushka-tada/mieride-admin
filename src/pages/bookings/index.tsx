@@ -36,6 +36,7 @@ import { AcceptedPanel } from '@/components/bookings/components/accepted/accepte
 function panelFor(key: string) {
   switch (key) {
     case 'current-group':
+      
       return <CurrentGroupPanel />;
     case 'upcoming-group':
       return <QueuePanel horizon="upcoming" />;

@@ -74,7 +74,7 @@ export const ACCEPTED_GROUPS_FIXTURE: AcceptedGroup[] = [
   /* Group 1 */
   {
     id: 1,
-    group_id: 1256,
+    group_id: "1256",
     source_city: 'Brampton',
     destination_city: 'Bolton',
     categories_label: '2 Categories',
@@ -92,7 +92,7 @@ export const ACCEPTED_GROUPS_FIXTURE: AcceptedGroup[] = [
   /* Group 2 */
   {
     id: 2,
-    group_id: 1256,
+    group_id: "1256",
     source_city: 'Brampton',
     destination_city: 'Bolton',
     categories_label: '4 Categories',
@@ -110,7 +110,7 @@ export const ACCEPTED_GROUPS_FIXTURE: AcceptedGroup[] = [
   /* Group 3 */
   {
     id: 3,
-    group_id: 1256,
+    group_id: "1256",
     source_city: 'Brampton',
     destination_city: 'Bolton',
     categories_label: 'Standard',
@@ -171,7 +171,7 @@ export const ACCEPTED_GROUPS_FIXTURE: AcceptedGroup[] = [
   /* Group 6 */
   {
     id: 6,
-    group_id: 1256,
+    group_id: "1256",
     source_city: 'Brampton',
     destination_city: 'Bolton',
     categories_label: '3 Categories',
@@ -189,7 +189,7 @@ export const ACCEPTED_GROUPS_FIXTURE: AcceptedGroup[] = [
   /* Group 7 */
   {
     id: 7,
-    group_id: 1256,
+    group_id: "1256",
     source_city: 'Brampton',
     destination_city: 'Bolton',
     categories_label: 'Standard',
@@ -228,7 +228,7 @@ export const ACCEPTED_GROUPS_FIXTURE: AcceptedGroup[] = [
   /* Group 9 — Corporate */
   {
     id: 9,
-    group_id: 1256,
+    group_id: "1256",
     source_city: 'Brampton',
     destination_city: 'Bolton',
     categories_label: 'Corporate',

@@ -1,5 +1,4 @@
 // src/components/bookings/accepted/components/accepted-panel.tsx
-import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { MoveRight, SearchX, Users } from 'lucide-react';
 import { useState } from 'react';
 
@@ -19,15 +18,49 @@ import { BookingsSearch } from '../../bookings-search';
 import { UserRegionSelect } from '../../user-region-select';
 import Expand from '@/assets/icons/expand.svg';
 import Collapse from '@/assets/icons/collapse.svg';
+import { useMutation, useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
+import { queryKeys } from '@/config/query-keys';
+import { withdrawRoute } from '../../apis/ride-routes.api';
+import { EditRouteDialog } from './edit-route-dialog';
+// import { ReceiptDialog } from '../../components/receipt-dialog';
+
+import { WithdrawConfirmDialog } from '../assigned/withdraw-confirm-dialog';
+
 
 const HEAD = 'bg-muted px-2 py-3 font-semibold whitespace-nowrap text-center text-[12px]';
 
 export function AcceptedPanel() {
-  const { filters, setFilters, resetFilters, hasActiveFilters } = useAcceptedFilters();
+    const { filters, setFilters, resetFilters, hasActiveFilters } = useAcceptedFilters();
   const [search, setSearch] = useState('');
   const [expandedIds, setExpandedIds] = useState<Set<number>>(new Set());
+  // const [receiptId, setReceiptId] = useState<number | null>(null);
+const [editRouteId, setEditRouteId] = useState<number | null>(null);
+const [withdrawId, setWithdrawId] = useState<number | null>(null);   // ← ye add
+
+  const queryClient = useQueryClient();
 
   const groupsQuery = useQuery(acceptedGroupsQuery(filters));
+
+ const withdraw = useMutation({
+  mutationFn: (id: number) => withdrawRoute(id),
+  onSuccess: () => {
+    queryClient.invalidateQueries({ queryKey: queryKeys.dispatch.all });
+    setWithdrawId(null);    
+  },
+});
+
+    function onPayment(id: number) { 
+      // setReceiptId(id);
+      console.log(id)
+     }
+function onEdit(id: number) { setEditRouteId(id); }
+
+function onWithdraw(id: number) { setWithdrawId(id); }
+
+
+function confirmWithdraw() {
+  if (withdrawId !== null) withdraw.mutate(withdrawId);
+}
 
   const allExpanded =
     groupsQuery.data !== undefined &&
@@ -78,11 +111,15 @@ export function AcceptedPanel() {
         )}
       </div>
 
-      <AcceptedList
+           <AcceptedList
         query={groupsQuery}
         search={search}
         expandedIds={expandedIds}
         onToggle={handleToggle}
+        onPayment={onPayment}
+        onEdit={onEdit}
+        onWithdraw={onWithdraw}
+        pendingId={withdraw.isPending ? (withdraw.variables ?? null) : null}
         hasActiveFilters={hasActiveFilters}
         onClear={() => {
           setSearch('');
@@ -90,6 +127,25 @@ export function AcceptedPanel() {
           resetFilters();
         }}
       />
+            {/* <ReceiptDialog
+        scope="route"
+        id={receiptId}
+        open={receiptId !== null}
+        onOpenChange={(open) => !open && setReceiptId(null)}
+      /> */}
+
+    <EditRouteDialog
+  routeId={editRouteId}
+  open={editRouteId !== null}
+  onOpenChange={(open) => !open && setEditRouteId(null)}
+/>
+
+<WithdrawConfirmDialog
+  open={withdrawId !== null}
+  onOpenChange={(open) => !open && !withdraw.isPending && setWithdrawId(null)}
+  onConfirm={confirmWithdraw}
+  pending={withdraw.isPending}
+/>
     </div>
   );
 }
@@ -99,11 +155,25 @@ interface ListProps {
   search: string;
   expandedIds: Set<number>;
   onToggle: (id: number) => void;
+  onPayment: (id: number) => void;
+  onEdit: (id: number) => void;  
+  onWithdraw: (id: number) => void;
+  pendingId: number | null;
   hasActiveFilters: boolean;
   onClear: () => void;
 }
 
-function AcceptedList({ query, search, expandedIds, onToggle, hasActiveFilters }: ListProps) {
+function AcceptedList({
+  query,
+  search,
+  expandedIds,
+  onToggle,
+  onPayment,
+  onEdit,
+  onWithdraw,
+  pendingId,
+  hasActiveFilters,
+}: ListProps) {
   if (query.isPending) return <AcceptedTableSkeleton />;
 
   if (query.isError) {
@@ -171,14 +241,18 @@ function AcceptedList({ query, search, expandedIds, onToggle, hasActiveFilters }
           </tr>
         </thead>
         <tbody>
-          {items.map((group) => (
-            <AcceptedGroupRow
-              key={group.id}
-              group={group}
-              expanded={expandedIds.has(group.id)}
-              onToggle={() => onToggle(group.id)}
-            />
-          ))}
+           {items.map((group) => (
+      <AcceptedGroupRow
+        key={group.id}
+        group={group}
+        expanded={expandedIds.has(group.id)}
+        onToggle={() => onToggle(group.id)}
+        onPayment={onPayment}
+        onEdit={onEdit}
+        onWithdraw={onWithdraw}
+        pendingId={pendingId}
+      />
+    ))}
         </tbody>
       </table>
     </div>

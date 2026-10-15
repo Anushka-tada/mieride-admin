@@ -1,7 +1,9 @@
+
+
 // // src/components/bookings/assigned/components/assigned-panel.tsx
 // import { useQuery, type UseQueryResult } from '@tanstack/react-query';
-// import { ChevronsDown, ChevronsUp, SearchX, Users, MoveRight } from 'lucide-react';
-// import { useState } from 'react';
+// import {  SearchX, Users, MoveRight } from 'lucide-react';
+// import { useCallback, useState } from 'react';
 
 // import type { Paginated } from '@/apis/client';
 // import { EmptyState } from '@/components/common/feedback/empty-state';
@@ -18,14 +20,40 @@
 // import { BookingsSearch } from '../../bookings-search';
 // import { UserRegionSelect } from '../../user-region-select';
 
+// import Expand from '@/assets/icons/expand.svg';
+// import Collapse from '@/assets/icons/collapse.svg';
+
 // const HEAD = 'bg-muted px-2 py-3 font-semibold whitespace-nowrap text-center text-[12px]';
 
 // export function AssignedPanel() {
 //   const { filters, setFilters, resetFilters, hasActiveFilters } = useAssignedFilters();
 //   const [search, setSearch] = useState('');
-//   const [expandedAll, setExpandedAll] = useState(false);
+//   const [expandedIds, setExpandedIds] = useState<Set<number>>(new Set());
 
 //   const groupsQuery = useQuery(assignedGroupsQuery(filters));
+
+//   const allExpanded =
+//     !!groupsQuery.data &&
+//     groupsQuery.data.items.length > 0 &&
+//     groupsQuery.data.items.every((g) => expandedIds.has(g.id));
+
+//   const toggleExpandAll = () => {
+//     if (!groupsQuery.data) return;
+//     if (allExpanded) {
+//       setExpandedIds(new Set());
+//     } else {
+//       setExpandedIds(new Set(groupsQuery.data.items.map((g) => g.id)));
+//     }
+//   };
+
+//   const toggleRow = useCallback((id: number) => {
+//     setExpandedIds((prev) => {
+//       const next = new Set(prev);
+//       if (next.has(id)) next.delete(id);
+//       else next.add(id);
+//       return next;
+//     });
+//   }, []);
 
 //   return (
 //     <div className="space-y-4 pt-4">
@@ -43,11 +71,11 @@
 //             />
 //             <Button
 //               type="button"
-//               onClick={() => setExpandedAll((v) => !v)}
-//               className="flex h-[35px] items-center gap-2 rounded-[8px] bg-[#1C1C1C] px-4 text-[13px] font-semibold text-white hover:bg-[#333]"
+//               onClick={toggleExpandAll}
+//               className="flex h-[35px] w-[120px] items-center gap-2 rounded-[8px] bg-[#1C1C1C] px-4 text-[12px] font-semibold text-white hover:bg-[#333]"
 //             >
-//               {expandedAll ? <ChevronsUp className="size-4" /> : <ChevronsDown className="size-4" />}
-//               {expandedAll ? 'Collapse All' : 'Expand All'}
+//               {allExpanded ? <img src={Expand} className='w-[12px]'></img> : <img  src={Collapse} className='w-[12px]' ></img>}
+//               {allExpanded ? 'Collapse All' : 'Expand All'}
 //             </Button>
 //           </div>
 //         )}
@@ -56,11 +84,13 @@
 //       <AssignedList
 //         query={groupsQuery}
 //         search={search}
-//         expandedAll={expandedAll}
+//         expandedIds={expandedIds}
+//         onToggleRow={toggleRow}
 //         hasActiveFilters={hasActiveFilters}
 //         onClear={() => {
 //           setSearch('');
 //           resetFilters();
+//           setExpandedIds(new Set());
 //         }}
 //       />
 //     </div>
@@ -70,12 +100,13 @@
 // interface ListProps {
 //   query: UseQueryResult<Paginated<AssignedGroup>>;
 //   search: string;
-//   expandedAll: boolean;
+//   expandedIds: Set<number>;
+//   onToggleRow: (id: number) => void;
 //   hasActiveFilters: boolean;
 //   onClear: () => void;
 // }
 
-// function AssignedList({ query, search, expandedAll, hasActiveFilters, onClear }: ListProps) {
+// function AssignedList({ query, search, expandedIds, onToggleRow, hasActiveFilters }: ListProps) {
 //   if (query.isPending) {
 //     return <AssignedTableSkeleton />;
 //   }
@@ -114,22 +145,22 @@
 
 //   return (
 //     <div className="relative overflow-x-auto">
-//       <table className="w-full min-w-[1200px] table-fixed border-separate border-spacing-0 text-left text-xs">
-//         <colgroup>
-//           <col className="w-[88px]" />
-//           <col className="w-[130px]" />
-//           <col className="w-[130px]" />
-//           <col className="w-[110px]" />
-//           <col className="w-[140px]" />
-//           <col className="w-[110px]" />
-//           <col className="w-[85px]" />
-//           <col className="w-[120px]" />
-//           <col className="w-[130px]" />
-//           <col className="w-[175px]" />
-//         </colgroup>
-//         <thead>
-//           <tr className='h-[40px]'>
-//             <th scope="col w-[100px]" className={cn(HEAD, 'rounded-l-xl')}>
+//     <table className="w-full table-fixed border-separate border-spacing-0 text-left text-xs">
+//   <colgroup>
+//     <col className="w-[7%]" />
+//     <col className="w-[9%]" />
+//     <col className="w-[9%]" />
+//     <col className="w-[8%]" />
+//     <col className="w-[9%]" />
+//     <col className="w-[8%]" />
+//     <col className="w-[7%]" />
+//     <col className="w-[9%]" />
+//     <col className="w-[9%]" />
+//     <col className="w-[25%]" />
+//   </colgroup>
+//   <thead>
+//           <tr className="h-[40px]">
+//             <th scope="col" className={cn(HEAD, 'rounded-l-xl')}>
 //               Group ID
 //             </th>
 //             <th scope="col" colSpan={2} className={HEAD}>
@@ -146,9 +177,14 @@
 //             <th scope="col" className={cn(HEAD, 'rounded-r-xl')}>Action</th>
 //           </tr>
 //         </thead>
-//         <tbody className=''>
+//         <tbody>
 //           {items.map((group) => (
-//             <AssignedGroupRow key={group.id} group={group} />
+//             <AssignedGroupRow
+//               key={group.id}
+//               group={group}
+//               expanded={expandedIds.has(group.id)}
+//               onToggle={() => onToggleRow(group.id)}
+//             />
 //           ))}
 //         </tbody>
 //       </table>
@@ -167,9 +203,11 @@
 //   );
 // }
 
-// src/components/bookings/assigned/components/assigned-panel.tsx
-import { useQuery, type UseQueryResult } from '@tanstack/react-query';
-import {  SearchX, Users, MoveRight } from 'lucide-react';
+
+// api integrated
+
+import { useMutation, useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
+import { SearchX, Users, MoveRight } from 'lucide-react';
 import { useCallback, useState } from 'react';
 
 import type { Paginated } from '@/apis/client';
@@ -178,9 +216,12 @@ import { ErrorState } from '@/components/common/feedback/error-state';
 import { Button } from '@/components/common/ui/button';
 import { Pagination } from '@/components/common/ui/pagination';
 import { Skeleton } from '@/components/common/ui/skeleton';
+import { queryKeys } from '@/config/query-keys';
 import { cn } from '@/utils/cn';
 import type { AssignedGroup } from '@/types/assigned.types';
 
+import { withdrawRoute } from '../../apis/ride-routes.api';
+// import { ReceiptDialog } from '../../components/receipt-dialog';
 import { assignedGroupsQuery } from './api/assigned.api';
 import { useAssignedFilters } from './hooks/use-assigned-filters';
 import { AssignedGroupRow } from './assigned-group-card';
@@ -189,6 +230,7 @@ import { UserRegionSelect } from '../../user-region-select';
 
 import Expand from '@/assets/icons/expand.svg';
 import Collapse from '@/assets/icons/collapse.svg';
+import { WithdrawConfirmDialog } from './withdraw-confirm-dialog';
 
 const HEAD = 'bg-muted px-2 py-3 font-semibold whitespace-nowrap text-center text-[12px]';
 
@@ -196,6 +238,9 @@ export function AssignedPanel() {
   const { filters, setFilters, resetFilters, hasActiveFilters } = useAssignedFilters();
   const [search, setSearch] = useState('');
   const [expandedIds, setExpandedIds] = useState<Set<number>>(new Set());
+  // const [ reciept ,setReceiptId] = useState<number | null>(null);
+  const queryClient = useQueryClient();
+  const [withdrawId, setWithdrawId] = useState<number | null>(null);
 
   const groupsQuery = useQuery(assignedGroupsQuery(filters));
 
@@ -222,6 +267,30 @@ export function AssignedPanel() {
     });
   }, []);
 
+  const withdraw = useMutation({
+    mutationFn: (id: number) => withdrawRoute(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.dispatch.all });
+      setWithdrawId(null);           // ← close the dialog on success
+    },
+  });
+
+
+
+  // Row click opens the confirm dialog; the mutation only fires from the dialog's Withdraw.
+  function onWithdraw(id: number) {
+    setWithdrawId(id);
+  }
+
+  function onPayment(id: number) {
+    // setReceiptId(id);
+    console.log(id)
+  }
+
+  function confirmWithdraw() {
+    if (withdrawId !== null) withdraw.mutate(withdrawId);
+  }
+
   return (
     <div className="space-y-4 pt-4">
       <div className="flex flex-wrap items-center gap-3">
@@ -241,24 +310,49 @@ export function AssignedPanel() {
               onClick={toggleExpandAll}
               className="flex h-[35px] w-[120px] items-center gap-2 rounded-[8px] bg-[#1C1C1C] px-4 text-[12px] font-semibold text-white hover:bg-[#333]"
             >
-              {allExpanded ? <img src={Expand} className='w-[12px]'></img> : <img  src={Collapse} className='w-[12px]' ></img>}
+              {allExpanded ? <img src={Expand} className="w-[12px]" alt="" /> : <img src={Collapse} className="w-[12px]" alt="" />}
               {allExpanded ? 'Collapse All' : 'Expand All'}
             </Button>
           </div>
         )}
       </div>
 
-      <AssignedList
+      {withdraw.isError && (
+        <p className="bg-destructive/10 text-destructive rounded-md px-3 py-2 text-xs">
+          Couldn't withdraw this route. Try again.
+        </p>
+      )}
+
+       <AssignedList
         query={groupsQuery}
         search={search}
         expandedIds={expandedIds}
         onToggleRow={toggleRow}
+        onPayment={onPayment}
+        onWithdraw={onWithdraw}
+        // Row-level "Withdrawing…" label only shows AFTER the user confirms in the dialog.
+        pendingId={withdraw.isPending ? (withdraw.variables ?? null) : null}
         hasActiveFilters={hasActiveFilters}
         onClear={() => {
           setSearch('');
           resetFilters();
           setExpandedIds(new Set());
         }}
+      />
+
+
+      {/* <ReceiptDialog
+        scope="route"
+        id={receiptId}
+        open={receiptId !== null}
+        onOpenChange={(open) => !open && setReceiptId(null)}
+      /> */}
+
+       <WithdrawConfirmDialog
+        open={withdrawId !== null}
+        onOpenChange={(open) => !open && !withdraw.isPending && setWithdrawId(null)}
+        onConfirm={confirmWithdraw}
+        pending={withdraw.isPending}
       />
     </div>
   );
@@ -269,14 +363,24 @@ interface ListProps {
   search: string;
   expandedIds: Set<number>;
   onToggleRow: (id: number) => void;
+  onPayment: (id: number) => void;
+  onWithdraw: (id: number) => void;
+  pendingId: number | null;
   hasActiveFilters: boolean;
   onClear: () => void;
 }
 
-function AssignedList({ query, search, expandedIds, onToggleRow, hasActiveFilters }: ListProps) {
-  if (query.isPending) {
-    return <AssignedTableSkeleton />;
-  }
+function AssignedList({
+  query,
+  search,
+  expandedIds,
+  onToggleRow,
+  onPayment,
+  onWithdraw,
+  pendingId,
+  hasActiveFilters,
+}: ListProps) {
+  if (query.isPending) return <AssignedTableSkeleton />;
 
   if (query.isError) {
     return (
@@ -312,24 +416,22 @@ function AssignedList({ query, search, expandedIds, onToggleRow, hasActiveFilter
 
   return (
     <div className="relative overflow-x-auto">
-      <table className="w-full min-w-[1100px] table-fixed border-separate border-spacing-0 text-left text-xs">
+      <table className="w-full table-fixed border-separate border-spacing-0 text-left text-xs">
         <colgroup>
-          <col className="w-[88px]" />
-          <col className="w-[120px]" />
-          <col className="w-[120px]" />
-          <col className="w-[100px]" />
-          <col className="w-[120px]" />
-          <col className="w-[110px]" />
-          <col className="w-[85px]" />
-          <col className="w-[120px]" />
-          <col className="w-[120px]" />
-          <col className="w-[175px]" />
+          <col className="w-[7%]" />
+          <col className="w-[9%]" />
+          <col className="w-[9%]" />
+          <col className="w-[8%]" />
+          <col className="w-[10%]" />
+          <col className="w-[8%]" />
+          <col className="w-[7%]" />
+          <col className="w-[9%]" />
+          <col className="w-[9%]" />
+          <col className="w-[25%]" />
         </colgroup>
         <thead>
           <tr className="h-[40px]">
-            <th scope="col" className={cn(HEAD, 'rounded-l-xl')}>
-              Group ID
-            </th>
+            <th scope="col" className={cn(HEAD, 'rounded-l-xl')}>Group ID</th>
             <th scope="col" colSpan={2} className={HEAD}>
               <span className="inline-flex items-center justify-center gap-2">
                 Source <MoveRight aria-label="to" className="size-5" /> Destination
@@ -351,6 +453,9 @@ function AssignedList({ query, search, expandedIds, onToggleRow, hasActiveFilter
               group={group}
               expanded={expandedIds.has(group.id)}
               onToggle={() => onToggleRow(group.id)}
+              onPayment={onPayment}
+              onWithdraw={onWithdraw}
+              pendingId={pendingId}
             />
           ))}
         </tbody>

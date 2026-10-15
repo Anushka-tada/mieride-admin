@@ -39,11 +39,11 @@ export type RideTypeBadgeVariant =
   | 'default';
 
 
-export type ScheduleKind = 'scheduled' | 'open' | 'attempt';
+export type ScheduleKind = 'scheduled' | 'open' | 'attempt' | 'claimed';
 
 export interface AssignedGroup {
   id: number;
-  group_id: number | null;
+   group_id: string | null;
   source_city: string;
   destination_city: string;
   categories_label: string | null;
@@ -57,6 +57,8 @@ export interface AssignedGroup {
   schedule: {
     kind: ScheduleKind;
     label: string;
+  
+    expiresAt?: string | null;
   };
   bookings: AssignedBooking[];
   drivers: AssignedDriver[];
