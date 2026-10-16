@@ -17,8 +17,12 @@ import { useCurrentGroupFilters } from './hooks/use-current-group-filters';
 import { PickupDateFilter } from '../../pickup-date-filter';
 import { UserRegionSelect } from '../../user-region-select';
 import {  matchesSearch } from '../../utils/booking-groups';
+import { usePrefetchBookingsTabs } from '../../hooks/use-prefetch-bookings-tabs';
 
 export function CurrentGroupPanel() {
+
+    usePrefetchBookingsTabs();
+    
   const { filters, setFilters, resetFilters, hasActiveFilters } = useCurrentGroupFilters();
   const [search, setSearch] = useState('');
   const groupsQuery = useQuery(currentGroupsQuery(filters));

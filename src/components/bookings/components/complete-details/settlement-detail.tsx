@@ -574,6 +574,7 @@ import { queryKeys } from '@/config/query-keys';
 import type { Route, Settlement } from '@/types/ride-routes.types';
 import { cn } from '@/utils/cn';
 import { formatInstant, formatInstantTime } from '@/utils/date-time';
+import { storageUrl } from '@/utils/storage-url';
 
 import {
   TripChatDialog,
@@ -1096,7 +1097,8 @@ function DriverInfoCard({ route }: { route: Route }) {
       <div className="flex items-start gap-[8px]">
         <div className="size-[65px] shrink-0 overflow-hidden rounded-[10px] bg-[#E5E5E5]">
           {driver.image ? (
-            <img src={driver.image} alt={driver.name} className="h-full w-full object-cover" />
+            // <img src={driver.image} alt={driver.name} className="h-full w-full object-cover" />
+            <img  src={storageUrl(driver.image)}/>
           ) : (
             <div className="grid h-full place-items-center text-[20px] font-bold text-[#6B6B6B]">
               {initials}

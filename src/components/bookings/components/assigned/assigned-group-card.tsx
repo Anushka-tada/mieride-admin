@@ -21,6 +21,7 @@ import redLocation from '@/assets/icons/red_location.svg';
 import Timer from '@/assets/icons/timer.svg';
 import { useEffect, useState } from 'react';
 import { formatCountdown, secondsUntil } from '@/utils/date-time';
+import { ReviewClaimsDialog } from './review-claims-dialog';
 
 const CELL =
   'px-2 h-[60px] align-middle text-[10px] font-medium bg-surface border-t-[10px] border-t-background border-b-[1px] border-b-[#E5E5E5]';
@@ -54,6 +55,10 @@ export function AssignedGroupRow({
   pendingId,
 }: Props) {
   const busy = pendingId === group.id;
+
+   const [claimsOpen, setClaimsOpen] = useState(false); // ← naya
+
+
   return (
     <>
       <tr className="cursor-pointer transition-colors hover:bg-[#FAFAFA]" onClick={onToggle}>
@@ -142,14 +147,15 @@ export function AssignedGroupRow({
     >
       {busy ? 'Withdrawing…' : 'Withdraw'}
     </Button>
-    {(group.schedule.kind === 'open' || group.schedule.kind === 'claimed') && (
-      <Button
-        type="button"
-        className="h-[34px] w-[110px] rounded-[8px] bg-[#1C1C1C] px-3 text-[12px] font-medium text-white shadow-[1px_1px_4px_0px_rgba(0,0,0,0.12)] hover:bg-[#333]"
-      >
-        Review Claims
-      </Button>
-    )}
+   {(group.schedule.kind === 'open' || group.schedule.kind === 'claimed') && (
+  <Button
+    type="button"
+    onClick={() => setClaimsOpen(true)}  
+    className="h-[34px] w-[110px] rounded-[8px] bg-[#1C1C1C] px-3 text-[12px] font-medium text-white shadow-[1px_1px_4px_0px_rgba(0,0,0,0.12)] hover:bg-[#333]"
+  >
+    Review Claims
+  </Button>
+)}
   </div>
 </td>
       </tr>
@@ -161,6 +167,12 @@ export function AssignedGroupRow({
           </td>
         </tr>
       )}
+
+        <ReviewClaimsDialog
+        open={claimsOpen}
+        onOpenChange={setClaimsOpen}
+        groupId={group.group_id}
+      />
     </>
   );
 }

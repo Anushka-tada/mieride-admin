@@ -351,6 +351,8 @@ import greenCheck from '@/assets/icons/greenCheck.svg';
 import twoxRefund from '@/assets/icons/2xrefund.svg';
 import partial from '@/assets/icons/partial.svg';
 import noRefund from '@/assets/icons/noRefund.svg'
+import { storageUrl } from '@/utils/storage-url';
+
 
 /* ─────────────── Refund status map ─────────────── */
 
@@ -804,7 +806,8 @@ function DriverCard({
         {/* Avatar */}
         <div className="size-[86px] shrink-0 overflow-hidden rounded-[8px] bg-[#E5E5E5]">
           {image ? (
-            <img src={image} alt={name} className="h-full w-full object-cover" />
+            // <img src={image} alt={name} className="h-full w-full object-cover" />
+            <img  src={storageUrl(image)}/>
           ) : (
             <div className="grid h-full place-items-center text-[18px] font-bold text-[#6B6B6B]">
               {initials || '--'}

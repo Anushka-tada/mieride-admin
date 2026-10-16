@@ -19,6 +19,10 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/common/ui/avat
 import { cn } from '@/utils/cn';
 import { storageUrl } from '@/utils/storage-url';
 import type { Route, RouteBooking, RouteDriver } from '@/types/ride-routes.types';
+import { toast } from 'sonner';
+
+import { useCallStore } from '@/call';
+import { toE164 } from '@/utils/phone';
 
 const BOOKING_BADGE_STYLES: Record<string, string> = {
   'Sharing Assured': 'bg-[#EFFF9F] text-[#1C1C1C]',
@@ -285,6 +289,19 @@ function RouteDriverCard({ driver }: { driver: RouteDriver }) {
     void navigator.clipboard.writeText(text).catch(() => undefined);
   };
 
+    const handleCall = () => {
+    const phoneNumber = toE164(driver.phone);
+    if (!phoneNumber) {
+      toast.error('Driver has no phone number');
+      return;
+    }
+    useCallStore.getState().startCall({
+      phoneNumber,
+      riderName: driver.name,
+      riderImage: driver.image ? storageUrl(driver.image) : null,
+    });
+  };
+
   return (
     <div className="h-[210px] bg-white p-2.5 flex flex-col justify-between">
       {/* Top: avatar + info + vehicle */}
@@ -358,8 +375,13 @@ function RouteDriverCard({ driver }: { driver: RouteDriver }) {
       </div>
 
       {/* Action buttons — dark bg, white text */}
-      <div className="mt-4 grid grid-cols-4 gap-2.5">
-        <DriverAction label="Call" icon={<img src={CallWhite} className="w-[12px]" alt="" />} />
+       <div className="mt-4 grid grid-cols-4 gap-2.5">
+        <DriverAction
+          label="Call"
+          icon={<img src={CallWhite} className="w-[12px]" alt="" />}
+          onClick={handleCall}
+          disabled={!driver.phone}
+        />
         <DriverAction label="Message" icon={<img src={messageIcon} className="w-[12px]" alt="" />} />
         <DriverAction label="Remind" icon={<img src={remind} className="w-[12px]" alt="" />} />
         <DriverAction label="Profile" icon={<Eye className="size-[13px]" strokeWidth={1.8} />} />
@@ -367,9 +389,11 @@ function RouteDriverCard({ driver }: { driver: RouteDriver }) {
     </div>
   );
 }
-function DriverAction({ label, icon }: { label: string; icon: React.ReactNode }) {
+function DriverAction({ label, icon ,  onClick,  disabled,}: { label: string; icon: React.ReactNode ;  onClick?: () => void;  disabled?: boolean;}) {
   return (
     <button
+      onClick={onClick}
+        disabled={disabled}
       type="button"
       className="flex h-[30px] items-center justify-center gap-[5px] rounded-[7px] bg-[#353535] text-[14px] font-medium text-white transition-colors hover:bg-[#333333]"
     >

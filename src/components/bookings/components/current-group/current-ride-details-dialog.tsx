@@ -497,6 +497,7 @@ import call from '@/assets/icons/call.svg';
 import mail from '@/assets/icons/mail.svg';
 
 import { bookingDetailQuery } from '../../apis/ride-routes.api';
+import { toast } from 'sonner';
 
 interface Props {
   open: boolean;
@@ -729,15 +730,26 @@ function ProfileColumn({
                 {/* {callStatus === 'idle' ? ( */}
                   <button
     type="button"
-    onClick={() =>
-      useCallStore.getState().startCall({
-        // phoneNumber: rider?.phone ?? '',
-         phoneNumber: "+000000000" ,
-        riderName: rider?.name ?? 'Rider',
-        riderImage: rider?.image ? storageUrl(rider.image) : null,
-      })
-    }
-    disabled={!rider?.phone}
+  onClick={() => {
+  const rawPhone = rider?.phone ?? '';
+  const e164Phone = rawPhone
+    ? rawPhone.startsWith('+')
+      ? rawPhone          // already has +
+      : `+${rawPhone}`    // add +
+    : '';
+
+  if (!e164Phone) {
+    toast.error('Rider has no phone number');
+    return;
+  }
+
+  useCallStore.getState().startCall({
+    phoneNumber: e164Phone,
+    riderName: rider?.name ?? 'Rider',
+    riderImage: rider?.image ? storageUrl(rider.image) : null,
+  });
+}}
+disabled={!rider?.phone}
     className="flex h-[30px] items-center justify-self-end rounded-[15px] bg-[#D0FF13] px-7 text-[12px] font-semibold text-[#1C1C1C] hover:bg-[#E5E5E5] disabled:opacity-50"
   >
     Call

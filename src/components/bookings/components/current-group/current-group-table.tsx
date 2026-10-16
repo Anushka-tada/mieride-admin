@@ -8,7 +8,7 @@ import { cn } from '@/utils/cn';
 import { formatWallClock } from '@/utils/date-time';
 import type { BookingGroup, GroupBooking } from '@/types/current-group.types';
 
-import { formatPassengers, isAssured } from '../../utils/booking-groups';
+import { formatPassengers } from '../../utils/booking-groups';
 import location from '@/assets/icons/green_location.svg';
 import redLocation from '@/assets/icons/red_location.svg';
 import propertyView from '@/assets/icons/property-view.svg';
@@ -133,6 +133,28 @@ export function CurrentGroupTable({ groups, isStale = false }: CurrentGroupTable
   );
 }
 
+/**
+ * Text color per ride type. The backend sends only the CHIP BACKGROUND (`accent`);
+ * the design pairs each with its own text tone — dark on lime, orange on cream,
+ * etc. Falling back to dark keeps any unmapped type readable.
+ */
+const RIDE_TYPE_TEXT_COLOR: Record<string, string> = {
+  'Sharing Assured': '#1C1C1C',   // dark on lime
+  'Sharing Saver': '#FFB500',     // orange on cream
+  'Mie Sharing Assured': '#1C1C1C',
+  'Mie Sharing Saver': '#FFB500',
+  Premium: '#8B57ED',             // purple
+  'Personal Express': '#3B82F6',  // blue
+  'Personal Saver': '#00A431', 
+  'Mie Personal Express': '#3B82F6',  // blue
+  'Mie Personal Saver': '#00A431',   // green
+};
+
+/** Falls back to dark ink for a ride type we have not mapped. */
+function rideTypeTextColor(rideType: string | null | undefined): string {
+  return RIDE_TYPE_TEXT_COLOR[rideType ?? ''] ?? '#1C1C1C';
+}
+
 function BookingRow({
   booking,
   group,
@@ -155,7 +177,8 @@ function BookingRow({
             {group.srNo}.
           </td>
           <td rowSpan={group.size} className={cn(cell, 'text-center')}>
-            <Badge className="h-[22px] w-[50px] font-medium">{booking.group_id}</Badge>
+            <Badge className="h-[22px] w-[50px] font-medium">  {booking.group_id ?? '--'}
+</Badge>
           </td>
         </>
       )}
@@ -175,17 +198,17 @@ function BookingRow({
         </div>
       </td>
       <td className={cn(cell, 'text-center')}>{booking.category_details?.name ?? '--'}</td>
-      <td className={cn(cell, 'text-center')}>
-        {isAssured(booking) ? (
-          <Badge tone="assured" className="w-[104px] py-0.5">
-            Sharing Assured
-          </Badge>
-        ) : (
-          <Badge tone="saver" className="w-[104px] py-0.5">
-            Sharing Saver
-          </Badge>
-        )}
-      </td>
+ <td className={cn(cell, 'text-center')}>
+  <span
+    className="inline-block w-[104px] rounded-[5px] py-0.5 text-center text-[10px] font-medium"
+    style={{
+      backgroundColor: booking.accent ?? '#F7F7F7',
+      color: rideTypeTextColor(booking.ride_type),
+    }}
+  >
+    {booking.ride_type ?? '--'}
+  </span>
+</td>
       <td className={cn(cell, 'text-left whitespace-nowrap')}>
         {schedule ? (
           <>

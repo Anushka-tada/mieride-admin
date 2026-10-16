@@ -116,7 +116,7 @@ function rowToBooking(row: WaitingBooking): GroupBooking {
   return {
     id: row.booking_id,
     custom_booking_id: `BID${String(row.booking_id).padStart(5, '0')}`,
-    group_id: row.group_id ?? 0,
+    group_id: row.group_id ?? null,
     source: row.pickup_address ?? row.from_city,
     destination: row.dropoff_address ?? row.to_city,
     source_city: row.from_city,
@@ -125,8 +125,9 @@ function rowToBooking(row: WaitingBooking): GroupBooking {
     booking_time: departAt ? departAt.slice(11, 19) : null,
     time_choice: row.time_choice,
     number_of_people: String(row.passengers ?? ''),
-    // Queue does not carry trip_guarantee yet — default Saver (0). Update when backend adds it.
-    trip_guarantee: 0,
+    ride_type: row.ride_type,
+    accent: row.accent,
+     trip_guarantee: 0,    
     unique_id: null,
     username: '--',
     user_details: null,

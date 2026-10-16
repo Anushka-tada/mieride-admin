@@ -12,6 +12,7 @@ interface ImportMetaEnv {
   readonly VITE_STORAGE_BASE_URL: string;
   readonly VITE_API_TIMEOUT_MS?: string;
   readonly VITE_API_MOCKING?: 'enabled' | 'disabled';
+   readonly VITE_SOCKET_URL?: string;
 }
 
 interface ImportMeta {

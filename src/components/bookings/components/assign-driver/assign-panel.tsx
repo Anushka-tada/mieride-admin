@@ -511,11 +511,11 @@ export function AssignPanel() {
         </Button>
       </div>
 
-   <div className="relative grid gap-8 lg:grid-cols-[1.2fr_1fr]">
-        <div
+   <div className="relative grid  lg:grid-cols-[1.2fr_1fr]">
+        {/* <div
     aria-hidden
     className="pointer-events-none absolute inset-y-0 left-[calc((1.337/2.26)*100%-9px)] hidden w-[0.5px] bg-[#6B6B6B] lg:block"
-  />
+  /> */}
 
 
         <DriverPicker
@@ -539,7 +539,7 @@ export function AssignPanel() {
           }
         />
 
-        <aside className="space-y-4">
+        <aside className="pl-4 space-y-4 border-l border-l-[#d2d2d2]">
           {/* Group ID + route header — grey card */}
           <div className="rounded-[10px] bg-[#FFFFFF] px-[15px] py-[10px]  flex flex-col justify-center ">
             <div className="flex items-center justify-between gap-3 border-b border-b-[#E5E5E5] border-dashed py-1">
@@ -559,7 +559,7 @@ export function AssignPanel() {
               <span className="text-[14px] font-bold uppercase tracking-tight text-[#1C1C1C]">
                 {route.from_city} → {route.to_city}
               </span>
-              <span className="w-[120px] h-[24px] inline-flex items-center gap-[5px] rounded-[5px] bg-[#D0FF13] px-2.5 py-[5px] text-[12px] font-medium text-[#1C1C1C]">
+              <span className=" h-[24px] inline-flex items-center gap-[5px] rounded-[5px] bg-[#D0FF13] px-2.5 py-[5px] text-[12px] font-medium text-[#1C1C1C]">
                 <img src={crown}/>
                 {route.ride_type}
               </span>

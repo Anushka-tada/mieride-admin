@@ -12,7 +12,7 @@ export interface BookingRider {
 export interface GroupBooking {
   id: number;
   custom_booking_id: string | null;
-  group_id: number;
+  group_id: number | null;
   source: string | null;
   destination: string | null;
   source_city: string | null;
@@ -27,6 +27,8 @@ export interface GroupBooking {
   user_details: BookingRider | null;
   category_details: { id: number; name: string } | null;
   ai_confidence: 'high' | 'moderate' | 'low' | null; 
+  ride_type: string | null;
+  accent: string | null;
 }
 
 

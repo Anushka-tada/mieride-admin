@@ -279,6 +279,7 @@ export function TwilioVoice({ call, onClose }: TwilioVoiceProps) {
           style={position ? { left: position.x, top: position.y } : undefined}
       className={cn(
         'fixed z-[100]',
+         'pointer-events-auto', 
         !position && 'bottom-4 right-4', // ← bottom-RIGHT (sidebar se overlap nahi hoga)
         'w-[380px] max-w-[calc(100vw-30px)]',
         'cursor-grab select-none rounded-[14px] bg-[#1C1C1C] p-[12px]',

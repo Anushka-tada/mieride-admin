@@ -8,12 +8,16 @@ import { Toaster } from 'sonner';
 import { TooltipProvider } from '@/components/common/ui/tooltip';
 import { queryClient } from '@/config/query-client';
 
+import { SocketProvider } from '@/realtime';
+
 /** App-wide providers. The React Query devtools are left out of production builds automatically. */
 export function AppProvider({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
+        <SocketProvider>
       <TooltipProvider delayDuration={300}>{children}</TooltipProvider>
       <Toaster position="top-right" richColors closeButton />
+      </SocketProvider>
       <ReactQueryDevtools buttonPosition="bottom-left" />
     </QueryClientProvider>
   );

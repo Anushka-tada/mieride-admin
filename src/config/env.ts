@@ -16,8 +16,10 @@ const schema = z.object({
   VITE_STORAGE_BASE_URL: baseUrl,
   VITE_API_TIMEOUT_MS: z.coerce.number().int().positive().default(30_000),
   VITE_API_MOCKING: z.enum(['enabled', 'disabled']).default('disabled'),
-});
 
+
+  VITE_SOCKET_URL: baseUrl.optional(),
+});
 function parseEnv() {
   const result = schema.safeParse(import.meta.env);
   if (!result.success) {

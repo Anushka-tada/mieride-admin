@@ -221,7 +221,7 @@ import { cn } from '@/utils/cn';
 import type { AssignedGroup } from '@/types/assigned.types';
 
 import { withdrawRoute } from '../../apis/ride-routes.api';
-// import { ReceiptDialog } from '../../components/receipt-dialog';
+import { PaymentDialog } from './payment-dialog';
 import { assignedGroupsQuery } from './api/assigned.api';
 import { useAssignedFilters } from './hooks/use-assigned-filters';
 import { AssignedGroupRow } from './assigned-group-card';
@@ -238,7 +238,7 @@ export function AssignedPanel() {
   const { filters, setFilters, resetFilters, hasActiveFilters } = useAssignedFilters();
   const [search, setSearch] = useState('');
   const [expandedIds, setExpandedIds] = useState<Set<number>>(new Set());
-  // const [ reciept ,setReceiptId] = useState<number | null>(null);
+  const [paymentId, setPaymentId] = useState<number | null>(null);
   const queryClient = useQueryClient();
   const [withdrawId, setWithdrawId] = useState<number | null>(null);
 
@@ -282,9 +282,8 @@ export function AssignedPanel() {
     setWithdrawId(id);
   }
 
-  function onPayment(id: number) {
-    // setReceiptId(id);
-    console.log(id)
+   function onPayment(id: number) {
+    setPaymentId(id);
   }
 
   function confirmWithdraw() {
@@ -341,12 +340,11 @@ export function AssignedPanel() {
       />
 
 
-      {/* <ReceiptDialog
-        scope="route"
-        id={receiptId}
-        open={receiptId !== null}
-        onOpenChange={(open) => !open && setReceiptId(null)}
-      /> */}
+     <PaymentDialog
+        routeId={paymentId}
+        open={paymentId !== null}
+        onOpenChange={(open) => !open && setPaymentId(null)}
+      />
 
        <WithdrawConfirmDialog
         open={withdrawId !== null}

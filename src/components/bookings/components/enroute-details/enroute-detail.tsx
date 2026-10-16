@@ -348,6 +348,13 @@ import {
   SAMPLE_TRIP_MESSAGES,
 } from '../complete-details/trip-chat-dialog'
 
+import { toast } from 'sonner';
+
+import { useCallStore } from '@/call';
+import { toE164 } from '@/utils/phone';
+import { storageUrl } from '@/utils/storage-url';
+import { WithdrawConfirmDialog } from '../../components/assigned/withdraw-confirm-dialog';
+
 /* ─────────────── Status helpers ─────────────── */
 
 /** `near` reads differently at a pickup and at a drop-off — one state, two labels. */
@@ -401,8 +408,9 @@ export function EnrouteDetail() {
   const id = Number(routeId);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [receiptOpen, setReceiptOpen] = useState(false);
-  const [chatOpen, setChatOpen] = useState(false);
+ const [receiptOpen, setReceiptOpen] = useState(false);
+const [chatOpen, setChatOpen] = useState(false);
+const [withdrawOpen, setWithdrawOpen] = useState(false); 
 
   const route = useQuery({ ...routeQuery(id), enabled: Number.isInteger(id) && id > 0 });
 
@@ -412,13 +420,17 @@ export function EnrouteDetail() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.dispatch.all }),
   });
 
-  const withdraw = useMutation({
-    mutationFn: () => withdrawRoute(id),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.dispatch.all });
-      void navigate(generatePath(paths.bookingsTab, { tab: 'manual' }));
-    },
-  });
+ const withdraw = useMutation({
+  mutationFn: () => withdrawRoute(id),
+  onSuccess: async () => {
+    setWithdrawOpen(false);   
+    await queryClient.invalidateQueries({ queryKey: queryKeys.dispatch.all });
+    void navigate(generatePath(paths.bookingsTab, { tab: 'manual' }));
+  },
+  onError: () => {
+    setWithdrawOpen(false);  
+  },
+});
 
   if (!Number.isInteger(id) || id <= 0) return <NotFound />;
   if (route.isPending) return <Skeleton className="my-6 h-[34rem] w-full" />;
@@ -468,12 +480,12 @@ export function EnrouteDetail() {
       Payment
     </Button>
     <Button
-      disabled={withdraw.isPending}
-      onClick={() => withdraw.mutate()}
-      className="h-[40px] w-[120px] rounded-[8px] bg-[#1C1C1C] text-[15px] font-semibold text-white shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] hover:bg-[#333]"
-    >
-      {withdraw.isPending ? 'Withdrawing…' : 'Withdraw'}
-    </Button>
+  disabled={withdraw.isPending}
+  onClick={() => setWithdrawOpen(true)}  
+  className="h-[40px] w-[120px] rounded-[8px] bg-[#1C1C1C] text-[15px] font-semibold text-white shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] hover:bg-[#333]"
+>
+  {withdraw.isPending ? 'Withdrawing…' : 'Withdraw'}
+</Button>
   </div>
 </div>
 
@@ -708,6 +720,15 @@ export function EnrouteDetail() {
         }}
         messages={SAMPLE_TRIP_MESSAGES}
       />
+
+      <WithdrawConfirmDialog
+  open={withdrawOpen}
+  onOpenChange={(open) => !open && !withdraw.isPending && setWithdrawOpen(false)}
+  onConfirm={() => {
+    withdraw.mutate();
+  }}
+  pending={withdraw.isPending}
+/>
     </div>
   );
 }
@@ -813,13 +834,27 @@ function DriverCard({ route }: { route: Route }) {
   else metaParts.push(`${driver.routes_completed} Rides`);
   if (driver.acceptance_rate !== null) metaParts.push(`${driver.acceptance_rate}% AR`);
 
+    const handleCallDriver = () => {
+    const phoneNumber = toE164(driver.phone);
+    if (!phoneNumber) {
+      toast.error('Driver has no phone number');
+      return;
+    }
+    useCallStore.getState().startCall({
+      phoneNumber,
+      riderName: driver.name,
+      riderImage: driver.image ? storageUrl(driver.image) : null,
+    });
+  };
+
   return (
     <aside className="rounded-[15px] border border-[#E5E5E5] bg-white p-5">
       {/* Avatar + ID + name + meta */}
       <div className="flex items-start gap-[8px]">
         <div className="size-[65px] shrink-0 overflow-hidden rounded-[10px] bg-[#E5E5E5]">
           {driver.image ? (
-            <img src={driver.image} alt={driver.name} className="h-full w-full object-cover" />
+            // <img src={driver.image} alt={driver.name} className="h-full w-full object-cover" />
+               <img src={storageUrl(driver.image)}/>
           ) : (
             <div className="grid h-full place-items-center text-[20px] font-bold text-[#6B6B6B]">
               {initials}
@@ -845,11 +880,13 @@ function DriverCard({ route }: { route: Route }) {
       {/* Actions */}
       <div className="mt-5 space-y-2">
         <div className="grid grid-cols-2 gap-2">
-          <button
+                  <button
             type="button"
-            className="inline-flex h-[40px] items-center justify-center gap-2 rounded-[10px] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] border border-[#1C1C1C] bg-white text-[14px] font-semibold text-[#1C1C1C] transition-colors hover:bg-[#F7F7F7]"
+            onClick={handleCallDriver}
+            disabled={!driver.phone}
+            className="inline-flex h-[40px] items-center justify-center gap-2 rounded-[10px] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] border border-[#1C1C1C] bg-white text-[14px] font-semibold text-[#1C1C1C] transition-colors hover:bg-[#F7F7F7] disabled:cursor-not-allowed disabled:opacity-50"
           >
-          <img src={messages}/>
+            <img src={messages} alt="" />
             Call
           </button>
           <button

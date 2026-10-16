@@ -20,7 +20,7 @@ export interface GroupBooking {
   id: number;
   /** "BID00001". */
   custom_booking_id: string | null;
-  group_id: number;
+  group_id: number | null;
   source: string | null;
   destination: string | null;
   source_city: string | null;

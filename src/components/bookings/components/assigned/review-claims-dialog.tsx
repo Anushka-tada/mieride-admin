@@ -1,0 +1,229 @@
+// src/components/bookings/assigned/components/review-claims-dialog.tsx
+import {  Copy, Phone, X } from 'lucide-react';
+
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from '@/components/common/ui/dialog';
+import { cn } from '@/utils/cn';
+
+interface Props {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  groupId: string | number | null;
+}
+import carFill from '@/assets/icons/carFill.svg'
+
+/** Shape of a driver who claimed this route. Matches the design columns. */
+interface ClaimedDriver {
+  id: number;
+  name: string;
+  vehicleNo: string;
+  phone: string;
+  totalRides: number;
+  completedRides: number;
+}
+
+/**
+ * MOCK DATA — backend for driver claims is not wired yet (Admin Workspace
+ * Wiring Guide, §16 gap B3). Swap this out when GET /admin/ride-routes/:id/claims
+ * (or wherever it lands) starts returning a list.
+ */
+const MOCK_DRIVERS: ClaimedDriver[] = Array.from({ length: 9 }, (_, i) => ({
+  id: i + 1,
+  name: 'John Doe',
+  vehicleNo: 'MH 01 M37',
+  phone: '+1 (234) 560-7896',
+  totalRides: 50,
+  completedRides: 42,
+}));
+
+const SCROLL_HIDDEN =
+  '[scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden';
+
+export function ReviewClaimsDialog({ open, onOpenChange, groupId }: Props) {
+  const drivers = MOCK_DRIVERS; // 👈 TODO: replace with real query when backend ships
+
+  const handleCopy = (text: string) => {
+    void navigator.clipboard.writeText(text).catch(() => undefined);
+  };
+
+  const handleCall = (phone: string) => {
+    // Driver call wiring — same pattern as the rest of the app
+    console.log('[ReviewClaims] Call driver:', phone);
+  };
+
+  const handleAssign = (driver: ClaimedDriver) => {
+    console.log('[ReviewClaims] Assign driver:', driver.id, 'to route:', groupId);
+    onOpenChange(false);
+  };
+
+  const handleViewProfile = (driver: ClaimedDriver) => {
+    console.log('[ReviewClaims] View profile:', driver.id);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        overlayClassName={cn(
+          'fixed left-[240px] right-0 top-[60px] z-40 h-[75px]',
+          'bg-black/20 backdrop-blur-sm',
+          '!bottom-auto',
+        )}
+        className={cn(
+          'fixed bottom-0 left-[240px] right-0 top-[136px] z-50',
+          'w-auto max-w-none translate-x-0 translate-y-0',
+          'flex flex-col p-0',
+          'data-[state=open]:animate-[slide-up_300ms_cubic-bezier(0.16,1,0.3,1)]',
+          'data-[state=closed]:animate-[slide-down_220ms_ease-in]',
+        )}
+      >
+        <DialogTitle className="sr-only">Select a Driver</DialogTitle>
+        <DialogDescription className="sr-only">
+          Review drivers who claimed this ride and choose one to assign.
+        </DialogDescription>
+
+        <DialogClose asChild>
+          <button
+            type="button"
+            aria-label="Close"
+            className={cn(
+              'absolute -top-[35px] right-0 z-[60] h-[35px] w-[120px]',
+              'flex items-center justify-center gap-1.5 rounded-t-[10px]',
+              'bg-[#1C1C1C] px-3.5 py-1.5 text-[14px] font-semibold text-white',
+            )}
+          >
+            <X className="size-5" />
+            Close
+          </button>
+        </DialogClose>
+
+        <div className="flex h-full min-h-0 flex-col overflow-hidden bg-white">
+          {/* Header */}
+          <div className="shrink-0 px-5 pt-5 pb-3">
+            <h2 className="text-[20px] font-bold text-[#1C1C1C]">Select a Driver</h2>
+            <p className="mt-0.5 text-[14px] font-medium text-[#1C1C1C]">
+              Review drivers who claimed this ride and choose one to assign.
+            </p>
+          </div>
+
+          {/* Table — scrollable */}
+          <div className={cn('min-h-0 flex-1 overflow-auto px-6 pb-6', SCROLL_HIDDEN)}>
+            <table className="w-full min-w-[1000px] table-fixed border-separate border-spacing-0 text-left text-[12px]">
+              <colgroup>
+                <col className="w-[6%]" />
+                <col className="w-[14%]" />
+                <col className="w-[14%]" />
+                <col className="w-[20%]" />
+                <col className="w-[10%]" />
+                <col className="w-[10%]" />
+                <col className="w-[26%]" />
+              </colgroup>
+              <thead>
+                <tr>
+                  <Th>Sr. no</Th>
+                  <Th>Driver Name</Th>
+                  <Th>Vehicle No.</Th>
+                  <Th>Phone No.</Th>
+                  <Th>Total Ride</Th>
+                  <Th>Complete Ride</Th>
+                  <Th last>Action</Th>
+                </tr>
+              </thead>
+              <tbody>
+                {drivers.map((d, i) => (
+                  <tr key={d.id} className="bg-white">
+                    <td className={CELL}>{i + 1}.</td>
+                    <td className={CELL}>{d.name}</td>
+                    <td className={CELL}>
+                      <span className="mx-auto inline-flex h-[30px] justify-center w-[120px] items-center gap-1.5 rounded-[7px] bg-[#E5E5E5] px-2.5">
+                        <img src={carFill} />
+                        <span className="text-[14px] font-semibold text-[#1C1C1C]">
+                          {d.vehicleNo}
+                        </span>
+                      </span>
+                    </td>
+                    <td className={CELL}>
+                      <div className="flex items-center justify-center gap-4">
+                        <span className="text-[12px] font-medium text-[#1C1C1C]">
+                          {d.phone}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label="Copy phone"
+                          onClick={() => handleCopy(d.phone)}
+                          className="text-[#6B6B6B] transition-colors hover:text-[#1C1C1C]"
+                        >
+                          <Copy className="size-[16px]" strokeWidth={1.6} />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label="Call driver"
+                          onClick={() => handleCall(d.phone)}
+                          className="grid size-[30px] place-items-center rounded-[7px] bg-[#3B82F6] text-white transition-colors hover:bg-[#2563EB]"
+                        >
+                          <Phone
+                            className="size-[14px] fill-current"
+                            strokeWidth={2}
+                          />
+                        </button>
+                      </div>
+                    </td>
+                    <td className={CELL}>{d.totalRides}</td>
+                    <td className={CELL}>{d.completedRides}</td>
+                    <td className={cn(CELL, 'text-center')}>
+                      <div className="flex items-center justify-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleViewProfile(d)}
+                          className="h-[30px] rounded-[7px] w-[100px] text-center border border-[#1C1C1C] bg-white px-2 text-[12px] font-medium text-[#1C1C1C] transition-colors hover:bg-[#F7F7F7] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)]"
+                        >
+                          View Profile
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleAssign(d)}
+                          className="h-[30px] rounded-[7px] w-[100px] text-center bg-[#1C1C1C] px-2 text-[12px] font-medium text-white transition-colors hover:bg-[#333] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)]"
+                        >
+                          Assign
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/* ─────────────── Small pieces ─────────────── */
+
+const CELL =
+  'h-[60px] border-b border-b-[#E5E5E5]  px-2 text-center text-[12px] font-medium text-[#1C1C1E]';
+
+function Th({
+  children,
+  last = false,
+}: {
+  children: React.ReactNode;
+  last?: boolean;
+}) {
+  return (
+    <th
+      className={cn(
+        'bg-[#E5E5E5] px-2 py-[11px] text-center text-[12px] font-semibold whitespace-nowrap text-[#1C1C1C]',
+        'first:rounded-l-[10px]',
+        last && 'last:rounded-r-[10px]',
+      )}
+    >
+      {children}
+    </th>
+  );
+}

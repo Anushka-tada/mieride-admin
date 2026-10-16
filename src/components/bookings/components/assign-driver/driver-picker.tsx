@@ -244,7 +244,7 @@ export function DriverPicker({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pr-4">
       {/* Single header row: tabs · search · pagination — all inline */}
       <div className="flex flex-wrap items-center gap-3">
         {/* Tabs */}
@@ -347,7 +347,7 @@ export function DriverPicker({
                   <td className={cn(TD, 'text-left')}>
                     <div className="flex items-center gap-2.5">
                       <Avatar className="size-[30px] shrink-0">
-                        <AvatarImage src={storageUrl(driver.image)} alt="" />
+                        <AvatarImage src={storageUrl(driver?.image)} alt="" />
                         <AvatarFallback className="bg-[#E5E5E5] text-[11px] font-semibold text-[#1C1C1C]">
                           {driver.name.slice(0, 2).toUpperCase()}
                         </AvatarFallback>
