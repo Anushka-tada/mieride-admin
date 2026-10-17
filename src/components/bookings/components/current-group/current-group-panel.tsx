@@ -1,8 +1,6 @@
 // src/components/bookings/components/current-group/current-group-panel.tsx
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { SearchX, Users } from 'lucide-react';
-import { useState } from 'react';
-
 import type { Paginated } from '@/apis/client';
 import { EmptyState } from '@/components/common/feedback/empty-state';
 import { ErrorState } from '@/components/common/feedback/error-state';
@@ -15,24 +13,27 @@ import { CurrentGroupTable, CurrentGroupTableSkeleton, type NumberedGroup } from
 import { BookingsSearch } from '../../bookings-search';
 import { useCurrentGroupFilters } from './hooks/use-current-group-filters';
 import { PickupDateFilter } from '../../pickup-date-filter';
-import { UserRegionSelect } from '../../user-region-select';
-import {  matchesSearch } from '../../utils/booking-groups';
 import { usePrefetchBookingsTabs } from '../../hooks/use-prefetch-bookings-tabs';
+import { RegionSelect } from '../../region-select'; 
 
 export function CurrentGroupPanel() {
 
     usePrefetchBookingsTabs();
     
   const { filters, setFilters, resetFilters, hasActiveFilters } = useCurrentGroupFilters();
-  const [search, setSearch] = useState('');
+ 
   const groupsQuery = useQuery(currentGroupsQuery(filters));
 
   return (
     <div className="space-y-4 pt-4">
       <div className="flex flex-wrap items-center gap-3">
-        <BookingsSearch value={search} onChange={setSearch} />
-        <PickupDateFilter value={filters.date} onChange={(date) => setFilters({ date })} />
-        <UserRegionSelect value={filters.region} onChange={(region) => setFilters({ region })} />
+         <BookingsSearch value={filters.q} onChange={(q) => setFilters({ q })} />
+       <PickupDateFilter value={filters.date} onChange={(date) => setFilters({ date })} />
+        <RegionSelect value={filters.region}   onChange={(region) => {
+    console.log("Selected Region:", region); // <-- Ye check karo console me
+    setFilters({ region });
+  }}  />
+       
         {groupsQuery.data && (
           <div className="ml-auto">
             <Pagination
@@ -47,10 +48,8 @@ export function CurrentGroupPanel() {
       <Groups
         query={groupsQuery}
         filters={filters}
-        search={search}
         hasActiveFilters={hasActiveFilters}
         onClear={() => {
-          setSearch('');
           resetFilters();
         }}
       />
@@ -61,12 +60,11 @@ export function CurrentGroupPanel() {
 interface GroupsProps {
   query: UseQueryResult<Paginated<BookingGroup>>;
   filters: CurrentGroupFilters;
-  search: string;
   hasActiveFilters: boolean;
   onClear: () => void;
 }
 
-function Groups({ query, search, hasActiveFilters, onClear }: GroupsProps) {
+function Groups({ query,  hasActiveFilters, onClear }: GroupsProps) {
   if (query.isPending) return <CurrentGroupTableSkeleton />;
   if (query.isError)
     return (
@@ -96,12 +94,13 @@ function Groups({ query, search, hasActiveFilters, onClear }: GroupsProps) {
     );
   }
 
-  const groups: NumberedGroup[] = items
-    .map((bookings, index) => ({
-      srNo: (page - 1) * perPage + index + 1,
-      bookings,
-    }))
-   .filter(({ bookings }) => matchesSearch(bookings, search));
+ 
+
+  const groups: NumberedGroup[] = items.map((bookings, index) => ({
+    srNo: (page - 1) * perPage + index + 1,
+    bookings,
+  }));
+
 
   if (groups.length === 0) {
     return (

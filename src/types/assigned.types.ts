@@ -70,4 +70,13 @@ export interface AssignedFilters {
   region: 'ontario' | 'thunder_bay' | '';
 }
 
+export interface RouteClaim {
+  driver_id: number;      
+  name: string;
+  vehicle_no: string | null;
+  phone: string;
+  total_rides: number;    
+  completed_rides: number;  
+}
+
 export type AssignedFilterChange = Partial<Omit<AssignedFilters, 'perPage'>>;

@@ -8,7 +8,8 @@ export interface CurrentGroupFilters {
   perPage: number;
   /** "YYYY-MM-DD", or '' for every date. */
   date: string;
-  region: UserRegion | '';
+   region: string;
+   q: string;
 }
 
 export type CurrentGroupFilterChange = Partial<Omit<CurrentGroupFilters, 'perPage'>>;
@@ -18,7 +19,8 @@ export interface UpcomingGroupFilters {
   perPage: number;
   /** "YYYY-MM-DD", or '' for every date. */
   date: string;
-  region: UserRegion | '';
+   region: string;
+  q: string;
 }
 
 export type UpcomingGroupFilterChange = Partial<Omit<UpcomingGroupFilters, 'perPage'>>;

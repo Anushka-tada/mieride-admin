@@ -4,6 +4,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import type { UserRegion } from './bookings.types';
 import { ALL_REGIONS, USER_REGIONS } from './components/current-group/config/current-group.config';
 
+
 interface UserRegionSelectProps {
   value: UserRegion | '';
   onChange: (region: UserRegion | '') => void;

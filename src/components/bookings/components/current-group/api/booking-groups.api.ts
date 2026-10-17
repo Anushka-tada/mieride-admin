@@ -98,6 +98,7 @@ function filterParams(filters: CurrentGroupFilters): Record<string, string | num
     page: filters.page,
     ...(filters.date ? { date: filters.date } : {}),
     ...(filters.region ? { region: filters.region } : {}),
+      ...(filters.q ? { q: filters.q } : {}),
   };
 }
 
@@ -170,6 +171,7 @@ export async function searchBookingGroups(
       },
       signal,
       skipSuccessToast: true,
+       skipErrorToast: true, 
     },
   );
 

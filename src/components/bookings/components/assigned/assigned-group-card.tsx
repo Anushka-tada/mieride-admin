@@ -56,7 +56,7 @@ export function AssignedGroupRow({
 }: Props) {
   const busy = pendingId === group.id;
 
-   const [claimsOpen, setClaimsOpen] = useState(false); // ← naya
+const [claimsOpen, setClaimsOpen] = useState(false);
 
 
   return (
@@ -135,7 +135,7 @@ export function AssignedGroupRow({
       type="button"
       variant="outline"
       onClick={() => onPayment(group.id)}
-      className="h-[34px] w-[80px] rounded-[8px] border border-[#1C1C1C] bg-white px-3 text-[12px] font-medium text-[#1C1C1C] shadow-[1px_1px_4px_0px_rgba(0,0,0,0.12)] hover:bg-[#F5F5F5]"
+      className="h-[34px] w-[65px] rounded-[8px] border border-[#1C1C1C] bg-white px-3 text-[12px] font-medium text-[#1C1C1C] shadow-[1px_1px_4px_0px_rgba(0,0,0,0.12)] hover:bg-[#F5F5F5]"
     >
       Payment
     </Button>
@@ -143,15 +143,15 @@ export function AssignedGroupRow({
       type="button"
       disabled={busy}
       onClick={() => onWithdraw(group.id)}
-      className="h-[34px] w-[90px] rounded-[8px] bg-[#1C1C1C] px-3 text-[12px] font-medium text-white shadow-[1px_1px_4px_0px_rgba(0,0,0,0.12)] hover:bg-[#333] disabled:cursor-not-allowed disabled:opacity-60"
+      className="h-[34px] w-[75px] rounded-[8px] bg-[#1C1C1C] px-3 text-[12px] font-medium text-white shadow-[1px_1px_4px_0px_rgba(0,0,0,0.12)] hover:bg-[#333] disabled:cursor-not-allowed disabled:opacity-60"
     >
       {busy ? 'Withdrawing…' : 'Withdraw'}
     </Button>
-   {(group.schedule.kind === 'open' || group.schedule.kind === 'claimed') && (
+  {(group.schedule.kind === 'open' || group.schedule.kind === 'claimed') && (
   <Button
     type="button"
-    onClick={() => setClaimsOpen(true)}  
-    className="h-[34px] w-[110px] rounded-[8px] bg-[#1C1C1C] px-3 text-[12px] font-medium text-white shadow-[1px_1px_4px_0px_rgba(0,0,0,0.12)] hover:bg-[#333]"
+    onClick={() => setClaimsOpen(true)}
+    className="h-[34px] w-[95px] rounded-[8px] bg-[#1C1C1C] px-3 text-[12px] font-medium text-white shadow-[1px_1px_4px_0px_rgba(0,0,0,0.12)] hover:bg-[#333] disabled:cursor-not-allowed disabled:opacity-60"
   >
     Review Claims
   </Button>
@@ -169,10 +169,10 @@ export function AssignedGroupRow({
       )}
 
         <ReviewClaimsDialog
-        open={claimsOpen}
-        onOpenChange={setClaimsOpen}
-        groupId={group.group_id}
-      />
+  open={claimsOpen}
+  onOpenChange={setClaimsOpen}
+  routeId={group.id} 
+/>
     </>
   );
 }

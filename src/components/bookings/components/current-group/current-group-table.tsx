@@ -209,7 +209,7 @@ function BookingRow({
     {booking.ride_type ?? '--'}
   </span>
 </td>
-      <td className={cn(cell, 'text-left whitespace-nowrap')}>
+      {/* <td className={cn(cell, 'text-left whitespace-nowrap')}>
         {schedule ? (
           <>
             <p>{booking.time_choice === 'dropoffat' ? 'Drop-off at' : 'Pickup at'}</p>
@@ -218,7 +218,18 @@ function BookingRow({
         ) : (
           '--'
         )}
+      </td> */}
+            <td className={cn(cell, 'text-left whitespace-nowrap')}>
+        {schedule ? (
+          <>
+            <p>{booking.time_choice === 'dropoff_by' ? 'Arrive by' : 'Pickup at'}</p>
+            <p>{schedule}</p>
+          </>
+        ) : (
+          '--'
+        )}
       </td>
+
       <td className={cn(cell, 'text-center tabular-nums')}>{formatPassengers(booking.number_of_people)}</td>
       <td className={cn(cell, 'text-center')}>
         <AIConfidenceBadge confidence={booking.ai_confidence} />

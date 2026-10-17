@@ -25,6 +25,8 @@ import type {
   WaitingBooking,
 } from '@/types/ride-routes.types';
 
+import type { RouteClaim } from '@/types/assigned.types';
+
 /** The house collection envelope: `{data: [...], meta: {page, perPage, total}}`. */
 interface Collection<T> {
   data: T[];
@@ -335,4 +337,36 @@ export function bookingDetailQuery(id: number) {
     queryKey: queryKeys.dispatch.booking(id),
     queryFn: ({ signal }) => fetchBookingDetail(id, signal),
   });
+}
+
+
+// 1. List Claims
+export async function fetchRouteClaims(
+  id: number,
+  signal?: AbortSignal,
+): Promise<RouteClaim[]> {
+  const { data } = await http.get<ApiEnvelope<RouteClaim[]>>(
+    `/admin/ride-routes/${id}/claims`,
+    { signal, skipSuccessToast: true }
+  );
+  return data.data;
+}
+
+export function routeClaimsQuery(id: number) {
+  return queryOptions({
+    queryKey: ['route-claims', id],
+    queryFn: ({ signal }: { signal: AbortSignal }) => fetchRouteClaims(id, signal),
+  });
+}
+
+// 2. Assign Claim
+export async function assignRouteClaim(
+  routeId: number,
+  driverId: number,
+): Promise<Route> {
+  const { data } = await http.post<ApiEnvelope<Route>>(
+    `/admin/ride-routes/${routeId}/claims/assign`,
+    { driver_id: driverId },
+  );
+  return data.data;
 }

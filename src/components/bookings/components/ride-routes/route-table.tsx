@@ -336,11 +336,11 @@ const CELL =
 /** Ride-type chip palette, mirrored from the Assigned table so a type reads the same everywhere. */
 const RIDE_TYPE_STYLES: Record<string, string> = {
   'Sharing Assured': 'bg-[#EFFF9F] text-[#1C1C1C]',
-  'Sharing Saver': 'bg-[#FFF1CF] text-[#B45309]',
+  'Sharing Saver': 'bg-[#FFF1CF] text-[#FFB500]',
   'Personal Express': 'bg-[#E8F1FF] text-[#3B82F6]',
   'Personal Saver': 'bg-[#E2FFEB] text-[#00A431]',
   'Mie Sharing Assured': 'bg-[#EFFF9F] text-[#1C1C1C]',
-  'Mie Sharing Saver': 'bg-[#FFF1CF] text-[#B45309]',
+  'Mie Sharing Saver': 'bg-[#FFF1CF] text-[#FFB500]',
   'Mie Personal Express': 'bg-[#E8F1FF] text-[#3B82F6]',
   Premium: 'bg-[#F4EAFF] text-[#8B57ED]',
 };

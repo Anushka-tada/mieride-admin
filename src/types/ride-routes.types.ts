@@ -43,6 +43,9 @@ export type StopRiderState = 'waiting' | 'onboard' | 'picked_up' | 'dropped';
 export interface RouteStop {
   id: number;
   booking_id: number;
+   rider_id: number;         // <-- ADDED
+  rider_name: string;       // <-- ADDED
+  passengers: number; 
   kind: StopKind;
   position: number;
   address: string;

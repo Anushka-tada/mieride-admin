@@ -1,24 +1,23 @@
-import type { CurrentGroupFilterChange, CurrentGroupFilters, UserRegion } from '../../../bookings.types';
+import type { CurrentGroupFilterChange, CurrentGroupFilters } from '../../../bookings.types';
 import {
   CURRENT_GROUP_PAGE_SIZE,
   CURRENT_GROUP_PARAMS as PARAM,
-  USER_REGIONS,
 } from '../config/current-group.config';
 
-function isUserRegion(value: unknown): value is UserRegion {
-  return USER_REGIONS.some((region) => region.value === value);
-}
+
 
 /** The filters in a URL's query string. A missing or invalid value falls back to its default. */
 export function filtersFromParams(params: URLSearchParams): CurrentGroupFilters {
   const page = Number(params.get(PARAM.page));
   const date = params.get(PARAM.date) ?? '';
   const region = params.get(PARAM.region);
+  const q = params.get(PARAM.q) ?? ''; 
   return {
     page: Number.isInteger(page) && page > 0 ? page : 1,
     perPage: CURRENT_GROUP_PAGE_SIZE,
     date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : '',
-    region: isUserRegion(region) ? region : '',
+ region: region ?? '',
+    q,
   };
 }
 
@@ -40,6 +39,6 @@ export function paramsWithChange(
   return next;
 }
 
-export function hasActiveFilters({ date, region }: CurrentGroupFilters): boolean {
-  return date !== '' || region !== '';
+export function hasActiveFilters({ date, region, q }: CurrentGroupFilters): boolean {
+  return date !== '' || region !== '' || q !== ''; 
 }

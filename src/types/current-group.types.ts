@@ -45,7 +45,8 @@ export interface CurrentGroupFilters {
   page: number;
   perPage: number;
   date: string;
-  region: 'ontario' | 'thunder_bay' | '';
+region: string;
+  q: string;
 }
 
 export type CurrentGroupFilterChange = Partial<Omit<CurrentGroupFilters, 'perPage'>>;
