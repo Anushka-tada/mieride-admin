@@ -55,7 +55,8 @@ export interface AcceptedGroup {
 export interface AcceptedFilters {
   page: number;
   perPage: number;
-  region: 'ontario' | 'thunder_bay' | '';
+  q: string;      
+  region: string;
 }
 
 export type AcceptedFilterChange = Partial<Omit<AcceptedFilters, 'perPage'>>;

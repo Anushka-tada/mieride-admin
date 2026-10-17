@@ -15,7 +15,6 @@ import { acceptedGroupsQuery } from './api/accepted.api';
 import { useAcceptedFilters } from './hooks/use-accepted-filters';
 import { AcceptedGroupRow } from './accepted-group-row';
 import { BookingsSearch } from '../../bookings-search';
-import { UserRegionSelect } from '../../user-region-select';
 import Expand from '@/assets/icons/expand.svg';
 import Collapse from '@/assets/icons/collapse.svg';
 import { useMutation, useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
@@ -23,6 +22,7 @@ import { queryKeys } from '@/config/query-keys';
 import { withdrawRoute } from '../../apis/ride-routes.api';
 import { EditRouteDialog } from './edit-route-dialog';
 // import { ReceiptDialog } from '../../components/receipt-dialog';
+import { RegionSelect } from '../../region-select';
 
 import { WithdrawConfirmDialog } from '../assigned/withdraw-confirm-dialog';
 
@@ -31,11 +31,11 @@ const HEAD = 'bg-muted px-2 py-3 font-semibold whitespace-nowrap text-center tex
 
 export function AcceptedPanel() {
     const { filters, setFilters, resetFilters, hasActiveFilters } = useAcceptedFilters();
-  const [search, setSearch] = useState('');
+ 
   const [expandedIds, setExpandedIds] = useState<Set<number>>(new Set());
   // const [receiptId, setReceiptId] = useState<number | null>(null);
 const [editRouteId, setEditRouteId] = useState<number | null>(null);
-const [withdrawId, setWithdrawId] = useState<number | null>(null);   // ← ye add
+const [withdrawId, setWithdrawId] = useState<number | null>(null);  
 
   const queryClient = useQueryClient();
 
@@ -88,8 +88,8 @@ function confirmWithdraw() {
   return (
     <div className="space-y-4 pt-4">
       <div className="flex flex-wrap items-center gap-3">
-        <BookingsSearch value={search} onChange={setSearch} />
-        <UserRegionSelect value={filters.region} onChange={(region) => setFilters({ region })} />
+       <BookingsSearch value={filters.q} onChange={(q) => setFilters({ q })} />
+       <RegionSelect value={filters.region} onChange={(region) => setFilters({ region })} />
 
         {groupsQuery.data && (
           <div className="ml-auto flex items-center gap-3">
@@ -113,7 +113,6 @@ function confirmWithdraw() {
 
            <AcceptedList
         query={groupsQuery}
-        search={search}
         expandedIds={expandedIds}
         onToggle={handleToggle}
         onPayment={onPayment}
@@ -122,7 +121,7 @@ function confirmWithdraw() {
         pendingId={withdraw.isPending ? (withdraw.variables ?? null) : null}
         hasActiveFilters={hasActiveFilters}
         onClear={() => {
-          setSearch('');
+         
           setExpandedIds(new Set());
           resetFilters();
         }}
@@ -152,7 +151,6 @@ function confirmWithdraw() {
 
 interface ListProps {
   query: UseQueryResult<Paginated<AcceptedGroup>>;
-  search: string;
   expandedIds: Set<number>;
   onToggle: (id: number) => void;
   onPayment: (id: number) => void;
@@ -165,7 +163,6 @@ interface ListProps {
 
 function AcceptedList({
   query,
-  search,
   expandedIds,
   onToggle,
   onPayment,
@@ -186,15 +183,7 @@ function AcceptedList({
     );
   }
 
-  const items = query.data.items.filter((g) => {
-    if (!search.trim()) return true;
-    const q = search.toLowerCase();
-    return (
-      g.source_city.toLowerCase().includes(q) ||
-      g.destination_city.toLowerCase().includes(q) ||
-      String(g.group_id ?? '').includes(q)
-    );
-  });
+ const items = query.data.items;
 
   if (items.length === 0) {
     return hasActiveFilters ? (

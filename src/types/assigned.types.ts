@@ -67,7 +67,8 @@ export interface AssignedGroup {
 export interface AssignedFilters {
   page: number;
   perPage: number;
-  region: 'ontario' | 'thunder_bay' | '';
+  q: string;      
+  region: string;
 }
 
 export interface RouteClaim {

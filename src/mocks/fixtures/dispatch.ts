@@ -64,6 +64,9 @@ function stopsFor(routeId: number, bookings: number[]): RouteStop[] {
     rider_state: 'waiting',
     arrived_at: null,
     completed_at: null,
+      rider_id: 1+ i,
+    rider_name: "john",
+   passengers: 1,
   }));
   const dropoffs = bookings.map<RouteStop>((bookingId, i) => ({
     id: routeId * 100 + 50 + i,
@@ -76,6 +79,9 @@ function stopsFor(routeId: number, bookings: number[]): RouteStop[] {
     rider_state: 'waiting',
     arrived_at: null,
     completed_at: null,
+    rider_id: 1+ i,
+    rider_name: "john",
+   passengers: 1,
   }));
   // The repository orders by (route_id, kind, position), and 'dropoff' sorts before 'pickup' —
   // so the real API hands back drop-offs first. The mock does the same, or a screen that happened

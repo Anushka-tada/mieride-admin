@@ -19,7 +19,7 @@ import { CurrentGroupPanel } from '@/components/bookings/components/current-grou
 import { AssignedPanel } from '@/components/bookings/components/assigned/assigned-panel';
 import { AcceptedPanel } from '@/components/bookings/components/accepted/accepted-panel';
 
-// 👇 Purana import hata kar naya import lagao
+
 // src/pages/bookings/index.tsx
 /**
  * Workspace → Bookings (/workspace/bookings/:tab). One tab per booking status, as Radix Tabs driven by

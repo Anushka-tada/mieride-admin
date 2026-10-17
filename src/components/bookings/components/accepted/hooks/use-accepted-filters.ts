@@ -8,10 +8,12 @@ import { ACCEPTED_PAGE_SIZE } from '../config/accepted.config';
 function filtersFromParams(params: URLSearchParams): AcceptedFilters {
   const page = Number(params.get('page') ?? 1);
   const region = (params.get('region') ?? '') as AcceptedFilters['region'];
+   const q = params.get('q') ?? '';
   return {
     page: Number.isFinite(page) && page > 0 ? page : 1,
     perPage: ACCEPTED_PAGE_SIZE,
     region,
+     q,
   };
 }
 
@@ -26,6 +28,12 @@ function paramsWithChange(
     else next.delete('region');
     next.set('page', '1');
   }
+   if (change.q !== undefined) {
+    if (change.q) next.set('q', change.q);
+    else next.delete('q');
+    next.set('page', '1');
+  }
+
   return next;
 }
 
@@ -47,6 +55,6 @@ export function useAcceptedFilters() {
     filters,
     setFilters,
     resetFilters,
-    hasActiveFilters: filters.region !== '',
+      hasActiveFilters: filters.region !== '' || filters.q !== '',
   };
 }

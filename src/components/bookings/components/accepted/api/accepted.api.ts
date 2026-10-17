@@ -36,6 +36,7 @@ export async function searchAcceptedGroups(
       state: 'accepted',
       page: filters.page,
       ...(filters.region ? { region: filters.region } : {}),
+       ...(filters.q ? { q: filters.q } : {}),   
     },
     signal,
   } , );

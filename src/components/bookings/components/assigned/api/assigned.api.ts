@@ -37,7 +37,8 @@ export async function searchAssignedGroups(
     params: {
       state: 'offered',
       page: filters.page,
-      ...(filters.region ? { region: filters.region } : {}),
+        ...(filters.q ? { q: filters.q } : {}), 
+        ...(filters.region ? { region: filters.region } : {}),
     },
     signal,
   });

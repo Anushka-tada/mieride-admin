@@ -1,3 +1,170 @@
+// // src/components/bookings/components/ride-queue/queue-table.tsx
+// import { MoveRight } from 'lucide-react';
+
+// import { Badge } from '@/components/common/ui/badge';
+// import { Button } from '@/components/common/ui/button';
+// import { Skeleton } from '@/components/common/ui/skeleton';
+// import type { WaitingBooking } from '@/types/ride-routes.types';
+// import { cn } from '@/utils/cn';
+// import { formatInstant } from '@/utils/date-time';
+
+// const HEAD = 'bg-muted px-2 font-semibold whitespace-nowrap text-center text-[12px]';
+// const CELL = 'px-2 py-2 align-middle text-[12px] font-medium text-center';
+
+// interface QueueTableProps {
+//   rows: WaitingBooking[];
+//   selected: Set<number>;
+//   onToggle: (bookingId: number) => void;
+//   onToggleAll: (checked: boolean) => void;
+//   onViewDetails: (bookingId: number) => void;
+//   isStale?: boolean;
+// }
+
+// /** `GR-00008`, as the detail page prints a rider-side group. Null for a private ride. */
+// function groupLabel(groupId: number | null): string {
+//   return groupId === null ? '--' : `GR-${String(groupId).padStart(5, '0')}`;
+// }
+
+// /** `BID00001`. The API sends a plain integer and takes no position on the prefix. */
+// const bookingLabel = (id: number) => `BID${String(id).padStart(5, '0')}`;
+
+// export function QueueTable({
+//   rows,
+//   selected,
+//   onToggle,
+//   onToggleAll,
+//   onViewDetails,
+//   isStale = false,
+// }: QueueTableProps) {
+//   const allChecked = rows.length > 0 && rows.every((r) => selected.has(r.booking_id));
+
+//   return (
+//     <div className="relative overflow-x-auto">
+//       <table
+//         className={cn(
+//           'w-full min-w-[1100px] table-fixed border-separate border-spacing-0 text-left text-xs transition-opacity',
+//           isStale && 'opacity-60',
+//         )}
+//       >
+//         <colgroup>
+//           <col className="w-12" />
+//           <col className="w-24" />
+//           <col className="w-24" />
+//           <col className="w-44" />
+//           <col className="w-28" />
+//           <col className="w-32" />
+//           <col className="w-36" />
+//           <col className="w-20" />
+//           <col className="w-28" />
+//           <col className="w-24" />
+//         </colgroup>
+//         <thead>
+//           <tr className="h-10">
+//             <th className={cn(HEAD, 'rounded-l-lg')}>
+//               <input
+//                 type="checkbox"
+//                 aria-label="Select every booking on this page"
+//                 checked={allChecked}
+//                 onChange={(e) => onToggleAll(e.target.checked)}
+//                 className="size-3.5 accent-primary"
+//               />
+//             </th>
+//             <th className={HEAD}>Group ID</th>
+//             <th className={HEAD}>Booking ID</th>
+//             <th className={HEAD}>Source → Destination</th>
+//             <th className={HEAD}>Category</th>
+//             <th className={HEAD}>Ride Type</th>
+//             <th className={HEAD}>Ride Schedule</th>
+//             <th className={HEAD}>Passengers</th>
+//             <th className={HEAD}>AI Confidence</th>
+//             <th className={cn(HEAD, 'rounded-r-lg')}>Action</th>
+//           </tr>
+//         </thead>
+//         <tbody>
+//           {rows.map((row) => (
+//             <tr key={row.booking_id} className="border-b border-border/60">
+//               <td className={CELL}>
+//                 <input
+//                   type="checkbox"
+//                   aria-label={`Select ${bookingLabel(row.booking_id)}`}
+//                   checked={selected.has(row.booking_id)}
+//                   onChange={() => onToggle(row.booking_id)}
+//                   className="size-3.5 accent-primary"
+//                 />
+//               </td>
+//               <td className={CELL}>
+//                 <Badge>{groupLabel(row.group_id)}</Badge>
+//               </td>
+//               <td className={CELL}>{bookingLabel(row.booking_id)}</td>
+//               <td className={cn(CELL, 'text-left')}>
+//                 <div className="flex items-center gap-1.5">
+//                   <span className="truncate" title={row.pickup_address}>
+//                     {row.from_city}
+//                   </span>
+//                   <MoveRight className="size-3 shrink-0 text-muted-foreground" />
+//                   <span className="truncate" title={row.dropoff_address}>
+//                     {row.to_city}
+//                   </span>
+//                 </div>
+//               </td>
+//               <td className={CELL}>{row.category}</td>
+//               <td className={CELL}>
+//                 {/* `accent` is six hex digits the desk chose; null leaves the chip on the default. */}
+//                 <span
+//                   className="inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold"
+//                   style={row.accent ? { backgroundColor: `${row.accent}22`, color: row.accent } : undefined}
+//                 >
+//                   {row.ride_type}
+//                 </span>
+//                 {row.seats !== null && (
+//                   <div className="text-[10px] text-muted-foreground">{row.seats}-Seater</div>
+//                 )}
+//               </td>
+//               <td className={CELL}>
+//                 {/* `depart_at` is null on an ASAP booking — that is a real state, not missing data. */}
+//                 {row.depart_at === null ? (
+//                   <span className="text-muted-foreground">ASAP</span>
+//                 ) : (
+//                   <>
+//                     <div>{formatInstant(row.depart_at)}</div>
+//                     <div className="text-[10px] text-muted-foreground">
+//                       {row.time_choice === 'dropoff_by' ? 'Arrive by' : 'Pickup at'}
+//                     </div>
+//                   </>
+//                 )}
+//               </td>
+//               <td className={CELL}>{String(row.passengers).padStart(2, '0')}</td>
+//               <td className={CELL}>
+//                 {/* Null until there is offer history. A fabricated "High" would be believed. */}
+//                 {row.ai_confidence === null ? (
+//                   <span className="text-muted-foreground">--</span>
+//                 ) : (
+//                   <Badge tone={row.ai_confidence === 'high' ? 'assured' : 'saver'}>{row.ai_confidence}</Badge>
+//                 )}
+//               </td>
+//               <td className={CELL}>
+//                 <Button variant="ghost" size="sm" onClick={() => onViewDetails(row.booking_id)}>
+//                   View
+//                 </Button>
+//               </td>
+//             </tr>
+//           ))}
+//         </tbody>
+//       </table>
+//     </div>
+//   );
+// }
+
+// export function QueueTableSkeleton() {
+//   return (
+//     <div className="space-y-2">
+//       {Array.from({ length: 8 }, (_, i) => (
+//         <Skeleton key={i} className="h-10 w-full" />
+//       ))}
+//     </div>
+//   );
+// }
+
 // src/components/bookings/components/ride-queue/queue-table.tsx
 import { MoveRight } from 'lucide-react';
 
@@ -8,8 +175,13 @@ import type { WaitingBooking } from '@/types/ride-routes.types';
 import { cn } from '@/utils/cn';
 import { formatInstant } from '@/utils/date-time';
 
+import location from '@/assets/icons/green_location.svg';
+import redLocation from '@/assets/icons/red_location.svg';
+import propertyView from '@/assets/icons/property-view.svg';
+// import neonLocation from '@/assets/icons/neon_location.svg'; // Agar "View Route" ke liye chahiye
+
 const HEAD = 'bg-muted px-2 font-semibold whitespace-nowrap text-center text-[12px]';
-const CELL = 'px-2 py-2 align-middle text-[12px] font-medium text-center';
+const CELL = 'px-2 py-2 align-middle text-[12px] font-medium';
 
 interface QueueTableProps {
   rows: WaitingBooking[];
@@ -20,13 +192,27 @@ interface QueueTableProps {
   isStale?: boolean;
 }
 
-/** `GR-00008`, as the detail page prints a rider-side group. Null for a private ride. */
-function groupLabel(groupId: number | null): string {
-  return groupId === null ? '--' : `GR-${String(groupId).padStart(5, '0')}`;
-}
+
 
 /** `BID00001`. The API sends a plain integer and takes no position on the prefix. */
 const bookingLabel = (id: number) => `BID${String(id).padStart(5, '0')}`;
+
+/** Text color per ride type (copied from Current Group design). */
+const RIDE_TYPE_TEXT_COLOR: Record<string, string> = {
+  'Sharing Assured': '#1C1C1C',
+  'Sharing Saver': '#FFB500',
+  'Mie Sharing Assured': '#1C1C1C',
+  'Mie Sharing Saver': '#FFB500',
+  Premium: '#8B57ED',
+  'Personal Express': '#3B82F6',
+  'Personal Saver': '#00A431', 
+  'Mie Personal Express': '#3B82F6',
+  'Mie Personal Saver': '#00A431',
+};
+
+function rideTypeTextColor(rideType: string | null | undefined): string {
+  return RIDE_TYPE_TEXT_COLOR[rideType ?? ''] ?? '#1C1C1C';
+}
 
 export function QueueTable({
   rows,
@@ -48,19 +234,20 @@ export function QueueTable({
       >
         <colgroup>
           <col className="w-12" />
+          <col className="w-20" />
           <col className="w-24" />
+          <col className="w-40" />
+          <col className="w-40" />
           <col className="w-24" />
-          <col className="w-44" />
-          <col className="w-28" />
           <col className="w-32" />
           <col className="w-36" />
           <col className="w-20" />
           <col className="w-28" />
           <col className="w-24" />
         </colgroup>
-        <thead>
-          <tr className="h-10">
-            <th className={cn(HEAD, 'rounded-l-lg')}>
+        <thead className="h-10 text-sm">
+          <tr>
+            <th className={cn(HEAD, 'rounded-l-xl')}>
               <input
                 type="checkbox"
                 aria-label="Select every booking on this page"
@@ -71,19 +258,23 @@ export function QueueTable({
             </th>
             <th className={HEAD}>Group ID</th>
             <th className={HEAD}>Booking ID</th>
-            <th className={HEAD}>Source → Destination</th>
+            <th scope="col" colSpan={2} className={HEAD}>
+              <span className="inline-flex items-center justify-center gap-2">
+                Source <MoveRight aria-label="to" className="size-4" /> Destination
+              </span>
+            </th>
             <th className={HEAD}>Category</th>
             <th className={HEAD}>Ride Type</th>
             <th className={HEAD}>Ride Schedule</th>
             <th className={HEAD}>Passengers</th>
             <th className={HEAD}>AI Confidence</th>
-            <th className={cn(HEAD, 'rounded-r-lg')}>Action</th>
+            <th className={cn(HEAD, 'rounded-r-xl')}>Action</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => (
             <tr key={row.booking_id} className="border-b border-border/60">
-              <td className={CELL}>
+              <td className={cn(CELL, 'bg-surface text-center')}>
                 <input
                   type="checkbox"
                   aria-label={`Select ${bookingLabel(row.booking_id)}`}
@@ -92,60 +283,99 @@ export function QueueTable({
                   className="size-3.5 accent-primary"
                 />
               </td>
-              <td className={CELL}>
-                <Badge>{groupLabel(row.group_id)}</Badge>
+              <td className={cn(CELL, 'bg-surface text-center')}>
+                <Badge className="h-[22px] w-[50px] font-medium">
+                  {row.group_id ? row.group_id : '--'}
+                </Badge>
               </td>
-              <td className={CELL}>{bookingLabel(row.booking_id)}</td>
-              <td className={cn(CELL, 'text-left')}>
-                <div className="flex items-center gap-1.5">
-                  <span className="truncate" title={row.pickup_address}>
-                    {row.from_city}
-                  </span>
-                  <MoveRight className="size-3 shrink-0 text-muted-foreground" />
-                  <span className="truncate" title={row.dropoff_address}>
-                    {row.to_city}
-                  </span>
+              <td className={cn(CELL, 'bg-surface text-center font-medium whitespace-nowrap')}>
+                {bookingLabel(row.booking_id)}
+              </td>
+              
+              {/* Source */}
+              <td className={cn(CELL, 'bg-surface')}>
+                <div className="flex items-center gap-[5px]">
+                  <img src={location} className="size-3" alt="" />
+                  <span className="truncate">{row.from_city}</span>
                 </div>
               </td>
-              <td className={CELL}>{row.category}</td>
-              <td className={CELL}>
-                {/* `accent` is six hex digits the desk chose; null leaves the chip on the default. */}
+              
+              {/* Destination */}
+              <td className={cn(CELL, 'bg-surface')}>
+                <div className="flex items-center gap-[5px]">
+                  <img src={redLocation} className="size-3" alt="" />
+                  <span className="truncate">{row.to_city}</span>
+                </div>
+              </td>
+
+              <td className={cn(CELL, 'bg-surface text-center')}>{row.category ?? '--'}</td>
+              
+              {/* Ride Type */}
+              <td className={cn(CELL, 'bg-surface text-center')}>
                 <span
-                  className="inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold"
-                  style={row.accent ? { backgroundColor: `${row.accent}22`, color: row.accent } : undefined}
+                  className="inline-block w-[104px] rounded-[5px] py-0.5 text-center text-[10px] font-medium"
+                  style={{
+                    backgroundColor: row.accent ?? '#F7F7F7',
+                    color: rideTypeTextColor(row.ride_type),
+                  }}
                 >
-                  {row.ride_type}
+                  {row.ride_type ?? '--'}
                 </span>
                 {row.seats !== null && (
-                  <div className="text-[10px] text-muted-foreground">{row.seats}-Seater</div>
+                  <div className="mt-0.5 text-[9px] text-[#6B6B6B]">{row.seats}-Seater</div>
                 )}
               </td>
-              <td className={CELL}>
-                {/* `depart_at` is null on an ASAP booking — that is a real state, not missing data. */}
+
+              {/* Ride Schedule */}
+              <td className={cn(CELL, 'bg-surface text-left whitespace-nowrap')}>
                 {row.depart_at === null ? (
-                  <span className="text-muted-foreground">ASAP</span>
+                  <span className="text-[12px] font-medium text-muted-foreground">ASAP</span>
                 ) : (
                   <>
-                    <div>{formatInstant(row.depart_at)}</div>
-                    <div className="text-[10px] text-muted-foreground">
+                    <p className="text-[12px] font-medium text-[#1C1C1C]">
                       {row.time_choice === 'dropoff_by' ? 'Arrive by' : 'Pickup at'}
-                    </div>
+                    </p>
+                    <p className="text-[12px] font-medium text-[#1C1C1C]">
+                      {formatInstant(row.depart_at)}
+                    </p>
                   </>
                 )}
               </td>
-              <td className={CELL}>{String(row.passengers).padStart(2, '0')}</td>
-              <td className={CELL}>
-                {/* Null until there is offer history. A fabricated "High" would be believed. */}
+
+              <td className={cn(CELL, 'bg-surface text-center tabular-nums')}>
+                {String(row.passengers).padStart(2, '0')}
+              </td>
+
+              {/* AI Confidence */}
+              <td className={cn(CELL, 'bg-surface text-center')}>
                 {row.ai_confidence === null ? (
                   <span className="text-muted-foreground">--</span>
                 ) : (
-                  <Badge tone={row.ai_confidence === 'high' ? 'assured' : 'saver'}>{row.ai_confidence}</Badge>
+                  <span
+                    className={cn(
+                      'inline-block w-[80px] rounded-[5px] px-2 py-0.5 text-[10px] font-semibold capitalize',
+                      row.ai_confidence === 'high' ? 'bg-[#00A431] text-white' :
+                      row.ai_confidence === 'medium' ? 'bg-[#FFD900] text-[#1C1C1C]' :
+                      'bg-[#DD4132] text-white'
+                    )}
+                  >
+                    {row.ai_confidence}
+                  </span>
                 )}
               </td>
-              <td className={CELL}>
-                <Button variant="ghost" size="sm" onClick={() => onViewDetails(row.booking_id)}>
-                  View
-                </Button>
+
+              {/* Action */}
+              <td className={cn(CELL, 'bg-surface text-center')}>
+                <div className="flex items-center justify-center gap-1.5">
+                  <Button
+                    type="button"
+                    size="icon"
+                    className="h-7.5 w-7.5 rounded-md bg-[#3B82F6] text-blue-600 hover:bg-blue-200"
+                    onClick={() => onViewDetails(row.booking_id)}
+                  >
+                    <img src={propertyView} className="h-4 w-4" alt="View Details" />
+                  </Button>
+                </div>
               </td>
             </tr>
           ))}
@@ -158,8 +388,9 @@ export function QueueTable({
 export function QueueTableSkeleton() {
   return (
     <div className="space-y-2">
+      <Skeleton className="h-10 rounded-xl" />
       {Array.from({ length: 8 }, (_, i) => (
-        <Skeleton key={i} className="h-10 w-full" />
+        <Skeleton key={i} className="h-[50px] rounded-lg" />
       ))}
     </div>
   );
