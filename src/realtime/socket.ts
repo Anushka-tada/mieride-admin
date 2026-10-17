@@ -38,7 +38,7 @@ export function getSocket(): Socket {
     autoConnect: true,
     reconnection: true,
     reconnectionDelay: 1000,
-    reconnectionDelayMax: 8000,
+    reconnectionDelayMax: 8000, 
     withCredentials: false,
   });
 
