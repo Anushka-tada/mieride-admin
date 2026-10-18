@@ -23,7 +23,7 @@ const CELL =
 
 const BOOKING_BADGE_STYLES: Record<string, string> = {
   'Sharing Assured': 'bg-[#EFFF9F] text-[#1C1C1C]',
-  'Sharing Saver': 'bg-[#FFF1CF] text-[#B45309]',
+  'Sharing Saver': 'bg-[#FFF1CF] text-[#FFB500]',
   Premium: 'bg-[#F4EAFF] text-[#8B57ED]',
   'Personal Express': 'bg-[#E8F1FF] text-[#3B82F6]',
   'Personal Saver': 'bg-[#E2FFEB] text-[#00A431]',
@@ -278,10 +278,10 @@ function RegularBookingRow({ booking }: { booking: AcceptedBooking }) {
         )}
       </div>
 
-      <div className="w-[120px] shrink-0 text-center">
+      <div className="min-w-[120px] shrink-0 text-center">
         <span
           className={cn(
-            'inline-block h-[20px] w-[100px] rounded-[5px] px-2.5 py-1 text-[10px] leading-[13px] font-medium',
+            'inline-block h-[20px] min-w-[100px] rounded-[5px] px-2.5 py-1 text-[10px] leading-[13px] font-medium',
             bookingBadgeClass(booking.ride_type),
           )}
         >
@@ -362,10 +362,10 @@ function MultiStopBookingRow({ booking }: { booking: AcceptedBooking }) {
       </div>
 
       {/* Ride type + sub — fixed, no overlap */}
-      <div className="w-[120px] shrink-0 self-center text-center">
+      <div className="min-w-[120px] shrink-0 self-center text-center">
         <span
           className={cn(
-            'inline-block h-[20px] w-[100px] rounded-[5px] px-2.5 py-1 text-[10px] leading-[13px] font-medium',
+            'inline-block h-[20px]  min-w-[100px] rounded-[5px] px-2.5 py-1 text-[10px] leading-[13px] font-medium',
             bookingBadgeClass(booking.ride_type),
           )}
         >
@@ -399,7 +399,7 @@ function RideTypeBadge({
 }) {
   const styles: Record<RideTypeBadgeVariant, string> = {
     assured: 'bg-[#EFFF9F] text-[#1C1C1C]',
-    saver: 'bg-[#FFF1CF] text-[#B45309]',
+    saver: 'bg-[#FFF1CF] text-[#FFB500]',
     express: 'bg-[#E8F1FF] text-[#3B82F6]',
     premium: 'bg-[#F4EAFF] text-[#8B57ED]',
     personalSaver: 'bg-[#E2FFEB] text-[#00A431]',
@@ -410,7 +410,7 @@ function RideTypeBadge({
     <div className="text-center">
       <span
         className={cn(
-          'inline-block rounded-[5px] px-2.5 py-[3px] w-[100px] text-[10px] font-medium leading-[14px]',
+          'inline-block rounded-[5px] px-2.5 py-[3px] min-w-[100px] text-[10px] font-medium leading-[14px]',
           styles[variant],
         )}
       >

@@ -1,61 +1,142 @@
+
+
 // // src/components/bookings/components/current-group/api/booking-groups.api.ts
 // import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 
-// import { http, type ApiEnvelope, type Paginated } from '@/apis/client';
+// import { http, type Paginated } from '@/apis/client';
 // import { queryKeys } from '@/config/query-keys';
-// import type { BookingGroup, GroupDate, CurrentGroupFilters } from '@/types/current-group.types';
+// import type { WaitingBooking } from '@/types/ride-routes.types';
+// import type {
+//   BookingGroup,
+//   CurrentGroupFilters,
+//   GroupBooking,
+//   GroupDate,
+// } from '@/types/current-group.types';
 
 // import { CURRENT_GROUP_REFRESH_MS } from '../config/current-group.config';
 
+// /** House collection envelope: `{ data: [...], meta: { page, perPage, total } }`. */
+// interface Collection<T> {
+//   data: T[];
+//   meta: { page: number; perPage: number; total: number };
+// }
+
 // type GroupType = 'current' | 'upcoming';
 
-// interface GroupPage {
-//   total_records: number;
-//   current_page: number;
-//   total_pages: number;
-//   last_page: number;
-//   has_more_pages: boolean;
-//   data: BookingGroup[];
+// /** Only send a filter that has a value — an empty string would filter by nothing. */
+// function filterParams(filters: CurrentGroupFilters): Record<string, string | number> {
+//   return {
+//     page: filters.page,
+//     ...(filters.date ? { date: filters.date } : {}),
+//     ...(filters.region ? { region: filters.region } : {}),
+//       ...(filters.q ? { q: filters.q } : {}),
+//   };
 // }
+
+// /* ─────────────── WaitingBooking → GroupBooking adapter ─────────────── */
+
+// /**
+//  * The queue endpoint returns a FLAT list of bookings. The Current Group design renders them
+//  * NESTED by `group_id`. This adapter bridges the two — the design components keep consuming
+//  * `BookingGroup`, they just get a different source shape behind the scenes.
+//  *
+//  * Fields the queue row does not carry (rider profile, unique_id) are set to null so the design
+//  * renders its existing "--" fallbacks. The detail dialog fetches those separately when opened.
+//  */
+// function rowToBooking(row: WaitingBooking): GroupBooking {
+//   const departAt = row.depart_at ?? null;
+//   return {
+//     id: row.booking_id,
+//     custom_booking_id: `BID${String(row.booking_id).padStart(5, '0')}`,
+//     group_id: row.group_id ?? null,
+//     source: row.pickup_address ?? row.from_city,
+//     destination: row.dropoff_address ?? row.to_city,
+//     source_city: row.from_city,
+//     destination_city: row.to_city,
+//     booking_date: departAt ? departAt.slice(0, 10) : null,
+//     booking_time: departAt ? departAt.slice(11, 19) : null,
+//     time_choice: row.time_choice,
+//     number_of_people: String(row.passengers ?? ''),
+//     ride_type: row.ride_type,
+//     accent: row.accent,
+//      trip_guarantee: 0,    
+//     unique_id: null,
+//     username: '--',
+//     user_details: null,
+//     category_details: row.category ? { id: 0, name: row.category } : null,
+//     ai_confidence:
+//       row.ai_confidence === 'medium' ? 'moderate' : (row.ai_confidence ?? null),
+//   };
+// }
+
+// /** Group flat rows by `group_id`, preserving page order. Ungrouped bookings each stand alone. */
+// function groupRows(rows: WaitingBooking[]): BookingGroup[] {
+//   const byKey = new Map<number, GroupBooking[]>();
+//   const order: number[] = [];
+
+//   for (const row of rows) {
+//     const key = row.group_id ?? row.booking_id;
+//     if (!byKey.has(key)) {
+//       byKey.set(key, []);
+//       order.push(key);
+//     }
+//     byKey.get(key)!.push(rowToBooking(row));
+//   }
+
+//   return order.map((key) => byKey.get(key)!);
+// }
+
+// /* ─────────────── Current / Upcoming Group ─────────────── */
 
 // export async function searchBookingGroups(
 //   groupType: GroupType,
 //   filters: CurrentGroupFilters,
 //   signal?: AbortSignal,
 // ): Promise<Paginated<BookingGroup>> {
-//   const { data: body } = await http.post<ApiEnvelope<GroupPage>>(
-//     '/admin/groups/search',
+//   const { data: body } = await http.get<Collection<WaitingBooking>>(
+//     '/admin/ride-routes/queue',
 //     {
-//       group_type: groupType,
-//       page_no: filters.page,
-//       per_page: filters.perPage,
-//       booking_date: filters.date || undefined,
-//       booking_city: filters.region || undefined,
+//       params: {
+//         horizon: groupType,
+//         ...filterParams(filters),
+//       },
+//       signal,
+//       skipSuccessToast: true,
+//        skipErrorToast: true, 
 //     },
-//     { signal },
 //   );
+
+//   const perPage = body.meta.perPage || filters.perPage;
 //   return {
-//     items: body.data.data,
-//     page: body.data.current_page,
-//     perPage: filters.perPage,
-//     total: body.data.total_records,
-//     lastPage: body.data.last_page,
+//     items: groupRows(body.data),
+//     page: body.meta.page,
+//     perPage,
+//     total: body.meta.total,
+//     lastPage: Math.max(1, Math.ceil(body.meta.total / perPage)),
 //   };
 // }
 
-// export async function listGroupDates(groupType: GroupType, signal?: AbortSignal): Promise<GroupDate[]> {
-//   const { data: body } = await http.post<ApiEnvelope<GroupDate[]>>(
+// /* ─────────────── Date filter (kept on its existing endpoint) ─────────────── */
+
+// export async function listGroupDates(
+//   groupType: GroupType,
+//   signal?: AbortSignal,
+// ): Promise<GroupDate[]> {
+//   const { data: body } = await http.post<{ data: GroupDate[] }>(
 //     '/admin/groups/upcoming-dates',
 //     { group_type: groupType },
-//     { signal },
+//     { signal, skipSuccessToast: true },
 //   );
 //   return body.data;
 // }
 
+// /* ─────────────── Queries ─────────────── */
+
 // export function currentGroupsQuery(filters: CurrentGroupFilters) {
 //   return queryOptions({
 //     queryKey: queryKeys.bookingGroups.list({ groupType: 'current', ...filters }),
-//     queryFn: ({ signal }) => searchBookingGroups('current', filters, signal),
+//     queryFn: ({ signal }: { signal: AbortSignal }) =>
+//       searchBookingGroups('current', filters, signal),
 //     placeholderData: keepPreviousData,
 //     refetchInterval: CURRENT_GROUP_REFRESH_MS,
 //   });
@@ -64,7 +145,7 @@
 // export function currentGroupDatesQuery() {
 //   return queryOptions({
 //     queryKey: queryKeys.bookingGroups.dates('current'),
-//     queryFn: ({ signal }) => listGroupDates('current', signal),
+//     queryFn: ({ signal }: { signal: AbortSignal }) => listGroupDates('current', signal),
 //     staleTime: 5 * 60_000,
 //   });
 // }
@@ -98,7 +179,7 @@ function filterParams(filters: CurrentGroupFilters): Record<string, string | num
     page: filters.page,
     ...(filters.date ? { date: filters.date } : {}),
     ...(filters.region ? { region: filters.region } : {}),
-      ...(filters.q ? { q: filters.q } : {}),
+    ...(filters.q ? { q: filters.q } : {}),
   };
 }
 
@@ -114,6 +195,23 @@ function filterParams(filters: CurrentGroupFilters): Record<string, string | num
  */
 function rowToBooking(row: WaitingBooking): GroupBooking {
   const departAt = row.depart_at ?? null;
+  
+  let bookingDate: string | null = null;
+  let bookingTime: string | null = null;
+
+  // The workspace renders Toronto local. The API sends ISO-8601 UTC.
+  if (departAt) {
+    const d = new Date(departAt);
+    if (!Number.isNaN(d.getTime())) {
+      // en-CA gives YYYY-MM-DD, en-GB gives HH:mm:ss (24-hour)
+      bookingDate = d.toLocaleDateString('en-CA', { timeZone: 'America/Toronto' });
+      bookingTime = d.toLocaleTimeString('en-GB', {
+        timeZone: 'America/Toronto',
+        hour12: false,
+      });
+    }
+  }
+
   return {
     id: row.booking_id,
     custom_booking_id: `BID${String(row.booking_id).padStart(5, '0')}`,
@@ -122,13 +220,13 @@ function rowToBooking(row: WaitingBooking): GroupBooking {
     destination: row.dropoff_address ?? row.to_city,
     source_city: row.from_city,
     destination_city: row.to_city,
-    booking_date: departAt ? departAt.slice(0, 10) : null,
-    booking_time: departAt ? departAt.slice(11, 19) : null,
+    booking_date: bookingDate,
+    booking_time: bookingTime,
     time_choice: row.time_choice,
     number_of_people: String(row.passengers ?? ''),
     ride_type: row.ride_type,
     accent: row.accent,
-     trip_guarantee: 0,    
+    trip_guarantee: 0,    
     unique_id: null,
     username: '--',
     user_details: null,
@@ -171,7 +269,7 @@ export async function searchBookingGroups(
       },
       signal,
       skipSuccessToast: true,
-       skipErrorToast: true, 
+      skipErrorToast: true, 
     },
   );
 

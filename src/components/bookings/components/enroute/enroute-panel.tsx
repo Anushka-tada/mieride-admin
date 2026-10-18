@@ -199,6 +199,8 @@ import { ReceiptDialog } from '../../receipt-dialog';
 import { RegionSelect } from '../../region-select';
 import { TableSkeleton } from '../../route-cells';
 import { tripEstimate } from '../../utils/route-labels';
+import { PickupDateFilter } from '../../pickup-date-filter';
+
 
 /** Assigned/Manual chrome — muted header band, white card rows with a 10px background gap. */
 const HEAD =
@@ -225,6 +227,7 @@ export function EnroutePanel() {
           onChange={(q) => setFilters({ q })}
           placeholder="Search a city, a driver or a group id"
         />
+         <PickupDateFilter value="" onChange={() => {}} />
         <RegionSelect value={filters.region} onChange={(region) => setFilters({ region })} />
         {routes.data && (
           <div className="ml-auto">

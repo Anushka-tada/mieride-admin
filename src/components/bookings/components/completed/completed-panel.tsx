@@ -174,6 +174,8 @@ import { routesQuery } from '../../apis/ride-routes.api';
 import { useRouteFilters } from '../../hooks/use-route-filters';
 import { RegionSelect } from '../../region-select';
 import { TableSkeleton } from '../../route-cells';
+import { PickupDateFilter } from '../../pickup-date-filter';
+
 
 /** Assigned/Manual chrome — muted header band, white card rows with a 10px background gap. */
 const HEAD =
@@ -187,46 +189,46 @@ const CELL =
  * from the payout's sign, and the full verdict is on the detail screen. If the backend later
  * sends a signed margin, swap it in and keep this function as-is.
  */
-type EarningTone = 'profit' | 'loss' | 'break_even' | 'unknown';
+// type EarningTone = 'profit' | 'loss' | 'break_even' | 'unknown';
 
-function earningTone(amount: string | number | null): EarningTone {
-  if (amount === null) return 'unknown';
-  const n = Number(amount);
-  if (!Number.isFinite(n)) return 'unknown';
-  if (n > 0) return 'profit';
-  if (n < 0) return 'loss';
-  return 'break_even';
-}
+// function earningTone(amount: string | number | null): EarningTone {
+//   if (amount === null) return 'unknown';
+//   const n = Number(amount);
+//   if (!Number.isFinite(n)) return 'unknown';
+//   if (n > 0) return 'profit';
+//   if (n < 0) return 'loss';
+//   return 'break_even';
+// }
 
 /**
  * Figma-exact palette for the earning pill and its amount. Break-even shows no amount — the
  * design prints only the pill, since "Break-even Ride" already says the figure is zero.
  */
-const EARNING_STYLE: Record<
-  EarningTone,
-  { pill: string; text: string; label: string }
-> = {
-  profit: {
-    pill: 'bg-[#E5FFEC] text-[#00A431]',
-    text: 'text-[#00A431]',
-    label: 'Profit Ride',
-  },
-  loss: {
-    pill: 'bg-[#FFEEED] text-[#DD4132]',
-    text: 'text-[#DD4132]',
-    label: 'Loss Ride',
-  },
-  break_even: {
-    pill: 'bg-[#FFF6E6] text-[#E4A200]',
-    text: 'text-[#E4A200]',
-    label: 'Break-even Ride',
-  },
-  unknown: {
-    pill: 'bg-[#F5F5F5] text-[#6B6B6B]',
-    text: 'text-[#6B6B6B]',
-    label: '--',
-  },
-};
+// const EARNING_STYLE: Record<
+//   EarningTone,
+//   { pill: string; text: string; label: string }
+// > = {
+//   profit: {
+//     pill: 'bg-[#E5FFEC] text-[#00A431]',
+//     text: 'text-[#00A431]',
+//     label: 'Profit Ride',
+//   },
+//   loss: {
+//     pill: 'bg-[#FFEEED] text-[#DD4132]',
+//     text: 'text-[#DD4132]',
+//     label: 'Loss Ride',
+//   },
+//   break_even: {
+//     pill: 'bg-[#FFF6E6] text-[#E4A200]',
+//     text: 'text-[#E4A200]',
+//     label: 'Break-even Ride',
+//   },
+//   unknown: {
+//     pill: 'bg-[#F5F5F5] text-[#6B6B6B]',
+//     text: 'text-[#6B6B6B]',
+//     label: '--',
+//   },
+// };
 
 /** Completed: settled routes, newest work first. The money lives on the detail screen. */
 export function CompletedPanel() {
@@ -246,6 +248,7 @@ export function CompletedPanel() {
           onChange={(q) => setFilters({ q })}
           placeholder="Search a city, a driver or a group id"
         />
+         <PickupDateFilter value="" onChange={() => {}} />
         <RegionSelect value={filters.region} onChange={(region) => setFilters({ region })} />
         {routes.data && (
           <div className="ml-auto">
@@ -324,13 +327,13 @@ export function CompletedPanel() {
 
             <tbody>
               {rows.map((route, i) => {
-                const tone = earningTone(route.driver_pay);
-                const style = EARNING_STYLE[tone];
-                const amount =
-                  route.driver_pay === null
-                    ? null
-                    : Math.abs(Number(route.driver_pay)).toFixed(2);
-                const sign = tone === 'profit' ? '+' : tone === 'loss' ? '-' : '';
+                // const tone = earningTone(route.driver_pay);
+                // const style = EARNING_STYLE[tone];
+                // const amount =
+                //   route.driver_pay === null
+                //     ? null
+                //     : Math.abs(Number(route.driver_pay)).toFixed(2);
+                // const sign = tone === 'profit' ? '+' : tone === 'loss' ? '-' : '';
 
                 return (
                   <tr key={route.id}>
@@ -390,7 +393,7 @@ export function CompletedPanel() {
                     </td>
 
                     {/* Earning Status — pill always; amount only for profit / loss */}
-                    <td className={CELL}>
+                    {/* <td className={CELL}>
                       <div className="flex items-center gap-3">
                         <span
                           className={cn(
@@ -411,7 +414,12 @@ export function CompletedPanel() {
                           </span>
                         )}
                       </div>
-                    </td>
+                    </td> */}
+
+                    {/* Driver Payout */}
+<td className={cn(CELL, 'text-center font-semibold')}>
+  {route.driver_pay === null ? '--' : `$${route.driver_pay}`}
+</td>
 
                     {/* Action — blue pill with arrow */}
                     <td className={cn(CELL, 'text-center')}>

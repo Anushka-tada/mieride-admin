@@ -802,12 +802,13 @@ disabled={!rider?.phone}
               </span>
             </p>
 
-            <button
-              type="button"
-              className="flex h-[40px] w-full items-center justify-center gap-2 rounded-full bg-[#D0FF13] text-[16px] font-semibold text-[#1C1C1C] hover:bg-[#D0FF13]"
-            >
-              View Profile <ArrowRight className="size-4" />
-            </button>
+           <button
+  disabled={true}
+  type="button"
+  className="flex h-[40px] w-full cursor-not-allowed items-center justify-center gap-2 rounded-full bg-[#D0FF13] text-[16px] font-semibold text-[#1C1C1C] opacity-50 transition-opacity"
+>
+  View Profile <ArrowRight className="size-4" />
+</button>
           </div>
         )}
       </div>

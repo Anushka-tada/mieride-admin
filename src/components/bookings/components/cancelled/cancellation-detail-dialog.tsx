@@ -324,9 +324,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ArrowLeft,
-  Car,
+  // Car,
   Download,
-  Star,
+  // Star,
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -351,7 +351,7 @@ import greenCheck from '@/assets/icons/greenCheck.svg';
 import twoxRefund from '@/assets/icons/2xrefund.svg';
 import partial from '@/assets/icons/partial.svg';
 import noRefund from '@/assets/icons/noRefund.svg'
-import { storageUrl } from '@/utils/storage-url';
+// import { storageUrl } from '@/utils/storage-url';
 
 
 /* ─────────────── Refund status map ─────────────── */
@@ -419,9 +419,9 @@ const STAGE: Record<string, string> = {
 };
 
 /** Fields the endpoint may not carry yet — kept optional so `--` renders cleanly. */
-type CancellationExtra = {
-  refunded_at?: string | null;
-};
+// type CancellationExtra = {
+//   refunded_at?: string | null;
+// };
 
 interface Props {
   cancellation: Cancellation | null;
@@ -459,10 +459,10 @@ export function CancellationDetailDialog({ cancellation, open, onOpenChange }: P
   const status = cancellation ? REFUND_STATUS[cancellation.refund_outcome] : null;
   const ride = booking.data?.ride;
   const rider = booking.data?.rider;
-  const driverWasOnRide = cancellation ? driverWasAssigned(cancellation.cancellation_stage) : false;
-  const refundedAt = cancellation
-    ? (cancellation as Cancellation & CancellationExtra).refunded_at
-    : null;
+   const driverWasOnRide = cancellation ? driverWasAssigned(cancellation.cancellation_stage) : false;
+  // const refundedAt = cancellation
+  //   ? (cancellation as Cancellation & CancellationExtra).refunded_at
+  //   : null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -577,7 +577,7 @@ export function CancellationDetailDialog({ cancellation, open, onOpenChange }: P
                       ]}
                     />
 
-                    {driverWasOnRide && (
+                    {/* {driverWasOnRide && (
                       <DriverCard
                         name={rider?.name ?? '--'}
                         uniqueId={rider?.unique_id ?? '--'}
@@ -585,7 +585,7 @@ export function CancellationDetailDialog({ cancellation, open, onOpenChange }: P
                         vehicleNo="--"
                         vehicleName="--"
                       />
-                    )}
+                    )} */}
                   </section>
 
                   <section>
@@ -618,10 +618,10 @@ export function CancellationDetailDialog({ cancellation, open, onOpenChange }: P
                             ${cancellation.refund_amount}
                           </span>,
                         ],
-                        ['Refunded To', cancellation.refunded_to ?? 'Not Applicable'],
+                         ['Refunded To', cancellation.refunded_to ?? 'Not Applicable'],
                         [
                           'Refunded On',
-                          refundedAt ? formatInstant(refundedAt) : 'Not Applicable',
+                       formatInstant(cancellation.cancelled_at) ?? 'Not Applicable',
                         ],
                       ]}
                     />
@@ -781,65 +781,65 @@ function Facts({ rows }: { rows: [string, React.ReactNode][] }) {
 
 /* ─────────────── Driver card (Figma) ─────────────── */
 
-function DriverCard({
-  name,
-  uniqueId,
-  image,
-  vehicleNo,
-  vehicleName,
-}: {
-  name: string;
-  uniqueId: string;
-  image: string | null;
-  vehicleNo: string;
-  vehicleName: string;
-}) {
-  const initials = name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase())
-    .join('');
+// function DriverCard({
+//   name,
+//   uniqueId,
+//   image,
+//   vehicleNo,
+//   vehicleName,
+// }: {
+//   name: string;
+//   uniqueId: string;
+//   image: string | null;
+//   vehicleNo: string;
+//   vehicleName: string;
+// }) {
+//   const initials = name
+//     .split(/\s+/)
+//     .slice(0, 2)
+//     .map((w) => w[0]?.toUpperCase())
+//     .join('');
 
-  return (
-    <div className="mt-3  bg-white p-[14px]">
-      <div className="flex items-start gap-[10px]">
-        {/* Avatar */}
-        <div className="size-[86px] shrink-0 overflow-hidden rounded-[8px] bg-[#E5E5E5]">
-          {image ? (
-            // <img src={image} alt={name} className="h-full w-full object-cover" />
-            <img  src={storageUrl(image)}/>
-          ) : (
-            <div className="grid h-full place-items-center text-[18px] font-bold text-[#6B6B6B]">
-              {initials || '--'}
-            </div>
-          )}
-        </div>
+//   return (
+//     <div className="mt-3  bg-white p-[14px]">
+//       <div className="flex items-start gap-[10px]">
+//         {/* Avatar */}
+//         <div className="size-[86px] shrink-0 overflow-hidden rounded-[8px] bg-[#E5E5E5]">
+//           {image ? (
+//             // <img src={image} alt={name} className="h-full w-full object-cover" />
+//             <img  src={storageUrl(image)}/>
+//           ) : (
+//             <div className="grid h-full place-items-center text-[18px] font-bold text-[#6B6B6B]">
+//               {initials || '--'}
+//             </div>
+//           )}
+//         </div>
 
-        <div className="min-w-0 flex-1">
-          {/* ID badge */}
-          <span className="h-[33px] w-[139px] flex items-center justify-center inline-block rounded-[7px] bg-[#353535] px-2 text-[13px] font-medium text-white">
-            ID: {uniqueId}
-          </span>
-          {/* Name */}
-          <p className="mt-[3px] truncate text-[21px] font-semibold leading-tight text-[#1C1C1C]">
-            {name}
-          </p>
-          {/* Rating line */}
-          <p className="mt-[2px] flex items-center gap-1 text-[15px] font-semibold text-[#6B6B6B]">
-            <Star className="size-3 fill-[#FFB500] text-[#FFB500]" />
-            <span>-- · -- Rides · --% AR</span>
-          </p>
-        </div>
-      </div>
+//         <div className="min-w-0 flex-1">
+//           {/* ID badge */}
+//           <span className="h-[33px] w-[139px] flex items-center justify-center inline-block rounded-[7px] bg-[#353535] px-2 text-[13px] font-medium text-white">
+//             ID: {uniqueId}
+//           </span>
+//           {/* Name */}
+//           <p className="mt-[3px] truncate text-[21px] font-semibold leading-tight text-[#1C1C1C]">
+//             {name}
+//           </p>
+//           {/* Rating line */}
+//           <p className="mt-[2px] flex items-center gap-1 text-[15px] font-semibold text-[#6B6B6B]">
+//             <Star className="size-3 fill-[#FFB500] text-[#FFB500]" />
+//             <span>-- · -- Rides · --% AR</span>
+//           </p>
+//         </div>
+//       </div>
 
-      {/* Vehicle pill + name */}
-      <div className="mt-3 flex items-center gap-3">
-        <span className="inline-flex items-center justify-center gap-2 h-[39px] rounded-[7px] bg-[#E5E5E5] px-4 py-[6px] text-[14px] font-bold text-[#1C1C1C]">
-          <Car className="size-4" />
-          {vehicleNo}
-        </span>
-        <span className="text-[18px] font-semibold text-[#1C1C1C]">{vehicleName}</span>
-      </div>
-    </div>
-  );
-}
+//       {/* Vehicle pill + name */}
+//       <div className="mt-3 flex items-center gap-3">
+//         <span className="inline-flex items-center justify-center gap-2 h-[39px] rounded-[7px] bg-[#E5E5E5] px-4 py-[6px] text-[14px] font-bold text-[#1C1C1C]">
+//           <Car className="size-4" />
+//           {vehicleNo}
+//         </span>
+//         <span className="text-[18px] font-semibold text-[#1C1C1C]">{vehicleName}</span>
+//       </div>
+//     </div>
+//   );
+// }

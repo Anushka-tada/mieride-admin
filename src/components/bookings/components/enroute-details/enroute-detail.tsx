@@ -598,7 +598,7 @@ const [withdrawOpen, setWithdrawOpen] = useState(false);
                     {bookingLabel(stop.booking_id)}
                   </p>
                   <p className="truncate text-[12px] font-semibold text-[#1C1C1E]">
-                    John Doe
+{stop.rider_name ?? '--'}
                   </p>
                 </div>
               </div>
@@ -710,17 +710,20 @@ const [withdrawOpen, setWithdrawOpen] = useState(false);
 
       <ReceiptDialog scope="route" id={id} open={receiptOpen} onOpenChange={setReceiptOpen} />
 
-      <TripChatDialog
+         <TripChatDialog
         open={chatOpen}
         onOpenChange={setChatOpen}
-        rider={{ name: 'John Doe', image: null }}
+        rider={{
+          name: data.stops[0]?.rider_name ?? 'Rider',
+          image: null,
+        }}
         driver={{
           name: data.driver?.name ?? 'Driver',
           image: data.driver?.image ?? null,
         }}
         messages={SAMPLE_TRIP_MESSAGES}
       />
-
+      
       <WithdrawConfirmDialog
   open={withdrawOpen}
   onOpenChange={(open) => !open && !withdraw.isPending && setWithdrawOpen(false)}

@@ -18,7 +18,7 @@ export function getSocket(): Socket {
   const socketUrl = `${protocol}://${host}`;
 
   socket = io(socketUrl, {
-    path: '/ws', // 👈 Backend ne jo custom path diya hai
+    path: '/ws', 
     auth: { token },
     transports: ['websocket','polling', ], 
     autoConnect: true,

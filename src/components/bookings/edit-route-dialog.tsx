@@ -375,15 +375,8 @@
 // design fixed
 
 // src/components/bookings/edit-route-dialog.tsx
-//
-// Edit Route: right-side slide-in panel. Figma-matched layout — Source → Destination pill,
-// 3-field row (pickup / route time / distance), linked pickup + drop-off lists with reorder
-// grips, payout row, and a notify checkbox above the Update button.
-//
-// ALL data logic is unchanged: only what CHANGED is sent, reorder is per-kind, Unlink drops a
-// whole booking, and Fetch resolves a booking id before it is added.
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import {  MoveRight, RefreshCw, X } from 'lucide-react';
+import { MoveRight, RefreshCw, X } from 'lucide-react';
 import { useState } from 'react';
 
 import { getErrorMessage } from '@/apis/client';
@@ -402,7 +395,6 @@ import sourceLocation from '@/assets/icons/sourceIcon.svg';
 import destinationLocation from '@/assets/icons/destinationIcon.svg';
 import reorderTop from '@/assets/icons/citytop.svg';
 import reorderMiddle from '@/assets/icons/cityMedium.svg';
-import reorderBottom from '@/assets/icons/citybottom.svg';
 
 import {
   addToRoute,
@@ -421,17 +413,22 @@ interface Props {
   onOpenChange: (open: boolean) => void;
 }
 
-/** `BID00012` or `12` — the desk types what it can see on the row. */
 function parseBookingId(text: string): number | null {
   const id = Number(text.trim().replace(/^BID/i, ''));
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
-/** `2026-09-29T14:45:00Z` → `2026-09-29T10:45`, which is what `datetime-local` takes. */
 function toLocalInput(iso: string): string {
   const at = new Date(iso);
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}T${pad(at.getHours())}:${pad(at.getMinutes())}`;
+}
+
+/** Safely formats a string to a two-place decimal string (e.g., "35.00"). */
+function formatDecimal(val: string | null | undefined): string | null {
+  if (!val || !val.trim()) return null;
+  const num = Number(val);
+  return Number.isNaN(num) ? null : num.toFixed(2);
 }
 
 export function EditRouteDialog({ route, open, onOpenChange }: Props) {
@@ -457,7 +454,6 @@ export function EditRouteDialog({ route, open, onOpenChange }: Props) {
           Update stop order, distance, and pickup times.
         </DialogDescription>
 
-        {/* Vertical Close tab, glued to the left edge */}
         <DialogClose asChild>
           <button
             type="button"
@@ -492,12 +488,18 @@ function EditRouteForm({ route, onDone }: { route: Route; onDone: () => void }) 
     route.route_minutes === null ? '' : String(route.route_minutes),
   );
   const [distance, setDistance] = useState(route.distance_km ?? '');
-  const [pay] = useState(route.driver_pay ?? '');
+  
+  // FIX 1: Added setPay so the input can actually be typed into
+  const [pay, setPay] = useState(route.driver_pay ?? '');
+  
   const [notifyDriver, setNotifyDriver] = useState(true);
   const [pending, setPending] = useState<
     { bookingId: number; pickup: string; dropoff: string }[]
   >([]);
   const [bookingText, setBookingText] = useState('');
+
+  // FIX 2: Drag state
+  const [draggedId, setDraggedId] = useState<number | null>(null);
 
   const fetchBooking = useMutation({
     mutationFn: (bookingId: number) => fetchBookingDetail(bookingId),
@@ -534,20 +536,35 @@ function EditRouteForm({ route, onDone }: { route: Route; onDone: () => void }) 
   const pickups = stops.filter((s) => s.kind === 'pickup');
   const dropoffs = stops.filter((s) => s.kind === 'dropoff');
 
-  function move(stop: RouteStop, by: -1 | 1) {
-    setStops((current) => {
-      const within = current.filter((s) => s.kind === stop.kind);
-      const at = within.indexOf(stop);
-      const to = at + by;
-      if (to < 0 || to >= within.length) return current;
-      const reordered = [...within];
-      const held = reordered[at]!;
-      reordered[at] = reordered[to]!;
-      reordered[to] = held;
-      const other = current.filter((s) => s.kind !== stop.kind);
-      return stop.kind === 'pickup' ? [...reordered, ...other] : [...other, ...reordered];
+  // FIX 2: Drag Handlers
+  const handleDragStart = (e: React.DragEvent, id: number) => {
+    setDraggedId(id);
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', String(id));
+  };
+
+  const handleDragEnter = (kind: 'pickup' | 'dropoff', targetId: number) => {
+    if (draggedId === null || draggedId === targetId) return;
+    
+    setStops((prev) => {
+      const withinKind = prev.filter((s) => s.kind === kind);
+      const oldIndex = withinKind.findIndex((s) => s.id === draggedId);
+      const newIndex = withinKind.findIndex((s) => s.id === targetId);
+      
+      if (oldIndex === -1 || newIndex === -1) return prev;
+
+      const newStops = [...prev];
+      const draggedStopIndex = newStops.findIndex((s) => s.id === draggedId);
+      const targetStopIndex = newStops.findIndex((s) => s.id === targetId);
+
+      const [draggedItem] = newStops.splice(draggedStopIndex, 1);
+      if (!draggedItem) return prev;
+      newStops.splice(targetStopIndex, 0, draggedItem);
+      return newStops;
     });
-  }
+  };
+
+  const handleDragEnd = () => setDraggedId(null);
 
   function remove(bookingId: number) {
     setStops((current) => current.filter((s) => s.booking_id !== bookingId));
@@ -574,10 +591,11 @@ function EditRouteForm({ route, onDone }: { route: Route; onDone: () => void }) 
     const nextMinutes = minutes.trim() === '' ? null : Number(minutes);
     if (nextMinutes !== route.route_minutes) body.route_minutes = nextMinutes;
 
-    const nextDistance = distance.trim() === '' ? null : distance.trim();
+    // FIX 3: Apply formatDecimal to prevent API errors
+    const nextDistance = formatDecimal(distance);
     if (nextDistance !== route.distance_km) body.distance_km = nextDistance;
 
-    const nextPay = pay.trim() === '' ? null : pay.trim();
+    const nextPay = formatDecimal(pay);
     if (nextPay !== route.driver_pay) body.driver_pay = nextPay;
 
     if (Object.keys(body).length === 0 && pending.length === 0) return onDone();
@@ -611,7 +629,6 @@ function EditRouteForm({ route, onDone }: { route: Route; onDone: () => void }) 
 
         {/* 3-field row */}
         <div className="mt-4 grid h-[80px] grid-cols-[43%_33%_24%] overflow-hidden rounded-[10px] border border-[#E5E5E5] bg-[#F7F7F7]">
-          {/* First Pickup Time */}
           <div className="relative flex h-full flex-col items-center justify-center gap-1.5 px-3">
             <label htmlFor="first-pickup" className="text-[12px] text-[#1C1C1C]">
               First Pickup Time
@@ -626,7 +643,6 @@ function EditRouteForm({ route, onDone }: { route: Route; onDone: () => void }) 
             <span className="absolute top-[16px] right-0 bottom-[16px] w-px bg-[#E5E5E5]" />
           </div>
 
-          {/* Route Time */}
           <div className="relative flex h-full flex-col items-center justify-center gap-1.5 px-3">
             <label htmlFor="route-minutes" className="text-[12px] text-[#1C1C1C]">
               Route Time
@@ -643,7 +659,6 @@ function EditRouteForm({ route, onDone }: { route: Route; onDone: () => void }) 
             <span className="absolute top-[16px] right-0 bottom-[16px] w-px bg-[#E5E5E5]" />
           </div>
 
-          {/* Distance */}
           <div className="flex h-full flex-col items-center justify-center gap-1.5 px-3">
             <label htmlFor="route-distance" className="text-[12px] text-[#1C1C1C]">
               Distance
@@ -671,9 +686,11 @@ function EditRouteForm({ route, onDone }: { route: Route; onDone: () => void }) 
               index={i}
               total={pickups.length}
               canRemove={pickups.length > 1}
-              onMoveUp={() => move(stop, -1)}
-              onMoveDown={() => move(stop, 1)}
               onRemove={() => remove(stop.booking_id)}
+              onDragStart={(e) => handleDragStart(e, stop.id)}
+              onDragEnter={() => handleDragEnter('pickup', stop.id)}
+              onDragEnd={handleDragEnd}
+              isDragging={draggedId === stop.id}
             />
           ))}
 
@@ -756,14 +773,16 @@ function EditRouteForm({ route, onDone }: { route: Route; onDone: () => void }) 
               stop={stop}
               index={i}
               total={dropoffs.length}
-              onMoveUp={() => move(stop, -1)}
-              onMoveDown={() => move(stop, 1)}
+              onDragStart={(e) => handleDragStart(e, stop.id)}
+              onDragEnter={() => handleDragEnter('dropoff', stop.id)}
+              onDragEnd={handleDragEnd}
+              isDragging={draggedId === stop.id}
             />
           ))}
         </div>
 
-        {/* Payout section */}
-        {/* <div className="relative mt-5 grid h-[70px] grid-cols-2 overflow-hidden rounded-[10px] border border-[#E5E5E5] bg-[#F7F7F7]">
+        {/* Payout section (From Figma) */}
+        <div className="relative mt-5 grid h-[70px] grid-cols-2 overflow-hidden rounded-[10px] border border-[#E5E5E5] bg-[#F7F7F7]">
           <div className="flex flex-col items-center justify-center gap-1 px-4">
             <p className="text-[12px] text-[#1C1C1C]">Driver Payout</p>
             <p className="text-[16px] font-bold text-[#1C1C1C]">
@@ -781,7 +800,7 @@ function EditRouteForm({ route, onDone }: { route: Route; onDone: () => void }) 
             />
           </div>
           <span className="absolute top-[14px] bottom-[14px] left-1/2 w-px -translate-x-1/2 bg-[#E5E5E5]" />
-        </div> */}
+        </div>
 
         {save.isError && (
           <p className="mt-3 rounded-md bg-[#FFEAE8] px-3 py-2 text-[11px] font-medium text-[#DD4132]">
@@ -792,12 +811,17 @@ function EditRouteForm({ route, onDone }: { route: Route; onDone: () => void }) 
 
       {/* ───── Footer ───── */}
       <div className="shrink-0 space-y-[15px] border-t border-[#E5E5E5] px-5 py-4">
-        <label className="flex cursor-pointer items-center gap-2.5">
+        {/* FIX 4: Disable Notify Driver as per PDF guidelines */}
+        <label 
+          className="flex cursor-not-allowed items-center gap-2.5 opacity-60"
+          title="Coming soon — the ROUTE_CHANGED notification is not built yet"
+        >
           <input
             type="checkbox"
             checked={notifyDriver}
             onChange={(e) => setNotifyDriver(e.target.checked)}
             className="peer sr-only"
+            disabled
           />
           <span
             className={cn(
@@ -843,26 +867,42 @@ function PickupRow({
   total,
   canRemove,
   onRemove,
+  onDragStart,
+  onDragEnter,
+  onDragEnd,
+  isDragging,
 }: {
   stop: RouteStop;
   index: number;
   total: number;
   canRemove: boolean;
-  onMoveUp: () => void;
-  onMoveDown: () => void;
   onRemove: () => void;
+  onDragStart: (e: React.DragEvent) => void;
+  onDragEnter: () => void;
+  onDragEnd: () => void;
+  isDragging: boolean;
 }) {
   const isFirst = index === 0;
-  const isLast = index === total - 1;
-  const grip = isFirst ? reorderTop : isLast ? reorderBottom : reorderMiddle;
+  const grip = isFirst ? reorderTop : reorderMiddle;
 
   return (
-    <div className="relative flex items-stretch gap-2.5">
-      {/* Black circle + dashed connector */}
+    <div
+      draggable
+      onDragStart={onDragStart}
+      onDragEnter={onDragEnter}
+      onDragEnd={onDragEnd}
+      onDragOver={(e) => e.preventDefault()}
+      className={cn(
+        "relative flex items-stretch gap-2.5 transition-opacity",
+        isDragging && "opacity-40"
+      )}
+    >
       <div className="relative flex w-[14px] shrink-0 flex-col items-center self-stretch">
         <span className="z-10 mt-[3px] size-[20px] shrink-0 rounded-full bg-[#1C1C1C]" />
-        {!isLast && (
-          <span className="absolute top-[25px] bottom-[-20px] left-1/2 -translate-x-1/2 border-l border-dashed border-[#BDBDBD]" />
+        
+        {/* FIXED: Added w-px and extended bottom so it bridges the gap to the next icon */}
+        {index !== total - 1 && (
+          <span className="absolute top-[23px] bottom-[-24px] left-1/2 w-px -translate-x-1/2 border-l border-dashed border-[#BDBDBD]" />
         )}
       </div>
 
@@ -881,35 +921,16 @@ function PickupRow({
           <button
             type="button"
             onClick={onRemove}
-            className="rounded-[5px] bg-[#3B82F6] px-[10px] py-[2px] text-[10px] font-semibold text-white transition-colors hover:bg-[#3B82F6]"
+            className="rounded-[5px] bg-[#3B82F6] px-[10px] py-[2px] text-[10px] font-semibold text-white transition-colors hover:bg-[#2563EB]"
           >
             Unlink
           </button>
         )}
 
-        {/* Reorder grip + tiny chevrons for up/down */}
         <div className="flex items-center gap-0.5">
-          <img src={grip} alt="" className="size-[16px] cursor-grab" />
-          {/* <div className="flex flex-col">
-            <button
-              type="button"
-              aria-label="Move up"
-              disabled={isFirst}
-              onClick={onMoveUp}
-              className="text-[#1C1C1C] transition-colors hover:text-[#000] disabled:opacity-25"
-            >
-              <ChevronUp className="size-3" strokeWidth={2.4} />
-            </button>
-            <button
-              type="button"
-              aria-label="Move down"
-              disabled={isLast}
-              onClick={onMoveDown}
-              className="text-[#1C1C1C] transition-colors hover:text-[#000] disabled:opacity-25"
-            >
-              <ChevronDown className="size-3" strokeWidth={2.4} />
-            </button>
-          </div> */}
+          <span className="cursor-grab active:cursor-grabbing">
+            <img src={grip} alt="" className="size-[16px] select-none" draggable={false} />
+          </span>
         </div>
       </div>
     </div>
@@ -922,23 +943,40 @@ function DropoffRow({
   stop,
   index,
   total,
+  onDragStart,
+  onDragEnter,
+  onDragEnd,
+  isDragging,
 }: {
   stop: RouteStop;
   index: number;
   total: number;
-  onMoveUp: () => void;
-  onMoveDown: () => void;
+  onDragStart: (e: React.DragEvent) => void;
+  onDragEnter: () => void;
+  onDragEnd: () => void;
+  isDragging: boolean;
 }) {
   const isFirst = index === 0;
-  const isLast = index === total - 1;
-  const grip = isFirst ? reorderTop : isLast ? reorderBottom : reorderMiddle;
+  const grip = isFirst ? reorderTop : reorderMiddle;
 
   return (
-    <div className="relative flex items-stretch gap-2.5">
+    <div
+      draggable
+      onDragStart={onDragStart}
+      onDragEnter={onDragEnter}
+      onDragEnd={onDragEnd}
+      onDragOver={(e) => e.preventDefault()}
+      className={cn(
+        "relative flex items-stretch gap-2.5 transition-opacity",
+        isDragging && "opacity-40"
+      )}
+    >
       <div className="relative flex w-[14px] shrink-0 flex-col items-center self-stretch">
         <span className="z-10 mt-[3px] size-[20px] shrink-0 rounded-[3px] bg-[#1C1C1C]" />
-        {!isLast && (
-          <span className="absolute top-[25px] bottom-[-20px] left-1/2 -translate-x-1/2 border-l border-dashed border-[#BDBDBD]" />
+        
+        {/* FIXED: Same line fix for dropoffs */}
+        {index !== total - 1 && (
+          <span className="absolute top-[23px] bottom-[-24px] left-1/2 w-px -translate-x-1/2 border-l border-dashed border-[#BDBDBD]" />
         )}
       </div>
 
@@ -953,27 +991,9 @@ function DropoffRow({
       </span>
 
       <div className="flex shrink-0 items-center gap-0.5 self-center">
-        <img src={grip} alt="" className="size-[16px] cursor-grab" />
-        {/* <div className="flex flex-col">
-          <button
-            type="button"
-            aria-label="Move up"
-            disabled={isFirst}
-            onClick={onMoveUp}
-            className="text-[#1C1C1C] transition-colors hover:text-[#000] disabled:opacity-25"
-          >
-            <ChevronUp className="size-3" strokeWidth={2.4} />
-          </button>
-          <button
-            type="button"
-            aria-label="Move down"
-            disabled={isLast}
-            onClick={onMoveDown}
-            className="text-[#1C1C1C] transition-colors hover:text-[#000] disabled:opacity-25"
-          >
-            <ChevronDown className="size-3" strokeWidth={2.4} />
-          </button>
-        </div> */}
+        <span className="cursor-grab active:cursor-grabbing">
+          <img src={grip} alt="" className="size-[16px] select-none" draggable={false} />
+        </span>
       </div>
     </div>
   );

@@ -180,6 +180,8 @@ import { useRouteFilters } from '../../hooks/use-route-filters';
 import { RegionSelect } from '../../region-select';
 import { TableSkeleton } from '../../route-cells';
 import { bookingLabel, twoDigits } from '../../utils/route-labels';
+import { PickupDateFilter } from '../../pickup-date-filter';
+
 
 /** Assigned/Manual chrome — muted header band, white card rows with a 10px background gap. */
 const HEAD =
@@ -241,6 +243,7 @@ export function CancelledPanel() {
           onChange={(q) => setFilters({ q })}
           placeholder="Search a booking, a rider or a city"
         />
+         <PickupDateFilter value="" onChange={() => {}} />
         <RegionSelect value={filters.region} onChange={(region) => setFilters({ region })} />
         {cancellations.data && (
           <div className="ml-auto">

@@ -291,6 +291,9 @@ import { RegionSelect } from '../../region-select'; // ✅ Changed from UserRegi
 import Expand from '@/assets/icons/expand.svg';
 import Collapse from '@/assets/icons/collapse.svg';
 import { WithdrawConfirmDialog } from './withdraw-confirm-dialog';
+import { PickupDateFilter } from '../../pickup-date-filter';
+
+
 
 const HEAD = 'bg-muted px-2 py-3 font-semibold whitespace-nowrap text-center text-[12px]';
 
@@ -353,7 +356,7 @@ export function AssignedPanel() {
       
         <BookingsSearch value={filters.q} onChange={(q) => setFilters({ q })} />
         
-      
+       <PickupDateFilter value="" onChange={() => {}} />
         <RegionSelect value={filters.region} onChange={(region) => setFilters({ region })} />
 
         {groupsQuery.data && (

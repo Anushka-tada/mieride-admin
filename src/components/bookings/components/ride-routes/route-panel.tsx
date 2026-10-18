@@ -24,6 +24,8 @@ import { RegionSelect } from '../../region-select';
 import { RouteTable, type RouteAction } from './route-table';
 import { TableSkeleton } from '../../route-cells';
 
+import { PickupDateFilter } from '../../pickup-date-filter';
+
 const EMPTY: Record<string, { title: string; description: string }> = {
   manual: {
     title: 'No route is waiting for a driver',
@@ -105,6 +107,7 @@ export function RoutePanel({ state }: RoutePanelProps) {
           onChange={(q) => setFilters({ q })}
           placeholder="Search a city, a driver or a group id"
         />
+      <PickupDateFilter value="" onChange={() => {}} />
         <RegionSelect value={filters.region} onChange={(region) => setFilters({ region })} />
         <div className="ml-auto flex items-center gap-3">
           {routes.data && (

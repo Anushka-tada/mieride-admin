@@ -23,6 +23,8 @@ import { withdrawRoute } from '../../apis/ride-routes.api';
 import { EditRouteDialog } from './edit-route-dialog';
 // import { ReceiptDialog } from '../../components/receipt-dialog';
 import { RegionSelect } from '../../region-select';
+import { PickupDateFilter } from '../../pickup-date-filter';
+
 
 import { WithdrawConfirmDialog } from '../assigned/withdraw-confirm-dialog';
 
@@ -89,6 +91,8 @@ function confirmWithdraw() {
     <div className="space-y-4 pt-4">
       <div className="flex flex-wrap items-center gap-3">
        <BookingsSearch value={filters.q} onChange={(q) => setFilters({ q })} />
+         <PickupDateFilter value="" onChange={() => {}} />
+     
        <RegionSelect value={filters.region} onChange={(region) => setFilters({ region })} />
 
         {groupsQuery.data && (
