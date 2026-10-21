@@ -257,14 +257,17 @@ export function AcceptedDriverCard({ driver }: Props) {
         <DriverAction
           label="Message"
           icon={<img src={message} className="w-[12px]" alt="" />}
+          disabled 
         />
         <DriverAction
           label="Remind"
           icon={<img src={remind} className="w-[12px]" alt="" />}
+          disabled 
         />
         <DriverAction
           label="Profile"
           icon={<Eye className="size-[13px]" strokeWidth={1.8} />}
+            disabled    
         />
       </div>
     </div>

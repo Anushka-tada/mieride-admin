@@ -236,17 +236,25 @@ function BookingRow({
       </td>
       <td className={cn(cell, 'text-center')}>
         <div className="flex items-center justify-center gap-1.5">
-          <Button
-            type="button"
-            size="icon"
-            className="h-7.5 w-7.5 rounded-md bg-[#3B82F6] text-blue-600 hover:bg-blue-200"
-            onClick={() => onViewDetails(booking)}
-          >
-            <img src={propertyView} className="h-4 w-4" />
-          </Button>
-          <Button size="icon" className="h-7.5 w-7.5 rounded-md bg-[#1C1C1C] text-white hover:bg-[#333333]"  onClick={() => onViewRoute(booking)} >
-            <img src={neonLocation} className="h-4 w-4" />
-          </Button>
+         <Button
+  type="button"
+  size="icon"
+  title="View Details"
+  className="h-7.5 w-7.5 rounded-md bg-[#3B82F6] text-blue-600 hover:bg-blue-200"
+  onClick={() => onViewDetails(booking)}
+>
+  <img src={propertyView} className="h-4 w-4" alt="View Details" />
+</Button>
+
+<Button
+  type="button"
+  size="icon"
+  title="Route Setup"
+  className="h-7.5 w-7.5 rounded-md bg-[#1C1C1C] text-white hover:bg-[#333333]"
+  onClick={() => onViewRoute(booking)}
+>
+  <img src={neonLocation} className="h-4 w-4" alt="Route Setup" />
+</Button>
         </div>
       </td>
     </tr>

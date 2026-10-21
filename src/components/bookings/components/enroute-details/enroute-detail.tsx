@@ -618,7 +618,7 @@ const [withdrawOpen, setWithdrawOpen] = useState(false);
 <td className="h-[50px] bg-white px-3 text-center align-middle">
   <span className="inline-flex h-[24px] items-center gap-[3px] rounded-[5px] bg-[#E5E5E5] px-1.5 text-[11px] font-medium text-[#1C1C1C]">
     <img src={neonUser} alt="" className="size-[16px]" />
-    {twoDigits(data.passengers ?? 1)}
+   {twoDigits(stop.passengers ?? 1)}
   </span>
 </td>
             {/* Scheduled For — pickup only */}
@@ -893,16 +893,18 @@ function DriverCard({ route }: { route: Route }) {
             Call
           </button>
           <button
+            disabled 
             type="button"
-         className="inline-flex h-[40px] items-center justify-center gap-2 rounded-[10px] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] border border-[#1C1C1C] bg-white text-[14px] font-semibold text-[#1C1C1C] transition-colors hover:bg-[#F7F7F7]"
+         className="inline-flex h-[40px] items-center justify-center gap-2 rounded-[10px] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] border border-[#1C1C1C] bg-white text-[14px] font-semibold text-[#1C1C1C] transition-colors hover:bg-[#F7F7F7] disabled:cursor-not-allowed disabled:opacity-70"
        >
               <img src={chat}/>
             Message
           </button>
         </div>
         <button
+          disabled 
           type="button"
-        className="inline-flex h-[40px] w-full mt-2 items-center justify-center gap-2 rounded-[10px] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] border border-[#1C1C1C] bg-white text-[14px] font-semibold text-[#1C1C1C] transition-colors hover:bg-[#F7F7F7]"
+        className="inline-flex h-[40px] w-full mt-2 items-center justify-center gap-2 rounded-[10px] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] border border-[#1C1C1C] bg-white text-[14px] font-semibold text-[#1C1C1C] transition-colors hover:bg-[#F7F7F7] disabled:cursor-not-allowed disabled:opacity-70"
       >
             <img src={messages}/>
           Profile

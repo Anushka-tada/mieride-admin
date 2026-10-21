@@ -688,6 +688,7 @@ export function CancellationDetailDialog({ cancellation, open, onOpenChange }: P
 
               <div className="flex flex-wrap items-center gap-2">
                 <button
+                disabled
                   type="button"
                   onClick={() => setReceiptOpen(true)}
                   className="inline-flex h-[50px] w-[180px] items-center justify-center gap-[16px] rounded-[10px] bg-[#1C1C1C] px-5 text-[14px] font-semibold text-white shadow-[2px_2px_10px_0px_rgba(0,0,0,0.15)] transition-colors hover:bg-[#333]"
@@ -696,6 +697,7 @@ export function CancellationDetailDialog({ cancellation, open, onOpenChange }: P
                   Admin Receipt
                 </button>
                 <button
+                disabled
                   type="button"
                   onClick={() => setReceiptOpen(true)}
                   className="inline-flex h-[50px] w-[180px] items-center justify-center gap-[16px] rounded-[10px] bg-[#1C1C1C] px-5 text-[14px] font-semibold text-white shadow-[2px_2px_10px_0px_rgba(0,0,0,0.15)] transition-colors hover:bg-[#333]"

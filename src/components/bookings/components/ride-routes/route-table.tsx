@@ -570,7 +570,7 @@ function RouteRows({
                 key={action}
                 action={action}
                  state={state}
-                disabled={busy}
+                disabled={busy || (state === 'manual' && action === 'payment')}
                 onClick={() => onAction(action, route)}
               />
             ))}

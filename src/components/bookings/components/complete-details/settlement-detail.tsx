@@ -958,6 +958,7 @@ function SettlementView({ id, data }: { id: number; data: Settlement }) {
         </div>
         <div className="flex items-center gap-2">
           <Button
+          disabled
             onClick={() => setReceipt(true)}
             className="h-[50px] w-[180px] rounded-[10px] bg-[#1C1C1C] px-5 text-[16px] font-semibold text-white shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] hover:bg-[#333]"
           >
@@ -965,6 +966,7 @@ function SettlementView({ id, data }: { id: number; data: Settlement }) {
             Admin Receipt
           </Button>
           <Button
+          disabled
             onClick={() => setReceipt(true)}
             className="h-[50px] w-[180px] rounded-[10px] bg-[#1C1C1C] px-5 text-[16px] font-semibold text-white shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] hover:bg-[#333]"
           >

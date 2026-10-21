@@ -410,6 +410,7 @@ export function ReviewClaimsDialog({ open, onOpenChange, routeId }: Props) {
                           <button
                             type="button"
                             aria-label="Call driver"
+                              title="Call"
                             onClick={() => handleCall(d.phone)}
                             className="grid size-[30px] place-items-center rounded-[7px] bg-[#3B82F6] text-white transition-colors hover:bg-[#2563EB]"
                           >

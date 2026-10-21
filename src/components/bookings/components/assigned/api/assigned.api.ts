@@ -104,22 +104,23 @@ function scheduleFromRoute(route: Route): {
 }
 
 function bookingsFromRoute(route: Route): AssignedBooking[] {
-  return (route.bookings ?? []).map((b) => ({
-    id: b.id,
-    booking_code: b.booking_code,
+  // PDF: Expanded row renders `row.stops[]`. Each stop is its own row.
+  return (route.stops ?? []).map((stop) => ({
+    id: stop.booking_id,
+    booking_code: `BID${String(stop.booking_id).padStart(5, '0')}`,
     rider: {
-      id: b.rider.id,
-      unique_id: b.rider.unique_id ?? '',
-      name: b.rider.name,
-      image: b.rider.image,
+      id: stop.rider_id || 0,
+      unique_id: '',
+      name: stop.rider_name || 'Unknown Rider',
+      image: null,
     },
-    source: b.source,
-    destination: b.destination,
-    ride_type: b.ride_type,
-    ride_sub_type: b.ride_sub_type,
-    scheduled_time: b.scheduled_time,
-    passengers: b.passengers,
-    stops: b.stops,
+    // Pickup stop me source aayega, Dropoff me destination
+    source: stop.kind === 'pickup' ? stop.address : '',
+    destination: stop.kind === 'dropoff' ? stop.address : '',
+    ride_type: route.ride_type || '--',
+    ride_sub_type: route.category || '--',
+    scheduled_time: stop.scheduled_at,
+    passengers: stop.passengers || null,
   }));
 }
 

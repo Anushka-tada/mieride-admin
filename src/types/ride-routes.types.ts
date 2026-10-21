@@ -28,6 +28,7 @@ export interface RouteBooking {
   ride_sub_type: string;
   scheduled_time: string | null;
   passengers: number | null;
+  rider_id: number | null,
   /** Only present on Multi-Stop bookings */
   stops?: { order: number; address: string }[];
 }
