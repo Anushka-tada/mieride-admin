@@ -102,6 +102,7 @@ const srcB = (
   opts: { time?: string | null; passengers?: number | null } = {},
 ): RouteBooking => ({
   id,
+    rider_id: BOOKING_RIDER.id,
   booking_code: `BID${String(id).padStart(5, '0')}`,
   rider: BOOKING_RIDER,
   source: '9 Iguana Trail, Brampton, ON',
@@ -130,6 +131,7 @@ const multiB = (
   opts: { time?: string | null } = {},
 ): RouteBooking => ({
   id,
+    rider_id: BOOKING_RIDER.id,
   booking_code: `BID${String(id).padStart(5, '0')}`,
   rider: BOOKING_RIDER,
   source: '',
