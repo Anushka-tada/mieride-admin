@@ -12,9 +12,10 @@ import { currentGroupsQuery } from './api/booking-groups.api';
 import { CurrentGroupTable, CurrentGroupTableSkeleton, type NumberedGroup } from './current-group-table';
 import { BookingsSearch } from '../../bookings-search';
 import { useCurrentGroupFilters } from './hooks/use-current-group-filters';
-import { PickupDateFilter } from '../../pickup-date-filter';
 import { usePrefetchBookingsTabs } from '../../hooks/use-prefetch-bookings-tabs';
 import { RegionSelect } from '../../region-select'; 
+import { ListFilter } from 'lucide-react';
+
 
 export function CurrentGroupPanel() {
 
@@ -28,7 +29,13 @@ export function CurrentGroupPanel() {
     <div className="space-y-4 pt-4">
       <div className="flex flex-wrap items-center gap-3">
          <BookingsSearch value={filters.q} onChange={(q) => setFilters({ q })} />
-       <PickupDateFilter value={filters.date} onChange={(date) => setFilters({ date })} />
+          <Button
+                 size="icon"
+                 className="relative size-[35px] bg-chrome hover:bg-chrome/85"
+               >
+                 <ListFilter aria-hidden />
+                 
+               </Button>
         <RegionSelect value={filters.region}   onChange={(region) => {
     console.log("Selected Region:", region); // <-- Ye check karo console me
     setFilters({ region });

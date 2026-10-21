@@ -180,7 +180,8 @@ import { useRouteFilters } from '../../hooks/use-route-filters';
 import { RegionSelect } from '../../region-select';
 import { TableSkeleton } from '../../route-cells';
 import { bookingLabel, twoDigits } from '../../utils/route-labels';
-import { PickupDateFilter } from '../../pickup-date-filter';
+import { ListFilter } from 'lucide-react';
+import { Button } from '@/components/common/ui/button';
 
 
 /** Assigned/Manual chrome — muted header band, white card rows with a 10px background gap. */
@@ -243,7 +244,13 @@ export function CancelledPanel() {
           onChange={(q) => setFilters({ q })}
           placeholder="Search a booking, a rider or a city"
         />
-         <PickupDateFilter value="" onChange={() => {}} />
+         <Button
+                 size="icon"
+                 className="relative size-[35px] bg-chrome hover:bg-chrome/85"
+               >
+                 <ListFilter aria-hidden />
+                 
+               </Button>
         <RegionSelect value={filters.region} onChange={(region) => setFilters({ region })} />
         {cancellations.data && (
           <div className="ml-auto">

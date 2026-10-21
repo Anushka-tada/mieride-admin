@@ -23,10 +23,10 @@ import { withdrawRoute } from '../../apis/ride-routes.api';
 import { EditRouteDialog } from './edit-route-dialog';
 // import { ReceiptDialog } from '../../components/receipt-dialog';
 import { RegionSelect } from '../../region-select';
-import { PickupDateFilter } from '../../pickup-date-filter';
 
 
 import { WithdrawConfirmDialog } from '../assigned/withdraw-confirm-dialog';
+import { ListFilter } from 'lucide-react';
 
 
 const HEAD = 'bg-muted px-2 py-3 font-semibold whitespace-nowrap text-center text-[12px]';
@@ -91,7 +91,13 @@ function confirmWithdraw() {
     <div className="space-y-4 pt-4">
       <div className="flex flex-wrap items-center gap-3">
        <BookingsSearch value={filters.q} onChange={(q) => setFilters({ q })} />
-         <PickupDateFilter value="" onChange={() => {}} />
+          <Button
+          size="icon"
+          className="relative size-[35px] bg-chrome hover:bg-chrome/85"
+        >
+          <ListFilter aria-hidden />
+          
+        </Button>
      
        <RegionSelect value={filters.region} onChange={(region) => setFilters({ region })} />
 

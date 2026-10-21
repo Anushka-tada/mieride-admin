@@ -18,7 +18,9 @@ import { BookingDetailDialog } from '../../booking-detail-dialog';
 import { useRouteFilters } from '../../hooks/use-route-filters';
 import { QueueTable, QueueTableSkeleton } from './queue-table';
 import { RegionSelect } from '../../region-select';
-import { PickupDateFilter } from '../../pickup-date-filter';
+
+import { ListFilter } from 'lucide-react';
+
 
 interface QueuePanelProps {
   horizon: QueueHorizon;
@@ -72,7 +74,13 @@ export function QueuePanel({ horizon }: QueuePanelProps) {
           onChange={(q) => setFilters({ q })}
           placeholder="Search a city, a rider or a booking id"
         />
-          <PickupDateFilter value="" onChange={() => {}} />
+             <Button
+                           size="icon"
+                           className="relative size-[35px] bg-chrome hover:bg-chrome/85"
+                         >
+                           <ListFilter aria-hidden />
+                           
+                         </Button>
         <RegionSelect value={filters.region} onChange={(region) => setFilters({ region })} />
         {selected.size > 0 && (
           <div className="flex items-center gap-2">

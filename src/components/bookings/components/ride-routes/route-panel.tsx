@@ -24,7 +24,8 @@ import { RegionSelect } from '../../region-select';
 import { RouteTable, type RouteAction } from './route-table';
 import { TableSkeleton } from '../../route-cells';
 
-import { PickupDateFilter } from '../../pickup-date-filter';
+
+import { ListFilter } from 'lucide-react';
 
 const EMPTY: Record<string, { title: string; description: string }> = {
   manual: {
@@ -107,7 +108,13 @@ export function RoutePanel({ state }: RoutePanelProps) {
           onChange={(q) => setFilters({ q })}
           placeholder="Search a city, a driver or a group id"
         />
-      <PickupDateFilter value="" onChange={() => {}} />
+        <Button
+                           size="icon"
+                           className="relative size-[35px] bg-chrome hover:bg-chrome/85"
+                         >
+                           <ListFilter aria-hidden />
+                           
+                         </Button>
         <RegionSelect value={filters.region} onChange={(region) => setFilters({ region })} />
         <div className="ml-auto flex items-center gap-3">
           {routes.data && (

@@ -199,7 +199,8 @@ import { ReceiptDialog } from '../../receipt-dialog';
 import { RegionSelect } from '../../region-select';
 import { TableSkeleton } from '../../route-cells';
 import { tripEstimate } from '../../utils/route-labels';
-import { PickupDateFilter } from '../../pickup-date-filter';
+import { ListFilter } from 'lucide-react';
+
 
 
 /** Assigned/Manual chrome — muted header band, white card rows with a 10px background gap. */
@@ -227,7 +228,13 @@ export function EnroutePanel() {
           onChange={(q) => setFilters({ q })}
           placeholder="Search a city, a driver or a group id"
         />
-         <PickupDateFilter value="" onChange={() => {}} />
+         <Button
+                 size="icon"
+                 className="relative size-[35px] bg-chrome hover:bg-chrome/85"
+               >
+                 <ListFilter aria-hidden />
+                 
+               </Button>
         <RegionSelect value={filters.region} onChange={(region) => setFilters({ region })} />
         {routes.data && (
           <div className="ml-auto">

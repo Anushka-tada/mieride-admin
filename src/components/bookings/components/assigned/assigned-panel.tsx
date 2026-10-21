@@ -291,7 +291,7 @@ import { RegionSelect } from '../../region-select'; // ✅ Changed from UserRegi
 import Expand from '@/assets/icons/expand.svg';
 import Collapse from '@/assets/icons/collapse.svg';
 import { WithdrawConfirmDialog } from './withdraw-confirm-dialog';
-import { PickupDateFilter } from '../../pickup-date-filter';
+import { ListFilter } from 'lucide-react';
 
 
 
@@ -356,7 +356,13 @@ export function AssignedPanel() {
       
         <BookingsSearch value={filters.q} onChange={(q) => setFilters({ q })} />
         
-       <PickupDateFilter value="" onChange={() => {}} />
+        <Button
+          size="icon"
+          className="relative size-[35px] bg-chrome hover:bg-chrome/85"
+        >
+          <ListFilter aria-hidden />
+          
+        </Button>
         <RegionSelect value={filters.region} onChange={(region) => setFilters({ region })} />
 
         {groupsQuery.data && (
