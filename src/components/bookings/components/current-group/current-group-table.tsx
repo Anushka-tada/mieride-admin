@@ -179,6 +179,9 @@ function BookingRow({
           <td rowSpan={group.size} className={cn(cell, 'text-center')}>
             <Badge className="h-[22px] w-[50px] font-medium">  {booking.group_id ?? '--'}
 </Badge>
+   {/* <Badge className="h-[22px] w-auto min-w-[50px] px-2 font-medium">
+              {booking.ride_group_id ?? '--'}
+            </Badge> */}
           </td>
         </>
       )}

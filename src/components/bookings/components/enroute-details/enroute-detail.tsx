@@ -655,24 +655,27 @@ const [withdrawOpen, setWithdrawOpen] = useState(false);
             </td>
 
             {/* Contact — phone + Trip Chat (pickup only) */}
+                   {/* Contact — phone + Trip Chat (pickup only) */}
             <td className="h-[50px] bg-white px-3 text-center align-middle">
               <div className="flex items-center justify-center gap-2">
-                <button
-                  type="button"
-                  aria-label="Call rider"
-                  className="grid size-[30px] place-items-center rounded-[7px] bg-[#3B82F6] text-white transition-colors hover:bg-[#2563EB]"
-                >
-                  <Phone className="size-[14px] fill-current" strokeWidth={2.2} />
-                </button>
-
                 {isPickup && (
-                  <button
-                    type="button"
-                    onClick={() => setChatOpen(true)}
-                    className="inline-flex h-[30px] items-center gap-1.5 rounded-[6px] bg-[#D0FF13] px-3 text-[12px] font-semibold text-[#1C1C1C] transition-colors hover:bg-[#D0FF13]"
-                  >
-                    Trip Chat
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      aria-label="Call rider"
+                      className="grid size-[30px] place-items-center rounded-[7px] bg-[#3B82F6] text-white transition-colors hover:bg-[#2563EB]"
+                    >
+                      <Phone className="size-[14px] fill-current" strokeWidth={2.2} />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setChatOpen(true)}
+                      className="inline-flex h-[30px] items-center gap-1.5 rounded-[6px] bg-[#D0FF13] px-3 text-[12px] font-semibold text-[#1C1C1C] transition-colors hover:bg-[#D0FF13]"
+                    >
+                      Trip Chat
+                    </button>
+                  </>
                 )}
               </div>
             </td>

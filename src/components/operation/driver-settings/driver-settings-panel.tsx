@@ -1,69 +1,101 @@
-// // src/components/operation/driver-settings/driver-settings-panel.tsx
-// import { useState } from 'react';
 
-// import { DRIVER_SETTINGS_FIXTURE } from '@/mocks/fixtures/driver-settings';
-// import type { AssignmentRules, DriverPayRule, PayoutSchedule } from '@/types/driver-settings.types';
+// // api integrated
+
+// import { useQuery } from '@tanstack/react-query';
+// import { useState } from 'react';
 
 // import { AssignmentRulesSection } from './assignment-rules';
 // import { DriverPayRules } from './driver-pay-rules';
 // import { PayoutScheduleSection } from './payout-schedule';
-// import { useUpdateDriverSettings } from './hooks/use-driver-settings';
+// import { driverSettingsQuery, useUpdateDriverSettings } from './hooks/use-driver-settings';
+// import type { AssignmentRules, DriverPayRule, PayoutSchedule } from '@/types/driver-settings.types';
 
 // export function DriverSettingsPanel() {
-//   const [data, setData] = useState(DRIVER_SETTINGS_FIXTURE);
+//   const { data, isLoading, isError, error, refetch } = useQuery(driverSettingsQuery());
 //   const [isEditing, setIsEditing] = useState(false);
+//   const [draft, setDraft] = useState<typeof data | null>(null);
 
 //   const updateMutation = useUpdateDriverSettings();
 
+//   const current = draft ?? data;
+
+//   const handleEdit = () => {
+//     if (data) setDraft(structuredClone(data));
+//     setIsEditing(true);
+//   };
+
 //   const handleSave = () => {
-//     updateMutation.mutate(data, {
-//       onSuccess: () => setIsEditing(false),
+//     if (!draft) return;
+//     updateMutation.mutate(draft, {
+//       onSuccess: () => {
+//         setIsEditing(false);
+//         setDraft(null);
+//       },
 //     });
 //   };
 
+//   if (isLoading) {
+//     return <div className="p-10 text-center text-[13px] text-[#6B6B6B]">Loading settings…</div>;
+//   }
+
+//   if (isError || !current) {
+//     return (
+//       <div className="flex flex-col items-center gap-3 p-10 text-center">
+//         <p className="text-[13px] text-red-500">Couldn't load driver settings.</p>
+//         <button
+//           type="button"
+//           onClick={() => void refetch()}
+//           className="h-9 rounded-[8px] bg-[#1C1C1C] px-4 text-[12px] font-semibold text-white"
+//         >
+//           Retry
+//         </button>
+//         <p className="text-[11px] text-[#9B9B9B]">{String(error)}</p>
+//       </div>
+//     );
+//   }
+
 //   return (
-//     <div className="">
-//       {/* Top: Pay Rules + Payout Schedule */}
+//     <div>
 //       <div className="grid grid-cols-[1.4fr_1fr] gap-6">
 //         <DriverPayRules
-//           rules={data.payRules}
-//           onChange={(rules: DriverPayRule[]) => setData((d) => ({ ...d, payRules: rules }))}
+//           rules={current.payRules}
+//           onChange={(rules: DriverPayRule[]) =>
+//             setDraft({ ...current, payRules: rules })
+//           }
 //           isEditing={isEditing}
 //         />
 //         <PayoutScheduleSection
-//           data={data.payout}
+//           data={current.payout}
 //           onChange={(patch: Partial<PayoutSchedule>) =>
-//             setData((d) => ({ ...d, payout: { ...d.payout, ...patch } }))
+//             setDraft({ ...current, payout: { ...current.payout, ...patch } })
 //           }
 //           isEditing={isEditing}
 //         />
 //       </div>
 
-//       {/* Bottom: Assignment Rules */}
 //       <AssignmentRulesSection
-//         data={data.assignment}
+//         data={current.assignment}
 //         onChange={(patch: Partial<AssignmentRules>) =>
-//           setData((d) => ({ ...d, assignment: { ...d.assignment, ...patch } }))
+//           setDraft({ ...current, assignment: { ...current.assignment, ...patch } })
 //         }
 //         isEditing={isEditing}
 //       />
 
-//       {/* Action button */}
 //       <div className="flex justify-end">
 //         {isEditing ? (
 //           <button
 //             type="button"
 //             onClick={handleSave}
 //             disabled={updateMutation.isPending}
-//             className="h-[50px] w-[200px] rounded-[10px] mt-12 bg-[#1C1C1C] text-[16px] font-semibold text-white transition-colors hover:bg-[#333333] disabled:cursor-not-allowed disabled:bg-[#E5E5E5] disabled:text-[#9B9B9B]"
+//             className="mt-12 h-[50px] w-[200px] rounded-[10px] bg-[#1C1C1C] text-[16px] font-semibold text-white transition-colors hover:bg-[#333333] disabled:cursor-not-allowed disabled:bg-[#E5E5E5] disabled:text-[#9B9B9B]"
 //           >
 //             {updateMutation.isPending ? 'Saving...' : 'Save Setting'}
 //           </button>
 //         ) : (
 //           <button
 //             type="button"
-//             onClick={() => setIsEditing(true)}
-//             className="h-[50px] w-[200px] rounded-[10px] mt-12 bg-[#1C1C1C] text-[16px] font-semibold text-white transition-colors hover:bg-[#333333]"
+//             onClick={handleEdit}
+//             className="mt-12 h-[50px] w-[200px] rounded-[10px] bg-[#1C1C1C] text-[16px] font-semibold text-white transition-colors hover:bg-[#333333]"
 //           >
 //             Edit Setting
 //           </button>
@@ -72,30 +104,36 @@
 //     </div>
 //   );
 // }
-
-// api integrated
-
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { cn } from '@/utils/cn';
 
 import { AssignmentRulesSection } from './assignment-rules';
 import { DriverPayRules } from './driver-pay-rules';
 import { PayoutScheduleSection } from './payout-schedule';
+import { RateTableSection } from './rate-table-section';
 import { driverSettingsQuery, useUpdateDriverSettings } from './hooks/use-driver-settings';
-import type { AssignmentRules, DriverPayRule, PayoutSchedule } from '@/types/driver-settings.types';
+
+const TABS = ['Driver Pay & Payout Rules', 'Assignment Rules', 'Driver Levels'] as const;
+type Tab = typeof TABS[number];
 
 export function DriverSettingsPanel() {
-  const { data, isLoading, isError, error, refetch } = useQuery(driverSettingsQuery());
+  const { data, isLoading, isError } = useQuery(driverSettingsQuery());
+  const [activeTab, setActiveTab] = useState<Tab>('Driver Pay & Payout Rules');
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState<typeof data | null>(null);
 
   const updateMutation = useUpdateDriverSettings();
-
   const current = draft ?? data;
 
   const handleEdit = () => {
     if (data) setDraft(structuredClone(data));
     setIsEditing(true);
+  };
+
+  const handleDiscard = () => {
+    setDraft(null);
+    setIsEditing(false);
   };
 
   const handleSave = () => {
@@ -108,72 +146,137 @@ export function DriverSettingsPanel() {
     });
   };
 
-  if (isLoading) {
-    return <div className="p-10 text-center text-[13px] text-[#6B6B6B]">Loading settings…</div>;
-  }
-
-  if (isError || !current) {
-    return (
-      <div className="flex flex-col items-center gap-3 p-10 text-center">
-        <p className="text-[13px] text-red-500">Couldn't load driver settings.</p>
-        <button
-          type="button"
-          onClick={() => void refetch()}
-          className="h-9 rounded-[8px] bg-[#1C1C1C] px-4 text-[12px] font-semibold text-white"
-        >
-          Retry
-        </button>
-        <p className="text-[11px] text-[#9B9B9B]">{String(error)}</p>
-      </div>
-    );
-  }
+  if (isLoading) return <div className="p-10 text-center text-[13px] text-[#6B6B6B]">Loading settings…</div>;
+  if (isError || !current) return <div className="p-10 text-red-500">Error loading settings.</div>;
 
   return (
-    <div>
-      <div className="grid grid-cols-[1.4fr_1fr] gap-6">
-        <DriverPayRules
-          rules={current.payRules}
-          onChange={(rules: DriverPayRule[]) =>
-            setDraft({ ...current, payRules: rules })
-          }
-          isEditing={isEditing}
-        />
-        <PayoutScheduleSection
-          data={current.payout}
-          onChange={(patch: Partial<PayoutSchedule>) =>
-            setDraft({ ...current, payout: { ...current.payout, ...patch } })
-          }
-          isEditing={isEditing}
-        />
+    <div className="flex flex-col gap-6">
+      {/* Top Header & Tabs */}
+      <div className="flex items-center justify-between mt-2">
+        {/* Tabs */}
+        <div className="flex gap-2 border-b border-b-[#E5E5E5] py-[1px]">
+          {TABS.map(tab => (
+            <button
+              key={tab}
+              onClick={() => setActiveTab(tab)}
+              className={cn(
+                'w-[250px] text-center py-[6px] rounded-[7px] text-[12px] font-medium transition-colors',
+                activeTab === tab ? 'bg-[#353535] text-white' : 'text-[#1C1C1C] hover:bg-[#F7F7F7]'
+              )}
+            >
+              {tab}
+            </button>
+          ))}
+        </div>
+        
+        {/* Top Right Log Button */}
+        <button 
+          type="button" 
+          className="bg-[#1C1C1C] text-white px-8 py-[7px] rounded-[7px] font-semibold text-[14px]"
+        >
+          Log
+        </button>
       </div>
 
-      <AssignmentRulesSection
-        data={current.assignment}
-        onChange={(patch: Partial<AssignmentRules>) =>
-          setDraft({ ...current, assignment: { ...current.assignment, ...patch } })
-        }
-        isEditing={isEditing}
-      />
+      {/* TAB CONTENT: Driver Pay & Payout Rules */}
+      {activeTab === 'Driver Pay & Payout Rules' && (
+        <div className="space-y-5">
+          {/* Top Row */}
+          <div className="grid grid-cols-2 gap-5">
+            <DriverPayRules
+              rules={current.payRules}
+              onChange={(rules) => setDraft({ ...current, payRules: rules })}
+              isEditing={isEditing}
+            />
+            <PayoutScheduleSection
+              data={current.payout}
+              onChange={(patch) => setDraft({ ...current, payout: { ...current.payout, ...patch } })}
+              isEditing={isEditing}
+            />
+          </div>
 
-      <div className="flex justify-end">
-        {isEditing ? (
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={updateMutation.isPending}
-            className="mt-12 h-[50px] w-[200px] rounded-[10px] bg-[#1C1C1C] text-[16px] font-semibold text-white transition-colors hover:bg-[#333333] disabled:cursor-not-allowed disabled:bg-[#E5E5E5] disabled:text-[#9B9B9B]"
-          >
-            {updateMutation.isPending ? 'Saving...' : 'Save Setting'}
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={handleEdit}
-            className="mt-12 h-[50px] w-[200px] rounded-[10px] bg-[#1C1C1C] text-[16px] font-semibold text-white transition-colors hover:bg-[#333333]"
-          >
-            Edit Setting
-          </button>
-        )}
+          {/* Bottom Row (New Rates) */}
+          <div className="grid grid-cols-2 gap-5">
+            <RateTableSection
+              title="Instant Rate"
+              subtitle="Set the rates for instant rides by ride group and driver level"
+              data={current.instantRates || []}
+              onChange={(rates) => setDraft({ ...current, instantRates: rates })}
+              isEditing={isEditing}
+            />
+            <RateTableSection
+              title="Ride Board Rate"
+              subtitle="Set the rates for ride board rides by ride group and driver level"
+              data={current.rideBoardRates || []}
+              onChange={(rates) => setDraft({ ...current, rideBoardRates: rates })}
+              isEditing={isEditing}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* TAB CONTENT: Assignment Rules */}
+      {activeTab === 'Assignment Rules' && (
+        <AssignmentRulesSection
+          data={current.assignment}
+          onChange={(patch) => setDraft({ ...current, assignment: { ...current.assignment, ...patch } })}
+          isEditing={isEditing}
+        />
+      )}
+
+      {/* TAB CONTENT: Driver Levels */}
+      {activeTab === 'Driver Levels' && (
+        <div className="flex h-[300px] items-center justify-center bg-white rounded-[15px] shadow-[0px_6px_20px_0px_rgba(0,0,0,0.06)] text-[14px] text-[#6B6B6B]">
+          Driver Levels Configuration Coming Soon...
+        </div>
+      )}
+
+      {/* Bottom Action Bar */}
+      <div className="flex items-center justify-between mt-4">
+        {/* Left Side: Checkbox (Only in Edit Mode) */}
+        <div>
+          {isEditing && (
+            <label className="flex cursor-pointer items-center gap-2.5 rounded-[10px] bg-[#E5E5E5] px-6 py-3 transition-colors hover:bg-[#EFEFEF]">
+              <input
+  type="checkbox"
+  checked={current.notifyDriverRouteChanges || false}
+  onChange={(e) => setDraft({ ...current, notifyDriverRouteChanges: e.target.checked })}
+  className="size-[18px] rounded-0 border-[#ababab] accent-[#000000] focus:ring-[#1C1C1C]"
+/>
+              <span className="text-[16px] font-medium text-[#1C1C1C]">
+                Notify driver about route changes
+              </span>
+            </label>
+          )}
+        </div>
+
+        {/* Right Side: Buttons */}
+        <div className="flex gap-4">
+          {isEditing ? (
+            <>
+              <button
+                onClick={handleDiscard}
+                className="h-[50px] w-[200px] rounded-[10px] bg-[#FFFFFF] border border-[#1C1C1C] text-[#1C1C1C] font-semibold text-[16px] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] hover:bg-[#F7F7F7] transition-colors"
+              >
+                Discard
+              </button>
+              <button
+                onClick={handleSave}
+                disabled={updateMutation.isPending}
+                className="h-[50px] w-[200px] rounded-[10px] bg-[#1C1C1C] text-white font-semibold text-[16px] hover:bg-[#333333] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] disabled:opacity-50 transition-colors"
+              >
+                {updateMutation.isPending ? 'Publishing...' : 'Publish Changes'}
+              </button>
+            </>
+          ) : (
+            <button
+              onClick={handleEdit}
+              className="h-[50px] w-[200px] rounded-[10px] bg-[#1C1C1C] text-[16px] font-semibold text-white transition-colors hover:bg-[#333333] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)]"
+            >
+              Edit
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

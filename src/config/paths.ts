@@ -33,6 +33,7 @@ export const paths = {
   operationPricingModel: '/operation/pricing-model',
   operationServiceAreas: '/operation/service-areas',
   operationDriverSettings: '/operation/driver-settings',
+  operationCancellation: '/operation/cancellation',
   administration: '/administration',
 
   notifications: '/notifications',

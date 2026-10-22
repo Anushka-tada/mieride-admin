@@ -255,6 +255,7 @@ function routeFor(id: number, state: Route['state']): Route {
   return {
     id,
     group_id: `GRP${String(id).padStart(5, '0')}`,
+    // ride_group_id: `GRP${String(id).padStart(5, '0')}`,
     from_city: from,
     to_city: to,
     first_pickup_at: at(30 + id * 20),

@@ -23,6 +23,7 @@ export const PAYOUT_DAY_OPTIONS = [
   { value: 'sunday', label: 'Sunday' },
 ] as const;
 
+// --- Instant Rules ---
 export const INSTANT_METHOD_OPTIONS = [
   { value: 'direct_offer', label: 'Direct Offer', description: 'Send to the best-matched driver.' },
   { value: 'sequential_offer', label: 'Sequential Offer', description: 'Offer to drivers one at a time.' },
@@ -30,31 +31,18 @@ export const INSTANT_METHOD_OPTIONS = [
   { value: 'manual', label: 'Manual Assignment', description: 'Let an admin select the driver.' },
 ] as const;
 
-export const SCHEDULED_METHOD_OPTIONS = [
-  { value: 'ride_board', label: 'Ride Board', description: 'Let eligible drivers claim the ride.' },
-  { value: 'direct_offer', label: 'Direct Offer', description: 'Send to a selected driver.' },
-  { value: 'auto_assign', label: 'Auto-Assign', description: 'Assign the best available driver automatically.' },
-  { value: 'manual', label: 'Manual Assignment', description: 'Let an admin select the driver.' },
-] as const;
-
-export const RECONFIRMATION_OPTIONS = [
-  { value: '15', label: '15 min before' },
-  { value: '30', label: '30 min before' },
-  { value: '60', label: '60 min before' },
-  { value: '120', label: '2 hours before' },
-  { value: 'not_required', label: 'Not Required' },
-] as const;
-
-export const CONFIRMATION_LIMIT_OPTIONS = [
-  { value: '3', label: '3 min' },
-  { value: '5', label: '5 min' },
-  { value: '10', label: '10 min' },
-  { value: '15', label: '15 min' },
-] as const;
-
 export const RESPONSE_TIME_OPTIONS = [
-  { value: '60', label: '60 Sec' },
-  { value: '90', label: '90 Sec' },
+  { value: '60', label: '60 sec' },
+  { value: '90', label: '90 sec' },
+  { value: '120', label: '2 min' },
+  { value: '300', label: '5 min' },
+] as const;
+
+export const RETRY_DELAY_OPTIONS = [
+  { value: '10', label: '10 sec' },
+  { value: '30', label: '30 sec' },
+  { value: '60', label: '60 sec' },
+  { value: '90', label: '90 sec' },
   { value: '120', label: '2 min' },
   { value: '300', label: '5 min' },
 ] as const;
@@ -63,4 +51,52 @@ export const FAILED_ATTEMPT_OPTIONS = [
   { value: 'move_to_manual', label: 'Move to Manual' },
   { value: 'post_to_ride_board', label: 'Post to Ride Board' },
   { value: 'increase_pay_and_retry', label: 'Increase Pay & Retry' },
+] as const;
+
+// --- Scheduled Rules ---
+export const SCHEDULED_METHOD_OPTIONS = [
+  { value: 'ride_board', label: 'Ride Board', description: 'Let eligible drivers claim the ride.' },
+  { value: 'direct_offer', label: 'Direct Offer', description: 'Send to a selected driver.' },
+  { value: 'auto_assign', label: 'Auto-Assign', description: 'Assign the best available driver automatically.' },
+  { value: 'manual', label: 'Manual Assignment', description: 'Let an admin select the driver.' },
+] as const;
+
+export const KEEP_ON_BOARD_OPTIONS = [
+  { value: 'claimed', label: 'Until Claimed' },
+  { value: '30', label: 'Until 30 min Before Pickup' },
+  { value: '60', label: 'Until 1 hr Before Pickup' },
+  { value: '120', label: 'Until 2 hrs Before Pickup' },
+  { value: '240', label: 'Until 4 hrs Before Pickup' },
+  { value: '720', label: 'Until 12 hrs Before Pickup' },
+  { value: 'custom', label: 'Custom Cutoff' },
+] as const;
+
+export const AFTER_BOARD_EXPIRY_OPTIONS = [
+  { value: 'auto_assign', label: 'Auto-Assign Best Driver' },
+  { value: 'direct_offer', label: 'Send Direct Offer' },
+  { value: 'move_to_manual', label: 'Move to Manual Assignment' },
+  { value: 'increase_pay_repost', label: 'Increase Pay & Repost' },
+  { value: 'keep_unassigned', label: 'Keep Ride Unassigned' },
+] as const;
+
+export const REPOST_INTERVAL_OPTIONS = [
+  { value: '15', label: '15 min' },
+  { value: '30', label: '30 min' },
+  { value: '60', label: '60 min' },
+  { value: '120', label: '2 hrs' },
+] as const;
+
+export const RECONFIRMATION_OPTIONS = [
+  { value: '15', label: '15 min before pickup' },
+  { value: '30', label: '30 min before pickup' },
+  { value: '60', label: '60 min before pickup' },
+  { value: '120', label: '2 hours before pickup' },
+  { value: 'not_required', label: 'Not Required' },
+] as const;
+
+export const CONFIRMATION_LIMIT_OPTIONS = [
+  { value: '3', label: '3 min' },
+  { value: '5', label: '5 min' },
+  { value: '10', label: '10 min' },
+  { value: '15', label: '15 min' },
 ] as const;

@@ -66,6 +66,7 @@ const [claimsOpen, setClaimsOpen] = useState(false);
         <td className={cn(CELL, 'text-center w-[100px]')}>
           <Badge className="w-[80px] rounded-[5px] bg-[#E5E5E5] h-[24px] text-center text-[10px] font-medium text-[#1C1C1C]">
             {group.group_id ?? '--'}
+             {/* {group.ride_group_id ?? '--'} */}
           </Badge>
         </td>
 
@@ -416,7 +417,7 @@ function RegularBookingRow({ booking }: { booking: AssignedBooking }) {
       <div className="w-[120px] shrink-0 text-center">
         <span
           className={cn(
-            'inline-block w-[100px] h-[20px] rounded-[5px] px-2.5 py-1 text-[10px] leading-[13px] font-medium',
+            'inline-block min-w-[100px] h-[20px] rounded-[5px] px-2.5 py-1 text-[10px] leading-[13px] font-medium',
             bookingBadgeClass(booking.ride_type),
           )}
         >
@@ -503,7 +504,7 @@ function MultiStopBookingRow({ booking }: { booking: AssignedBooking }) {
       <div className="w-[120px] shrink-0 self-center text-center">
         <span
           className={cn(
-            'inline-block w-[100px] h-[20px] rounded-[5px] px-2.5 py-1 text-[10px] leading-[13px] font-medium',
+            'inline-block min-w-[100px] h-[20px] rounded-[5px] px-2.5 py-1 text-[10px] leading-[13px] font-medium',
             bookingBadgeClass(booking.ride_type),
           )}
         >

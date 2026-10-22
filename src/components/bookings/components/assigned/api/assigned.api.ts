@@ -151,6 +151,7 @@ function routeToGroup(route: Route): AssignedGroup {
   return {
     id: route.id,
     group_id: route.group_id,
+    //  ride_group_id: route.ride_group_id,
     source_city: route.from_city,
     destination_city: route.to_city,
     categories_label: route.category,

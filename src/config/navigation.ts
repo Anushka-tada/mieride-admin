@@ -22,8 +22,9 @@ import rideSetupIcon from '@/assets/icons/rideSetup.svg';
 import pricingModelIcon from '@/assets/icons/pricingModel.svg';
 import serviceAreasIcon from '@/assets/icons/serviceAreas.svg';
 import driverSettingsIcon from '@/assets/icons/driverSettings.svg';
-
+import cancellationIcon from '@/assets/icons/cancellationIcon.png';
 import { paths } from './paths';
+
 
 /** A Lucide icon component, or the imported path of a custom image. */
 export type MenuIcon = LucideIcon | string;
@@ -82,6 +83,7 @@ export const MENU_SECTIONS: MenuSection[] = [
       { label: 'Pricing Model', to: paths.operationPricingModel, icon: pricingModelIcon },
       { label: 'Service Areas', to: paths.operationServiceAreas, icon: serviceAreasIcon },
       { label: 'Driver Settings', to: paths.operationDriverSettings, icon: driverSettingsIcon },
+        { label: 'Cancellation', to: paths.operationCancellation, icon: cancellationIcon }, 
     ],
   },
 

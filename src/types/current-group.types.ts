@@ -13,6 +13,7 @@ export interface GroupBooking {
   id: number;
   custom_booking_id: string | null;
   group_id: number | null;
+  //  ride_group_id: number | string | null;
   source: string | null;
   destination: string | null;
   source_city: string | null;

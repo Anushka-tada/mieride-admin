@@ -80,6 +80,10 @@ const pages = (): RouteObject[] => [
     lazy: { Component: async () => (await import('@/pages/operation')).OperationPage },
   },
   {
+    path: paths.operationCancellation,
+    lazy: {Component: async () => (await import('@/pages/operation')).OperationPage},
+  },
+  {
     path: '*',
     lazy: { Component: async () => (await import('@/pages/not-found')).NotFoundPage },
   },

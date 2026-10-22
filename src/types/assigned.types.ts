@@ -44,6 +44,7 @@ export type ScheduleKind = 'scheduled' | 'open' | 'attempt' | 'claimed';
 export interface AssignedGroup {
   id: number;
    group_id: string | null;
+  //  ride_group_id: string | null;
   source_city: string;
   destination_city: string;
   categories_label: string | null;

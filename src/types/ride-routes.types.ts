@@ -86,6 +86,7 @@ export interface Route {
   /** `GRP00012` — the ROUTE's id, formatted. Not a `ride_groups` id. */
   group_id: string;
   from_city: string;
+  //  ride_group_id: string | null;
   to_city: string;
   first_pickup_at: string;
   pickup_extension_minutes: number;

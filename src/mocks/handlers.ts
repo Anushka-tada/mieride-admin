@@ -11,6 +11,7 @@ import { currentGroupHandlers } from './current-group.handlers';
 import { assignedHandlers } from './assigned.handlers';
 import { acceptedHandlers } from './accepted.handlers';
 import { dispatchHandlers } from './dispatch.handlers';
+import { cancellationHandlers } from './cancellation.handlers';
 
 /**
  * Every mock API handler. They answer in the browser when VITE_API_MOCKING=enabled, and in tests.
@@ -30,5 +31,6 @@ export const handlers: RequestHandler[] = [...authHandlers,
      ...assignedHandlers,
      ...acceptedHandlers,
      ...dispatchHandlers,
+     ...cancellationHandlers
     ];
 

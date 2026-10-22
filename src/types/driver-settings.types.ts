@@ -38,10 +38,40 @@ export interface AssignmentRules {
   autoReassign: boolean;
   reassignmentAttempts: number;
   afterFailedAttempts: FailedAttemptAction | '';
+  
+
+  retryDelaySeconds: number | null;
+  keepOnRideBoardMinutes: number | null;
+  autoRepost: boolean;
+  repostAttempts: number | null;
+  afterBoardExpiry: string;
+  repostIntervalMinutes: number | null;
+}
+
+// export interface DriverSettings {
+//   payRules: DriverPayRule[];
+//   payout: PayoutSchedule;
+//   assignment: AssignmentRules;
+// }
+
+// Add new interface for rates
+export interface DriverLevelRates {
+  silver: number;
+  gold: number;
+  platinum: number;
+  diamond: number;
+}
+
+export interface RideRate extends DriverLevelRates {
+  id: string;
+  rideGroup: string;
 }
 
 export interface DriverSettings {
   payRules: DriverPayRule[];
   payout: PayoutSchedule;
   assignment: AssignmentRules;
+  instantRates: RideRate[];      // NEW
+  rideBoardRates: RideRate[];    // NEW
+  notifyDriverRouteChanges: boolean; // NEW
 }

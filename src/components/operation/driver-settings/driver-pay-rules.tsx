@@ -1,4 +1,3 @@
-// // src/components/operation/driver-settings/driver-pay-rules.tsx
 // import { ChevronDown } from 'lucide-react';
 // import { Select as SelectPrimitive } from 'radix-ui';
 
@@ -13,15 +12,15 @@
 //   isEditing: boolean;
 // }
 
+// // Aapka exact fieldClass (h-[30px] aur text-[12px] ke sath)
 // const fieldClass = (isEditing: boolean) =>
 //   cn(
-//     'h-[30px] rounded-[7px] text-[12px] font-medium text-[#1C1C1C] outline-none transition-colors focus:bg-white  disabled:opacity-100',
-//     isEditing
-//       ? 'border border-[#ababab] bg-white'
-//       : 'bg-[#E5E5E5]',
+//     'h-[30px] w-full rounded-[7px] text-[12px] font-medium text-[#1C1C1C] outline-none transition-colors disabled:opacity-100',
+//     isEditing ? 'border border-[#ababab] bg-white' : 'bg-[#E5E5E5]',
 //   );
 
-// const CELL_GRID = 'grid grid-cols-[1.2fr_1.5fr_0.7fr_1fr] items-center gap-3';
+// // 4 columns ki jagah 3 columns kiya hai
+// const CELL_GRID = 'grid grid-cols-[1fr_1.5fr_1fr] items-center gap-3';
 
 // export function DriverPayRules({ rules, onChange, isEditing }: Props) {
 //   const updateRow = (id: string, patch: Partial<DriverPayRule>) => {
@@ -29,8 +28,8 @@
 //   };
 
 //   return (
-//     <section className="h-fit rounded-[15px] bg-white p-[22px] shadow-[0px_6px_20px_0px_rgba(0,0,0,0.06)]">
-//       {/* Header */}
+//     // Aapka exact section (bina shadow ke, p-[22px] ke sath)
+//     <section className="h-fit rounded-[15px] bg-white p-[22px]">
 //       <div>
 //         <h2 className="text-[20px] font-bold text-[#1C1C1C]">Driver Pay Rules</h2>
 //         <p className="text-[14px] font-medium text-[#000000]">
@@ -38,24 +37,21 @@
 //         </p>
 //       </div>
 
-//       {/* Column header strip */}
-//       <div className={cn(CELL_GRID, 'mt-[27px] h-[40px] rounded-[10px] bg-[#E5E5E5] px-4')}>
+//       {/* Aapka exact header, bas grid align kiya hai */}
+//       <div className={cn(CELL_GRID, 'mt-[27px] h-[30px] rounded-[7px] bg-[#E5E5E5] px-4')}>
 //         <span className="text-center text-[14px] font-semibold text-[#1C1C1C]">Ride Group</span>
 //         <span className="text-center text-[14px] font-semibold text-[#1C1C1C]">Pay Rule</span>
-//         <span className="text-center text-[14px] font-semibold text-[#1C1C1C]">Rate</span>
 //         <span className="text-end text-[14px] font-semibold text-[#1C1C1C]">Minimum Pay</span>
 //       </div>
 
-//       {/* Rows */}
-//       <div className="mt-5 space-y-[15px]">
+//       <div className="mt-5 space-y-[10px]">
 //         {rules.map((rule) => (
 //           <div key={rule.id} className={CELL_GRID}>
-//             {/* Ride group label */}
-//             <span className="border-b-[0.5px] border-b-[#ededed] pl-2 text-[12px] font-semibold text-[#1C1C1C]">
+//             {/* Aapki exact border-b-[0.5px] */}
+//             <span className="border-b-[0.5px] border-b-[#E5E5E5] pl-2 py-1 text-[12px] font-semibold text-[#1C1C1C]">
 //               {rule.rideGroup}
 //             </span>
 
-//             {/* Pay rule — minimal dropdown */}
 //             <SelectPrimitive.Root
 //               value={rule.payRule}
 //               onValueChange={(v) => updateRow(rule.id, { payRule: v as PayRule })}
@@ -99,37 +95,23 @@
 //               </SelectPrimitive.Portal>
 //             </SelectPrimitive.Root>
 
-//             {/* Rate — centered number */}
-//             <input
-//               type="number"
-//               step="0.01"
-//               value={rule.rate}
-//               onChange={(e) =>
-//                 updateRow(rule.id, { rate: Number(e.target.value) || 0 })
-//               }
-//               disabled={!isEditing}
+//             {/* Input Wrapper */}
+//             <div
 //               className={cn(
-//                 fieldClass(isEditing),
-//                 'w-[90px] px-3 text-left',
-//                 '[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none',
+//                 // Aapka exact h-[30px], bas w-[110px] ko w-full kiya hai taaki right side me pura stretch ho
+//                 'flex h-[30px] w-full items-stretch overflow-hidden rounded-[7px] transition-colors',
+//                 isEditing ? 'border border-[#ababab] bg-white' : 'bg-[#E5E5E5]',
 //               )}
-//             />
-
-//             {/* Minimum pay — $ prefix + input */}
-//           <div
-//   className={cn(
-//     'flex h-[30px] w-[130px] items-stretch overflow-hidden rounded-[7px] transition-colors',
-//     'focus-within:bg-white  focus-within:ring-[#1C1C1C]',
-//     isEditing ? 'border border-[#ababab] bg-white' : 'bg-[#E5E5E5]',
-//   )}
-// >
+//             >
+//               {/* Aapka exact $ span (White text, dark grey bg) */}
 //               <span className="flex w-[28px] shrink-0 items-center justify-center bg-[#6B6B6B] text-[12px] font-semibold text-[#FFFFFF]">
 //                 $
 //               </span>
 //               <input
 //                 type="text"
 //                 inputMode="decimal"
-//                 value={rule.minimumPay ? `$${rule.minimumPay.toFixed(2)}` : '$'}
+//                 // FIX: Yahan se `$` hata diya hai taaki double na dikhe
+//                 value={rule.minimumPay ? rule.minimumPay.toFixed(2) : ''}
 //                 onChange={(e) => {
 //                   const raw = e.target.value.replace(/[^0-9.]/g, '');
 //                   updateRow(rule.id, { minimumPay: Number(raw) || 0 });
@@ -161,11 +143,11 @@ interface Props {
 
 const fieldClass = (isEditing: boolean) =>
   cn(
-    'h-[30px] rounded-[7px] text-[12px] font-medium text-[#1C1C1C] outline-none transition-colors disabled:opacity-100',
+    'h-[30px] w-full rounded-[7px] text-[12px] font-medium text-[#1C1C1C] outline-none transition-colors disabled:opacity-100',
     isEditing ? 'border border-[#ababab] bg-white' : 'bg-[#E5E5E5]',
   );
 
-const CELL_GRID = 'grid grid-cols-[1.2fr_1.5fr_0.7fr_1fr] items-center gap-3';
+const CELL_GRID = 'grid grid-cols-[1fr_1.5fr_1fr] items-center gap-3';
 
 export function DriverPayRules({ rules, onChange, isEditing }: Props) {
   const updateRow = (id: string, patch: Partial<DriverPayRule>) => {
@@ -173,7 +155,7 @@ export function DriverPayRules({ rules, onChange, isEditing }: Props) {
   };
 
   return (
-    <section className="h-fit rounded-[15px] bg-white p-[22px] shadow-[0px_6px_20px_0px_rgba(0,0,0,0.06)]">
+    <section className="h-fit rounded-[15px] bg-white p-[22px]">
       <div>
         <h2 className="text-[20px] font-bold text-[#1C1C1C]">Driver Pay Rules</h2>
         <p className="text-[14px] font-medium text-[#000000]">
@@ -181,17 +163,16 @@ export function DriverPayRules({ rules, onChange, isEditing }: Props) {
         </p>
       </div>
 
-      <div className={cn(CELL_GRID, 'mt-[27px] h-[40px] rounded-[10px] bg-[#E5E5E5] px-4')}>
+      <div className={cn(CELL_GRID, 'mt-[27px] h-[30px] rounded-[7px] bg-[#E5E5E5] px-4')}>
         <span className="text-center text-[14px] font-semibold text-[#1C1C1C]">Ride Group</span>
         <span className="text-center text-[14px] font-semibold text-[#1C1C1C]">Pay Rule</span>
-        <span className="text-center text-[14px] font-semibold text-[#1C1C1C]">Rate</span>
         <span className="text-end text-[14px] font-semibold text-[#1C1C1C]">Minimum Pay</span>
       </div>
 
-      <div className="mt-5 space-y-[15px]">
+      <div className="mt-5 space-y-[10px]">
         {rules.map((rule) => (
           <div key={rule.id} className={CELL_GRID}>
-            <span className="border-b-[0.5px] border-b-[#ededed] pl-2 text-[12px] font-semibold text-[#1C1C1C]">
+            <span className="border-b-[0.5px] border-b-[#E5E5E5] pl-2 py-1 text-[12px] font-semibold text-[#1C1C1C]">
               {rule.rideGroup}
             </span>
 
@@ -238,34 +219,23 @@ export function DriverPayRules({ rules, onChange, isEditing }: Props) {
               </SelectPrimitive.Portal>
             </SelectPrimitive.Root>
 
-            <input
-              type="number"
-              step="0.01"
-              value={rule.rate}
-              onChange={(e) =>
-                updateRow(rule.id, { rate: Number(e.target.value) || 0 })
-              }
-              disabled={!isEditing}
-              className={cn(
-                fieldClass(isEditing),
-                'w-[110px] px-3 text-left',
-                '[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none',
-              )}
-            />
-
             <div
               className={cn(
-                'flex h-[30px] w-[110px] items-stretch overflow-hidden rounded-[7px] transition-colors',
+                'flex h-[30px] w-full items-stretch overflow-hidden rounded-[7px] transition-colors',
                 isEditing ? 'border border-[#ababab] bg-white' : 'bg-[#E5E5E5]',
               )}
             >
-              <span className="flex w-[28px] shrink-0 items-center justify-center bg-[#6B6B6B] text-[12px] font-semibold text-[#FFFFFF]">
+              {/* YAHAN CHANGE KIYA HAI */}
+              <span className={cn(
+                "flex w-[28px] shrink-0 items-center justify-center bg-[#6B6B6B] text-[12px] font-semibold transition-colors",
+                isEditing ? "text-[#D0FF13]" : "text-[#FFFFFF]"
+              )}>
                 $
               </span>
               <input
                 type="text"
                 inputMode="decimal"
-                value={rule.minimumPay ? `$${rule.minimumPay.toFixed(2)}` : '$'}
+                value={rule.minimumPay ? rule.minimumPay.toFixed(2) : ''}
                 onChange={(e) => {
                   const raw = e.target.value.replace(/[^0-9.]/g, '');
                   updateRow(rule.id, { minimumPay: Number(raw) || 0 });

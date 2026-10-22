@@ -9,6 +9,7 @@ import { RideCategoriesPanel } from '../../components/operation/ride-categories/
 import { PricingModelPanel } from '../../components/operation/pricing-model/pricing-model-panel';
 import { ServiceAreasPanel } from '../../components/operation/service-areas/service-areas-panel';
 import { DriverSettingsPanel } from '@/components/operation/driver-settings/driver-settings-panel';
+import { CancellationPanel } from '@/components/operation/cancellation/cancellation-panel';
 
 
 /**
@@ -39,6 +40,9 @@ export function OperationPage() {
       break;
     case paths.operationDriverSettings:
       content = <DriverSettingsPanel />;
+      break;
+       case paths.operationCancellation: 
+      content = <CancellationPanel/>;
       break;
     default:
       content = <NotFound />;
