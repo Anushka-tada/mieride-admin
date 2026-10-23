@@ -1,9 +1,47 @@
+export interface RiderCancellationRule {
+  id: string;
+  stage: string;
+  riderCharge: string;
+  riderRefund: string;
+  driverCompensation: string;
+  status: boolean;
+}
+
+export interface PolicyExceptionRule {
+  id: string;
+  condition: string;
+  riderCharge: string;
+  riderRefund: string;
+  treatment: string;
+}
+
+// Naye Types Driver Cancellations ke liye
+export interface DriverCancellationRule {
+  id: string;
+  stage: string;
+  systemAction: string;
+  riderOutcome: string;
+  driverFee: string;
+  driverRecord: string;
+  status: boolean;
+}
+
+export interface RideAccessHold {
+  trackingWindowDays: number;
+  seriousBeforeHold: number;
+  firstHoldHours: number;
+  repeatWithinDays: number;
+  secondHoldDays: number;
+  futureRepeat: string;
+  applyAutomatically: boolean;
+  notifyDriver: boolean;
+  cancellationReasonRequired: boolean;
+  driverNoteRequired: boolean;
+}
+
 export interface CancellationSettings {
-  id?: string;
-  allowRiderCancel: boolean;
-  allowDriverCancel: boolean;
-  cancellationFee: number;
-  freeCancellationTimeMinutes: number;
-  noShowFee: number;
-  // Add more fields as per Figma design later
+  riderRules: RiderCancellationRule[];
+  policyExceptions: PolicyExceptionRule[];
+  driverRules: DriverCancellationRule[];
+  accessHold: RideAccessHold;
 }
