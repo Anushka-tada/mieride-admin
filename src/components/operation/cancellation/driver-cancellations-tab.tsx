@@ -1,3 +1,5 @@
+
+
 // import { cn } from '@/utils/cn';
 // import { ChevronDown, Info } from 'lucide-react';
 // import { Select as SelectPrimitive, Switch as SwitchPrimitive } from 'radix-ui';
@@ -98,6 +100,21 @@
 
 // export function DriverCancellationsTab({ data, onChange, isEditing }: Props) {
   
+//   // 👇 FIX: Safe fallbacks taaki .map() par crash na ho
+//   const driverRules = data?.driverRules || [];
+//   const accessHold = data?.accessHold || {
+//     trackingWindowDays: 7,
+//     seriousBeforeHold: 3,
+//     firstHoldHours: 168,
+//     repeatWithinDays: 90,
+//     secondHoldDays: 14,
+//     futureRepeat: '30d_plus_review',
+//     applyAutomatically: true,
+//     notifyDriver: true,
+//     cancellationReasonRequired: true,
+//     driverNoteRequired: true,
+//   };
+
 //   const updateDriverRule = <K extends keyof DriverCancellationRule>(
 //     id: string,
 //     field: K,
@@ -105,7 +122,7 @@
 //   ) => {
 //     onChange({
 //       ...data,
-//       driverRules: data.driverRules.map((r) => (r.id === id ? { ...r, [field]: value } : r)),
+//       driverRules: driverRules.map((r) => (r.id === id ? { ...r, [field]: value } : r)),
 //     });
 //   };
 
@@ -115,7 +132,7 @@
 //   ) => {
 //     onChange({
 //       ...data,
-//       accessHold: { ...data.accessHold, [field]: value },
+//       accessHold: { ...accessHold, [field]: value },
 //     });
 //   };
 
@@ -141,7 +158,7 @@
 //         </div>
 
 //         <div className="flex flex-col gap-[5px]">
-//           {data.driverRules.map(rule => (
+//           {driverRules.map(rule => (
 //             <div key={rule.id} className="grid grid-cols-[1.4fr_1.2fr_1.2fr_0.8fr_1fr_0.8fr] items-center gap-4">
 //               <span className="text-[12px] font-semibold text-[#1C1C1C] pl-2 border-b border-b-[#E5E5E5] pb-2 mt-0">{rule.stage}</span>
               
@@ -200,7 +217,6 @@
 //       {/* Ride Access Hold Section */}
 //       <div className="mt-[15px]">
        
-
 //         {/* Main Grid: Left Inputs (3 cols) + Right Summary */}
 //         <div className="grid grid-cols-[2.5fr_1fr] gap-6 mt-2 items-end">
           
@@ -217,27 +233,27 @@
 //             <div className="flex items-center gap-3">
 //               <span className="w-[100px] shrink-0 text-[12px] font-semibold text-[#1C1C1C]">Tracking Window</span>
 //               {isEditing ? (
-//                 <TextSelect value={data.accessHold.trackingWindowDays} onChange={(v) => updateHold('trackingWindowDays', Number(v))} options={TRACKING_WINDOW_OPTIONS} disabled={!isEditing} isEditing={isEditing} />
+//                 <TextSelect value={accessHold.trackingWindowDays} onChange={(v) => updateHold('trackingWindowDays', Number(v))} options={TRACKING_WINDOW_OPTIONS} disabled={!isEditing} isEditing={isEditing} />
 //               ) : (
-//                 <div className="flex h-[30px] flex-1 items-center rounded-[7px] bg-[#E5E5E5] px-3 text-[12px] font-medium text-[#1C1C1C]">{data.accessHold.trackingWindowDays} Days</div>
+//                 <div className="flex h-[30px] flex-1 items-center rounded-[7px] bg-[#E5E5E5] px-3 text-[12px] font-medium text-[#1C1C1C]">{accessHold.trackingWindowDays} Days</div>
 //               )}
 //             </div>
 
 //             <div className="flex items-center gap-3">
 //               <span className="w-[120px] shrink-0 text-[12px] font-semibold text-[#1C1C1C] leading-tight">Serious cancellation before hold</span>
 //               {isEditing ? (
-//                 <input type="number" value={data.accessHold.seriousBeforeHold} onChange={(e) => updateHold('seriousBeforeHold', Number(e.target.value))} className={fieldClass(isEditing)} />
+//                 <input type="number" value={accessHold.seriousBeforeHold} onChange={(e) => updateHold('seriousBeforeHold', Number(e.target.value))} className={fieldClass(isEditing)} />
 //               ) : (
-//                 <div className="flex h-[30px] flex-1 items-center rounded-[7px] bg-[#E5E5E5] px-3 text-[12px] font-medium text-[#1C1C1C]">{data.accessHold.seriousBeforeHold}</div>
+//                 <div className="flex h-[30px] flex-1 items-center rounded-[7px] bg-[#E5E5E5] px-3 text-[12px] font-medium text-[#1C1C1C]">{accessHold.seriousBeforeHold}</div>
 //               )}
 //             </div>
 
 //             <div className="flex items-center gap-3">
 //               <span className="w-[70px] shrink-0 text-[12px] font-semibold text-[#1C1C1C]">First Hold</span>
 //               {isEditing ? (
-//                 <TextSelect value={data.accessHold.firstHoldHours} onChange={(v) => updateHold('firstHoldHours', Number(v))} options={FIRST_HOLD_OPTIONS} disabled={!isEditing} isEditing={isEditing} />
+//                 <TextSelect value={accessHold.firstHoldHours} onChange={(v) => updateHold('firstHoldHours', Number(v))} options={FIRST_HOLD_OPTIONS} disabled={!isEditing} isEditing={isEditing} />
 //               ) : (
-//                 <div className="flex h-[30px] flex-1 items-center rounded-[7px] bg-[#E5E5E5] px-3 text-[12px] font-medium text-[#1C1C1C]">{FIRST_HOLD_OPTIONS.find(o => o.value === data.accessHold.firstHoldHours.toString())?.label}</div>
+//                 <div className="flex h-[30px] flex-1 items-center rounded-[7px] bg-[#E5E5E5] px-3 text-[12px] font-medium text-[#1C1C1C]">{FIRST_HOLD_OPTIONS.find(o => o.value === accessHold.firstHoldHours.toString())?.label}</div>
 //               )}
 //             </div>
 
@@ -245,34 +261,34 @@
 //             <div className="flex items-center gap-3">
 //               <span className="w-[100px] shrink-0 text-[12px] font-semibold text-[#1C1C1C]">Repeat Within</span>
 //               {isEditing ? (
-//                 <TextSelect value={data.accessHold.repeatWithinDays} onChange={(v) => updateHold('repeatWithinDays', Number(v))} options={REPEAT_WITHIN_OPTIONS} disabled={!isEditing} isEditing={isEditing} />
+//                 <TextSelect value={accessHold.repeatWithinDays} onChange={(v) => updateHold('repeatWithinDays', Number(v))} options={REPEAT_WITHIN_OPTIONS} disabled={!isEditing} isEditing={isEditing} />
 //               ) : (
-//                 <div className="flex h-[30px] flex-1 items-center rounded-[7px] bg-[#E5E5E5] px-3 text-[12px] font-medium text-[#1C1C1C]">{data.accessHold.repeatWithinDays} Days</div>
+//                 <div className="flex h-[30px] flex-1 items-center rounded-[7px] bg-[#E5E5E5] px-3 text-[12px] font-medium text-[#1C1C1C]">{accessHold.repeatWithinDays} Days</div>
 //               )}
 //             </div>
 
 //             <div className="flex items-center gap-3">
 //               <span className="w-[120px] shrink-0 text-[12px] font-semibold text-[#1C1C1C]">Second hold</span>
 //               {isEditing ? (
-//                 <TextSelect value={data.accessHold.secondHoldDays} onChange={(v) => updateHold('secondHoldDays', Number(v))} options={SECOND_HOLD_OPTIONS} disabled={!isEditing} isEditing={isEditing} />
+//                 <TextSelect value={accessHold.secondHoldDays} onChange={(v) => updateHold('secondHoldDays', Number(v))} options={SECOND_HOLD_OPTIONS} disabled={!isEditing} isEditing={isEditing} />
 //               ) : (
-//                 <div className="flex h-[30px] flex-1 items-center rounded-[7px] bg-[#E5E5E5] px-3 text-[12px] font-medium text-[#1C1C1C]">{data.accessHold.secondHoldDays} Days</div>
+//                 <div className="flex h-[30px] flex-1 items-center rounded-[7px] bg-[#E5E5E5] px-3 text-[12px] font-medium text-[#1C1C1C]">{accessHold.secondHoldDays} Days</div>
 //               )}
 //             </div>
 
 //             <div className="flex items-center gap-3">
 //               <span className="w-[70px] shrink-0 text-[12px] font-semibold text-[#1C1C1C]">Future Repeat</span>
 //               {isEditing ? (
-//                 <TextSelect value={data.accessHold.futureRepeat} onChange={(v) => updateHold('futureRepeat', v)} options={FUTURE_REPEAT_OPTIONS} disabled={!isEditing} isEditing={isEditing} />
+//                 <TextSelect value={accessHold.futureRepeat} onChange={(v) => updateHold('futureRepeat', v)} options={FUTURE_REPEAT_OPTIONS} disabled={!isEditing} isEditing={isEditing} />
 //               ) : (
-//                 <div className="flex h-[30px] flex-1 items-center rounded-[7px] bg-[#E5E5E5] px-3 text-[12px] font-medium text-[#1C1C1C]">{FUTURE_REPEAT_OPTIONS.find(o => o.value === data.accessHold.futureRepeat)?.label}</div>
+//                 <div className="flex h-[30px] flex-1 items-center rounded-[7px] bg-[#E5E5E5] px-3 text-[12px] font-medium text-[#1C1C1C]">{FUTURE_REPEAT_OPTIONS.find(o => o.value === accessHold.futureRepeat)?.label}</div>
 //               )}
 //             </div>
 //             </div>
 
 //              <div className="grid grid-cols-[55%_45%] gap-x-2 mt-5">
-//               <Toggle checked={data.accessHold.applyAutomatically} onChange={(v) => updateHold('applyAutomatically', v)} disabled={!isEditing} isEditing={isEditing} title="Apply Automatically" subtitle="Automatically apply ride access hold when threshold is met" />
-//           <Toggle checked={data.accessHold.notifyDriver} onChange={(v) => updateHold('notifyDriver', v)} disabled={!isEditing} isEditing={isEditing} title="Notify Driver" subtitle="Send an in-app notification when a hold is applied." />
+//               <Toggle checked={accessHold.applyAutomatically} onChange={(v) => updateHold('applyAutomatically', v)} disabled={!isEditing} isEditing={isEditing} title="Apply Automatically" subtitle="Automatically apply ride access hold when threshold is met" />
+//           <Toggle checked={accessHold.notifyDriver} onChange={(v) => updateHold('notifyDriver', v)} disabled={!isEditing} isEditing={isEditing} title="Notify Driver" subtitle="Send an in-app notification when a hold is applied." />
 //          </div>
 //           </div>
 
@@ -282,15 +298,15 @@
 //             <div className="flex flex-col gap-3">
 //               <div className="flex items-start gap-2.5">
 //                 <span className="flex  size-5 shrink-0 items-center justify-center rounded-full bg-[#E5E5E5] text-[12px]  text-[#1C1C1C]">1</span>
-//                 <p className="text-[12px] font-medium text-[#1C1C1C]"><span className="font-semibold">{data.accessHold.seriousBeforeHold} serious cancellations</span> in {data.accessHold.trackingWindowDays} days → {FIRST_HOLD_OPTIONS.find(o => o.value === data.accessHold.firstHoldHours.toString())?.label.toLowerCase()} hold</p>
+//                 <p className="text-[12px] font-medium text-[#1C1C1C]"><span className="font-semibold">{accessHold.seriousBeforeHold} serious cancellations</span> in {accessHold.trackingWindowDays} days → {FIRST_HOLD_OPTIONS.find(o => o.value === accessHold.firstHoldHours.toString())?.label.toLowerCase()} hold</p>
 //               </div>
 //               <div className="flex items-start gap-2.5">
 //                 <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[#E5E5E5] text-[12px]  text-[#1C1C1C]">2</span>
-//                 <p className="text-[12px] font-medium text-[#1C1C1C]">Repeat within {data.accessHold.repeatWithinDays} days → {data.accessHold.secondHoldDays}-day hold</p>
+//                 <p className="text-[12px] font-medium text-[#1C1C1C]">Repeat within {accessHold.repeatWithinDays} days → {accessHold.secondHoldDays}-day hold</p>
 //               </div>
 //               <div className="flex items-start gap-2.5">
 //                 <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[#E5E5E5] text-[12px]  text-[#1C1C1C]">3</span>
-//                 <p className="text-[12px] font-medium text-[#1C1C1C]">Future repeat within {data.accessHold.repeatWithinDays} days → {FUTURE_REPEAT_OPTIONS.find(o => o.value === data.accessHold.futureRepeat)?.label.toLowerCase()}</p>
+//                 <p className="text-[12px] font-medium text-[#1C1C1C]">Future repeat within {accessHold.repeatWithinDays} days → {FUTURE_REPEAT_OPTIONS.find(o => o.value === accessHold.futureRepeat)?.label.toLowerCase()}</p>
 //               </div>
 //             </div>
 //           </div>
@@ -306,8 +322,8 @@
 
 //         {/* Toggles */}
 //         <div className="mt-4 grid grid-cols-3 gap-x-6 gap-y-4">
-//           <Toggle checked={data.accessHold.cancellationReasonRequired} onChange={(v) => updateHold('cancellationReasonRequired', v)} disabled={!isEditing} isEditing={isEditing} title="Cancellation Reason Required" subtitle="Drivers must select a reason when canceling." />
-//           <Toggle checked={data.accessHold.driverNoteRequired} onChange={(v) => updateHold('driverNoteRequired', v)} disabled={!isEditing} isEditing={isEditing} title="Driver Note Required" subtitle="Drivers must add a note when canceling." />
+//           <Toggle checked={accessHold.cancellationReasonRequired} onChange={(v) => updateHold('cancellationReasonRequired', v)} disabled={!isEditing} isEditing={isEditing} title="Cancellation Reason Required" subtitle="Drivers must select a reason when canceling." />
+//           <Toggle checked={accessHold.driverNoteRequired} onChange={(v) => updateHold('driverNoteRequired', v)} disabled={!isEditing} isEditing={isEditing} title="Driver Note Required" subtitle="Drivers must add a note when canceling." />
 //         </div>
 //       </div>
 //     </>
@@ -343,6 +359,7 @@ const fieldClass = (isEditing: boolean) =>
     isEditing ? 'border border-[#9c9c9c] bg-white' : 'bg-[#E5E5E5] border border-transparent',
   );
 
+// 👇 Yahan FIX kiya gaya hai
 function TextSelect({
   value, onChange, options, disabled, isEditing
 }: {
@@ -352,10 +369,19 @@ function TextSelect({
   disabled: boolean;
   isEditing: boolean;
 }) {
+  // Value jo state me hai (label) usko option ki value (API key) me convert karo
+  const currentOption = options.find(
+    (o) => o.label === value || o.value.toString() === value.toString()
+  );
+  
+  const selectValue = currentOption ? currentOption.value.toString() : value?.toString() || '';
+
   return (
-    <SelectPrimitive.Root value={value?.toString() || ''} onValueChange={onChange} disabled={disabled}>
+    <SelectPrimitive.Root value={selectValue} onValueChange={onChange} disabled={disabled}>
       <SelectPrimitive.Trigger className={fieldClass(isEditing)}>
-        <SelectPrimitive.Value placeholder="Select" />
+        <SelectPrimitive.Value placeholder="Select">
+          {currentOption ? currentOption.label : value}
+        </SelectPrimitive.Value>
         <SelectPrimitive.Icon asChild>
           <ChevronDown className="size-4 shrink-0 text-[#1C1C1C]" />
         </SelectPrimitive.Icon>
@@ -414,7 +440,6 @@ function Toggle({
 
 export function DriverCancellationsTab({ data, onChange, isEditing }: Props) {
   
-  // 👇 FIX: Safe fallbacks taaki .map() par crash na ho
   const driverRules = data?.driverRules || [];
   const accessHold = data?.accessHold || {
     trackingWindowDays: 7,
@@ -497,16 +522,16 @@ export function DriverCancellationsTab({ data, onChange, isEditing }: Props) {
               ) : (
                 <>
                   <div className="flex h-[30px] items-center rounded-[7px] bg-[#E5E5E5] px-3 text-[12px] font-medium text-[#1C1C1C]">
-                    {SYSTEM_ACTION_OPTIONS.find(o => o.value === rule.systemAction)?.label || rule.systemAction}
+                    {rule.systemAction}
                   </div>
                   <div className="flex h-[30px] items-center rounded-[7px] bg-[#E5E5E5] px-3 text-[12px] font-medium text-[#1C1C1C]">
-                    {DRIVER_OUTCOME_OPTIONS.find(o => o.value === rule.riderOutcome)?.label || rule.riderOutcome}
+                    {rule.riderOutcome}
                   </div>
                   <div className="flex h-[30px] items-center rounded-[7px] bg-[#E5E5E5] px-3 text-[12px] font-medium text-[#1C1C1C]">
-                    {DRIVER_FEE_OPTIONS.find(o => o.value === rule.driverFee)?.label || rule.driverFee}
+                    {rule.driverFee}
                   </div>
                   <div className="flex h-[30px] items-center rounded-[7px] bg-[#E5E5E5] px-3 text-[12px] font-medium text-[#1C1C1C]">
-                    {DRIVER_RECORD_OPTIONS.find(o => o.value === rule.driverRecord)?.label || rule.driverRecord}
+                    {rule.driverRecord}
                   </div>
                   <div className="flex justify-center">
                     <span className={cn('inline-flex h-[25px] min-w-[75px] items-center justify-center rounded-[15px] px-2 text-[14px] font-medium text-white', rule.status ? 'bg-[#00A431]' : 'bg-[#D4D4D4]')}>
@@ -530,17 +555,13 @@ export function DriverCancellationsTab({ data, onChange, isEditing }: Props) {
 
       {/* Ride Access Hold Section */}
       <div className="mt-[15px]">
-       
-        {/* Main Grid: Left Inputs (3 cols) + Right Summary */}
         <div className="grid grid-cols-[2.5fr_1fr] gap-6 mt-2 items-end">
           
-          {/* Left Side Inputs (3 Columns) */}
           <div className="">
-          
-           <div className="mb-3">
-          <h2 className="text-[16px] font-bold text-[#1C1C1C]">Ride Access Hold</h2>
-          <p className="text-[12px] font-medium text-[#000000]">Temporarily pause new ride access after repeated serious cancellations.</p>
-        </div>
+            <div className="mb-3">
+              <h2 className="text-[16px] font-bold text-[#1C1C1C]">Ride Access Hold</h2>
+              <p className="text-[12px] font-medium text-[#000000]">Temporarily pause new ride access after repeated serious cancellations.</p>
+            </div>
         
             <div className="grid grid-cols-3 gap-x-5 gap-y-[15px]">
             {/* Row 1 */}

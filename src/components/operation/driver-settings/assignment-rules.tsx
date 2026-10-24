@@ -566,8 +566,13 @@ export function AssignmentRulesSection({ data, onChange, isEditing }: Props) {
               <div className="grid grid-cols-[120px_1fr] items-center gap-2">
                 <p className='block text-[12px] font-semibold text-[#1C1C1C]  h-[30px] flex items-center'>Availability Required</p>
                 <div className="flex items-center">
-                  <OnOffSwitch checked={data.availabilityRequired} onChange={(v) => onChange({ availabilityRequired: v })} disabled={!isEditing} isEditing={isEditing} />
-                </div>
+             <OnOffSwitch 
+  checked={data.instantAvailabilityRequired} 
+  onChange={(v) => onChange({ instantAvailabilityRequired: v })}
+  disabled={!isEditing} 
+  isEditing={isEditing} 
+/>
+</div>
               </div>
               <div className="grid grid-cols-[100px_130px] items-center gap-0">
                 <p className='block text-[12px] font-semibold text-[#1C1C1C] h-[30px] flex items-center'>Retry Delay</p>
@@ -639,8 +644,12 @@ export function AssignmentRulesSection({ data, onChange, isEditing }: Props) {
               <div className="grid grid-cols-[130px_1fr] items-center gap-3">
                 <p className='block text-[12px] font-semibold text-[#1C1C1C] h-[30px] flex items-center'>Availability Required</p>
                 <div className="flex items-center">
-                  <OnOffSwitch checked={data.availabilityRequired} onChange={(v) => onChange({ availabilityRequired: v })} disabled={!isEditing} isEditing={isEditing} />
-                </div>
+                 <OnOffSwitch 
+  checked={data.scheduledAvailabilityRequired} 
+  onChange={(v) => onChange({ scheduledAvailabilityRequired: v })} 
+  disabled={!isEditing} 
+  isEditing={isEditing} 
+/>  </div>
               </div>
               <div className="grid grid-cols-[130px_1fr] items-center gap-3">
                 <p className='block text-[12px] font-semibold text-[#1C1C1C] h-[30px] flex items-center'>Repost Interval</p>
@@ -657,8 +666,8 @@ export function AssignmentRulesSection({ data, onChange, isEditing }: Props) {
           <h3 className="text-[14px] font-bold text-[#1C1C1C]">Pre-Pickup Reconfirmation</h3>
         </div>
 
-        <div className="grid grid-cols-2 gap-6">
-          <div className="grid grid-cols-[130px_1fr] items-center gap-3">
+        <div className="grid grid-cols-2 gap-5">
+          <div className="grid grid-cols-[120px_1fr] items-center gap-2">
             <p className='block text-[12px] font-semibold text-[#1C1C1C]'>Ride Reconfirmation</p>
             <CustomSelect value={data.reconfirmationMinutes === null ? 'not_required' : data.reconfirmationMinutes} onChange={(v) => onChange({ reconfirmationMinutes: v === 'not_required' ? null : Number(v) })} options={RECONFIRMATION_OPTIONS} disabled={!isEditing} isEditing={isEditing} placeholder="Select reconfirmation time" />
           </div>

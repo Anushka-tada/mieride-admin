@@ -16,6 +16,7 @@ import type {
   CityRoute,
   CityRouteFormData,
   CityRouteSummaryChip,
+   CityRouteStatus,
 } from '@/types/service-areas.types';
 
 import {
@@ -91,6 +92,7 @@ export function CityRoutesTab() {
       ride_frequency_minutes: form.ride_frequency_minutes!,
       pickup_at: form.pickup_at,
       dropoff_by: form.dropoff_by,
+         status: (form.status || 'active') as CityRouteStatus,
     };
 
     if (editingRoute) {

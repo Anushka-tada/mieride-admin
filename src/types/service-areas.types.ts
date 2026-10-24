@@ -163,6 +163,7 @@ export interface CityRouteFormData {
   ride_frequency_minutes: number | null;
   pickup_at: boolean;
   dropoff_by: boolean;
+   status: CityRouteStatus | '';
 }
 
 export interface CityRoutePayload {
@@ -171,6 +172,7 @@ export interface CityRoutePayload {
   ride_frequency_minutes: number;
   pickup_at: boolean;
   dropoff_by: boolean;
+   status: CityRouteStatus;
 }
 
 export interface CityOption {

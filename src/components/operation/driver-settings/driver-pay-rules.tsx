@@ -127,6 +127,8 @@
 //   );
 // }
 
+//mieride-admin-panel\src\components\operation\driver-settings\driver-pay-rules.tsx
+
 import { ChevronDown } from 'lucide-react';
 import { Select as SelectPrimitive } from 'radix-ui';
 
