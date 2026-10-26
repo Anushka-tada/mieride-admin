@@ -50,6 +50,7 @@ export interface AcceptedGroup {
   total_route_time: string;
   bookings: AcceptedBooking[];
   driver: AcceptedDriver | null;
+  seats: number | null;
 }
 
 export interface AcceptedFilters {

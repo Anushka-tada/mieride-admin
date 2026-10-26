@@ -732,6 +732,7 @@ function ProfileColumn({
     type="button"
   onClick={() => {
   const rawPhone = rider?.phone ?? '';
+  //  const rawPhone = '+916267023142';
   const e164Phone = rawPhone
     ? rawPhone.startsWith('+')
       ? rawPhone          // already has +
@@ -851,7 +852,7 @@ function RideHistoryColumn({
             <Skeleton className="h-[100px] rounded-[15px]" />
           </div>
         ) : history.length === 0 ? (
-          <RideHistoryEmpty />
+          <RideHistoryEmpty />       
         ) : (
           <div className="space-y-[12px]">
             {history.map((item) => (
@@ -927,7 +928,7 @@ function RideHistoryCard({ item }: { item: RiderHistoryItem }) {
           <p className="text-[12px] leading-[16px] font-bold text-[#1C1C1C]">
             {amount ? `$${amount}` : '--'}
           </p>
-        </div>
+        </div>  
         <div className="flex items-center justify-center">
           <span
             className={cn(

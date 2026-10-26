@@ -25,6 +25,8 @@ export const paths = {
 
   helpdesk: '/helpdesk',
   payments: '/payments',
+  paymentsUser: '/payments/user-payments',       
+  paymentsDriver: '/payments/driver-payouts',
   directory: '/directory',
   outreach: '/outreach',
   growth: '/growth',

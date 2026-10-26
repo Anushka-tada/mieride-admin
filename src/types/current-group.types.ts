@@ -30,8 +30,8 @@ export interface GroupBooking {
   ai_confidence: 'high' | 'moderate' | 'low' | null; 
   ride_type: string | null;
   accent: string | null;
+   seats: number | null;
 }
-
 
 export type BookingGroup = GroupBooking[];
 

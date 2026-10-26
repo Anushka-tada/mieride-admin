@@ -359,21 +359,21 @@ export function ManualBookingsPanel({ route }: { route: Route }) {
         {sourceBookings.length > 0 && (
           <div className="bg-white">
             {sourceBookings.map((b) => (
-              <ManualBookingRow key={b.id} booking={b} />
+              <ManualBookingRow key={b.id} booking={b} seats={route.seats} />
             ))}
           </div>
         )}
         {destBookings.length > 0 && (
           <div className="bg-white">
             {destBookings.map((b) => (
-              <ManualBookingRow key={b.id} booking={b} />
+              <ManualBookingRow key={b.id} booking={b} seats={route.seats} />
             ))}
           </div>
         )}
         {multiStopBookings.length > 0 && (
           <div className="bg-white">
             {multiStopBookings.map((b) => (
-              <ManualBookingRow key={b.id} booking={b} />
+              <ManualBookingRow key={b.id} booking={b}  seats={route.seats} />
             ))}
           </div>
         )}
@@ -389,16 +389,16 @@ export function ManualBookingsPanel({ route }: { route: Route }) {
 
 /* ─────────────── Row router ─────────────── */
 
-function ManualBookingRow({ booking }: { booking: RouteBooking }) {
+function ManualBookingRow({ booking , seats }: { booking: RouteBooking;  seats: number | null }) {
   if (booking.stops && booking.stops.length > 0) {
-    return <ManualMultiStopRow booking={booking} />;
+     return <ManualMultiStopRow booking={booking} seats={seats} />;
   }
-  return <ManualRegularRow booking={booking} />;
+ return <ManualRegularRow booking={booking} seats={seats} />;
 }
 
 /* ─────────────── ManualRegularRow ─────────────── */
 
-function ManualRegularRow({ booking }: { booking: RouteBooking }) {
+function ManualRegularRow({ booking, seats }: { booking: RouteBooking; seats: number | null}) {
   const initials = booking.rider.name
     .split(/\s+/)
     .slice(0, 2)
@@ -463,9 +463,14 @@ function ManualRegularRow({ booking }: { booking: RouteBooking }) {
         >
           {booking.ride_type}
         </span>
-        {booking.ride_sub_type && (
+        {/* {booking.ride_sub_type && (
           <p className="mt-0.5 text-[10px] font-medium text-[#1C1C1E]">
             {booking.ride_sub_type}
+          </p>
+        )} */}
+        {seats != null && (
+          <p className="mt-0.5 text-[10px] font-medium text-[#1C1C1E]">
+            {seats}-Seater
           </p>
         )}
       </div>
@@ -493,7 +498,7 @@ function ManualRegularRow({ booking }: { booking: RouteBooking }) {
 
 /* ─────────────── Multi-stop row ─────────────── */
 
-function ManualMultiStopRow({ booking }: { booking: RouteBooking }) {
+function ManualMultiStopRow({ booking , seats }: { booking: RouteBooking; seats: number | null }) {
   const initials = booking.rider.name
     .split(/\s+/)
     .slice(0, 2)
@@ -555,9 +560,14 @@ function ManualMultiStopRow({ booking }: { booking: RouteBooking }) {
         >
           {booking.ride_type}
         </span>
-        {booking.ride_sub_type && (
+        {/* {booking.ride_sub_type && (
           <p className="mt-0.5 text-[10px] font-medium text-[#1C1C1E]">
             {booking.ride_sub_type}
+          </p>
+        )} */}
+         {seats != null && (
+          <p className="mt-0.5 text-[10px] font-medium text-[#1C1C1E]">
+            {seats}-Seater
           </p>
         )}
       </div>

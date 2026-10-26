@@ -222,6 +222,7 @@ type ExtraFields = {
   category?: string | null;
   scheduled_at?: string | null;
   ride_sub_type?: string | null;
+  seats?: number | null; 
 };
 
 /**
@@ -414,9 +415,9 @@ export function CancelledPanel() {
                       >
                         {row.ride_type}
                       </span>
-                      {row.ride_sub_type && (
+                      {row.seats != null && (
                         <p className="mt-0.5 text-[10px] font-medium text-[#1C1C1E]">
-                          {row.ride_sub_type}
+                          {row.seats}-Seater
                         </p>
                       )}
                     </td>

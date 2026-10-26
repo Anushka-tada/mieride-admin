@@ -51,7 +51,19 @@ const pages = (): RouteObject[] => [
   comingSoon(paths.outOfArea, 'Out of Area'),
   comingSoon(paths.dashboard, 'Dashboard'),
   comingSoon(paths.helpdesk, 'Helpdesk'),
-  comingSoon(paths.payments, 'Payments'),
+    {
+    path: paths.payments,
+    loader: () => redirect(paths.paymentsUser),
+  },
+  {
+    path: paths.paymentsUser,
+    lazy: { Component: async () => (await import('@/pages/payments')).PaymentsPage },
+  },
+  {
+    path: paths.paymentsDriver,
+    lazy: { Component: async () => (await import('@/pages/payments')).PaymentsPage },
+  },
+
   comingSoon(paths.directory, 'Directory'),
   comingSoon(paths.outreach, 'Outreach'),
   comingSoon(paths.growth, 'Growth'),

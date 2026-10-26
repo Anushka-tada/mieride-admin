@@ -96,6 +96,13 @@ export function AcceptedGroupRow({
               {group.ride_types_label ?? '--'}
             </span>
           )}
+
+           {group.seats != null && (
+              <p className="mt-0.5 text-[10px] font-medium text-[#1C1C1E]">
+                {group.seats}-Seater
+              </p>
+            )}
+            
         </td>
 
         {/* First Pickup Time */}

@@ -165,5 +165,6 @@ function routeToGroup(route: Route): AssignedGroup {
     schedule: scheduleFromRoute(route),
     bookings: bookingsFromRoute(route),
     drivers: driversFromRoute(route),
+     seats: route.seats
   };
 }

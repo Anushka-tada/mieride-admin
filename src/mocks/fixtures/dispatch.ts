@@ -288,6 +288,7 @@ function routeFor(id: number, state: Route['state']): Route {
     all_delivered: stops.every((s) => s.completed_at !== null),
     stops,
     bookings: bookingsFor(id),
+    seats: 4
   };
 }
 

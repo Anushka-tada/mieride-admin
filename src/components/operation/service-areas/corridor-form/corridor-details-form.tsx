@@ -202,8 +202,7 @@
 
 // src/components/operation/service-areas/corridor-form/corridor-details-form.tsx
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
-
+import { useEffect, useRef, useState } from 'react';
 import { DateTimePickerField } from '@/components/common/ui/date-time-picker-field';
 import {
   Select,
@@ -246,31 +245,50 @@ export function CorridorDetailsForm({
   const isMaintenance = data.status === 'maintenance';
   const [untilPickerOpen, setUntilPickerOpen] = useState(false);
 
-  const handleStatusChange = (newStatus: CorridorStatus) => {
-    // UI always updates
-    onChange({ status: newStatus });
+  const untilSectionRef = useRef<HTMLDivElement>(null);
 
-    // Create mode: sirf UI, koi API call nahi
+   useEffect(() => {
+    if (!isMaintenance) return;
+    const timer = window.setTimeout(() => {
+      untilSectionRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center', 
+      });
+    }, 150);
+    return () => window.clearTimeout(timer);
+  }, [isMaintenance]);
+
+    // for auto scroll
+    useEffect(() => {
+    if (!untilPickerOpen) return;
+    const timer = window.setTimeout(() => {
+      untilSectionRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      });
+    }, 100);
+    return () => window.clearTimeout(timer);
+  }, [untilPickerOpen]);
+
+  const handleStatusChange = (newStatus: CorridorStatus) => {
+
+      onChange({ status: newStatus });
+
     if (!isEditMode) {
-      if (newStatus !== 'maintenance') {
-        onChange({ maintenance_until: '' });
-      }
+      if (newStatus !== 'maintenance') onChange({ maintenance_until: '' });
       return;
     }
 
-    // Edit mode
     if (newStatus === 'active') {
       onChange({ maintenance_until: '' });
       onFireStatusApi('active', null);
     }
-    // Maintenance: Until date Done hone ka wait karo (handleUntilDone me fire hoga)
+
   };
 
-  const handleUntilDone = (value: string) => {
+   const handleUntilDone = (value: string) => {
     onChange({ maintenance_until: value });
-    if (isEditMode) {
-      onFireStatusApi('maintenance', value);
-    }
+    if (isEditMode) onFireStatusApi('maintenance', value);
   };
 
   return (
@@ -396,7 +414,7 @@ export function CorridorDetailsForm({
       <div className="space-y-[5px]">
         <label className={FIELD_LABEL}>Status</label>
 
-        <div className="flex items-start gap-3">
+        <div ref={untilSectionRef} className="flex items-start gap-3">
           <div className="w-[245px] shrink-0">
             <StatusSelect value={data.status} onChange={handleStatusChange} />
           </div>

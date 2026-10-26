@@ -99,6 +99,7 @@ export const ASSIGNED_GROUPS_FIXTURE: AssignedGroup[] = [
       dstBooking('Sharing Saver', 'Standard'),
     ],
     drivers: DRIVERS(['sent', 'sent', 'failed', 'rejected', 'sent', 'rejected']),
+    seats: 4
   },
 
   /* ── Group 2: 4 Categories ── */
@@ -127,6 +128,7 @@ export const ASSIGNED_GROUPS_FIXTURE: AssignedGroup[] = [
       dstBooking('Sharing Assured', 'Special Deals', { time: '02:45 PM' }),
     ],
     drivers: DRIVERS(['sent', 'sent', 'failed', 'rejected', 'sent', 'failed', 'sent', 'rejected']),
+    seats: 4
   },
 
   /* ── Group 3: Standard / Attempt 1 of 3 ── */
@@ -153,6 +155,7 @@ export const ASSIGNED_GROUPS_FIXTURE: AssignedGroup[] = [
       dstBooking('Sharing Saver', 'Standard', { time: '02:45 PM' }),
     ],
     drivers: DRIVERS(['sent', 'sent', 'failed', 'rejected', 'sent', 'failed', 'sent', 'rejected', 'rejected']),
+    seats: 4
   },
 
   /* ── Group 4: Multi-Stop / Personal Express 6-Seater ── */
@@ -172,6 +175,7 @@ export const ASSIGNED_GROUPS_FIXTURE: AssignedGroup[] = [
     schedule: { kind: 'scheduled', label: '04:49' },
     bookings: [multiStopBooking('Personal Express', 'Multi-Stop', 5)],
     drivers: DRIVERS(['sent', 'sent', 'failed', 'rejected', 'sent']),
+    seats: 4
   },
 
   /* ── Group 5: Multi-Stop / Personal Saver 4-Seater ── */
@@ -191,6 +195,7 @@ export const ASSIGNED_GROUPS_FIXTURE: AssignedGroup[] = [
     schedule: { kind: 'attempt', label: 'Attempt 2 of 3' },
     bookings: [multiStopBooking('Personal Saver', 'Multi-Stop', 3, { time: '02:45 PM' })],
     drivers: DRIVERS(['sent', 'sent', 'failed']),
+    seats: 4
   },
 
   /* ── Group 6: 3 Categories ── */
@@ -217,6 +222,7 @@ export const ASSIGNED_GROUPS_FIXTURE: AssignedGroup[] = [
       dstBooking('Sharing Assured', 'MieWeek'),
     ],
     drivers: DRIVERS(['sent', 'sent', 'failed', 'rejected', 'sent', 'failed', 'sent', 'rejected']),
+    seats: 4
   },
 
   /* ── Group 7: Standard / 2 Ride Type ── */
@@ -241,6 +247,7 @@ export const ASSIGNED_GROUPS_FIXTURE: AssignedGroup[] = [
       dstBooking('Sharing Saver', 'Standard', { time: '02:45 PM' }),
     ],
     drivers: DRIVERS(['sent', 'sent', 'failed', 'rejected', 'sent', 'rejected']),
+    seats: 4
   },
 
   /* ── Group 8: Standard / Premium ── */
@@ -263,6 +270,7 @@ export const ASSIGNED_GROUPS_FIXTURE: AssignedGroup[] = [
       dstBooking('Premium', 'Standard'),
     ],
     drivers: DRIVERS(['sent', 'sent', 'failed']),
+    seats: 4
   },
 
   /* ── Group 9: Corporate / Attempt 3 of 3 ── */
@@ -289,6 +297,7 @@ export const ASSIGNED_GROUPS_FIXTURE: AssignedGroup[] = [
       dstBooking('Sharing Assured', 'Corporate', { time: '02:45 PM' }),
     ],
     drivers: DRIVERS(['sent', 'sent', 'failed', 'rejected', 'sent', 'failed', 'sent', 'rejected']),
+    seats: 4
   },
 ];
 

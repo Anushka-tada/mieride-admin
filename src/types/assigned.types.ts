@@ -63,6 +63,7 @@ export interface AssignedGroup {
   };
   bookings: AssignedBooking[];
   drivers: AssignedDriver[];
+  seats: number | null;
 }
 
 export interface AssignedFilters {

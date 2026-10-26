@@ -233,6 +233,7 @@ function rowToBooking(row: WaitingBooking): GroupBooking {
     category_details: row.category ? { id: 0, name: row.category } : null,
     ai_confidence:
       row.ai_confidence === 'medium' ? 'moderate' : (row.ai_confidence ?? null),
+      seats: row.seats,
   };
 }
 

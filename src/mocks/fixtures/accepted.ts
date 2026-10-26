@@ -87,6 +87,7 @@ export const ACCEPTED_GROUPS_FIXTURE: AcceptedGroup[] = [
     total_route_time: '00 Hr 39 Mins',
     bookings: BOOKINGS_POOL,
     driver: DRIVER,
+    seats: 4
   },
 
   /* Group 2 */
@@ -105,6 +106,7 @@ export const ACCEPTED_GROUPS_FIXTURE: AcceptedGroup[] = [
     total_route_time: '00 Hr 39 Mins',
     bookings: BOOKINGS_POOL,
     driver: DRIVER,
+    seats: 4
   },
 
   /* Group 3 */
@@ -130,6 +132,7 @@ export const ACCEPTED_GROUPS_FIXTURE: AcceptedGroup[] = [
       { ...JOHN, id: 15, source: '', destination: '12258 Coleraine Dr, Bolton, ON', ride_type: 'Sharing Saver', ride_sub_type: 'Standard', scheduled_time: null, passengers: null },
     ],
     driver: DRIVER,
+    seats: 4
   },
 
   /* Group 4 — Multi-Stop / Personal Express 6-Seater */
@@ -148,6 +151,7 @@ export const ACCEPTED_GROUPS_FIXTURE: AcceptedGroup[] = [
     total_route_time: '00 Hr 39 Mins',
     bookings: [multiStopBooking(40, 'Personal Express', 5, { time: null })],
     driver: DRIVER,
+    seats: 4
   },
 
   /* Group 5 — Multi-Stop / Personal Saver 4-Seater */
@@ -166,6 +170,7 @@ export const ACCEPTED_GROUPS_FIXTURE: AcceptedGroup[] = [
     total_route_time: '00 Hr 39 Mins',
     bookings: [multiStopBooking(50, 'Personal Saver', 3, { time: '02:45 PM' })],
     driver: DRIVER,
+    seats: 4
   },
 
   /* Group 6 */
@@ -184,6 +189,7 @@ export const ACCEPTED_GROUPS_FIXTURE: AcceptedGroup[] = [
     total_route_time: '00 Hr 39 Mins',
     bookings: BOOKINGS_POOL,
     driver: DRIVER,
+    seats: 4
   },
 
   /* Group 7 */
@@ -202,6 +208,7 @@ export const ACCEPTED_GROUPS_FIXTURE: AcceptedGroup[] = [
     total_route_time: '00 Hr 39 Mins',
     bookings: BOOKINGS_POOL,
     driver: DRIVER,
+    seats: 4
   },
 
   /* Group 8 — Premium */
@@ -223,6 +230,7 @@ export const ACCEPTED_GROUPS_FIXTURE: AcceptedGroup[] = [
       { ...JOHN, id: 81, source: '', destination: '12258 Coleraine Dr, Bolton, ON', ride_type: 'Premium', ride_sub_type: 'Standard', scheduled_time: null, passengers: null },
     ],
     driver: DRIVER,
+    seats: 4
   },
 
   /* Group 9 — Corporate */
@@ -248,6 +256,7 @@ export const ACCEPTED_GROUPS_FIXTURE: AcceptedGroup[] = [
       { ...JOHN, id: 95, source: '', destination: '12258 Coleraine Dr, Bolton, ON', ride_sub_type: 'Corporate', scheduled_time: '02:45 PM', passengers: null },
     ],
     driver: DRIVER,
+    seats: 4
   },
 ];
 

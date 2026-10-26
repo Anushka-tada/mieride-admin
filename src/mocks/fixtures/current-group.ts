@@ -97,6 +97,7 @@ export function generateCurrentGroups(now = new Date()): BookingGroup[] {
         ai_confidence,
           ride_type: 'Sharing Saver',
   accent: '#FFF1CF', 
+  seats: 4
       };
     });
   });

@@ -1,8 +1,6 @@
+
+
 // // src/components/bookings/components/ride-routes/route-bookings-panel.tsx
-// //
-// // The Missed tab's expanded panel: bookings on the left (source / destination / multi-stop
-// // cards), driver card on the right. Manual, Offered and Accepted keep the StopList panel
-// // until they get their own Figma pass.
 // import { Copy, Eye, Mail } from 'lucide-react';
 
 // import CarFill from '@/assets/icons/carFill.svg';
@@ -38,14 +36,26 @@
 //   BOOKING_BADGE_STYLES[ride_type] ?? 'bg-[#F7F7F7] text-[#1C1C1C]';
 
 // export function RouteBookingsPanel({ route }: { route: Route }) {
-//   const bookings = route.bookings ?? [];
-//   const sourceBookings = bookings.filter(
-//     (b) => b.source.length > 0 && (b.stops?.length ?? 0) === 0,
-//   );
-//   const destBookings = bookings.filter(
-//     (b) => b.source.length === 0 && b.destination.length > 0 && (b.stops?.length ?? 0) === 0,
-//   );
-//   const multiStopBookings = bookings.filter((b) => (b.stops?.length ?? 0) > 0);
+//   // 1. Derive bookings 1:1 from stops (same as Assigned/Accepted)
+//   const bookings: RouteBooking[] = (route.stops ?? []).map((stop) => ({
+//     id: stop.booking_id,
+//     rider_id: stop.rider_id || null,
+//     booking_code: `BID${String(stop.booking_id).padStart(5, '0')}`,
+//     rider: {
+//       id: stop.rider_id || 0,
+//       unique_id: String(stop.rider_id), 
+//       name: stop.rider_name || 'Unknown Rider',
+//       image: null,
+//     },
+//     // Pickup stop me source, Dropoff stop me destination
+//     source: stop.kind === 'pickup' ? stop.address : '',
+//     destination: stop.kind === 'dropoff' ? stop.address : '',
+//     ride_type: route.ride_type || '--',
+//     ride_sub_type: route.category || '--',
+//     scheduled_time: stop.scheduled_at,
+//     passengers: stop.passengers || null,
+//   }));
+
 //   const hasBookings = bookings.length > 0;
 
 //   return (
@@ -53,27 +63,14 @@
 //       <div className="flex items-stretch gap-3">
 //         {/* ── Bookings (left) ── */}
 //         <div className="min-w-0 flex-1 space-y-2">
-//           {sourceBookings.length > 0 && (
+//           {hasBookings && (
 //             <div className="bg-white">
-//               {sourceBookings.map((b) => (
-//                 <BookingRow key={b.id} booking={b} />
+//               {bookings.map((b, index) => (
+//                 <BookingRow key={`${b.id}-${index}`} booking={b} />
 //               ))}
 //             </div>
 //           )}
-//           {destBookings.length > 0 && (
-//             <div className="bg-white">
-//               {destBookings.map((b) => (
-//                 <BookingRow key={b.id} booking={b} />
-//               ))}
-//             </div>
-//           )}
-//           {multiStopBookings.length > 0 && (
-//             <div className="bg-white">
-//               {multiStopBookings.map((b) => (
-//                 <BookingRow key={b.id} booking={b} />
-//               ))}
-//             </div>
-//           )}
+          
 //           {!hasBookings && (
 //             <div className="bg-white py-10 text-center">
 //               <p className="text-[11px] text-[#6B6B6B]">No bookings on this route</p>
@@ -82,16 +79,15 @@
 //         </div>
 
 //         {/* ── Driver card (right) ── */}
-//        {/* ── Driver card (right) ── */}
-// <div className="w-[435px] shrink-0 self-start">
-//   {route.driver ? (
-//     <RouteDriverCard driver={route.driver} />
-//   ) : (
-//     <div className="h-[210px] bg-white py-10 text-center">
-//       <p className="text-[11px] text-[#6B6B6B]">No driver assigned</p>
-//     </div>
-//   )}
-// </div>
+//         <div className="w-[435px] shrink-0 self-start">
+//           {route.driver ? (
+//             <RouteDriverCard driver={route.driver} />
+//           ) : (
+//             <div className="h-[210px] bg-white py-10 text-center">
+//               <p className="text-[11px] text-[#6B6B6B]">No driver assigned</p>
+//             </div>
+//           )}
+//         </div>
 //       </div>
 //     </div>
 //   );
@@ -107,7 +103,6 @@
 // }
 
 // /* ─────────────── Regular booking ─────────────── */
-
 
 // function RegularBookingRow({ booking }: { booking: RouteBooking }) {
 //   const initials = booking.rider.name
@@ -130,36 +125,36 @@
 //       </Avatar>
 
 //       <div className="w-[86px] shrink-0">
-//         <p className="truncate font-medium text-[10px] text-[#6B6B6B]">{booking.rider.unique_id}</p>
+//         <p className="truncate font-medium text-[10px] text-[#6B6B6B]">{booking.rider.unique_id || '--'}</p>
 //         <p className="truncate font-medium text-[12px] font-semibold text-[#1C1C1C]">
 //           {booking.rider.name}
 //         </p>
 //       </div>
 
-//       {/* Location — pin top-aligned, address flows downward */}
+//       {/* Location — Green for pickup, Red for dropoff */}
 //       <div className="flex min-w-[130px] flex-1 items-center gap-1.5">
 //         {hasSource ? (
 //           <>
 //             <img src={location} alt="" className="size-3 shrink-0" />
-//             <span className="text-[10px] font-medium leading-tight text-[#1C1C1C] max-w-[90px]">
+//             <span className="text-[10px] font-medium leading-tight text-[#1C1C1C] max-w-[150px] truncate" title={booking.source}>
 //               {booking.source}
 //             </span>
 //           </>
 //         ) : (
 //           <>
 //             <img src={redLocation} alt="" className="size-3 shrink-0" />
-//             <span className="text-[10px] font-medium leading-tight text-[#1C1C1C] max-w-[90px]">
+//             <span className="text-[10px] font-medium leading-tight text-[#1C1C1C] max-w-[150px] truncate" title={booking.destination}>
 //               {booking.destination}
 //             </span>
 //           </>
 //         )}
 //       </div>
 
-//       {/* Ride type + sub — color per ride type */}
+//       {/* Ride type + sub */}
 //       <div className="w-[120px] shrink-0 text-center">
 //         <span
 //           className={cn(
-//             'inline-block w-[100px] h-[20px] rounded-[5px] px-2.5 py-1 text-[10px] leading-[13px] font-medium',
+//             'inline-block min-w-[100px] h-[20px] rounded-[5px] px-2.5 py-1 text-[10px] leading-[13px] font-medium',
 //             bookingBadgeClass(booking.ride_type),
 //           )}
 //         >
@@ -169,7 +164,7 @@
 //       </div>
 
 //       <span className="w-[100px] shrink-0 text-center font-medium text-[10px] tabular-nums text-[#1C1C1C]">
-//         {booking.scheduled_time ?? '--'}
+//         {booking.scheduled_time ? new Date(booking.scheduled_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '--'}
 //       </span>
 
 //       {booking.passengers !== null ? (
@@ -190,7 +185,6 @@
 
 // /* ─────────────── Multi-stop booking ─────────────── */
 
-
 // function MultiStopBookingRow({ booking }: { booking: RouteBooking }) {
 //   const initials = booking.rider.name
 //     .split(/\s+/)
@@ -202,26 +196,22 @@
 
 //   return (
 //     <div className="flex items-center gap-3 px-4 py-3 border-b border-[#F2F2F2] last:border-b-0">
-//       {/* Booking code */}
 //       <span className="w-[100px] shrink-0 self-center text-[10px] font-medium text-[#1C1C1C]">
 //         {booking.booking_code}
 //       </span>
 
-//       {/* Avatar */}
 //       <Avatar className="size-[35px] shrink-0 shadow-[0_1px_2px_0_rgba(0,0,0,0.08)]">
 //         <AvatarImage src={storageUrl(booking.rider.image)} alt={booking.rider.name} />
 //         <AvatarFallback className="text-[10px]">{initials}</AvatarFallback>
 //       </Avatar>
 
-//       {/* Rider id + name */}
 //       <div className="w-[86px] shrink-0">
-//         <p className="truncate font-medium text-[10px] text-[#6B6B6B]">{booking.rider.unique_id}</p>
+//         <p className="truncate font-medium text-[10px] text-[#6B6B6B]">{booking.rider.unique_id || '--'}</p>
 //         <p className="truncate font-medium text-[12px] font-semibold text-[#1C1C1C]">
 //           {booking.rider.name}
 //         </p>
 //       </div>
 
-//       {/* Numbered stops — clean dividers between, none after last */}
 //       <div className="flex flex-1 flex-col divide-[#E5E5E5] w-[220px]">
 //         {stops.map((stop, idx) => (
 //           <div
@@ -242,11 +232,10 @@
 //         ))}
 //       </div>
 
-//       {/* Ride type + sub — same color mapping */}
 //       <div className="w-[120px] shrink-0 self-center text-center">
 //         <span
 //           className={cn(
-//             'inline-block w-[100px] h-[20px] rounded-[5px] px-2.5 py-1 text-[10px] leading-[13px] font-medium',
+//             'inline-block min-w-[100px] h-[20px] rounded-[5px] px-2.5 py-1 text-[10px] leading-[13px] font-medium',
 //             bookingBadgeClass(booking.ride_type),
 //           )}
 //         >
@@ -255,7 +244,6 @@
 //         <p className="mt-0.5 font-medium text-[10px] text-[#1C1C1E]">{booking.ride_sub_type}</p>
 //       </div>
 
-//       {/* Time */}
 //       <span className="w-[70px] shrink-0 self-center text-center font-medium text-[10px] tabular-nums text-[#1C1C1C]">
 //         {booking.scheduled_time ?? '--'}
 //       </span>
@@ -266,7 +254,6 @@
 // }
 
 // /* ─────────────── Driver card (Missed tab) ─────────────── */
-
 
 // function RouteDriverCard({ driver }: { driver: RouteDriver }) {
 //   const initials = driver.name
@@ -289,7 +276,7 @@
 //     void navigator.clipboard.writeText(text).catch(() => undefined);
 //   };
 
-//     const handleCall = () => {
+//   const handleCall = () => {
 //     const phoneNumber = toE164(driver.phone);
 //     if (!phoneNumber) {
 //       toast.error('Driver has no phone number');
@@ -304,7 +291,6 @@
 
 //   return (
 //     <div className="h-[210px] bg-white p-2.5 flex flex-col justify-between">
-//       {/* Top: avatar + info + vehicle */}
 //       <div>
 //         <div className="flex items-start gap-3">
 //           <Avatar
@@ -342,7 +328,6 @@
 //           </div>
 //         </div>
 
-//         {/* Contact row — email | phone, both with copy button at right */}
 //         <div className="flex items-center gap-3 text-[12px] font-semibold text-[#1C1C1C] mt-[21px]">
 //           <div className="flex min-w-0 flex-1 items-center gap-2">
 //             <Mail className="size-[13px] shrink-0 text-[#1C1C1C]" strokeWidth={1.6} />
@@ -374,7 +359,6 @@
 //         </div>
 //       </div>
 
-//       {/* Action buttons — dark bg, white text */}
 //        <div className="mt-4 grid grid-cols-4 gap-2.5">
 //         <DriverAction
 //           label="Call"
@@ -382,20 +366,21 @@
 //           onClick={handleCall}
 //           disabled={!driver.phone}
 //         />
-//         <DriverAction label="Message" icon={<img src={messageIcon} className="w-[12px]" alt="" />} />
-//         <DriverAction label="Remind" icon={<img src={remind} className="w-[12px]" alt="" />} />
-//         <DriverAction label="Profile" icon={<Eye className="size-[13px]" strokeWidth={1.8} />} />
+//         <DriverAction label="Message" icon={<img src={messageIcon} className="w-[12px]" alt="" />}  disabled/>
+//         <DriverAction label="Remind" icon={<img src={remind} className="w-[12px]" alt="" />} disabled />
+//         <DriverAction label="Profile" icon={<Eye className="size-[13px]" strokeWidth={1.8} />} disabled   />
 //       </div>
 //     </div>
 //   );
 // }
-// function DriverAction({ label, icon ,  onClick,  disabled,}: { label: string; icon: React.ReactNode ;  onClick?: () => void;  disabled?: boolean;}) {
+
+// function DriverAction({ label, icon, onClick, disabled }: { label: string; icon: React.ReactNode; onClick?: () => void; disabled?: boolean }) {
 //   return (
 //     <button
 //       onClick={onClick}
-//         disabled={disabled}
+//       disabled={disabled}
 //       type="button"
-//       className="flex h-[30px] items-center justify-center gap-[5px] rounded-[7px] bg-[#353535] text-[14px] font-medium text-white transition-colors hover:bg-[#333333]"
+//       className="flex h-[30px] items-center justify-center gap-[5px] rounded-[7px] bg-[#353535] text-[14px] font-medium text-white transition-colors hover:bg-[#333333] disabled:text-gray-400 disabled:opacity-80"
 //     >
 //       {icon}
 //       {label}
@@ -403,8 +388,6 @@
 //   );
 // }
 
-
-// src/components/bookings/components/ride-routes/route-bookings-panel.tsx
 import { Copy, Eye, Mail } from 'lucide-react';
 
 import CarFill from '@/assets/icons/carFill.svg';
@@ -470,7 +453,8 @@ export function RouteBookingsPanel({ route }: { route: Route }) {
           {hasBookings && (
             <div className="bg-white">
               {bookings.map((b, index) => (
-                <BookingRow key={`${b.id}-${index}`} booking={b} />
+                // 👇 Yahan seats pass kiya hai
+                <BookingRow key={`${b.id}-${index}`} booking={b} seats={route.seats} />
               ))}
             </div>
           )}
@@ -499,16 +483,17 @@ export function RouteBookingsPanel({ route }: { route: Route }) {
 
 /* ─────────────── Booking router ─────────────── */
 
-function BookingRow({ booking }: { booking: RouteBooking }) {
+// 👇 Props me seats add kiya
+function BookingRow({ booking, seats }: { booking: RouteBooking; seats: number | null }) {
   if (booking.stops && booking.stops.length > 0) {
-    return <MultiStopBookingRow booking={booking} />;
+    return <MultiStopBookingRow booking={booking} seats={seats} />;
   }
-  return <RegularBookingRow booking={booking} />;
+  return <RegularBookingRow booking={booking} seats={seats} />;
 }
 
 /* ─────────────── Regular booking ─────────────── */
 
-function RegularBookingRow({ booking }: { booking: RouteBooking }) {
+function RegularBookingRow({ booking, seats }: { booking: RouteBooking; seats: number | null }) {
   const initials = booking.rider.name
     .split(/\s+/)
     .slice(0, 2)
@@ -554,7 +539,7 @@ function RegularBookingRow({ booking }: { booking: RouteBooking }) {
         )}
       </div>
 
-      {/* Ride type + sub */}
+      {/* 👇 Ride type + seats condition yahan add ki hai */}
       <div className="w-[120px] shrink-0 text-center">
         <span
           className={cn(
@@ -564,7 +549,11 @@ function RegularBookingRow({ booking }: { booking: RouteBooking }) {
         >
           {booking.ride_type}
         </span>
-        <p className="mt-0.5 font-medium text-[10px] text-[#1C1C1E]">{booking.ride_sub_type}</p>
+        {seats != null && (
+          <p className="mt-0.5 font-medium text-[10px] text-[#1C1C1E]">
+            {seats}-Seater
+          </p>
+        )}
       </div>
 
       <span className="w-[100px] shrink-0 text-center font-medium text-[10px] tabular-nums text-[#1C1C1C]">
@@ -589,7 +578,7 @@ function RegularBookingRow({ booking }: { booking: RouteBooking }) {
 
 /* ─────────────── Multi-stop booking ─────────────── */
 
-function MultiStopBookingRow({ booking }: { booking: RouteBooking }) {
+function MultiStopBookingRow({ booking, seats }: { booking: RouteBooking; seats: number | null }) {
   const initials = booking.rider.name
     .split(/\s+/)
     .slice(0, 2)
@@ -636,6 +625,7 @@ function MultiStopBookingRow({ booking }: { booking: RouteBooking }) {
         ))}
       </div>
 
+      {/* 👇 Ride type + seats condition yahan add ki hai */}
       <div className="w-[120px] shrink-0 self-center text-center">
         <span
           className={cn(
@@ -645,7 +635,11 @@ function MultiStopBookingRow({ booking }: { booking: RouteBooking }) {
         >
           {booking.ride_type}
         </span>
-        <p className="mt-0.5 font-medium text-[10px] text-[#1C1C1E]">{booking.ride_sub_type}</p>
+        {seats != null && (
+          <p className="mt-0.5 font-medium text-[10px] text-[#1C1C1E]">
+            {seats}-Seater
+          </p>
+        )}
       </div>
 
       <span className="w-[70px] shrink-0 self-center text-center font-medium text-[10px] tabular-nums text-[#1C1C1C]">

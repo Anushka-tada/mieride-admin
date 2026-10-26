@@ -318,5 +318,6 @@ function routeToGroup(route: Route): AcceptedGroup {
     total_route_time: routeTime(route.route_minutes),
     bookings: bookingsFromRoute(route),
     driver: driverFromRoute(route.driver),
+     seats: route.seats,
   };
 }

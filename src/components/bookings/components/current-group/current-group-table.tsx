@@ -211,6 +211,11 @@ function BookingRow({
   >
     {booking.ride_type ?? '--'}
   </span>
+   {booking.seats != null && (
+      <p className="mt-0.5 text-[10px] font-medium text-[#1C1C1E]">
+        {booking.seats}-Seater
+      </p>
+    )}
 </td>
       {/* <td className={cn(cell, 'text-left whitespace-nowrap')}>
         {schedule ? (

@@ -5,7 +5,9 @@ import {
   LayoutDashboard,
   MapPinned,
   Settings,
+  User, Car,
   type LucideIcon,
+
 } from 'lucide-react';
 
 // Custom icons (PNG, white on transparent) — brightness-0 turns them black when active
@@ -67,7 +69,16 @@ export const MENU_SECTIONS: MenuSection[] = [
   },
 
   { label: 'Helpdesk', icon: helpdeskIcon, base: paths.helpdesk, to: paths.helpdesk, items: [] },
-  { label: 'Payments', icon: paymentsIcon, base: paths.payments, to: paths.payments, items: [] },
+  {
+    label: 'Payments',
+    icon: paymentsIcon,
+    base: paths.payments,
+    to: paths.paymentsUser,
+    items: [
+      { label: 'User Payments', to: paths.paymentsUser, icon: User },
+      { label: 'Driver Payouts', to: paths.paymentsDriver, icon: Car },
+    ],
+  },
   { label: 'Directory', icon: directoryIcon, base: paths.directory, to: paths.directory, items: [] },
   { label: 'Outreach', icon: outreachIcon, base: paths.outreach, to: paths.outreach, items: [] },
   { label: 'Growth', icon: growthIcon, base: paths.growth, to: paths.growth, items: [] },

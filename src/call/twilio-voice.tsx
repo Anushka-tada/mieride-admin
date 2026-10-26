@@ -1,6 +1,6 @@
 // src/call/twilio-voice.tsx
 import { Device, type Call } from '@twilio/voice-sdk';
-import { Mic, MicOff, Phone, Video, Volume2, VolumeX } from 'lucide-react';
+import { Mic, MicOff, Phone,     Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -217,9 +217,7 @@ export function TwilioVoice({ call, onClose }: TwilioVoiceProps) {
     });
   };
 
-  const handleToggleVideo = () => {
-    toast.info('Video calling is not supported on voice calls', { duration: 2000 });
-  };
+
 
   const handleEnd = () => {
     if (callRef.current) {
@@ -315,9 +313,9 @@ export function TwilioVoice({ call, onClose }: TwilioVoiceProps) {
       {/* Row 2 — icons + end/close */}
       <div className="mt-2.5 flex items-center justify-between">
         <div className="flex items-center gap-1.5">
-          <IconButton onClick={handleToggleVideo} disabled={!canControl} label="Video">
+          {/* <IconButton onClick={handleToggleVideo} disabled={!canControl} label="Video">
             <Video className="size-[16px]" strokeWidth={1.8} />
-          </IconButton>
+          </IconButton> */}
 
           <IconButton
             onClick={handleToggleSpeaker}

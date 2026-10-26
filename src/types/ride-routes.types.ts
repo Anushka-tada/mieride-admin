@@ -115,6 +115,7 @@ export interface Route {
   all_delivered: boolean;
   stops: RouteStop[];
    bookings?: RouteBooking[];
+    seats: number | null;
 }
 
 /** One row of Current / Upcoming Group: a booking with no route yet. */
