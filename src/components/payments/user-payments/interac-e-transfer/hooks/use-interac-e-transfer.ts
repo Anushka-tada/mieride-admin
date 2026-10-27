@@ -1,40 +1,28 @@
-import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { 
   fetchInteracRequests, 
-  fetchInteracHistory, 
-  processInteracRequest 
+  approveInteracRequest, 
+  rejectInteracRequest, 
+  type FetchInteracParams 
 } from '../apis/interac-e-transfer.api';
-import { 
-  INTERAC_REQUESTS_QUERY_KEY, 
-  INTERAC_HISTORY_QUERY_KEY, 
-  INTERAC_STALE_TIME 
-} from '../config/interac-e-transfer.config';
 
-export function interacRequestsQuery() {
+export function interacRequestsQuery(params: FetchInteracParams) {
   return queryOptions({
-    queryKey: INTERAC_REQUESTS_QUERY_KEY,
-    queryFn: ({ signal }) => fetchInteracRequests(signal),
-    staleTime: INTERAC_STALE_TIME,
+    // 👇 Query key me params object direct daal diya
+    queryKey: ['interac-requests', params],
+    // 👇 fetchInteracRequests ko object aur signal pass kiya
+    queryFn: ({ signal }) => fetchInteracRequests(params, signal),
+    placeholderData: keepPreviousData,
   });
 }
 
-export function interacHistoryQuery() {
-  return queryOptions({
-    queryKey: INTERAC_HISTORY_QUERY_KEY,
-    queryFn: ({ signal }) => fetchInteracHistory(signal),
-    staleTime: INTERAC_STALE_TIME,
-  });
-}
-
-// Optional: Hook for Accept/Reject
 export function useProcessInteracRequest() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, action, reason }: { id: number; action: 'accept' | 'reject'; reason?: string }) => 
-      processInteracRequest(id, action, reason),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: INTERAC_REQUESTS_QUERY_KEY });
-      void qc.invalidateQueries({ queryKey: INTERAC_HISTORY_QUERY_KEY });
+    mutationFn: ({ id, action, note }: { id: string; action: 'approve' | 'reject'; note?: string }) => {
+      if (action === 'approve') return approveInteracRequest(id);
+      return rejectInteracRequest(id, note);
     },
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['interac-requests'] }),
   });
 }
