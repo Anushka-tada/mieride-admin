@@ -7,7 +7,7 @@ import type { RouteState } from '@/types/ride-routes.types';
  */
 export type DispatchEventName =
   | 'ROUTE_OFFERED'
-  | 'ROUTE_ACCEPTED'
+  | 'offer.closed'
   | 'ROUTE_MISSED'
   | 'ROUTE_STOP_COMPLETED'
   | 'ROUTE_SETTLED';

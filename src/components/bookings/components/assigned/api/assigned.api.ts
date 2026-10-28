@@ -58,7 +58,7 @@ export function assignedGroupsQuery(filters: AssignedFilters) {
     queryKey: queryKeys.dispatch.routes('offered', filters),
     queryFn: ({ signal }) => searchAssignedGroups(filters, signal),
     placeholderData: keepPreviousData,
-    refetchInterval: 30_000,
+    // refetchInterval: 30_000,
   });
 }
 

@@ -9,7 +9,7 @@ import type { DispatchEventName, DispatchEventPayload } from './types';
 
 const DISPATCH_EVENTS: DispatchEventName[] = [
   'ROUTE_OFFERED',
-  'ROUTE_ACCEPTED',
+  'offer.closed',
   'ROUTE_MISSED',
   'ROUTE_STOP_COMPLETED',
   'ROUTE_SETTLED',
@@ -59,7 +59,7 @@ export function useDispatchEvents(): void {
         queryKey: queryKeys.bookingGroups.lists(),
       });
 
-      // The specific route, if any page is currently showing its detail.
+
       if (payload.route_id) {
         void queryClient.invalidateQueries({
           queryKey: queryKeys.dispatch.route(payload.route_id),

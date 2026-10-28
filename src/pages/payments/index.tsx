@@ -39,7 +39,7 @@ export function PaymentsPage() {
   }
 
   return (
-    <>
+    <>   
       <title>{`Payments · ${env.VITE_APP_NAME}`}</title>
       {content}
     </>

@@ -207,7 +207,7 @@ export function acceptedGroupsQuery(filters: AcceptedFilters) {
     queryKey: queryKeys.dispatch.routes('accepted', filters),
     queryFn: ({ signal }) => searchAcceptedGroups(filters, signal),
     placeholderData: keepPreviousData,
-    refetchInterval: 30_000,
+    // refetchInterval: 30_000,
   });
 }
 

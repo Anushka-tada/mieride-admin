@@ -163,7 +163,7 @@ import type {
   GroupDate,
 } from '@/types/current-group.types';
 
-import { CURRENT_GROUP_REFRESH_MS } from '../config/current-group.config';
+// import { CURRENT_GROUP_REFRESH_MS } from '../config/current-group.config';
 
 /** House collection envelope: `{ data: [...], meta: { page, perPage, total } }`. */
 interface Collection<T> {
@@ -306,7 +306,7 @@ export function currentGroupsQuery(filters: CurrentGroupFilters) {
     queryFn: ({ signal }: { signal: AbortSignal }) =>
       searchBookingGroups('current', filters, signal),
     placeholderData: keepPreviousData,
-    refetchInterval: CURRENT_GROUP_REFRESH_MS,
+    // refetchInterval: CURRENT_GROUP_REFRESH_MS,
   });
 }
 

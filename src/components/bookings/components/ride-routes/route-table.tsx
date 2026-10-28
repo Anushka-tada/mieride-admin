@@ -540,7 +540,7 @@ function RouteRows({
         {/* First Pickup Time */}
         <td className={cn(CELL, 'text-center')}>
           <span className="text-[10px] font-medium tabular-nums text-[#1C1C1C]">
-            {formatInstantTime(route.first_pickup_at) ?? '--'}
+           <FirstPickup value={route.first_pickup_at} />
           </span>
         </td>
 
@@ -716,6 +716,34 @@ function ScheduleBadge({ route }: { route: Route }) {
   return <Countdown key={route.offer_expires_at ?? 'board'} route={route} />;
 }
 
+
+function FirstPickup({ value }: { value: string | null | undefined }) {
+  if (!value) return <span className="text-muted-foreground">--</span>;
+
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return <span className="text-muted-foreground">--</span>;
+
+  const time = d.toLocaleTimeString('en-GB', {
+    timeZone: 'America/Toronto',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  });
+
+  const date = d.toLocaleDateString('en-GB', {
+    timeZone: 'America/Toronto',
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+
+  return (
+    <div className="leading-tight">
+      <div className="text-[10px] font-medium tabular-nums text-[#1C1C1C]">{time}</div>
+      <div className="text-[10px] font-medium text-[#1b1b1b]">{date}</div>
+    </div>
+  );
+}
 function Countdown({ route }: { route: Route }) {
   const [left, setLeft] = useState(() => secondsUntil(route.offer_expires_at));
 

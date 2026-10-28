@@ -5,7 +5,6 @@ import {
   LayoutDashboard,
   MapPinned,
   Settings,
-  User, Car,
   type LucideIcon,
 
 } from 'lucide-react';
@@ -25,6 +24,8 @@ import pricingModelIcon from '@/assets/icons/pricingModel.svg';
 import serviceAreasIcon from '@/assets/icons/serviceAreas.svg';
 import driverSettingsIcon from '@/assets/icons/driverSettings.svg';
 import cancellationIcon from '@/assets/icons/cancellationIcon.png';
+import userPayment from '@/assets/icons/user_payments.svg';
+import driverPayment from '@/assets/icons/driver_payouts.svg';
 import { paths } from './paths';
 
 
@@ -75,8 +76,8 @@ export const MENU_SECTIONS: MenuSection[] = [
     base: paths.payments,
     to: paths.paymentsUser,
     items: [
-      { label: 'User Payments', to: paths.paymentsUser, icon: User },
-      { label: 'Driver Payouts', to: paths.paymentsDriver, icon: Car },
+      { label: 'User Payments', to: paths.paymentsUser, icon: userPayment },
+      { label: 'Driver Payouts', to: paths.paymentsDriver, icon: driverPayment },
     ],
   },
   { label: 'Directory', icon: directoryIcon, base: paths.directory, to: paths.directory, items: [] },
