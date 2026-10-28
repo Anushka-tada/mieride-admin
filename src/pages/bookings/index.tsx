@@ -19,6 +19,8 @@ import { CurrentGroupPanel } from '@/components/bookings/components/current-grou
 import { AssignedPanel } from '@/components/bookings/components/assigned/assigned-panel';
 import { AcceptedPanel } from '@/components/bookings/components/accepted/accepted-panel';
 
+import { usePrefetchBookingsTabs } from '@/components/bookings/hooks/use-prefetch-bookings-tabs';
+
 
 // src/pages/bookings/index.tsx
 /**
@@ -64,8 +66,12 @@ function panelFor(key: string) {
 }
 
 export function BookingsPage() {
+
   const { tab } = useParams();
   const navigate = useNavigate();
+
+   usePrefetchBookingsTabs();
+
   const session = useSessionStore((state) => state.session);
 
   if (!tab) {

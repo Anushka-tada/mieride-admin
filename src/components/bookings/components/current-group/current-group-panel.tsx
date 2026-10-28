@@ -12,14 +12,13 @@ import { currentGroupsQuery } from './api/booking-groups.api';
 import { CurrentGroupTable, CurrentGroupTableSkeleton, type NumberedGroup } from './current-group-table';
 import { BookingsSearch } from '../../bookings-search';
 import { useCurrentGroupFilters } from './hooks/use-current-group-filters';
-import { usePrefetchBookingsTabs } from '../../hooks/use-prefetch-bookings-tabs';
 import { RegionSelect } from '../../region-select'; 
 import { ListFilter } from 'lucide-react';
 
 
 export function CurrentGroupPanel() {
 
-    usePrefetchBookingsTabs();
+   
     
   const { filters, setFilters, resetFilters, hasActiveFilters } = useCurrentGroupFilters();
  
@@ -37,7 +36,7 @@ export function CurrentGroupPanel() {
                  
                </Button>
         <RegionSelect value={filters.region}   onChange={(region) => {
-    console.log("Selected Region:", region); // <-- Ye check karo console me
+    console.log("Selected Region:", region); 
     setFilters({ region });
   }}  />
        

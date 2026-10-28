@@ -18,6 +18,34 @@ import type {
   RideTypeBadgeVariant,
 } from '@/types/accepted.types';
 
+function AcceptedTimeCell({ value }: { value: string | null | undefined }) {
+  if (!value) return <span className="text-[#6B6B6B]">--</span>;
+
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return <span className="text-[10px] text-[#6B6B6B]">{value}</span>;
+
+  const time = d.toLocaleTimeString('en-GB', {
+    timeZone: 'America/Toronto',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  });
+
+  const date = d.toLocaleDateString('en-GB', {
+    timeZone: 'America/Toronto',
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+
+  return (
+    <div className="flex flex-col items-center justify-center leading-tight">
+      <span className="text-[10px] font-medium tabular-nums text-[#1C1C1C]">{time}</span>
+      <span className="text-[9px] font-medium text-[#6B6B6B] mt-0.5">{date}</span>
+    </div>
+  );
+}
+
 const CELL =
   'px-2 h-[60px] align-middle text-[10px] font-medium bg-surface border-t-[10px] border-t-background border-b-[1px] border-b-[#E5E5E5]';
 
@@ -107,7 +135,8 @@ export function AcceptedGroupRow({
 
         {/* First Pickup Time */}
         <td className={cn(CELL, 'text-center')}>
-          <span className="font-medium tabular-nums text-[#1C1C1C]">{group.first_pickup_time}</span>
+          <span className="font-medium tabular-nums text-[#1C1C1C]">
+            <AcceptedTimeCell value={group.first_pickup_time} /> </span>
         </td>
 
         {/* Passengers */}
@@ -298,7 +327,8 @@ function RegularBookingRow({ booking }: { booking: AcceptedBooking }) {
       </div>
 
       <span className="w-[100px] shrink-0 text-center text-[10px] font-medium tabular-nums text-[#1C1C1C]">
-        {booking.scheduled_time ?? '--'}
+        {/* {booking.scheduled_time ?? '--'} */}
+        <AcceptedTimeCell value={booking.scheduled_time} />
       </span>
 
       <div className="w-[100px]">
@@ -383,7 +413,8 @@ function MultiStopBookingRow({ booking }: { booking: AcceptedBooking }) {
 
       {/* Time */}
       <span className="w-[100px] shrink-0 self-center text-center text-[10px] font-medium tabular-nums text-[#1C1C1C]">
-        {booking.scheduled_time ?? '--'}
+        {/* {booking.scheduled_time ?? '--'} */}
+         <AcceptedTimeCell value={booking.scheduled_time} />
       </span>
 
       {/* Passengers placeholder */}

@@ -5,12 +5,20 @@ import type { RouteState } from '@/types/ride-routes.types';
  * The five events the new dispatch publishes to the desk:dispatch room.
  * See Admin Workspace Wiring Guide §11.
  */
+
+// export type DispatchEventName =
+//   | 'ROUTE_OFFERED'
+//   | 'ROUTE_ACCEPTED'
+//   | 'ROUTE_MISSED'
+//   | 'ROUTE_STOP_COMPLETED'
+//   | 'ROUTE_SETTLED';
+
 export type DispatchEventName =
-  | 'ROUTE_OFFERED'
-  | 'offer.closed'
-  | 'ROUTE_MISSED'
-  | 'ROUTE_STOP_COMPLETED'
-  | 'ROUTE_SETTLED';
+  | 'route.moved'
+  | 'route.stop.completed'
+  | 'route.claimed'
+  | 'route.claim.withdrawn';
+
 
 /**
  * Every dispatch event carries `from` AND `to`, because a route leaving Manual

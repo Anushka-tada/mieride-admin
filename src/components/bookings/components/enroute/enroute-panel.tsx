@@ -188,8 +188,6 @@ import { Pagination } from '@/components/common/ui/pagination';
 import { SearchInput } from '@/components/common/ui/search-input';
 import { paths } from '@/config/paths';
 import { cn } from '@/utils/cn';
-import { formatInstantTime } from '@/utils/date-time';
-
 import location from '@/assets/icons/green_location.svg';
 import redLocation from '@/assets/icons/red_location.svg';
 
@@ -208,6 +206,38 @@ const HEAD =
   'bg-[#E5E5E5] px-3 py-3 text-[12px] font-semibold whitespace-nowrap text-center text-[#1C1C1C]';
 const CELL =
   'px-3 h-[50px] align-middle text-[12px] font-medium text-[#1C1C1C] bg-surface border-t-[5px] border-t-background';
+
+  /** 
+ * First Pickup cell formatter: time on top, date below.
+ * Pure function (no Date.now) to satisfy React 19 compiler.
+ */
+function formatPickupDateTime(value: string | null | undefined) {
+  if (!value) return <span className="text-[#6B6B6B]">--</span>;
+
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return <span className="text-[#6B6B6B]">--</span>;
+
+  const time = d.toLocaleTimeString('en-GB', {
+    timeZone: 'America/Toronto',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  });
+
+  const date = d.toLocaleDateString('en-GB', {
+    timeZone: 'America/Toronto',
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+
+  return (
+    <div className="flex flex-col items-center leading-tight">
+      <span className="text-[12px] font-medium tabular-nums text-[#1C1C1C]">{time}</span>
+      <span className="text-[10px] font-medium text-[#6B6B6B]">{date}</span>
+    </div>
+  );
+}
 
 /** Enroute: routes a driver is actually running. A flat list — the stops live on the detail page. */
 export function EnroutePanel() {
@@ -337,9 +367,10 @@ export function EnroutePanel() {
                   </td>
 
                   {/* First Pickup Time */}
-                  <td className={cn(CELL, 'text-center tabular-nums')}>
-                    {formatInstantTime(route.first_pickup_at) ?? '--'}
-                  </td>
+                 {/* First Pickup Time */}
+<td className={cn(CELL, 'text-center tabular-nums')}>
+  {formatPickupDateTime(route.first_pickup_at)}
+</td>
 
                   {/* Trip Estimate */}
                   <td className={cn(CELL, 'text-center')}>

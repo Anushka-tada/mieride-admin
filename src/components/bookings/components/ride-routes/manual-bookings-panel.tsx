@@ -268,7 +268,6 @@
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/common/ui/avatar';
 import { cn } from '@/utils/cn';
 import { storageUrl } from '@/utils/storage-url';
-import { formatInstantTime } from '@/utils/date-time';
 import type { Route, RouteBooking, RouteStop } from '@/types/ride-routes.types';
 
 import location from '@/assets/icons/green_location.svg';
@@ -288,6 +287,23 @@ const BOOKING_BADGE_STYLES: Record<string, string> = {
 };
 const bookingBadgeClass = (ride_type: string) =>
   BOOKING_BADGE_STYLES[ride_type] ?? 'bg-[#F7F7F7] text-[#1C1C1C]';
+
+function ManualTimeCell({ value }: { value: string | null }) {
+  if (!value) return <span className="text-[10px] text-[#6B6B6B]">--</span>;
+  
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return <span className="text-[10px] text-[#6B6B6B]">--</span>;
+
+  const time = d.toLocaleTimeString('en-GB', { timeZone: 'America/Toronto', hour: '2-digit', minute: '2-digit', hour12: true });
+  const date = d.toLocaleDateString('en-GB', { timeZone: 'America/Toronto', day: '2-digit', month: 'short', year: 'numeric' });
+
+  return (
+    <div className="flex flex-col items-center leading-tight">
+      <span>{time}</span>
+      <span className="text-[9px] text-[#6B6B6B] mt-0.5">{date}</span>
+    </div>
+  );
+}
 
 /**
  * Backend sends `route.stops[]` instead of `route.bookings[]`.
@@ -328,7 +344,8 @@ function mapStopsToBookings(route: Route): RouteBooking[] {
       },
       ride_type: route.ride_type ?? '--',
       ride_sub_type: '', // <-- null ki jagah empty string (kyunki type 'string' maang raha hai)
-      scheduled_time: pickup?.scheduled_at ? formatInstantTime(pickup.scheduled_at) : null,
+      scheduled_time: pickup?.scheduled_at ?? dropoff?.scheduled_at ?? null,
+
       passengers: pickup?.passengers ?? dropoff?.passengers ?? null,
       stops: isMultiStop
         ? sortedStops.map((s, i) => ({
@@ -477,7 +494,7 @@ function ManualRegularRow({ booking, seats }: { booking: RouteBooking; seats: nu
 
       {/* 5. Time — fixed 80px */}
       <span className="min-w-0 not-first:text-center text-[10px] font-medium tabular-nums text-[#1C1C1C]">
-        {booking.scheduled_time ?? '--'}
+        <ManualTimeCell value={booking.scheduled_time} />
       </span>
 
       {/* 6. Passengers — fixed 60px */}
@@ -574,7 +591,7 @@ function ManualMultiStopRow({ booking , seats }: { booking: RouteBooking; seats:
 
       {/* 5. Time — SAME 80px column */}
     <span className="min-w-0 flex-1 self-center text-center text-[10px] font-medium tabular-nums text-[#1C1C1C]">
-        {booking.scheduled_time ?? '--'}
+ <ManualTimeCell value={booking.scheduled_time} />
       </span>
 
     

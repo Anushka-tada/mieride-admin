@@ -23,6 +23,35 @@ import { useEffect, useState } from 'react';
 import { formatCountdown, secondsUntil } from '@/utils/date-time';
 import { ReviewClaimsDialog } from './review-claims-dialog';
 
+function AssignedTimeCell({ value }: { value: string | null | undefined }) {
+  if (!value) return <span className="text-[#6B6B6B]">--</span>;
+
+  const d = new Date(value);
+  // Agar format date nahi hai, to jo raw string aayi hai wahi dikha do
+  if (Number.isNaN(d.getTime())) return <span className="text-[10px] text-[#6B6B6B]">{value}</span>;
+
+  const time = d.toLocaleTimeString('en-GB', {
+    timeZone: 'America/Toronto',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  });
+
+  const date = d.toLocaleDateString('en-GB', {
+    timeZone: 'America/Toronto',
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+
+  return (
+    <div className="flex flex-col items-center justify-center leading-tight">
+      <span className="text-[10px] font-medium tabular-nums text-[#1C1C1C]">{time}</span>
+      <span className="text-[9px] font-medium text-[#6B6B6B] mt-0.5">{date}</span>
+    </div>
+  );
+}
+
 const CELL =
   'px-2 h-[60px] align-middle text-[10px] font-medium bg-surface border-t-[10px] border-t-background border-b-[1px] border-b-[#E5E5E5]';
 
@@ -114,7 +143,7 @@ const [claimsOpen, setClaimsOpen] = useState(false);
 
         {/* First Pickup Time */}
         <td className={cn(CELL, 'text-center')}>
-          <span className="text-[10px] font-medium tabular-nums text-[#1C1C1C]">{group.first_pickup_time}</span>
+          <span className="text-[10px] font-medium tabular-nums text-[#1C1C1C]"> <AssignedTimeCell value={group.first_pickup_time} /></span>
         </td>
 
         {/* Passengers */}
@@ -433,7 +462,8 @@ function RegularBookingRow({ booking }: { booking: AssignedBooking }) {
       </div>
 
       <span className="w-[100px] shrink-0 text-center font-medium text-[10px] tabular-nums text-[#1C1C1C]">
-        {booking.scheduled_time ?? '--'}
+        {/* {booking.scheduled_time ?? '--'} */}
+         <AssignedTimeCell value={booking.scheduled_time} />
       </span>
 
      
@@ -521,7 +551,8 @@ function MultiStopBookingRow({ booking }: { booking: AssignedBooking }) {
 
       {/* Time */}
       <span className="w-[70px] shrink-0 self-center text-center font-medium text-[10px] tabular-nums text-[#1C1C1C]">
-        {booking.scheduled_time ?? '--'}
+        {/* {booking.scheduled_time ?? '--'} */}
+         <AssignedTimeCell value={booking.scheduled_time} />
       </span>
 
       <span className="w-[44px] shrink-0 self-center text-center text-[11px] text-[#6B6B6B]">--</span>

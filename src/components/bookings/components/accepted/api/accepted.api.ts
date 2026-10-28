@@ -167,7 +167,6 @@ import type {
   AcceptedGroup,
   RideTypeBadgeVariant,
 } from '@/types/accepted.types';
-import { formatInstantTime } from '@/utils/date-time';
 
 import { routeTime } from '../../../utils/route-labels';
 
@@ -313,7 +312,7 @@ function routeToGroup(route: Route): AcceptedGroup {
     ride_type_badge: badge,
     ride_type_badge_variant: variant,
     ride_type_badge_sub: null,
-    first_pickup_time: formatInstantTime(route.first_pickup_at) ?? '--',
+    first_pickup_time: route.first_pickup_at ?? '--',
     passengers: route.passengers,
     total_route_time: routeTime(route.route_minutes),
     bookings: bookingsFromRoute(route),

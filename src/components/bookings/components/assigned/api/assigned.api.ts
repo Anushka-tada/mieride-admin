@@ -17,7 +17,7 @@ import type {
   RideTypeBadgeVariant,
   ScheduleKind,
 } from '@/types/assigned.types';
-import { formatCountdown, formatInstantTime, secondsUntil } from '@/utils/date-time';
+import { formatCountdown,  secondsUntil } from '@/utils/date-time';
 
 import { routeTime } from '../../../utils/route-labels';
 
@@ -159,7 +159,7 @@ function routeToGroup(route: Route): AssignedGroup {
     ride_type_badge: badge,
     ride_type_badge_variant: variant,
     ride_type_badge_sub: null,
-    first_pickup_time: formatInstantTime(route.first_pickup_at) ?? '--',
+    first_pickup_time: route.first_pickup_at ?? '--',
     passengers: route.passengers,
     total_route_time: routeTime(route.route_minutes),
     schedule: scheduleFromRoute(route),
