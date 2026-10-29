@@ -368,6 +368,8 @@ import { RouteOverviewSheet } from '../../route-overview-sheet';
 import { DriverPicker } from './driver-picker';
 import backArrow from '@/assets/icons/back-arrow.svg'
 import crown from '@/assets/icons/crown.svg'
+// import privateRide from '@/assets/icons/privateRide.svg';
+// import sharedRide from '@/assets/icons/sharedRide.svg'
 
 const SUGGESTION_LABEL: Record<PaySuggestion['kind'], string> = {
   standard: 'Standard Pay',

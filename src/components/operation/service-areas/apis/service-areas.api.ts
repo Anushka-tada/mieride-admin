@@ -16,7 +16,7 @@ import type {
   CityOption,
   PricingModelOption,
   CityRouteSummaryChip,
-} from '@/types/service-areas.types';
+} from '@/types/service-areas.types';     
 import {
   PROVINCES_PAGE_SIZE,
   CORRIDORS_PAGE_SIZE,

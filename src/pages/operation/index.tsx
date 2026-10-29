@@ -3,6 +3,7 @@ import { Navigate, useLocation } from 'react-router';
 import { env } from '@/config/env';
 import { paths } from '@/config/paths';
 import { NotFound } from '@/components/common/feedback/not-found';
+import { usePrefetchOperation } from '@/components/operation/hooks/use-prefetch-operation';
 
 // Naye panels import karo
 import { RideCategoriesPanel } from '../../components/operation/ride-categories/ride-categories-panel';
@@ -17,7 +18,11 @@ import { CancellationPanel } from '@/components/operation/cancellation/cancellat
  * swaps the panel based on the current URL.
  */
 export function OperationPage() {
+
   const { pathname } = useLocation();
+
+   usePrefetchOperation(); 
+   
 
   // Agar user direct /operation pe aata hai, toh use Ride Categories pe redirect kar do
   if (pathname === paths.operation) {

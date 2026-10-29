@@ -9,12 +9,11 @@ import { useRideCategories, useRideTypes, useUpdateRideStatus } from './hooks/us
 import { RideCategoryCard } from './ride-category-card';
 import { RideCategoryStatusDialog } from './ride-category-status-dialog';
 import { RideTypeCard } from './ride-type-card';
-import { usePrefetchOperation } from '../hooks/use-prefetch-operation';
+import { RideCategoriesSkeleton } from './ride-categories-skeleton';
 
 export function RideCategoriesPanel() {
 
-   usePrefetchOperation(); 
-   
+  
   const [activeItem, setActiveItem] = useState<RideItem | null>(null);
   const [isCategory, setIsCategory] = useState<boolean>(true); 
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -41,7 +40,6 @@ export function RideCategoriesPanel() {
           setActiveItem(null);
         },
         onError: (error) => {
-          // Yahan aap error toast ya message dikha sakte hain
           console.error('Failed to update status', error);
         }
       }
@@ -49,7 +47,7 @@ export function RideCategoriesPanel() {
   };
 
   if (isLoadingCategories || isLoadingTypes) {
-    return <div className="p-10 text-center text-gray-500">Loading ride data...</div>;
+      return <RideCategoriesSkeleton />;
   }
 
   if (isErrorCategories || isErrorTypes) {

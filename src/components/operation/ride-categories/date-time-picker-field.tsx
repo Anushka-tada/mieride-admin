@@ -10,15 +10,11 @@ interface Props {
   label: string;
   value: string;
   onChange: (value: string) => void;
-  /** Parent decides whether this picker is open (only one at a time). */
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-/**
- * Trigger + picker share ONE bordered box. No gap between them.
- * Parent controls `open` so only one field can be expanded at a time.
- */
+
 export function DateTimePickerField({
   label,
   value,
@@ -38,14 +34,12 @@ export function DateTimePickerField({
     <div className="space-y-1.5">
       <label className="block text-[12px] font-semibold text-[#1C1C1C]">{label}</label>
 
-      {/* Single bordered box — trigger + picker together */}
-      <div
+       <div
         className={cn(
           'rounded-[10px] border bg-white transition-colors',
           open ? 'border-[#1C1C1C]' : 'border-[#ababab]',
         )}
       >
-        {/* Trigger row */}
         <button
           type="button"
           onClick={() => onOpenChange(!open)}
@@ -63,8 +57,7 @@ export function DateTimePickerField({
           )}
         </button>
 
-        {/* Picker sits inside the same box — no border, no gap */}
-        {open && (
+       {open && (
           <div className="px-3 pb-3">
             <DateTimePicker onChange={setDraft} />
 
