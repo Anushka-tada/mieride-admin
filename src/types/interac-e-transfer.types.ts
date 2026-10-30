@@ -1,4 +1,4 @@
-export type PaymentStatus = 'pending' | 'approved' | 'rejected';
+export type PaymentStatus = 'pending' | 'approved' | 'rejected' | 'succeeded' | 'failed';
 
 // Backend se aane wala raw data (New Flow Envelope)
 export interface RawInteracRequest {

@@ -206,7 +206,7 @@ export function InteracHistoryTable() {
   // 👇 FIX: Object pass kiya hook me
   const { data, isLoading } = useQuery(
     interacRequestsQuery({
-      state: statusFilter,
+     state: statusFilter === 'approved' ? 'succeeded' : statusFilter,
       page,
       search,
       dateFrom,
@@ -332,8 +332,11 @@ export function InteracHistoryTable() {
             </tr>
           </thead>
           <tbody>
-            {history.map((row, i) => (
-              <tr key={row.id}>
+            {history.map((row, i) => {
+                  const currentStatus = row.status;
+
+             return(
+               <tr key={row.id}>
                 <td className={cn(CELL, 'text-center tabular-nums')}>{(page - 1) * 10 + i + 1}.</td>
                 <td className={cn(CELL, 'text-center font-semibold')}>{row.request_id}</td>
                 <td className={CELL}>
@@ -356,7 +359,7 @@ export function InteracHistoryTable() {
                 </td>
                 <td className={cn(CELL, 'text-center')}>{formatInstant(row.reviewed_at)}</td>
                 <td className={cn(CELL, 'text-center')}>{row.reviewed_by}</td>
-                <td className={cn(CELL, 'text-center')}>
+                {/* <td className={cn(CELL, 'text-center')}>
                   {row.status === 'approved' ? (
                     <span className="inline-block bg-[#E2FFEB] text-[#00A431] rounded-[5px] py-1 px-[17px] text-[12px] font-medium">
                       Accepted
@@ -369,7 +372,28 @@ export function InteracHistoryTable() {
                       <span className="text-[12px] text-[#6B6B6B] mt-0.5 font-light ">{row.reject_reason}</span>
                     </div>
                   )}
-                </td>
+                </td> */}
+                 <td className={cn(CELL, 'text-center')}>
+                    {(currentStatus === 'approved' || currentStatus === 'succeeded') ? (
+                      <span className="inline-block bg-[#E2FFEB] text-[#00A431] rounded-[5px] py-1 px-[17px] text-[12px] font-medium">
+                        {/* {currentStatus === 'succeeded' ? 'Succeeded' : 'Accepted'} */}
+                        Approved
+                      </span>
+                    ) : (currentStatus === 'rejected' || currentStatus === 'failed') ? (
+                      <div className="flex flex-col items-center">
+                        <span className="inline-block bg-[#FFECEB] text-[#DD4132] rounded-[5px] px-[17px] py-1 text-[12px] font-medium">
+                          Rejected
+                        </span>
+                        {row.reject_reason && (
+                          <span className="text-[12px] text-[#6B6B6B] mt-0.5 font-light">{row.reject_reason}</span>
+                        )}
+                      </div>
+                    ) : (
+                      <span className="inline-block bg-gray-100 text-gray-600 rounded-[5px] py-1 px-[17px] text-[12px] font-medium capitalize">
+                        {currentStatus || 'Unknown'}
+                      </span>
+                    )}
+                  </td>
                 <td className={cn(CELL, 'text-center')}>
                   <button 
                     onClick={() => setProofUrl(row.proof_url)}
@@ -379,7 +403,8 @@ export function InteracHistoryTable() {
                   </button>
                 </td>
               </tr>
-            ))}
+             )
+})}
              {history.length === 0 && (
               <tr>
                 <td colSpan={9} className="p-10 text-center text-[#6B6B6B]">No history found for this status.</td>
