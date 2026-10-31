@@ -7,7 +7,6 @@ import { CANCELLATION_QUERY_KEY, CANCELLATION_STALE_TIME } from '../config/cance
 export function cancellationSettingsQuery() {
   return queryOptions({
     queryKey: CANCELLATION_QUERY_KEY,
-    // 👇 Fix: Yahan signal extract kiya hai context object se
     queryFn: ({ signal }) => fetchCancellationSettings(signal), 
     staleTime: CANCELLATION_STALE_TIME,
   });

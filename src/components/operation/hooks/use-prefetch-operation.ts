@@ -9,6 +9,7 @@ import {
   corridorsQuery,
   cityRoutesQuery,
 } from '../service-areas/hooks/use-service-areas';
+import { cancellationSettingsQuery } from '../cancellation/hooks/use-cancellation';
 
 export const usePrefetchOperation = () => {
   const queryClient = useQueryClient();
@@ -22,11 +23,15 @@ export const usePrefetchOperation = () => {
 
           
           queryClient.prefetchQuery(driverSettingsQuery()),
-
+         
         
           queryClient.prefetchQuery(provincesQuery({ page: 1, search: '' })),
           queryClient.prefetchQuery(corridorsQuery({ page: 1, search: '', province: 'all' })),
           queryClient.prefetchQuery(cityRoutesQuery({ page: 1, search: '', province: 'all' })),
+
+          queryClient.prefetchQuery(cancellationSettingsQuery()),
+
+
         ]);
 
         console.log('data prefectch successfully');

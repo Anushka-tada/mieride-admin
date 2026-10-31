@@ -26,6 +26,9 @@ import driverSettingsIcon from '@/assets/icons/driverSettings.svg';
 import cancellationIcon from '@/assets/icons/cancellationIcon.png';
 import userPayment from '@/assets/icons/user_payments.svg';
 import driverPayment from '@/assets/icons/driver_payouts.svg';
+import Rewards from '@/assets/icons/rewardsIcon.svg';
+import geoDeals from '@/assets/icons/geoDeals.svg';
+import blogUpdates from '@/assets/icons/blogUpdates.svg';
 import { paths } from './paths';
 
 
@@ -51,7 +54,7 @@ export const MENU_SECTIONS: MenuSection[] = [
   // Dashboard — Lucide
   { label: 'Dashboard', icon: LayoutDashboard, base: paths.dashboard, to: paths.dashboard, items: [] },
 
-  // Workspace — custom PNG for section, Lucide for submenu
+
   {
     label: 'Workspace',
     icon: workspaceIcon,
@@ -61,7 +64,7 @@ export const MENU_SECTIONS: MenuSection[] = [
       {
         label: 'Bookings',
         to: paths.bookings,
-        icon: CalendarCheck,   // 👈 Lucide icon, not a path
+        icon: CalendarCheck,   
         permission: 'booking.dashboard.sharing_ride.view',
       },
       { label: 'Driver Availability', to: paths.driverAvailability, icon: CarFront },
@@ -82,7 +85,17 @@ export const MENU_SECTIONS: MenuSection[] = [
   },
   { label: 'Directory', icon: directoryIcon, base: paths.directory, to: paths.directory, items: [] },
   { label: 'Outreach', icon: outreachIcon, base: paths.outreach, to: paths.outreach, items: [] },
-  { label: 'Growth', icon: growthIcon, base: paths.growth, to: paths.growth, items: [] },
+   { 
+    label: 'Growth', 
+    icon: growthIcon, 
+    base: paths.growth, 
+    to: paths.growthGeoDeals, // Default redirect to Geo Deals
+    items: [
+      { label: 'Rewards', to: paths.growthRewards, icon: Rewards },
+      { label: 'Geo Deals', to: paths.growthGeoDeals, icon: geoDeals },
+      { label: 'Blog Uploads', to: paths.growthBlogUploads, icon: blogUpdates },
+    ] 
+  },
 
   // Operation — ab yahan custom SVG icons lag gaye hain
   {

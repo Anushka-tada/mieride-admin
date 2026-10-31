@@ -66,7 +66,31 @@ const pages = (): RouteObject[] => [
 
   comingSoon(paths.directory, 'Directory'),
   comingSoon(paths.outreach, 'Outreach'),
-  comingSoon(paths.growth, 'Growth'),
+  {
+    path: paths.growth,
+    loader: () => redirect(paths.growthGeoDeals),
+  },
+
+  {
+    path: paths.growthGeoDeals,
+    lazy: { Component: async () => (await import('@/pages/growth')).GrowthPage },
+  },
+   {
+    path: paths.growthGeoDealsCreate,
+    lazy: { Component: async () => (await import('@/pages/growth')).GrowthPage },
+  },
+   {
+    path: paths.growthGeoDealsDetails,
+    lazy: { Component: async () => (await import('@/pages/growth')).GrowthPage },
+  },
+  {
+    path: paths.growthRewards,
+    lazy: { Component: async () => (await import('@/pages/growth')).GrowthPage },
+  },
+  {
+    path: paths.growthBlogUploads,
+    lazy: { Component: async () => (await import('@/pages/growth')).GrowthPage },
+  },
   comingSoon(paths.administration, 'Administration'),
   comingSoon(paths.notifications, 'Notifications'),
   comingSoon(paths.profile, 'Profile'),

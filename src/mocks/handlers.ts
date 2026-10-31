@@ -15,6 +15,7 @@ import { cancellationHandlers } from './cancellation.handlers';
 import { interacETransferHandlers } from './interac-e-transfer.handlers';
 import { quickDepositHandlers } from './quick-deposit.handlers';
 import { emailHandlers } from './email.handlers';
+import { geoDealsHandlers } from './geo-deals.handlers';
 
 /**
  * Every mock API handler. They answer in the browser when VITE_API_MOCKING=enabled, and in tests.
@@ -37,6 +38,7 @@ export const handlers: RequestHandler[] = [...authHandlers,
      ...cancellationHandlers,
      ...interacETransferHandlers,
      ...quickDepositHandlers,
-     ...emailHandlers
+     ...emailHandlers,
+     ...geoDealsHandlers
     ];
 
