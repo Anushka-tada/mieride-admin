@@ -50,8 +50,44 @@ const pages = (): RouteObject[] => [
   comingSoon(paths.driverAvailability, 'Driver Availability'),
   comingSoon(paths.outOfArea, 'Out of Area'),
   comingSoon(paths.dashboard, 'Dashboard'),
-  comingSoon(paths.helpdesk, 'Helpdesk'),
-    {
+  { path: paths.helpdesk, loader: () => redirect(paths.helpdeskInbox) },
+  { path: paths.helpdeskSettings, loader: () => redirect(paths.helpdeskCategories) },
+  /**
+   * Helpdesk. Five routes, one page: the sub-menu and the tabs do the navigating, and the page
+   * swaps its panel on the URL — the shape Operation and Payments already use.
+   *
+   * `paths.helpdeskConversations` is registered and `paths.helpdeskConversation` is NOT, because
+   * `/conversations/:tab` and `/conversations/:reference` are the same pattern to the router: they
+   * score equally and the winner would be whichever was declared first. The page reads the one
+   * segment and decides — `inbox` is a tab, `SR-000123` is a conversation — which is a rule about
+   * the value, not about the order of this list.
+   */
+  {
+    path: paths.helpdeskConversations,
+    middleware: [requirePermission('support.conversation.view')],
+    lazy: { Component: async () => (await import('@/pages/helpdesk')).HelpdeskPage },
+  },
+  {
+    path: paths.helpdeskQuickReplies,
+    middleware: [requirePermission('support.quick_reply.manage')],
+    lazy: { Component: async () => (await import('@/pages/helpdesk')).HelpdeskPage },
+  },
+  {
+    path: paths.helpdeskCategories,
+    middleware: [requirePermission('support.settings.manage')],
+    lazy: { Component: async () => (await import('@/pages/helpdesk')).HelpdeskPage },
+  },
+  {
+    path: paths.helpdeskTeams,
+    middleware: [requirePermission('support.settings.manage')],
+    lazy: { Component: async () => (await import('@/pages/helpdesk')).HelpdeskPage },
+  },
+  {
+    path: paths.helpdeskSla,
+    middleware: [requirePermission('support.settings.manage')],
+    lazy: { Component: async () => (await import('@/pages/helpdesk')).HelpdeskPage },
+  },
+  {
     path: paths.payments,
     loader: () => redirect(paths.paymentsUser),
   },
@@ -75,11 +111,11 @@ const pages = (): RouteObject[] => [
     path: paths.growthGeoDeals,
     lazy: { Component: async () => (await import('@/pages/growth')).GrowthPage },
   },
-   {
+  {
     path: paths.growthGeoDealsCreate,
     lazy: { Component: async () => (await import('@/pages/growth')).GrowthPage },
   },
-   {
+  {
     path: paths.growthGeoDealsDetails,
     lazy: { Component: async () => (await import('@/pages/growth')).GrowthPage },
   },
@@ -117,7 +153,7 @@ const pages = (): RouteObject[] => [
   },
   {
     path: paths.operationCancellation,
-    lazy: {Component: async () => (await import('@/pages/operation')).OperationPage},
+    lazy: { Component: async () => (await import('@/pages/operation')).OperationPage },
   },
   {
     path: '*',

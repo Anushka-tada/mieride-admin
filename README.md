@@ -6,7 +6,11 @@ The new MieRide admin panel, replacing `MieRideAdminNew`. It talks to the NestJS
 
 - The app frame from the design: logo, main menu (icon rail), sub menu and top bar.
 - Sign-in.
-- **Workspace → Bookings → Current Group**, wired to the API.
+- **Workspace → Bookings**, wired to the new dispatch.
+- **Helpdesk** — all seven screens of `Support-Helpdesk-Design.pdf`: Conversations (four tabs), one
+  conversation, Quick replies, and Settings (Categories & routing, Teams, SLA rules).
+- **Payments → User Payments**, **Growth → Geo Deals** and **Operation** (Ride Setup, Pricing Model,
+  Service Areas, Driver Settings, Cancellation).
 
 Every other menu entry, tab and detail link opens a **"coming soon"** screen until it is built.
 
@@ -196,20 +200,27 @@ components/bookings/
 `radix-ui` package) and styles it with the design tokens. Radix provides keyboard support, focus
 handling and ARIA.
 
-| Component                                       | Radix primitive | Where it's used                        |
-| ----------------------------------------------- | --------------- | -------------------------------------- |
-| `Button` (`asChild` renders a link as a button) | Slot            | everywhere                             |
-| `Select…`                                       | Select          | province, user region                  |
-| `Tabs…`                                         | Tabs            | booking status tabs                    |
-| `DropdownMenu…`                                 | DropdownMenu    | account menu                           |
-| `Popover…`                                      | Popover         | booking filters                        |
-| `RadioGroup…`                                   | RadioGroup      | pickup date                            |
-| `Tooltip…`                                      | Tooltip         | main menu labels, full addresses       |
-| `Avatar…`                                       | Avatar          | riders, account                        |
-| `Label`                                         | Label           | form fields                            |
-| `Separator`                                     | Separator       | pagination                             |
-| `Pagination`                                    | (Button, Label) | ‹ 1 of 12 › with "Go to page"          |
-| `Input`, `Badge`, `Skeleton`, `Spinner`         | none            | plain elements; Radix has no primitive |
+| Component                                           | Radix primitive | Where it's used                        |
+| --------------------------------------------------- | --------------- | -------------------------------------- |
+| `Button` (`asChild` renders a link as a button)     | Slot            | everywhere                             |
+| `Select…`                                           | Select          | province, user region                  |
+| `Tabs…`                                             | Tabs            | booking status tabs                    |
+| `DropdownMenu…`                                     | DropdownMenu    | account menu                           |
+| `Popover…`                                          | Popover         | booking filters                        |
+| `RadioGroup…`                                       | RadioGroup      | pickup date                            |
+| `Tooltip…`                                          | Tooltip         | main menu labels, full addresses       |
+| `Dialog…`                                           | Dialog          | every dialog; 512px wide on Helpdesk   |
+| `Sheet…`                                            | Dialog          | route overview, Helpdesk team members  |
+| `Collapsible…`                                      | Collapsible     | the Helpdesk's tool trace              |
+| `Avatar…`                                           | Avatar          | riders, account                        |
+| `Label`                                             | Label           | form fields                            |
+| `Separator`                                         | Separator       | pagination                             |
+| `Pagination`                                        | (Button, Label) | ‹ 1 of 12 › with "Go to page"          |
+| `Input`, `Textarea`, `Badge`, `Skeleton`, `Spinner` | none            | plain elements; Radix has no primitive |
+
+`Badge` carries six tones: `neutral`, `assured`, `saver`, and `success` / `warning` / `danger` for a
+status chip. Only `danger` is filled — a breach is not a warning, and a filled amber chip beside a
+filled red one makes neither of them the one to read first.
 
 Rules:
 
@@ -258,6 +269,37 @@ The menus come from `src/config/navigation.ts`. Add a section or a page there.
     - "Pickup at" / "Drop-off at" comes from `time_choice`, with the booking's date and time as
       stored (already Toronto time).
     - "View" opens the booking's details, which is coming soon.
+
+### Helpdesk
+
+Three sub-menu rows, seven routes, one page (`src/pages/helpdesk/index.tsx`), built against
+`Support-Helpdesk-Design.pdf` rev 2. The backend plan behind it is
+`mieride-backend/docs/support-desk-plan.md`.
+
+| Route                               | Screen                                                                                                                            |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `/helpdesk/conversations/:tab`      | Inbox · Assigned to me · Escalated by ELAYA · Resolved. Four presets on one list call, five metric tiles, six filters, pagination |
+| `/helpdesk/conversations/SR-000123` | one conversation: the merged transcript, the tool trace, the three context cards, the composer, and D1/D2/D3                      |
+| `/helpdesk/quick-replies`           | the two-pane list, plus D4 and D5                                                                                                 |
+| `/helpdesk/settings/categories`     | the routing table and D6                                                                                                          |
+| `/helpdesk/settings/teams`          | teams, the member sheet, D7 and D8                                                                                                |
+| `/helpdesk/settings/sla`            | the four SLA rules, read-only                                                                                                     |
+
+Three things about it are worth knowing before changing it:
+
+- **`/helpdesk/conversations/:tab` and `/helpdesk/conversations/:reference` are the same route.**
+  Two identical path patterns rank equally in React Router and would resolve by declaration order,
+  so only one is registered and the page decides from the VALUE: `inbox` is one of four tab names,
+  anything else is a reference. `src/app/routes.ts` says so at the registration.
+- **Phases 0 to 2 of the backend plan are live; the conversation screen is not.** The list, the
+  metrics, the reasons, Claim, teams, members, the routing table and the quick-reply calls all hit
+  the real API. The nine calls behind the conversation screen do not exist yet and are answered by
+  `src/mocks/support.handlers.ts`. Every one of them is listed in
+  [BACKEND-NOTES.md](BACKEND-NOTES.md).
+- **The queue is live over the socket and re-reads every 30 s.** The socket payload is a nudge, not
+  a row: a row has nine columns, three of them derived against the reader's clock, so the client
+  invalidates and re-reads rather than patching. `VITE_SOCKET_ENABLED=false` turns the socket off
+  and leaves the polling, which is how tests run.
 
 ## How it fits together
 
@@ -397,6 +439,10 @@ in `pages/bookings/index.tsx`. **Upcoming Group** only needs `group_type: 'upcom
 - The API must allow the panel's origin: `HTTP_CORS_ORIGINS` in `mieride-backend`.
 
 ## Known gaps
+
+Every gap found while building a screen is written up in
+[BACKEND-NOTES.md](BACKEND-NOTES.md), one section per area — the Bookings screens first, then the
+Helpdesk's eleven. The rest of this section is the Bookings-era summary.
 
 **Found in the API, needing backend work:**
 

@@ -70,8 +70,23 @@ describe('the app', () => {
     ).toEqual(['Bookings', 'Driver Availability', 'Out of Area']);
   });
 
+  // Helpdesk used to be the example here. It is built now, so Directory is the unbuilt one.
   it('opens "coming soon" for a section that is not built yet', async () => {
     const { user } = renderApp(BOOKINGS);
+
+    await user.click(
+      within(await screen.findByRole('navigation', { name: 'Main menu' })).getByRole('link', {
+        name: 'Directory',
+      }),
+    );
+
+    expect(await screen.findByRole('heading', { name: 'Directory' })).toBeInTheDocument();
+    expect(screen.getByText(/coming soon/i)).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Directory menu' })).toBeInTheDocument();
+  });
+
+  it('opens the Helpdesk with its three sub-menu rows', async () => {
+    const { user, router } = renderApp(BOOKINGS);
 
     await user.click(
       within(await screen.findByRole('navigation', { name: 'Main menu' })).getByRole('link', {
@@ -79,9 +94,14 @@ describe('the app', () => {
       }),
     );
 
-    expect(await screen.findByRole('heading', { name: 'Helpdesk' })).toBeInTheDocument();
-    expect(screen.getByText(/coming soon/i)).toBeInTheDocument();
-    expect(screen.getByRole('navigation', { name: 'Helpdesk menu' })).toBeInTheDocument();
+    await waitFor(() => expect(router.state.location.pathname).toBe('/helpdesk/conversations/inbox'));
+    // Awaited, not read: the location changes before the lazily loaded page has arrived.
+    const subMenu = await screen.findByRole('navigation', { name: 'Helpdesk menu' });
+    expect(
+      within(subMenu)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['Conversations', 'Quick replies', 'Settings']);
   });
 
   it("opens a booking's three panes from the queue", async () => {

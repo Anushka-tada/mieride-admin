@@ -31,10 +31,10 @@
   --color-accent-foreground: #1c1c1c;
 
   /* Ride types */
-  --color-assured: #EFFF9F;
-  --color-assured-foreground: #1C1C1C;
-  --color-saver: #FFF1CF;
-  --color-saver-foreground: #FFB500; /* darker than the design's #f8ce55, which fails WCAG AA */
+  --color-assured: #efff9f;
+  --color-assured-foreground: #1c1c1c;
+  --color-saver: #fff1cf;
+  --color-saver-foreground: #ffb500; /* darker than the design's #f8ce55, which fails WCAG AA */
 
   /* Status */
   --color-pickup: #02a83c; /* source pin */
@@ -42,6 +42,13 @@
   --color-danger: #dc2626;
   --color-danger-foreground: #ffffff;
   --color-success: #15803d;
+  /* Due soon, and the tint behind an internal note. Amber-700: readable on its own 12% tint. */
+  --color-warning: #b45309;
+  --color-warning-foreground: #ffffff;
+  /* A staff message in a support transcript: the blue tint on page 11 of the helpdesk design.
+     It is NOT an action colour — nothing on this tint is clickable. */
+  --color-staff: #e8effb;
+  --color-staff-foreground: #1c4e9c;
   --color-ring: #1c1c1c;
 }
 
@@ -76,11 +83,19 @@
 
 /* Right-side sheet animations */
 @keyframes slide-in-right {
-  from { transform: translateX(100%); }
-  to   { transform: translateX(0); }
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
 }
 
 @keyframes slide-out-right {
-  from { transform: translateX(0); }
-  to   { transform: translateX(100%); }
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
 }

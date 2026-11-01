@@ -16,6 +16,7 @@ import { interacETransferHandlers } from './interac-e-transfer.handlers';
 import { quickDepositHandlers } from './quick-deposit.handlers';
 import { emailHandlers } from './email.handlers';
 import { geoDealsHandlers } from './geo-deals.handlers';
+import { supportHandlers } from './support.handlers';
 
 /**
  * Every mock API handler. They answer in the browser when VITE_API_MOCKING=enabled, and in tests.
@@ -24,21 +25,22 @@ import { geoDealsHandlers } from './geo-deals.handlers';
  * resource (not per page). To mock an endpoint that isn't ready: add `<resource>.handlers.ts` here,
  * answer with exactly the body the real API will send, and list its handlers below.
  */
-export const handlers: RequestHandler[] = [...authHandlers,
-     ...provinceHandlers,
-     ...rideCategoryHandlers ,
-     ...pricingModelHandlers,
-     ...serviceAreaHandlers, 
-     ...driverSettingsHandlers , 
-     ...currentGroupHandlers,  
-     ...bookingHandlers,
-     ...assignedHandlers,
-     ...acceptedHandlers,
-     ...dispatchHandlers,
-     ...cancellationHandlers,
-     ...interacETransferHandlers,
-     ...quickDepositHandlers,
-     ...emailHandlers,
-     ...geoDealsHandlers
-    ];
-
+export const handlers: RequestHandler[] = [
+  ...authHandlers,
+  ...provinceHandlers,
+  ...rideCategoryHandlers,
+  ...pricingModelHandlers,
+  ...serviceAreaHandlers,
+  ...driverSettingsHandlers,
+  ...currentGroupHandlers,
+  ...bookingHandlers,
+  ...assignedHandlers,
+  ...acceptedHandlers,
+  ...dispatchHandlers,
+  ...cancellationHandlers,
+  ...interacETransferHandlers,
+  ...quickDepositHandlers,
+  ...emailHandlers,
+  ...geoDealsHandlers,
+  ...supportHandlers,
+];

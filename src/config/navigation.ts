@@ -4,17 +4,19 @@ import {
   CarFront,
   LayoutDashboard,
   MapPinned,
+  MessageSquareQuote,
+  MessagesSquare,
   Settings,
+  SlidersHorizontal,
   type LucideIcon,
-
 } from 'lucide-react';
 
 // Custom icons (PNG, white on transparent) — brightness-0 turns them black when active
 import workspaceIcon from '@/assets/icons/workspace.svg';
-import helpdeskIcon from '@/assets/icons/helpdesk.svg';        
+import helpdeskIcon from '@/assets/icons/helpdesk.svg';
 import paymentsIcon from '@/assets/icons/payment.svg';
 import directoryIcon from '@/assets/icons/directory.svg';
-import outreachIcon from '@/assets/icons/outreach.svg';      
+import outreachIcon from '@/assets/icons/outreach.svg';
 import growthIcon from '@/assets/icons/growth.svg';
 import administrationIcon from '@/assets/icons/Administrator.svg';
 
@@ -30,7 +32,6 @@ import Rewards from '@/assets/icons/rewardsIcon.svg';
 import geoDeals from '@/assets/icons/geoDeals.svg';
 import blogUpdates from '@/assets/icons/blogUpdates.svg';
 import { paths } from './paths';
-
 
 /** A Lucide icon component, or the imported path of a custom image. */
 export type MenuIcon = LucideIcon | string;
@@ -54,7 +55,6 @@ export const MENU_SECTIONS: MenuSection[] = [
   // Dashboard — Lucide
   { label: 'Dashboard', icon: LayoutDashboard, base: paths.dashboard, to: paths.dashboard, items: [] },
 
-
   {
     label: 'Workspace',
     icon: workspaceIcon,
@@ -64,7 +64,7 @@ export const MENU_SECTIONS: MenuSection[] = [
       {
         label: 'Bookings',
         to: paths.bookings,
-        icon: CalendarCheck,   
+        icon: CalendarCheck,
         permission: 'booking.dashboard.sharing_ride.view',
       },
       { label: 'Driver Availability', to: paths.driverAvailability, icon: CarFront },
@@ -72,7 +72,32 @@ export const MENU_SECTIONS: MenuSection[] = [
     ],
   },
 
-  { label: 'Helpdesk', icon: helpdeskIcon, base: paths.helpdesk, to: paths.helpdesk, items: [] },
+  {
+    label: 'Helpdesk',
+    icon: helpdeskIcon,
+    base: paths.helpdesk,
+    to: paths.helpdeskInbox,
+    items: [
+      {
+        label: 'Conversations',
+        to: paths.helpdeskInbox,
+        icon: MessagesSquare,
+        permission: 'support.conversation.view',
+      },
+      {
+        label: 'Quick replies',
+        to: paths.helpdeskQuickReplies,
+        icon: MessageSquareQuote,
+        permission: 'support.quick_reply.manage',
+      },
+      {
+        label: 'Settings',
+        to: paths.helpdeskCategories,
+        icon: SlidersHorizontal,
+        permission: 'support.settings.manage',
+      },
+    ],
+  },
   {
     label: 'Payments',
     icon: paymentsIcon,
@@ -85,16 +110,16 @@ export const MENU_SECTIONS: MenuSection[] = [
   },
   { label: 'Directory', icon: directoryIcon, base: paths.directory, to: paths.directory, items: [] },
   { label: 'Outreach', icon: outreachIcon, base: paths.outreach, to: paths.outreach, items: [] },
-   { 
-    label: 'Growth', 
-    icon: growthIcon, 
-    base: paths.growth, 
+  {
+    label: 'Growth',
+    icon: growthIcon,
+    base: paths.growth,
     to: paths.growthGeoDeals, // Default redirect to Geo Deals
     items: [
       { label: 'Rewards', to: paths.growthRewards, icon: Rewards },
       { label: 'Geo Deals', to: paths.growthGeoDeals, icon: geoDeals },
       { label: 'Blog Uploads', to: paths.growthBlogUploads, icon: blogUpdates },
-    ] 
+    ],
   },
 
   // Operation — ab yahan custom SVG icons lag gaye hain
@@ -108,11 +133,17 @@ export const MENU_SECTIONS: MenuSection[] = [
       { label: 'Pricing Model', to: paths.operationPricingModel, icon: pricingModelIcon },
       { label: 'Service Areas', to: paths.operationServiceAreas, icon: serviceAreasIcon },
       { label: 'Driver Settings', to: paths.operationDriverSettings, icon: driverSettingsIcon },
-        { label: 'Cancellation', to: paths.operationCancellation, icon: cancellationIcon }, 
+      { label: 'Cancellation', to: paths.operationCancellation, icon: cancellationIcon },
     ],
   },
 
-  { label: 'Administration', icon: administrationIcon, base: paths.administration, to: paths.administration, items: [] },
+  {
+    label: 'Administration',
+    icon: administrationIcon,
+    base: paths.administration,
+    to: paths.administration,
+    items: [],
+  },
 ];
 
 /** The menu section a path belongs to: /workspace/bookings/current-group → Workspace. */

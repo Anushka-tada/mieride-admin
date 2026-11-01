@@ -1,0 +1,234 @@
+/**
+ * The queue and one conversation.
+ *
+ * ============================================================================================
+ * READS TAKE THE REFERENCE; WRITES TAKE THE ID
+ * ============================================================================================
+ *
+ * `SR-010428` is in the URL because it is the thing an agent reads out over the phone, so the
+ * detail reads are by reference. Every write takes the numeric id, which the row and the detail
+ * both carry — so Claim on a row works against the API exactly as it is deployed today, without
+ * a lookup first.
+ *
+ * `GET /admin/support/conversations/:id` must therefore accept either. It takes a numeric id
+ * today; see BACKEND-NOTES.md.
+ *
+ * ============================================================================================
+ * WHAT IS SERVED AND WHAT IS NOT
+ * ============================================================================================
+ *
+ * The list, the metrics, the reasons and Claim are live. The detail, the thread, the three
+ * context cards and the five state writes are phase 3 of `docs/support-desk-plan.md` and are
+ * answered by `src/mocks/support.handlers.ts` until they ship. Each is marked below.
+ */
+import { keepPreviousData, queryOptions } from '@tanstack/react-query';
+
+import { http, type ApiEnvelope } from '@/apis/client';
+import { queryKeys } from '@/config/query-keys';
+
+import { ALL, CONVERSATIONS_REFRESH_MS } from '../config/filters.config';
+import type {
+  AssignInput,
+  BookingContext,
+  CaseContext,
+  ConversationDetail,
+  ConversationFilters,
+  ConversationPageBody,
+  ConversationRow,
+  ContextCard,
+  DeskMetrics,
+  PersonContext,
+  ResolveInput,
+  SendMessageInput,
+  ThreadPart,
+} from '@/types/support.types';
+
+const BASE = '/admin/support/conversations';
+
+/** A filter set to "all", or empty, is not sent: the API's own default is the same thing. */
+function listParams(filters: ConversationFilters): Record<string, string | number> {
+  return {
+    tab: filters.tab,
+    handled: filters.handled,
+    page: filters.page,
+    ...(filters.reason !== ALL && filters.reason !== '' ? { reason: filters.reason } : {}),
+    ...(filters.team !== null ? { team: filters.team } : {}),
+    ...(filters.sla !== 'any' ? { sla: filters.sla } : {}),
+    ...(filters.q !== '' ? { q: filters.q } : {}),
+  };
+}
+
+// ── the list ──────────────────────────────────────────────────────────────────────────────────
+
+export async function listConversations(
+  filters: ConversationFilters,
+  signal?: AbortSignal,
+): Promise<ConversationPageBody> {
+  const { data: body } = await http.get<ApiEnvelope<ConversationPageBody>>(BASE, {
+    params: listParams(filters),
+    signal,
+    skipSuccessToast: true,
+    skipErrorToast: true,
+  });
+  return body.data;
+}
+
+export async function readMetrics(signal?: AbortSignal): Promise<DeskMetrics> {
+  const { data: body } = await http.get<ApiEnvelope<DeskMetrics>>('/admin/support/metrics', {
+    signal,
+    skipSuccessToast: true,
+    skipErrorToast: true,
+  });
+  return body.data;
+}
+
+/** Served, not hard-coded: a new handoff reason needs no release. */
+export async function listReasons(signal?: AbortSignal): Promise<string[]> {
+  const { data: body } = await http.get<ApiEnvelope<string[]>>('/admin/support/reasons', {
+    signal,
+    skipSuccessToast: true,
+    skipErrorToast: true,
+  });
+  return body.data;
+}
+
+// ── one conversation ──────────────────────────────────────────────────────────────────────────
+
+/** NOT BUILT — phase 3. The header, the state and everything page 16 draws itself from. */
+export async function readConversation(reference: string, signal?: AbortSignal): Promise<ConversationDetail> {
+  const { data: body } = await http.get<ApiEnvelope<ConversationDetail>>(
+    `${BASE}/${encodeURIComponent(reference)}`,
+    { signal, skipSuccessToast: true, skipErrorToast: true },
+  );
+  return body.data;
+}
+
+/** NOT BUILT — phase 3. The merge: public messages and private events, in time order. */
+export async function readThread(reference: string, signal?: AbortSignal): Promise<ThreadPart[]> {
+  const { data: body } = await http.get<ApiEnvelope<ThreadPart[]>>(
+    `${BASE}/${encodeURIComponent(reference)}/thread`,
+    { signal, skipSuccessToast: true, skipErrorToast: true },
+  );
+  return body.data;
+}
+
+/**
+ * NOT BUILT — phase 3. One card.
+ *
+ * ONE CALL PER CARD, deliberately. A slow money query must not hold up the booking card, so each
+ * card renders its own skeleton and fails to its own line without taking the rail with it.
+ */
+export async function readContext<C extends ContextCard>(
+  reference: string,
+  card: C,
+  signal?: AbortSignal,
+): Promise<(C extends 'booking' ? BookingContext : C extends 'person' ? PersonContext : CaseContext) | null> {
+  const { data: body } = await http.get<ApiEnvelope<never>>(
+    `${BASE}/${encodeURIComponent(reference)}/context/${card}`,
+    { signal, skipSuccessToast: true, skipErrorToast: true },
+  );
+  return body.data ?? null;
+}
+
+// ── the writes ────────────────────────────────────────────────────────────────────────────────
+
+/** LIVE. A 409 names whoever got there first. */
+export async function claimConversation(id: number): Promise<ConversationRow> {
+  const { data: body } = await http.post<ApiEnvelope<ConversationRow>>(`${BASE}/${id}/claim`);
+  return body.data;
+}
+
+/** NOT BUILT — phase 3. D2: a new assignee, a system message and a private note. */
+export async function assignConversation(id: number, input: AssignInput): Promise<ConversationRow> {
+  const { data: body } = await http.post<ApiEnvelope<ConversationRow>>(`${BASE}/${id}/assign`, input);
+  return body.data;
+}
+
+/** NOT BUILT — phase 3. The composer. `internal: true` writes an event and nothing else. */
+export async function sendMessage(id: number, input: SendMessageInput): Promise<ThreadPart> {
+  const { data: body } = await http.post<ApiEnvelope<ThreadPart>>(`${BASE}/${id}/messages`, input);
+  return body.data;
+}
+
+/** NOT BUILT — phase 3. D3: `action_required`, and the clock stops. */
+export async function askForMore(id: number, bodyText: string): Promise<ConversationRow> {
+  const { data: body } = await http.post<ApiEnvelope<ConversationRow>>(`${BASE}/${id}/ask-for-more`, {
+    body: bodyText,
+  });
+  return body.data;
+}
+
+/** NOT BUILT — phase 3. D1. */
+export async function resolveConversation(id: number, input: ResolveInput): Promise<ConversationRow> {
+  const { data: body } = await http.post<ApiEnvelope<ConversationRow>>(`${BASE}/${id}/resolve`, input);
+  return body.data;
+}
+
+/** NOT BUILT — phase 3. H4-c. A closed case that silently accepted a reply would not be counted. */
+export async function reopenConversation(id: number): Promise<ConversationRow> {
+  const { data: body } = await http.post<ApiEnvelope<ConversationRow>>(`${BASE}/${id}/reopen`);
+  return body.data;
+}
+
+/**
+ * NOT BUILT — phase 4. C1.
+ *
+ * ONE CALL, NOT TWO. Cancelling the run and claiming the case must not be separately
+ * interruptible: a cancel that succeeds and a claim that fails leaves a conversation nobody owns
+ * and nothing answering.
+ */
+export async function takeOverConversation(id: number): Promise<ConversationRow> {
+  const { data: body } = await http.post<ApiEnvelope<ConversationRow>>(`${BASE}/${id}/take-over`);
+  return body.data;
+}
+
+// ── queries ───────────────────────────────────────────────────────────────────────────────────
+
+export function conversationsQuery(filters: ConversationFilters) {
+  return queryOptions({
+    queryKey: queryKeys.support.conversations(filters),
+    queryFn: ({ signal }: { signal: AbortSignal }) => listConversations(filters, signal),
+    // The previous page stays on screen while the next one loads, so the table does not blink
+    // back to a skeleton every time a filter moves.
+    placeholderData: keepPreviousData,
+    refetchInterval: CONVERSATIONS_REFRESH_MS,
+  });
+}
+
+export function metricsQuery() {
+  return queryOptions({
+    queryKey: queryKeys.support.metrics(),
+    queryFn: ({ signal }: { signal: AbortSignal }) => readMetrics(signal),
+    refetchInterval: CONVERSATIONS_REFRESH_MS,
+  });
+}
+
+export function reasonsQuery() {
+  return queryOptions({
+    queryKey: queryKeys.support.reasons(),
+    queryFn: ({ signal }: { signal: AbortSignal }) => listReasons(signal),
+    staleTime: 5 * 60_000,
+  });
+}
+
+export function conversationQuery(reference: string) {
+  return queryOptions({
+    queryKey: queryKeys.support.conversation(reference),
+    queryFn: ({ signal }: { signal: AbortSignal }) => readConversation(reference, signal),
+  });
+}
+
+export function threadQuery(reference: string) {
+  return queryOptions({
+    queryKey: queryKeys.support.thread(reference),
+    queryFn: ({ signal }: { signal: AbortSignal }) => readThread(reference, signal),
+  });
+}
+
+export function contextQuery<C extends ContextCard>(reference: string, card: C) {
+  return queryOptions({
+    queryKey: queryKeys.support.context(reference, card),
+    queryFn: ({ signal }: { signal: AbortSignal }) => readContext(reference, card, signal),
+    staleTime: 60_000,
+  });
+}

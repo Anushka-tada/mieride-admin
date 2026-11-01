@@ -1,4 +1,3 @@
-
 //C:\Users\J s\OneDrive\Desktop\Project\mieride-admin-panel\src\config\query-keys.ts
 /**
  * Every React Query key in the app, grouped by API resource.
@@ -15,6 +14,8 @@ const BOOKING_GROUPS = 'booking-groups';
 const PROVINCES = 'provinces';
 /** The NEW dispatch. Separate from `booking-groups`, which is the retired desk's. */
 const DISPATCH = 'dispatch';
+/** The support desk: conversations, teams, routing, quick replies. */
+const SUPPORT = 'support';
 
 export const queryKeys = {
   bookingGroups: {
@@ -39,5 +40,26 @@ export const queryKeys = {
   },
   provinces: {
     all: [PROVINCES] as const,
+  },
+  /**
+   * Helpdesk. `conversationLists()` is the prefix every tab, filter and page of the Inbox shares,
+   * so one socket nudge refreshes all of them without knowing which one is on screen.
+   */
+  support: {
+    all: [SUPPORT] as const,
+    conversationLists: () => [SUPPORT, 'conversations'] as const,
+    conversations: (params: object) => [SUPPORT, 'conversations', params] as const,
+    conversation: (reference: string) => [SUPPORT, 'conversation', reference] as const,
+    thread: (reference: string) => [SUPPORT, 'thread', reference] as const,
+    context: (reference: string, card: string) => [SUPPORT, 'context', reference, card] as const,
+    metrics: () => [SUPPORT, 'metrics'] as const,
+    reasons: () => [SUPPORT, 'reasons'] as const,
+    teams: (archived: boolean) => [SUPPORT, 'teams', archived] as const,
+    teamMembers: (teamId: number) => [SUPPORT, 'team-members', teamId] as const,
+    teamDirectory: (teamId: number, q: string) => [SUPPORT, 'team-directory', teamId, q] as const,
+    categories: () => [SUPPORT, 'categories'] as const,
+    quickReplyCategories: () => [SUPPORT, 'quick-reply-categories'] as const,
+    quickReplyGroups: () => [SUPPORT, 'quick-reply-groups'] as const,
+    quickReplies: (params: object) => [SUPPORT, 'quick-replies', params] as const,
   },
 };
