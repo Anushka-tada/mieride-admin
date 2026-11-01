@@ -61,6 +61,16 @@ export const paths = {
   operationServiceAreas: '/operation/service-areas',
   operationDriverSettings: '/operation/driver-settings',
   operationCancellation: '/operation/cancellation',
+  /**
+   * ELAYA. Two rows, one page — the shape Helpdesk and Operation use.
+   *
+   * `elaya` is the section base the rail matches on; it redirects to Usage, because what somebody
+   * opens this section to see is what the agent has cost, not how it is configured.
+   */
+  elaya: '/elaya',
+  elayaUsage: '/elaya/usage',
+  elayaSettings: '/elaya/settings',
+
   administration: '/administration',
 
   notifications: '/notifications',

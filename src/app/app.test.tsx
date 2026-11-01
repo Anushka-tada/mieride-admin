@@ -58,6 +58,7 @@ describe('the app', () => {
       'Outreach',
       'Growth',
       'Operation',
+      'ELAYA',
       'Administration',
     ]);
     expect(within(mainMenu).getByRole('link', { name: 'Workspace' })).toHaveAttribute('aria-current', 'true');

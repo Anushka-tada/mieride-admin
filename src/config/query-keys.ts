@@ -16,6 +16,8 @@ const PROVINCES = 'provinces';
 const DISPATCH = 'dispatch';
 /** The support desk: conversations, teams, routing, quick replies. */
 const SUPPORT = 'support';
+/** The ELAYA console: the provider, the catalogue, the roles, the agents, the spend. */
+const AI = 'ai';
 
 export const queryKeys = {
   bookingGroups: {
@@ -61,5 +63,18 @@ export const queryKeys = {
     quickReplyCategories: () => [SUPPORT, 'quick-reply-categories'] as const,
     quickReplyGroups: () => [SUPPORT, 'quick-reply-groups'] as const,
     quickReplies: (params: object) => [SUPPORT, 'quick-replies', params] as const,
+  },
+  /**
+   * ELAYA. Flat, because there is one of each: one provider, one catalogue, one set of roles.
+   * `queryKeys.ai.all` covers them, which is what a sync invalidates against.
+   */
+  ai: {
+    all: [AI] as const,
+    provider: () => [AI, 'provider'] as const,
+    spend: () => [AI, 'spend'] as const,
+    runs: () => [AI, 'runs'] as const,
+    models: () => [AI, 'models'] as const,
+    roles: () => [AI, 'roles'] as const,
+    agents: () => [AI, 'agents'] as const,
   },
 };

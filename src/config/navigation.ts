@@ -2,12 +2,15 @@
 import {
   CalendarCheck,
   CarFront,
+  Cpu,
   LayoutDashboard,
   MapPinned,
   MessageSquareQuote,
   MessagesSquare,
+  Receipt,
   Settings,
   SlidersHorizontal,
+  Sparkles,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -134,6 +137,25 @@ export const MENU_SECTIONS: MenuSection[] = [
       { label: 'Service Areas', to: paths.operationServiceAreas, icon: serviceAreasIcon },
       { label: 'Driver Settings', to: paths.operationDriverSettings, icon: driverSettingsIcon },
       { label: 'Cancellation', to: paths.operationCancellation, icon: cancellationIcon },
+    ],
+  },
+
+  /**
+   * ELAYA. Its own rail item, as the console design has it — the agent is not a setting of the
+   * helpdesk: it answers riders and drivers, costs money, and is switched on and off by itself.
+   *
+   * No `permission` on either row. `ai.settings.*` is enforced on the API, and gating the rail on
+   * a permission row that may not exist yet would hide the console from the person who has to
+   * turn the agent on.
+   */
+  {
+    label: 'ELAYA',
+    icon: Sparkles,
+    base: paths.elaya,
+    to: paths.elayaUsage,
+    items: [
+      { label: 'Usage', to: paths.elayaUsage, icon: Receipt },
+      { label: 'Settings', to: paths.elayaSettings, icon: Cpu },
     ],
   },
 

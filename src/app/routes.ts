@@ -127,6 +127,20 @@ const pages = (): RouteObject[] => [
     path: paths.growthBlogUploads,
     lazy: { Component: async () => (await import('@/pages/growth')).GrowthPage },
   },
+  /**
+   * ELAYA. Two routes, one page, and NO permission middleware — deliberately: `ai.settings.*` is
+   * enforced on the API, and a permission row that does not exist yet would make the console
+   * invisible to the person who has to turn the agent on.
+   */
+  { path: paths.elaya, loader: () => redirect(paths.elayaUsage) },
+  {
+    path: paths.elayaUsage,
+    lazy: { Component: async () => (await import('@/pages/elaya')).ElayaPage },
+  },
+  {
+    path: paths.elayaSettings,
+    lazy: { Component: async () => (await import('@/pages/elaya')).ElayaPage },
+  },
   comingSoon(paths.administration, 'Administration'),
   comingSoon(paths.notifications, 'Notifications'),
   comingSoon(paths.profile, 'Profile'),
