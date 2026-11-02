@@ -1,84 +1,141 @@
 // src/mocks/fixtures/geo-deals.ts
-import type { GeoDeal } from '@/types/geo-deals.types';
+import type { GeoDeal, GeoDealDetail, Corridor, GeoCity } from '@/types/geo-deals.types';
 
+// 1. List View Fixture (Based on GET /admin/geo-deals)
 export const GEO_DEALS_FIXTURE: GeoDeal[] = [
   {
-    id: '1',
-    name: 'Chauphera Sahib rides',
+    id: 1,
+    title: 'Chauphera Sahib rides',
     image: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=800&q=80',
-    lockedAddress: 'Toronto Pearson international airport',
-    discount: '50%',
-    activeSchedule: 'Sat & Sun • 10 Oct - 10 Nov',
-    status: 'Active',
-    // Step 1
-    fileName: 'IMG00630174.jpg',
-    startDate: '2026-10-24',
-    endDate: '2026-11-18',
-    selectedDays: ['Sat', 'Sun'],
-    repeatWeekly: true,
-    // Step 2
-    appliesWhen: 'either',
-    // Step 3
-    riderTitle: '50% OFF your next Sharing ride',
-    riderSubtitle: 'Save up to $20 per ride.',
-    whenToUse: 'Saturday and Sunday',
-    whereItApplies: 'Brampton → Mississauga → Etobicoke',
-    offerTerms: 'Discount applies to the ride fare only. Taxes, tolls, tips and other fees are excluded. Cannot be combined with another offer.',
+    location: 'Toronto Pearson international airport',
+    discount_percent: '50.00',
+    days_of_week: ['sat', 'sun'],
+    schedule_label: 'Saturday & Sunday',
+    start_date: '2026-10-24',
+    end_date: '2026-11-18',
+    status: 'active',
   },
   {
-    id: '2',
-    name: 'Sheridan Campus rides',
-    image: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=800&q=80',
-    lockedAddress: 'Toronto Pearson international airport',
-    discount: '10%',
-    activeSchedule: 'Mon - Sun • 10 Oct - 10 Nov',
-    status: 'Paused',
-    // Step 1
-    fileName: 'campus_ride.jpg',
-    startDate: '2026-10-10',
-    endDate: '2026-11-10',
-    selectedDays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
-    repeatWeekly: false,
-    // Step 2
-    appliesWhen: 'pickup',
-    // Step 3
-    riderTitle: '10% OFF Campus Rides',
-    riderSubtitle: 'Valid for students and staff.',
-    whenToUse: 'Monday to Friday',
-    whereItApplies: 'Brampton → Bolton',
-    offerTerms: 'Valid ID required at the time of pickup.',
+    id: 2,
+    title: 'Sheridan Campus rides',
+    image: null,
+    location: '9 Iguana Trail, Brampton, Ontario',
+    discount_percent: '10.00',
+    days_of_week: ['mon', 'tue', 'wed', 'thu', 'fri'],
+    schedule_label: 'Monday to Friday',
+    start_date: '2026-10-10',
+    end_date: '2026-11-10',
+    status: 'paused',
   },
   {
-    id: '3',
-    name: 'Airport rides',
+    id: 3,
+    title: 'Airport rides',
     image: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=800&q=80',
-    lockedAddress: 'Toronto Pearson international airport',
-    discount: '25%',
-    activeSchedule: 'Mon - Fri • 10 Oct - 10 Nov',
-    status: 'Active',
-    // Step 1
-    fileName: 'airport.jpg',
-    startDate: '2026-10-10',
-    endDate: '2026-11-10',
-    selectedDays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
-    repeatWeekly: true,
-    // Step 2
-    appliesWhen: 'dropoff',
-    // Step 3
-    riderTitle: 'Save 25% on Airport Drop-offs',
-    riderSubtitle: 'Skip the traffic, save the cash.',
-    whenToUse: 'Weekdays',
-    whereItApplies: 'Caledon → Bolton → Woodbridge → Vaughan',
-    offerTerms: 'Valid for drop-offs at YYZ only.',
+    location: 'Toronto Pearson international airport',
+    discount_percent: '25.00',
+    days_of_week: ['mon', 'tue', 'wed', 'thu', 'fri'],
+    schedule_label: 'Monday to Friday',
+    start_date: '2026-10-10',
+    end_date: '2026-11-10',
+    status: 'active',
   },
-  // Baaki items (Short version for pagination)
-  { id: '4', name: 'Chauphera Sahib rides', image: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=800&q=80', lockedAddress: 'Toronto Pearson international airport', discount: '25%', activeSchedule: 'Mon - Fri • 10 Oct - 10 Nov', status: 'Expired' },
-  { id: '5', name: 'Chauphera Sahib rides', image: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=800&q=80', lockedAddress: 'Toronto Pearson international airport', discount: '50%', activeSchedule: 'Sat & Sun • 10 Oct - 10 Nov', status: 'Active' },
-  { id: '6', name: 'Sheridan Campus rides', image: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=800&q=80', lockedAddress: 'Toronto Pearson international airport', discount: '10%', activeSchedule: 'Mon - Sun • 10 Oct - 10 Nov', status: 'Paused' },
-  { id: '7', name: 'Airport rides', image: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=800&q=80', lockedAddress: 'Toronto Pearson international airport', discount: '25%', activeSchedule: 'Mon - Fri • 10 Oct - 10 Nov', status: 'Active' },
-  { id: '8', name: 'Chauphera Sahib rides', image: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=800&q=80', lockedAddress: 'Toronto Pearson international airport', discount: '25%', activeSchedule: 'Mon - Fri • 10 Oct - 10 Nov', status: 'Expired' },
-  { id: '9', name: 'Sheridan Campus rides', image: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=800&q=80', lockedAddress: 'Toronto Pearson international airport', discount: '10%', activeSchedule: 'Mon - Sun • 10 Oct - 10 Nov', status: 'Paused' },
-  { id: '10', name: 'Airport rides', image: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=800&q=80', lockedAddress: 'Toronto Pearson international airport', discount: '25%', activeSchedule: 'Mon - Fri • 10 Oct - 10 Nov', status: 'Active' },
-  { id: '11', name: 'Downtown Express', image: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=800&q=80', lockedAddress: 'Union Station', discount: '15%', activeSchedule: 'Mon - Fri • 10 Oct - 10 Nov', status: 'Active' },
-  { id: '12', name: 'Weekend Getaway', image: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=800&q=80', lockedAddress: 'Niagara Falls', discount: '30%', activeSchedule: 'Sat & Sun • 10 Oct - 10 Nov', status: 'Paused' },
+  {
+    id: 4,
+    title: 'Weekend Getaway',
+    image: null,
+    location: 'Niagara Falls',
+    discount_percent: '30.00',
+    days_of_week: ['sat', 'sun'],
+    schedule_label: 'Saturday & Sunday',
+    start_date: '2026-10-10',
+    end_date: '2026-11-10',
+    status: 'expired',
+  },
+];
+
+// 2. Detail View Fixture (Based on GET /admin/geo-deals/{id})
+export const GEO_DEAL_DETAIL_FIXTURE: GeoDealDetail = {
+  id: 17,
+  title: 'Chauphera Sahib rides',
+  image: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=800&q=80',
+  location: '9 Iguana Trail, Brampton, Ontario',
+  discount_percent: '50.00',
+  days_of_week: ['sat', 'sun'],
+  schedule_label: 'Saturday & Sunday',
+  start_date: '2026-11-01',
+  end_date: '2026-11-30',
+  status: 'active',
+  max_discount_amount: '20.00',
+  lat: '43.6845000',
+  long: '-79.7619000',
+  province: 'Ontario',
+  applies_when: 'either',
+  repeat_weekly: true,
+  ride_id: 2,
+  corridor_id: 5, // Tri-City Express
+  where_it_applies: ['Brampton', 'Mississauga', 'Etobicoke'],
+  rider_title: '50% OFF your next Sharing ride',
+  rider_subtitle: 'Save up to $20 per ride.',
+  when_to_use: 'Saturday and Sunday',
+  offer_terms: 'Discount applies to the ride fare only. Taxes, tolls, tips and other fees are excluded.',
+  slots: [
+    { weekday: 'sat', time_type: 'pickup', time: '09:00', seats: 5 },
+    { weekday: 'sat', time_type: 'pickup', time: '07:00', seats: 6 },
+    { weekday: 'sun', time_type: 'pickup', time: '07:00', seats: 3 },
+    { weekday: 'sat', time_type: 'dropoff', time: '07:00', seats: 2 },
+    { weekday: 'sun', time_type: 'dropoff', time: '09:00', seats: 2 },
+  ],
+  dates: [
+    '2026-11-01', '2026-11-07', '2026-11-08', '2026-11-14', '2026-11-15',
+    '2026-11-21', '2026-11-22', '2026-11-28', '2026-11-29'
+  ]
+};
+
+// 3. Corridors Fixture (Based on GET /admin/corridors)
+export const CORRIDORS_FIXTURE: Corridor[] = [
+  {
+    id: 5,
+    code: 'CRD-0005',
+    name: 'Tri-City Express',
+    provinces: ['Ontario'],
+    pricing_model_id: 2,
+    pricing_model: 'Mie Standard',
+    ride_frequency_minutes: 60,
+    direction: 'two_way',
+    status: 'active',
+    display_status: 'active',
+    route_count: 6,
+    cities: [
+      { id: 12, name: 'Kitchener', province_id: 4, province: 'Ontario', position: 1 },
+      { id: 13, name: 'Waterloo', province_id: 4, province: 'Ontario', position: 2 },
+      { id: 14, name: 'Guelph', province_id: 4, province: 'Ontario', position: 3 },
+    ],
+  },
+  {
+    id: 4,
+    code: 'CRD-0004',
+    name: 'Halton Commuter',
+    provinces: ['Ontario'],
+    pricing_model_id: 1,
+    pricing_model: 'Mie Flow',
+    ride_frequency_minutes: 30,
+    direction: 'two_way',
+    status: 'active',
+    display_status: 'active',
+    route_count: 6,
+    cities: [
+      { id: 8, name: 'Hamilton', province_id: 4, province: 'Ontario', position: 1 },
+      { id: 9, name: 'Burlington', province_id: 4, province: 'Ontario', position: 2 },
+      { id: 10, name: 'Oakville', province_id: 4, province: 'Ontario', position: 3 },
+      { id: 11, name: 'Milton', province_id: 4, province: 'Ontario', position: 4 },
+    ],
+  },
+];
+
+// 4. Cities Fixture (For Step 2 Address Picker)
+export const CITIES_FIXTURE: GeoCity[] = [
+   { id: null, name: 'Hamilton',  province: 'Ontario',  lat: '43.2557000', long: '-79.8711000' },
+    { id: null, name: 'Hamilton',  province: 'Ontario',  lat: '43.2557000', long: '-79.8711000' },
+      { id: null, name: 'Hamilton',  province: 'Ontario',  lat: '43.2557000', long: '-79.8711000' },
+        { id: null, name: 'Hamilton',  province: 'Ontario',  lat: '43.2557000', long: '-79.8711000' },
 ];

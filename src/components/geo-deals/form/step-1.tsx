@@ -160,7 +160,8 @@ export function Step1({ formData, updateForm, handleDayToggle, handleImageUpload
           {/* Days Buttons */}
           <div className="flex gap-2.5 flex-1 mt-1">
             {DAYS.map((day) => {
-              const isSelected = formData.selectedDays.includes(day);
+                const isSelected = formData.selectedDays.includes(day.toLowerCase());
+              
               return (
                 <button
                   key={day}
