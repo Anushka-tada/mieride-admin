@@ -18,6 +18,7 @@ import { emailHandlers } from './email.handlers';
 import { geoDealsHandlers } from './geo-deals.handlers';
 import { supportHandlers } from './support.handlers';
 import { aiHandlers } from './ai.handlers';
+import { directoryHandlers } from './directory.handlers';
 
 /**
  * Every mock API handler. They answer in the browser when VITE_API_MOCKING=enabled, and in tests.
@@ -45,4 +46,5 @@ export const handlers: RequestHandler[] = [
   ...geoDealsHandlers,
   ...supportHandlers,
   ...aiHandlers,
+  ...directoryHandlers
 ];

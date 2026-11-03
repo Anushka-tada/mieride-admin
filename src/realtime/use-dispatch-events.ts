@@ -18,10 +18,12 @@ import type {
 // ];
 
 const DISPATCH_EVENTS = [
-  'route.moved',          // offered/accepted/missed/changed/started/settled, + first stop completed
-  'route.stop.completed', // stop detail (stop_id, kind, all_delivered)
-  'route.claimed',        // board ride claim — doc §3.3: "wrong outcome, not stale screen"
+  'route.moved',        
+  'route.stop.completed',
+  'route.claimed',        
   'route.claim.withdrawn',
+  'route.add_request.sent',
+  'route.add_request.answered',
 ] as const;
 
 /**
@@ -41,37 +43,40 @@ export function useDispatchEvents(): void {
     const handle = (payload: DispatchEventPayload) => {
       console.log('[socket] dispatch event', payload);
 
-      // Every route-list tab the route passed through needs a refresh.
-      // Prefix match — invalidating ['dispatch','routes','offered'] refetches
-      // every query with that state regardless of filters/page.
       if (payload.from) {
         void queryClient.invalidateQueries({
           queryKey: queryKeys.dispatch.routes(payload.from, {}),
+           refetchType: 'all',
         });
       }
       if (payload.to) {
         void queryClient.invalidateQueries({
           queryKey: queryKeys.dispatch.routes(payload.to, {}),
+           refetchType: 'all',
         });
       }
 
       // Current / Upcoming Group: a route created or changed touches the queue.
       void queryClient.invalidateQueries({
         queryKey: queryKeys.dispatch.queue('current', {}),
+         refetchType: 'all',
       });
       void queryClient.invalidateQueries({
         queryKey: queryKeys.dispatch.queue('upcoming', {}),
+         refetchType: 'all',
       });
 
       // Legacy booking-groups list (current-group tab's own query key).
       void queryClient.invalidateQueries({
         queryKey: queryKeys.bookingGroups.lists(),
+         refetchType: 'all',
       });
 
       // The specific route, if any page is currently showing its detail.
       if (payload.route_id) {
         void queryClient.invalidateQueries({
           queryKey: queryKeys.dispatch.route(payload.route_id),
+           refetchType: 'all',
         });
       }
     };

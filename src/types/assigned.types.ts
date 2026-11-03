@@ -83,3 +83,28 @@ export interface RouteClaim {
 }
 
 export type AssignedFilterChange = Partial<Omit<AssignedFilters, 'perPage'>>;
+
+
+export type AddRequestStatus = 'pending' | 'accepted' | 'declined' | 'expired' | 'withdrawn' | 'unavailable';
+
+export interface AddRequestPlanItem {
+  kind: 'pickup' | 'dropoff';
+  position: number;
+  stop_id?: number | null;
+  booking_id: number;
+}
+
+export interface RouteAddRequest {
+  id: number;
+  route_id: number;
+  status: AddRequestStatus;
+  driver_id: number | null;
+  expires_at: string | null;
+  created_at: string;
+  booking_ids: number[];
+  plan: AddRequestPlanItem[];
+  first_pickup_at?: string | null;
+  route_minutes?: number | null;
+  distance_km?: string | null;
+  driver_pay?: string | null;
+}

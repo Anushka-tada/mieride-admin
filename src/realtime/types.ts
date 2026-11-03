@@ -17,7 +17,9 @@ export type DispatchEventName =
   | 'route.moved'
   | 'route.stop.completed'
   | 'route.claimed'
-  | 'route.claim.withdrawn';
+  | 'route.claim.withdrawn'
+  | 'route.add_request.sent'
+  |'route.add_request.answered'
 
 
 /**

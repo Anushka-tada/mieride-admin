@@ -370,3 +370,56 @@ export async function assignRouteClaim(
   );
   return data.data;
 }
+
+
+export interface AddToRouteRequestBody {
+  booking_ids: number[];
+  plan: { kind: 'pickup' | 'dropoff'; position: number; stop_id?: number | null; booking_id?: number }[];
+  first_pickup_at?: string;
+  route_minutes?: number | null;
+  distance_km?: string | null;
+  driver_pay?: string | null;
+  notify_driver?: boolean;
+  expires_in_seconds?: number;
+}
+
+export async function requestAddToRoute(id: number, body: AddToRouteRequestBody): Promise<Route> {
+  const { data } = await http.post<ApiEnvelope<Route>>(`/admin/ride-routes/${id}/stops/request`, body);
+  return data.data;
+}
+
+export async function fetchAddRequest(id: number, signal?: AbortSignal): Promise<RouteAddRequest[]> {
+  const { data } = await http.get<ApiEnvelope<RouteAddRequest[]>>(`/admin/ride-routes/${id}/stops/requests`, { signal });
+  return data.data;
+}
+
+export async function withdrawAddRequest(routeId: number, requestId: number): Promise<RouteAddRequest> {
+  const { data } = await http.post<ApiEnvelope<RouteAddRequest>>(`/admin/ride-routes/${routeId}/stops/requests/${requestId}/withdraw`, {});
+  return data.data;
+}
+
+// ride-routes.api.ts
+
+export type AddRequestStatus = 'pending' | 'accepted' | 'declined' | 'expired' | 'withdrawn' | 'unavailable';
+
+export interface AddRequestPlanItem {
+  kind: 'pickup' | 'dropoff';
+  position: number;
+  stop_id?: number | null;
+  booking_id: number;
+}
+
+export interface RouteAddRequest {
+  id: number;
+  route_id: number;
+  status: AddRequestStatus;
+  driver_id: number | null;
+  expires_at: string | null;
+  created_at: string;
+  booking_ids: number[];
+  plan: AddRequestPlanItem[];
+  first_pickup_at?: string | null;
+  route_minutes?: number | null;
+  distance_km?: string | null;
+  driver_pay?: string | null;
+}

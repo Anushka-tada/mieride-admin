@@ -1,6 +1,7 @@
-/* eslint-disable react-hooks/set-state-in-effect */
-// // src/components/bookings/components/current-group/route-setup-dialog.tsx
+// /* eslint-disable react-hooks/set-state-in-effect */
 
+
+// // src/components/bookings/components/current-group/route-setup-dialog.tsx
 // import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 // import { RefreshCw, X } from 'lucide-react';
 // import { useEffect, useState } from 'react';
@@ -23,7 +24,7 @@
 // import reorderMiddle from '@/assets/icons/cityMedium.svg';
 // import reorderBottom from '@/assets/icons/citybottom.svg';
 
-// import { addToRoute, previewAddition } from '../../apis/ride-routes.api';
+// import { addToRoute, editRoute, previewAddition, routeQuery } from '../../apis/ride-routes.api';
 
 // interface Props {
 //   open: boolean;
@@ -34,7 +35,6 @@
 // const SCROLL_HIDDEN =
 //   '[scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden';
 
-// /** Accepts `12`, `GRP00012`, `grp-12` → 12. Returns null for junk. */
 // function parseRouteId(input: string): number | null {
 //   const match = input.trim().match(/^(?:GRP)?-?0*(\d+)$/i);
 //   if (!match) return null;
@@ -42,32 +42,76 @@
 //   return Number.isFinite(n) && n > 0 ? n : null;
 // }
 
+// /**
+//  * Accepts either an ISO string or the formatted display string
+//  * ("29 Sep, 02:45 AM") and returns an ISO string.
+//  */
+// function toISO(input: string | null | undefined): string | undefined {
+//   if (!input) return undefined;
+//   const trimmed = input.trim();
+
+//   const direct = new Date(trimmed);
+//   if (!Number.isNaN(direct.getTime()) && /^\d{4}-\d{2}-\d{2}/.test(trimmed)) {
+//     return direct.toISOString();
+//   }
+
+//   const match = trimmed.match(/^(\d{1,2})\s+(\w+),\s+(\d{1,2}):(\d{2})\s+(AM|PM)$/i);
+//   if (!match) return undefined;
+
+//   const day = match[1];
+//   const monthStr = match[2];
+//   const hourStr = match[3];
+//   const minuteStr = match[4];
+//   const period = match[5];
+
+//   if (!day || !monthStr || !hourStr || !minuteStr || !period) return undefined;
+
+//   const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+//   const month = months.indexOf(monthStr.toLowerCase());
+//   if (month === -1) return undefined;
+  
+//   let hour = Number(hourStr);
+//   if (period.toUpperCase() === 'PM' && hour !== 12) hour += 12;
+//   if (period.toUpperCase() === 'AM' && hour === 12) hour = 0;
+//   const now = new Date();
+//   const d = new Date(now.getFullYear(), month, Number(day), hour, Number(minuteStr));
+//   return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
+// }
+
+// /** Safely formats a string to a two-place decimal string (e.g., "35.00" or "15.50"). */
+// function formatDecimal(val: string | null | undefined): string | null {
+//   if (!val || !val.trim()) return null;
+//   const num = Number(val);
+//   return Number.isNaN(num) ? null : num.toFixed(2);
+// }
+
 // export function RouteSetupDialog({ open, onOpenChange, booking }: Props) {
 //   const [routeInput, setRouteInput] = useState('');
 //   const [submittedRouteId, setSubmittedRouteId] = useState<number | null>(null);
 
-//   // Adjustable fields (initialised from preview.route when it arrives)
 //   const [firstPickupAt, setFirstPickupAt] = useState<string | undefined>();
 //   const [routeMinutes, setRouteMinutes] = useState<string>('');
 //   const [distanceKm, setDistanceKm] = useState<string>('');
 //   const [driverPay, setDriverPay] = useState<string>('');
 
+//   const [pickupStops, setPickupStops] = useState<RouteStop[]>([]);
+//   const [dropStops, setDropStops] = useState<RouteStop[]>([]);
+
 //   const queryClient = useQueryClient();
 
-//   // Reset everything on close
 //   useEffect(() => {
 //     if (!open) {
-//       // eslint-disable-next-line react-hooks/set-state-in-effect
 //       setRouteInput('');
 //       setSubmittedRouteId(null);
 //       setFirstPickupAt(undefined);
 //       setRouteMinutes('');
 //       setDistanceKm('');
 //       setDriverPay('');
+//       setPickupStops([]);
+//       setDropStops([]);
 //     }
 //   }, [open]);
 
-//   // Preview query — the addition's impact on the target route
 //   const preview = useQuery({
 //     queryKey: [
 //       'add-to-route-preview',
@@ -81,34 +125,67 @@
 //     queryFn: () =>
 //       previewAddition(submittedRouteId!, {
 //         booking_ids: [booking!.id],
-//         first_pickup_at: firstPickupAt || undefined,
+//         first_pickup_at: toISO(firstPickupAt),
 //         route_minutes: routeMinutes ? Number(routeMinutes) : null,
-//         distance_km: distanceKm || null,
-//         driver_pay: driverPay || null,
+//         distance_km: formatDecimal(distanceKm), // <-- FIX
+//         driver_pay: formatDecimal(driverPay),   // <-- FIX
 //       }),
 //     enabled: submittedRouteId !== null && !!booking && open,
 //   });
 
-//   // Seed the editable fields from the first successful preview
 //   useEffect(() => {
 //     if (!preview.data) return;
 //     const r = preview.data.route;
-//     // eslint-disable-next-line react-hooks/set-state-in-effect
 //     if (firstPickupAt === undefined && r.first_pickup_at) setFirstPickupAt(r.first_pickup_at);
 //     if (routeMinutes === '' && r.route_minutes !== null) setRouteMinutes(String(r.route_minutes));
 //     if (distanceKm === '' && r.distance_km) setDistanceKm(r.distance_km);
 //     if (driverPay === '' && r.driver_pay) setDriverPay(r.driver_pay);
 //   }, [preview.data, firstPickupAt, routeMinutes, distanceKm, driverPay]);
 
+//   useEffect(() => {
+//     if (!preview.data) return;
+//     const pickups = preview.data.route.stops
+//       .filter((s) => s.kind === 'pickup')
+//       .sort((a, b) => a.position - b.position);
+//     const drops = preview.data.route.stops
+//       .filter((s) => s.kind === 'dropoff')
+//       .sort((a, b) => a.position - b.position);
+//     setPickupStops(pickups);
+//     setDropStops(drops);
+//   }, [preview.data]);
+
 //   const addMutation = useMutation({
-//     mutationFn: () =>
-//       addToRoute(submittedRouteId!, {
+//     mutationFn: async () => {
+//       await addToRoute(submittedRouteId!, {
 //         booking_ids: [booking!.id],
-//         first_pickup_at: firstPickupAt || undefined,
+//         first_pickup_at: toISO(firstPickupAt),
 //         route_minutes: routeMinutes ? Number(routeMinutes) : null,
-//         distance_km: distanceKm || null,
-//         driver_pay: driverPay || null,
-//       }),
+//         distance_km: formatDecimal(distanceKm), // <-- FIX
+//         driver_pay: formatDecimal(driverPay),   // <-- FIX
+//       });
+
+//       const updated = await queryClient.fetchQuery(routeQuery(submittedRouteId!));
+
+//       const orderedStops: { id: number; kind: 'pickup' | 'dropoff'; position: number }[] = [];
+
+//       pickupStops.forEach((s, i) => {
+//         const match = updated.stops.find(
+//           (u) => u.booking_id === s.booking_id && u.kind === 'pickup',
+//         );
+//         if (match) orderedStops.push({ id: match.id, kind: 'pickup', position: i + 1 });
+//       });
+
+//       dropStops.forEach((s, i) => {
+//         const match = updated.stops.find(
+//           (u) => u.booking_id === s.booking_id && u.kind === 'dropoff',
+//         );
+//         if (match) orderedStops.push({ id: match.id, kind: 'dropoff', position: i + 1 });
+//       });
+
+//       if (orderedStops.length > 0) {
+//         await editRoute(submittedRouteId!, { stops: orderedStops });
+//       }
+//     },
 //     onSuccess: async () => {
 //       await queryClient.invalidateQueries({ queryKey: queryKeys.dispatch.all });
 //       onOpenChange(false);
@@ -180,6 +257,10 @@
 //             onDistanceKmChange={setDistanceKm}
 //             driverPay={driverPay}
 //             onDriverPayChange={setDriverPay}
+//             pickupStops={pickupStops}
+//             setPickupStops={setPickupStops}
+//             dropStops={dropStops}
+//             setDropStops={setDropStops}
 //           />
 
 //           <RoutePreviewColumn
@@ -213,6 +294,10 @@
 //   onDistanceKmChange: (v: string) => void;
 //   driverPay: string;
 //   onDriverPayChange: (v: string) => void;
+//   pickupStops: RouteStop[];
+//   setPickupStops: React.Dispatch<React.SetStateAction<RouteStop[]>>;
+//   dropStops: RouteStop[];
+//   setDropStops: React.Dispatch<React.SetStateAction<RouteStop[]>>;
 // }
 
 // function RouteSetupColumn(props: SetupProps) {
@@ -232,6 +317,10 @@
 //     onDistanceKmChange,
 //     driverPay,
 //     onDriverPayChange,
+//     pickupStops,
+//     setPickupStops,
+//     dropStops,
+//     setDropStops,
 //   } = props;
 
 //   return (
@@ -289,6 +378,10 @@
 //             onDistanceKmChange={onDistanceKmChange}
 //             driverPay={driverPay}
 //             onDriverPayChange={onDriverPayChange}
+//             pickupStops={pickupStops}
+//             setPickupStops={setPickupStops}
+//             dropStops={dropStops}
+//             setDropStops={setDropStops}
 //           />
 //         )}
 //       </div>
@@ -317,6 +410,10 @@
 //   onDistanceKmChange: (v: string) => void;
 //   driverPay: string;
 //   onDriverPayChange: (v: string) => void;
+//   pickupStops: RouteStop[];
+//   setPickupStops: React.Dispatch<React.SetStateAction<RouteStop[]>>;
+//   dropStops: RouteStop[];
+//   setDropStops: React.Dispatch<React.SetStateAction<RouteStop[]>>;
 // }
 
 // function RouteSetupBody({
@@ -329,15 +426,12 @@
 //   onDistanceKmChange,
 //   driverPay,
 //   onDriverPayChange,
+//   pickupStops,
+//   setPickupStops,
+//   dropStops,
+//   setDropStops,
 // }: BodyProps) {
 //   const { route, added } = preview;
-
-//   const pickupStops = route.stops
-//     .filter((s) => s.kind === 'pickup')
-//     .sort((a, b) => a.position - b.position);
-//   const dropStops = route.stops
-//     .filter((s) => s.kind === 'dropoff')
-//     .sort((a, b) => a.position - b.position);
 
 //   const addedBookingIds = new Set(added.map((a) => a.booking_id));
 //   const isNewStop = (s: RouteStop) => addedBookingIds.has(s.booking_id);
@@ -354,14 +448,8 @@
 //         </SummaryCell>
 //         <SummaryCell label="Passengers" value={String(route.passengers ?? '--').padStart(2, '0')} />
 //         <SummaryCell label="Driver Payout" value={route.driver_pay ? `$${route.driver_pay}` : '--'} />
-//         <SummaryCell
-//           label="First Pickup Time"
-//           value={formatSchedule(route.first_pickup_at)}
-//         />
-//         <SummaryCell
-//           label="Trip Estimate"
-//           value={`${route.route_minutes ?? '--'} min | ${route.distance_km ?? '--'} Km`}
-//         />
+//         <SummaryCell label="First Pickup Time" value={formatSchedule(route.first_pickup_at)} />
+//         <SummaryCell label="Trip Estimate" value={`${route.route_minutes ?? '--'} min | ${route.distance_km ?? '--'} Km`} />
 //       </div>
 
 //       {/* Editable inputs */}
@@ -401,6 +489,7 @@
 //               <div className="flex h-[40px] flex-1 items-center rounded-[10px] border border-[#6B6B6B] bg-[#FFFFFF] px-2.5">
 //                 <input
 //                   type="number"
+//                   step="0.01" // <-- Added to allow decimals natively
 //                   value={distanceKm}
 //                   onChange={(e) => onDistanceKmChange(e.target.value)}
 //                   className="w-full bg-transparent text-[13px] outline-none"
@@ -416,7 +505,8 @@
 //             <div className="flex h-[40px] items-center justify-between rounded-[10px] border border-[#6B6B6B] bg-[#FFFFFF] px-2.5">
 //               <span className="text-[13px] text-[#6B6B6B]">$</span>
 //               <input
-//                 type="text"
+//                 type="number"
+//                 step="0.01" // <-- Added to allow decimals natively
 //                 value={driverPay}
 //                 onChange={(e) => onDriverPayChange(e.target.value)}
 //                 className="w-full bg-transparent pl-1 text-[13px] outline-none"
@@ -427,9 +517,19 @@
 //       </div>
 
 //       <div className="space-y-[15px]">
-//         <RouteStopGroup kind="pickup" stops={pickupStops} isNewStop={isNewStop} />
+//         <RouteStopGroup
+//           kind="pickup"
+//           stops={pickupStops}
+//           setStops={setPickupStops}
+//           isNewStop={isNewStop}
+//         />
 //         <hr className="h-px w-full border-0 bg-[#E5E5E5]" />
-//         <RouteStopGroup kind="drop" stops={dropStops} isNewStop={isNewStop} />
+//         <RouteStopGroup
+//           kind="drop"
+//           stops={dropStops}
+//           setStops={setDropStops}
+//           isNewStop={isNewStop}
+//         />
 //       </div>
 //     </div>
 //   );
@@ -464,12 +564,42 @@
 // function RouteStopGroup({
 //   kind,
 //   stops,
+//   setStops,
 //   isNewStop,
 // }: {
 //   kind: 'pickup' | 'drop';
 //   stops: RouteStop[];
+//   setStops: React.Dispatch<React.SetStateAction<RouteStop[]>>;
 //   isNewStop: (s: RouteStop) => boolean;
 // }) {
+//   const [draggedId, setDraggedId] = useState<number | null>(null);
+
+//   const handleDragStart = (e: React.DragEvent, id: number) => {
+//     setDraggedId(id);
+//     e.dataTransfer.effectAllowed = 'move';
+//     e.dataTransfer.setData('text/plain', String(id));
+//   };
+
+//   const handleDragEnter = (id: number) => {
+//     if (draggedId === null || draggedId === id) return;
+
+//     setStops((prev) => {
+//       const oldIndex = prev.findIndex((s) => s.id === draggedId);
+//       const newIndex = prev.findIndex((s) => s.id === id);
+//       if (oldIndex === -1 || newIndex === -1) return prev;
+
+//       const newStops = [...prev];
+//       const [draggedItem] = newStops.splice(oldIndex, 1);
+//       if (!draggedItem) return prev;
+//       newStops.splice(newIndex, 0, draggedItem);
+//       return newStops;
+//     });
+//   };
+
+//   const handleDragEnd = () => {
+//     setDraggedId(null);
+//   };
+
 //   return (
 //     <div className="space-y-2.5">
 //       {stops.map((stop, i) => (
@@ -481,6 +611,10 @@
 //           isFirst={i === 0}
 //           isLast={i === stops.length - 1}
 //           isNew={isNewStop(stop)}
+//           onDragStart={(e) => handleDragStart(e, stop.id)}
+//           onDragEnter={() => handleDragEnter(stop.id)}
+//           onDragEnd={handleDragEnd}
+//           isDragging={draggedId === stop.id}
 //         />
 //       ))}
 //     </div>
@@ -494,6 +628,10 @@
 //   isFirst,
 //   isLast,
 //   isNew,
+//   onDragStart,
+//   onDragEnter,
+//   onDragEnd,
+//   isDragging,
 // }: {
 //   kind: 'pickup' | 'drop';
 //   stop: RouteStop;
@@ -501,19 +639,28 @@
 //   isFirst: boolean;
 //   isLast: boolean;
 //   isNew: boolean;
+//   onDragStart: (e: React.DragEvent) => void;
+//   onDragEnter: () => void;
+//   onDragEnd: () => void;
+//   isDragging: boolean;
 // }) {
 //   const isPickup = kind === 'pickup';
 //   const handleIcon = isFirst ? reorderTop : isLast ? reorderBottom : reorderMiddle;
-
-//   const label = isPickup
-//     ? 'Pickup'
-//     : isLast
-//       ? 'Final Drop-off'
-//       : 'Drop-off';
+//   const label = isPickup ? 'Pickup' : isLast ? 'Final Drop-off' : 'Drop-off';
 
 //   return (
-//     <div className="flex h-[30px] items-center gap-2.5">
-//       <span className="flex w-[24px] shrink-0 items-center justify-center">
+//     <div
+//       draggable
+//       onDragStart={onDragStart}
+//       onDragEnter={onDragEnter}
+//       onDragEnd={onDragEnd}
+//       onDragOver={(e) => e.preventDefault()}
+//       className={cn(
+//         'flex h-[30px] items-center gap-2.5 transition-opacity',
+//         isDragging && 'opacity-40',
+//       )}
+//     >
+//       <span className="flex w-[24px] shrink-0 cursor-grab items-center justify-center active:cursor-grabbing">
 //         <img src={handleIcon} alt="" className="size-[18px]" />
 //       </span>
 
@@ -531,13 +678,9 @@
 //         )}
 //       </div>
 
-//       <span className="w-[110px] shrink-0 text-[12px] font-medium text-[#1C1C1C]">
-//         {label}
-//       </span>
+//       <span className="w-[110px] shrink-0 text-[12px] font-medium text-[#1C1C1C]">{label}</span>
 
-//       <span className="shrink-0 text-[12px] text-[#1C1C1C]">
-//         Booking ID: {stop.booking_id}
-//       </span>
+//       <span className="shrink-0 text-[12px] text-[#1C1C1C]">Booking ID: {stop.booking_id}</span>
 
 //       <span className="min-w-0 flex-1 truncate text-center text-[12px] font-medium text-[#1C1C1C]">
 //         {stop.address}
@@ -595,7 +738,11 @@
 //             </p>
 //           )}
 
-//           <label className="flex cursor-pointer items-center gap-2.5">
+//           {/* Notify driver is NOT BUILT per PDF §9 — disabled with a tooltip */}
+//           <label
+//             className="flex cursor-not-allowed items-center gap-2.5 opacity-60"
+//             title="Coming soon — the ROUTE_CHANGED notification is not built yet"
+//           >
 //             <span className="flex size-[16px] items-center justify-center rounded-[3px] border border-[#1C1C1C] bg-[#1C1C1C]">
 //               <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
 //                 <path
@@ -656,7 +803,6 @@
 
 //   return (
 //     <div className="space-y-5">
-//       {/* Green tiles */}
 //       <div className="grid grid-cols-[32%_28%_17%_22%] rounded-[10px] bg-[#00A431] p-2.5">
 //         {tiles.map((t) => (
 //           <div key={t.label} className="border-r border-r-[#E5E5E5] px-[3px] text-center">
@@ -666,7 +812,6 @@
 //         ))}
 //       </div>
 
-//       {/* Impact summary */}
 //       <div>
 //         <p className="mb-3 text-[14px] font-semibold text-[#1C1C1C]">Impact Summary</p>
 //         <div className="flex h-[50px] items-center rounded-[10px] bg-[#EFFEF4]">
@@ -679,7 +824,6 @@
 //         </div>
 //       </div>
 
-//       {/* Pickup stops */}
 //       <div className="space-y-1">
 //         {pickupStops.map((stop, i) => (
 //           <PreviewStopRow
@@ -692,7 +836,6 @@
 //         ))}
 //       </div>
 
-//       {/* Drop stops */}
 //       <div>
 //         {dropStops.map((stop, i) => (
 //           <PreviewStopRow
@@ -705,7 +848,6 @@
 //         ))}
 //       </div>
 
-//       {/* The "added" bookings (rendered as additional stops) */}
 //       {added.length > 0 && (
 //         <div className="space-y-1">
 //           {added.map((a) => (
@@ -794,10 +936,19 @@
 //   });
 // }
 
+
+// logic changed of route add
+
+/* eslint-disable react-hooks/set-state-in-effect */
+
+// src/components/bookings/components/current-group/route-setup-dialog.tsx
+/* eslint-disable react-hooks/set-state-in-effect */
+
 // src/components/bookings/components/current-group/route-setup-dialog.tsx
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { RefreshCw, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
 
 import { getErrorMessage } from '@/apis/client';
 import {
@@ -817,7 +968,17 @@ import reorderTop from '@/assets/icons/citytop.svg';
 import reorderMiddle from '@/assets/icons/cityMedium.svg';
 import reorderBottom from '@/assets/icons/citybottom.svg';
 
-import { addToRoute, editRoute, previewAddition, routeQuery } from '../../apis/ride-routes.api';
+
+import { 
+  addToRoute, 
+  editRoute, 
+  previewAddition, 
+  requestAddToRoute, 
+  routeQuery,
+  fetchAddRequest,
+  withdrawAddRequest,
+  type RouteAddRequest 
+} from '../../apis/ride-routes.api';
 
 interface Props {
   open: boolean;
@@ -835,10 +996,6 @@ function parseRouteId(input: string): number | null {
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
-/**
- * Accepts either an ISO string or the formatted display string
- * ("29 Sep, 02:45 AM") and returns an ISO string.
- */
 function toISO(input: string | null | undefined): string | undefined {
   if (!input) return undefined;
   const trimmed = input.trim();
@@ -871,7 +1028,6 @@ function toISO(input: string | null | undefined): string | undefined {
   return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
 }
 
-/** Safely formats a string to a two-place decimal string (e.g., "35.00" or "15.50"). */
 function formatDecimal(val: string | null | undefined): string | null {
   if (!val || !val.trim()) return null;
   const num = Number(val);
@@ -886,6 +1042,7 @@ export function RouteSetupDialog({ open, onOpenChange, booking }: Props) {
   const [routeMinutes, setRouteMinutes] = useState<string>('');
   const [distanceKm, setDistanceKm] = useState<string>('');
   const [driverPay, setDriverPay] = useState<string>('');
+  const [notifyDriver, setNotifyDriver] = useState(true); // 👈 New state for toggle
 
   const [pickupStops, setPickupStops] = useState<RouteStop[]>([]);
   const [dropStops, setDropStops] = useState<RouteStop[]>([]);
@@ -902,6 +1059,7 @@ export function RouteSetupDialog({ open, onOpenChange, booking }: Props) {
       setDriverPay('');
       setPickupStops([]);
       setDropStops([]);
+      setNotifyDriver(true);
     }
   }, [open]);
 
@@ -920,10 +1078,104 @@ export function RouteSetupDialog({ open, onOpenChange, booking }: Props) {
         booking_ids: [booking!.id],
         first_pickup_at: toISO(firstPickupAt),
         route_minutes: routeMinutes ? Number(routeMinutes) : null,
-        distance_km: formatDecimal(distanceKm), // <-- FIX
-        driver_pay: formatDecimal(driverPay),   // <-- FIX
+        distance_km: formatDecimal(distanceKm),
+        driver_pay: formatDecimal(driverPay),
       }),
     enabled: submittedRouteId !== null && !!booking && open,
+  });
+
+  // 👇 New Query to check for a live pending request
+  const liveRequestQuery = useQuery({
+    queryKey: ['add-request', submittedRouteId],
+    queryFn: ({ signal }) => fetchAddRequest(submittedRouteId!, signal),
+    enabled: submittedRouteId !== null && open,
+  });
+
+  const pendingRequest = liveRequestQuery.data?.find((r) => r.status === 'pending');
+
+  const routeState = preview.data?.route?.state;
+  const isRequestNeeded = routeState === 'accepted' || routeState === 'enroute';
+  const isActionDisabled = routeState === 'completed' || routeState === 'cancelled';
+
+  // 👇 Withdraw Mutation
+  const withdrawMutation = useMutation({
+    mutationFn: () => withdrawAddRequest(submittedRouteId!, pendingRequest!.id),
+    onSuccess: () => {
+      toast.success('Request withdrawn');
+      void liveRequestQuery.refetch();
+    },
+    onError: (err) => toast.error(getErrorMessage(err)),
+  });
+
+  // 👇 Single Merged Add Mutation
+  const addMutation = useMutation({
+    mutationFn: async () => {
+      const plan = [
+        ...pickupStops.map((s, i) => ({
+          kind: 'pickup' as const,
+          position: i + 1,
+          stop_id: s.id || null,
+          booking_id: s.booking_id,
+        })),
+        ...dropStops.map((s, i) => ({
+          kind: 'dropoff' as const,
+          position: i + 1,
+          stop_id: s.id || null,
+          booking_id: s.booking_id,
+        })),
+      ];
+
+      if (isRequestNeeded) {
+        await requestAddToRoute(submittedRouteId!, {
+          booking_ids: [booking!.id],
+          plan,
+          first_pickup_at: toISO(firstPickupAt),
+          route_minutes: routeMinutes ? Number(routeMinutes) : null,
+          distance_km: formatDecimal(distanceKm),
+          driver_pay: formatDecimal(driverPay),
+          notify_driver: notifyDriver, // 👈 Pass toggle state
+        });
+        return { type: 'request' };
+      } else {
+        await addToRoute(submittedRouteId!, {
+          booking_ids: [booking!.id],
+          first_pickup_at: toISO(firstPickupAt),
+          route_minutes: routeMinutes ? Number(routeMinutes) : null,
+          distance_km: formatDecimal(distanceKm),
+          driver_pay: formatDecimal(driverPay),
+        });
+
+        const updated = await queryClient.fetchQuery(routeQuery(submittedRouteId!));
+        const orderedStops: { id: number; kind: 'pickup' | 'dropoff'; position: number }[] = [];
+
+        pickupStops.forEach((s, i) => {
+          const match = updated.stops.find((u) => u.booking_id === s.booking_id && u.kind === 'pickup');
+          if (match) orderedStops.push({ id: match.id, kind: 'pickup', position: i + 1 });
+        });
+        dropStops.forEach((s, i) => {
+          const match = updated.stops.find((u) => u.booking_id === s.booking_id && u.kind === 'dropoff');
+          if (match) orderedStops.push({ id: match.id, kind: 'dropoff', position: i + 1 });
+        });
+
+        if (orderedStops.length > 0) {
+          await editRoute(submittedRouteId!, { stops: orderedStops });
+        }
+        return { type: 'write' };
+      }
+    },
+    onSuccess: async (data) => {
+      await queryClient.invalidateQueries({ queryKey: queryKeys.dispatch.all });
+      
+      if (data.type === 'write') {
+        toast.success('Booking added successfully!');
+        onOpenChange(false);
+      } else {
+        toast.success('Request sent to driver!');
+        // 👈 Do NOT close the panel for a request. Just refetch to show pending state.
+        void liveRequestQuery.refetch(); 
+      }
+    },
+    onError: (err) => toast.error(getErrorMessage(err)),
   });
 
   useEffect(() => {
@@ -946,44 +1198,6 @@ export function RouteSetupDialog({ open, onOpenChange, booking }: Props) {
     setPickupStops(pickups);
     setDropStops(drops);
   }, [preview.data]);
-
-  const addMutation = useMutation({
-    mutationFn: async () => {
-      await addToRoute(submittedRouteId!, {
-        booking_ids: [booking!.id],
-        first_pickup_at: toISO(firstPickupAt),
-        route_minutes: routeMinutes ? Number(routeMinutes) : null,
-        distance_km: formatDecimal(distanceKm), // <-- FIX
-        driver_pay: formatDecimal(driverPay),   // <-- FIX
-      });
-
-      const updated = await queryClient.fetchQuery(routeQuery(submittedRouteId!));
-
-      const orderedStops: { id: number; kind: 'pickup' | 'dropoff'; position: number }[] = [];
-
-      pickupStops.forEach((s, i) => {
-        const match = updated.stops.find(
-          (u) => u.booking_id === s.booking_id && u.kind === 'pickup',
-        );
-        if (match) orderedStops.push({ id: match.id, kind: 'pickup', position: i + 1 });
-      });
-
-      dropStops.forEach((s, i) => {
-        const match = updated.stops.find(
-          (u) => u.booking_id === s.booking_id && u.kind === 'dropoff',
-        );
-        if (match) orderedStops.push({ id: match.id, kind: 'dropoff', position: i + 1 });
-      });
-
-      if (orderedStops.length > 0) {
-        await editRoute(submittedRouteId!, { stops: orderedStops });
-      }
-    },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.dispatch.all });
-      onOpenChange(false);
-    },
-  });
 
   const handleFetch = () => {
     const id = parseRouteId(routeInput);
@@ -1062,6 +1276,14 @@ export function RouteSetupDialog({ open, onOpenChange, booking }: Props) {
             onSubmit={() => addMutation.mutate()}
             isSubmitting={addMutation.isPending}
             submitError={addMutation.error}
+            isRequestNeeded={isRequestNeeded}
+            isActionDisabled={isActionDisabled}
+            // 👇 New Props passed down
+            pendingRequest={pendingRequest}
+            onWithdraw={() => withdrawMutation.mutate()}
+            isWithdrawing={withdrawMutation.isPending}
+            notifyDriver={notifyDriver}
+            setNotifyDriver={setNotifyDriver}
           />
         </div>
       </DialogContent>
@@ -1095,25 +1317,10 @@ interface SetupProps {
 
 function RouteSetupColumn(props: SetupProps) {
   const {
-    routeInput,
-    onRouteInputChange,
-    onFetch,
-    isLoading,
-    canFetch,
-    preview,
-    error,
-    firstPickupAt,
-    onFirstPickupAtChange,
-    routeMinutes,
-    onRouteMinutesChange,
-    distanceKm,
-    onDistanceKmChange,
-    driverPay,
-    onDriverPayChange,
-    pickupStops,
-    setPickupStops,
-    dropStops,
-    setDropStops,
+    routeInput, onRouteInputChange, onFetch, isLoading, canFetch, preview, error,
+    firstPickupAt, onFirstPickupAtChange, routeMinutes, onRouteMinutesChange,
+    distanceKm, onDistanceKmChange, driverPay, onDriverPayChange,
+    pickupStops, setPickupStops, dropStops, setDropStops,
   } = props;
 
   return (
@@ -1210,19 +1417,9 @@ interface BodyProps {
 }
 
 function RouteSetupBody({
-  preview,
-  firstPickupAt,
-  onFirstPickupAtChange,
-  routeMinutes,
-  onRouteMinutesChange,
-  distanceKm,
-  onDistanceKmChange,
-  driverPay,
-  onDriverPayChange,
-  pickupStops,
-  setPickupStops,
-  dropStops,
-  setDropStops,
+  preview, firstPickupAt, onFirstPickupAtChange, routeMinutes, onRouteMinutesChange,
+  distanceKm, onDistanceKmChange, driverPay, onDriverPayChange,
+  pickupStops, setPickupStops, dropStops, setDropStops,
 }: BodyProps) {
   const { route, added } = preview;
 
@@ -1231,7 +1428,6 @@ function RouteSetupBody({
 
   return (
     <div className="mt-5 space-y-5">
-      {/* Summary strip */}
       <div className="grid grid-cols-6 items-center gap-1 rounded-[10px] bg-[#333333] px-4 py-[11px] text-white">
         <SummaryCell label="Group ID" value={route.group_id} />
         <SummaryCell label="Status">
@@ -1245,7 +1441,6 @@ function RouteSetupBody({
         <SummaryCell label="Trip Estimate" value={`${route.route_minutes ?? '--'} min | ${route.distance_km ?? '--'} Km`} />
       </div>
 
-      {/* Editable inputs */}
       <div className="mb-8 grid grid-cols-[38.6%_21.2%_21.2%_15.8%] overflow-hidden rounded-[15px] border border-[#E5E5E5] bg-[#F7F7F7] py-3">
         <div className="border-r border-[#E5E5E5] px-3">
           <FieldBox label="First Pickup Time">
@@ -1282,7 +1477,7 @@ function RouteSetupBody({
               <div className="flex h-[40px] flex-1 items-center rounded-[10px] border border-[#6B6B6B] bg-[#FFFFFF] px-2.5">
                 <input
                   type="number"
-                  step="0.01" // <-- Added to allow decimals natively
+                  step="0.01"
                   value={distanceKm}
                   onChange={(e) => onDistanceKmChange(e.target.value)}
                   className="w-full bg-transparent text-[13px] outline-none"
@@ -1299,7 +1494,7 @@ function RouteSetupBody({
               <span className="text-[13px] text-[#6B6B6B]">$</span>
               <input
                 type="number"
-                step="0.01" // <-- Added to allow decimals natively
+                step="0.01"
                 value={driverPay}
                 onChange={(e) => onDriverPayChange(e.target.value)}
                 className="w-full bg-transparent pl-1 text-[13px] outline-none"
@@ -1310,33 +1505,15 @@ function RouteSetupBody({
       </div>
 
       <div className="space-y-[15px]">
-        <RouteStopGroup
-          kind="pickup"
-          stops={pickupStops}
-          setStops={setPickupStops}
-          isNewStop={isNewStop}
-        />
+        <RouteStopGroup kind="pickup" stops={pickupStops} setStops={setPickupStops} isNewStop={isNewStop} />
         <hr className="h-px w-full border-0 bg-[#E5E5E5]" />
-        <RouteStopGroup
-          kind="drop"
-          stops={dropStops}
-          setStops={setDropStops}
-          isNewStop={isNewStop}
-        />
+        <RouteStopGroup kind="drop" stops={dropStops} setStops={setDropStops} isNewStop={isNewStop} />
       </div>
     </div>
   );
 }
 
-function SummaryCell({
-  label,
-  value,
-  children,
-}: {
-  label: string;
-  value?: string;
-  children?: React.ReactNode;
-}) {
+function SummaryCell({ label, value, children }: { label: string; value?: string; children?: React.ReactNode }) {
   return (
     <div className="min-w-0 text-center">
       <p className="truncate text-[12px] font-regular text-[#FFFFFF]">{label}</p>
@@ -1355,10 +1532,7 @@ function FieldBox({ label, children }: { label: string; children: React.ReactNod
 }
 
 function RouteStopGroup({
-  kind,
-  stops,
-  setStops,
-  isNewStop,
+  kind, stops, setStops, isNewStop,
 }: {
   kind: 'pickup' | 'drop';
   stops: RouteStop[];
@@ -1381,17 +1555,28 @@ function RouteStopGroup({
       const newIndex = prev.findIndex((s) => s.id === id);
       if (oldIndex === -1 || newIndex === -1) return prev;
 
+      const draggedItem = prev[oldIndex];
+      const targetItem = prev[newIndex];
+
+      // 👇 RULE: A New row cannot be dragged above a completed one (PDF Section 3.3)
+      if (draggedItem && targetItem && oldIndex > newIndex) {
+        const isDraggedNew = isNewStop(draggedItem);
+        const isTargetCompleted = !!targetItem.completed_at;
+        
+        if (isDraggedNew && isTargetCompleted) {
+          return prev; // Block the drop
+        }
+      }
+
       const newStops = [...prev];
-      const [draggedItem] = newStops.splice(oldIndex, 1);
-      if (!draggedItem) return prev;
-      newStops.splice(newIndex, 0, draggedItem);
+      const [draggedItemSpliced] = newStops.splice(oldIndex, 1);
+      if (!draggedItemSpliced) return prev;
+      newStops.splice(newIndex, 0, draggedItemSpliced);
       return newStops;
     });
   };
 
-  const handleDragEnd = () => {
-    setDraggedId(null);
-  };
+  const handleDragEnd = () => setDraggedId(null);
 
   return (
     <div className="space-y-2.5">
@@ -1415,16 +1600,7 @@ function RouteStopGroup({
 }
 
 function RouteStopRow({
-  kind,
-  stop,
-  number,
-  isFirst,
-  isLast,
-  isNew,
-  onDragStart,
-  onDragEnter,
-  onDragEnd,
-  isDragging,
+  kind, stop, number, isFirst, isLast, isNew, onDragStart, onDragEnter, onDragEnd, isDragging,
 }: {
   kind: 'pickup' | 'drop';
   stop: RouteStop;
@@ -1441,19 +1617,27 @@ function RouteStopRow({
   const handleIcon = isFirst ? reorderTop : isLast ? reorderBottom : reorderMiddle;
   const label = isPickup ? 'Pickup' : isLast ? 'Final Drop-off' : 'Drop-off';
 
+  const isCompleted = !!stop.completed_at;
+
   return (
     <div
-      draggable
-      onDragStart={onDragStart}
-      onDragEnter={onDragEnter}
-      onDragEnd={onDragEnd}
+      draggable={!isCompleted}
+      onDragStart={(e) => !isCompleted && onDragStart(e)}
+      onDragEnter={() => !isCompleted && onDragEnter()}
+      onDragEnd={() => !isCompleted && onDragEnd()}
       onDragOver={(e) => e.preventDefault()}
       className={cn(
         'flex h-[30px] items-center gap-2.5 transition-opacity',
         isDragging && 'opacity-40',
+        isCompleted && 'opacity-50 cursor-not-allowed',
       )}
     >
-      <span className="flex w-[24px] shrink-0 cursor-grab items-center justify-center active:cursor-grabbing">
+      <span
+        className={cn(
+          'flex w-[24px] shrink-0 items-center justify-center',
+          isCompleted ? 'cursor-not-allowed opacity-30' : 'cursor-grab active:cursor-grabbing'
+        )}
+      >
         <img src={handleIcon} alt="" className="size-[18px]" />
       </span>
 
@@ -1472,9 +1656,7 @@ function RouteStopRow({
       </div>
 
       <span className="w-[110px] shrink-0 text-[12px] font-medium text-[#1C1C1C]">{label}</span>
-
       <span className="shrink-0 text-[12px] text-[#1C1C1C]">Booking ID: {stop.booking_id}</span>
-
       <span className="min-w-0 flex-1 truncate text-center text-[12px] font-medium text-[#1C1C1C]">
         {stop.address}
       </span>
@@ -1498,17 +1680,21 @@ function RouteStopRow({
 /* ──────────────────── Right: Route Preview ──────────────────── */
 
 function RoutePreviewColumn({
-  preview,
-  isFetching,
-  onSubmit,
-  isSubmitting,
-  submitError,
+  preview, isFetching, onSubmit, isSubmitting, submitError, isRequestNeeded, isActionDisabled,
+  pendingRequest, onWithdraw, isWithdrawing, notifyDriver, setNotifyDriver
 }: {
   preview?: AddToRoutePreview;
   isFetching: boolean;
   onSubmit: () => void;
   isSubmitting: boolean;
   submitError: unknown;
+  isRequestNeeded: boolean;
+  isActionDisabled: boolean;
+  pendingRequest?: RouteAddRequest | null;
+  onWithdraw: () => void;
+  isWithdrawing: boolean;
+  notifyDriver: boolean;
+  setNotifyDriver: (v: boolean) => void;
 }) {
   return (
     <section className="flex h-full min-h-0 flex-col">
@@ -1531,35 +1717,58 @@ function RoutePreviewColumn({
             </p>
           )}
 
-          {/* Notify driver is NOT BUILT per PDF §9 — disabled with a tooltip */}
-          <label
-            className="flex cursor-not-allowed items-center gap-2.5 opacity-60"
-            title="Coming soon — the ROUTE_CHANGED notification is not built yet"
-          >
-            <span className="flex size-[16px] items-center justify-center rounded-[3px] border border-[#1C1C1C] bg-[#1C1C1C]">
-              <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
-                <path
-                  d="M1 4L3.5 6.5L9 1"
-                  stroke="white"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </span>
-            <span className="text-[14px] font-semibold text-[#1C1C1C]">
-              Notify driver about route changes
-            </span>
-          </label>
+          {/* 👇 Pending Request Banner or Action Button */}
+          {pendingRequest ? (
+            <div className="rounded-[10px] border border-[#E5E5E5] bg-[#F7F7F7] p-4 text-center">
+              <p className="text-[14px] font-semibold text-[#1C1C1C]">
+                Request Pending
+              </p>
+              <p className="mb-3 text-[12px] text-[#6B6B6B]">
+                Waiting for the driver to accept this route change.
+              </p>
+              <button
+                onClick={onWithdraw}
+                disabled={isWithdrawing}
+                className="flex h-[30px] w-full items-center justify-center rounded-[7px] border border-[#DD4132] bg-white text-[12px] font-medium text-[#DD4132] hover:bg-[#FFECEB] disabled:opacity-50"
+              >
+                {isWithdrawing ? 'Withdrawing…' : 'Withdraw Request'}
+              </button>
+            </div>
+          ) : (
+            <>
+              <label
+                className={cn(
+                  "flex items-center gap-2.5", 
+                  isActionDisabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"
+                )}
+                title={isRequestNeeded ? "Send push notification to driver" : "Coming soon — the ROUTE_CHANGED notification is not built yet"}
+                onClick={() => !isActionDisabled && setNotifyDriver(!notifyDriver)}
+              >
+                <span className={cn(
+                  "flex size-[16px] items-center justify-center rounded-[3px] border border-[#1C1C1C] transition-colors", 
+                  notifyDriver ? "bg-[#1C1C1C]" : "bg-transparent"
+                )}>
+                  {notifyDriver && (
+                    <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+                      <path d="M1 4L3.5 6.5L9 1" stroke="white" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  )}
+                </span>
+                <span className="text-[14px] font-semibold text-[#1C1C1C]">
+                  Notify driver about route changes
+                </span>
+              </label>
 
-          <button
-            type="button"
-            onClick={onSubmit}
-            disabled={isFetching || isSubmitting}
-            className="flex h-[40px] w-full items-center justify-center rounded-[20px] bg-[#D0FF13] text-[16px] font-semibold text-[#1C1C1C] shadow-[2px_2px_4px_0px_rgba(0,0,0,0.25)] disabled:opacity-60"
-          >
-            {isSubmitting ? 'Sending…' : 'Send Request'}
-          </button>
+              <button
+                type="button"
+                onClick={onSubmit}
+                disabled={isFetching || isSubmitting || isActionDisabled}
+                className="flex h-[40px] w-full items-center justify-center rounded-[20px] bg-[#D0FF13] text-[16px] font-semibold text-[#1C1C1C] shadow-[2px_2px_4px_0px_rgba(0,0,0,0.25)] disabled:opacity-60"
+              >
+                {isSubmitting ? 'Sending…' : isRequestNeeded ? 'Send Request' : 'Add to Route'}
+              </button>
+            </>
+          )}
         </div>
       )}
     </section>
@@ -1579,20 +1788,13 @@ function RoutePreviewBody({ preview }: { preview: AddToRoutePreview }) {
 
   const tiles = [
     { label: 'New Pickup Time', value: formatSchedule(route.first_pickup_at) },
-    {
-      label: 'New Trip Estimate',
-      value: `${route.route_minutes ?? '--'} min | ${route.distance_km ?? '--'} Km`,
-    },
+    { label: 'New Trip Estimate', value: `${route.route_minutes ?? '--'} min | ${route.distance_km ?? '--'} Km` },
     { label: 'Passenger', value: String(route.passengers ?? '--').padStart(2, '0') },
     { label: 'Driver Payout', value: route.driver_pay ? `$${route.driver_pay}` : '--' },
   ];
 
-  const pickupStops = route.stops
-    .filter((s) => s.kind === 'pickup')
-    .sort((a, b) => a.position - b.position);
-  const dropStops = route.stops
-    .filter((s) => s.kind === 'dropoff')
-    .sort((a, b) => a.position - b.position);
+  const pickupStops = route.stops.filter((s) => s.kind === 'pickup').sort((a, b) => a.position - b.position);
+  const dropStops = route.stops.filter((s) => s.kind === 'dropoff').sort((a, b) => a.position - b.position);
 
   return (
     <div className="space-y-5">
@@ -1619,38 +1821,20 @@ function RoutePreviewBody({ preview }: { preview: AddToRoutePreview }) {
 
       <div className="space-y-1">
         {pickupStops.map((stop, i) => (
-          <PreviewStopRow
-            key={stop.id}
-            label={`Pickup-${i + 1}`}
-            address={stop.address}
-            variant="pickup"
-            isLast={i === pickupStops.length - 1}
-          />
+          <PreviewStopRow key={stop.id} label={`Pickup-${i + 1}`} address={stop.address} variant="pickup" isLast={i === pickupStops.length - 1} />
         ))}
       </div>
 
       <div>
         {dropStops.map((stop, i) => (
-          <PreviewStopRow
-            key={stop.id}
-            label={i === dropStops.length - 1 ? 'Final Drop-off' : `Drop-off-${i + 1}`}
-            address={stop.address}
-            variant="drop"
-            isLast={i === dropStops.length - 1}
-          />
+          <PreviewStopRow key={stop.id} label={i === dropStops.length - 1 ? 'Final Drop-off' : `Drop-off-${i + 1}`} address={stop.address} variant="drop" isLast={i === dropStops.length - 1} />
         ))}
       </div>
 
       {added.length > 0 && (
         <div className="space-y-1">
           {added.map((a) => (
-            <PreviewStopRow
-              key={a.booking_id}
-              label={`Added · ${a.booking_id}`}
-              address={`${a.pickup_address} → ${a.dropoff_address}`}
-              variant="pickup"
-              isLast
-            />
+            <PreviewStopRow key={a.booking_id} label={`Added · ${a.booking_id}`} address={`${a.pickup_address} → ${a.dropoff_address}`} variant="pickup" isLast />
           ))}
         </div>
       )}
@@ -1658,38 +1842,16 @@ function RoutePreviewBody({ preview }: { preview: AddToRoutePreview }) {
   );
 }
 
-function PreviewStopRow({
-  label,
-  address,
-  variant,
-  isLast,
-}: {
-  label: string;
-  address: string;
-  variant: 'pickup' | 'drop';
-  isLast: boolean;
-}) {
+function PreviewStopRow({ label, address, variant, isLast }: { label: string; address: string; variant: 'pickup' | 'drop'; isLast: boolean }) {
   return (
     <div className="flex gap-3">
       <div className="relative flex w-[12px] shrink-0 flex-col items-center">
-        <span
-          className={cn(
-            'z-10 size-[20px] shrink-0 bg-[#1C1C1C]',
-            variant === 'pickup' ? 'rounded-full' : 'rounded-[3px]',
-          )}
-        />
-        {!isLast && (
-          <span
-            className="w-px flex-1 border-l border-dashed border-[#1C1C1C]"
-            style={{ minHeight: '15px' }}
-          />
-        )}
+        <span className={cn('z-10 size-[20px] shrink-0 bg-[#1C1C1C]', variant === 'pickup' ? 'rounded-full' : 'rounded-[3px]')} />
+        {!isLast && <span className="w-px flex-1 border-l border-dashed border-[#1C1C1C]" style={{ minHeight: '15px' }} />}
       </div>
 
       <p className="w-[80px] shrink-0 pt-1 text-[10px] text-[#6B6B6B]">{label}</p>
-
       <span className="mt-[5px] h-[13px] w-px shrink-0 self-stretch bg-[#1C1C1C]" />
-
       <p className="min-w-0 flex-1 truncate text-[14px] font-semibold text-[#1C1C1C]">{address}</p>
     </div>
   );
@@ -1711,20 +1873,12 @@ function formatSchedule(iso: string | null | undefined): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
   return d.toLocaleString('en-US', {
-    day: '2-digit',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: true,
+    day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true,
   });
 }
 
 function formatTimeOnly(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '--';
-  return d.toLocaleString('en-US', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: true,
-  });
+  return d.toLocaleString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
 }

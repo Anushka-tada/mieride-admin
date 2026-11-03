@@ -34,6 +34,9 @@ import driverPayment from '@/assets/icons/driver_payouts.svg';
 import Rewards from '@/assets/icons/rewardsIcon.svg';
 import geoDeals from '@/assets/icons/geoDeals.svg';
 import blogUpdates from '@/assets/icons/blogUpdates.svg';
+import userAnalyticsIcon from '@/assets/icons/userAnalytics.svg';
+import userDirectoryIcon from '@/assets/icons/userDirectory.svg';
+import driverDirectoryIcon from '@/assets/icons/driverDirectory.svg';
 import { paths } from './paths';
 
 /** A Lucide icon component, or the imported path of a custom image. */
@@ -111,7 +114,17 @@ export const MENU_SECTIONS: MenuSection[] = [
       { label: 'Driver Payouts', to: paths.paymentsDriver, icon: driverPayment },
     ],
   },
-  { label: 'Directory', icon: directoryIcon, base: paths.directory, to: paths.directory, items: [] },
+  { 
+    label: 'Directory', 
+    icon: directoryIcon, 
+    base: paths.directory, 
+    to: paths.directoryUserAnalytics, 
+    items: [
+      { label: 'User Analytics', to: paths.directoryUserAnalytics, icon: userAnalyticsIcon },
+      { label: 'User Directory', to: paths.directoryUserDirectory, icon: userDirectoryIcon },
+      { label: 'Driver Directory', to: paths.directoryDriverDirectory, icon: driverDirectoryIcon },
+    ] 
+  },
   { label: 'Outreach', icon: outreachIcon, base: paths.outreach, to: paths.outreach, items: [] },
   {
     label: 'Growth',
