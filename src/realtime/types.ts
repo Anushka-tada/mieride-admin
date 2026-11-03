@@ -27,11 +27,12 @@ export type DispatchEventName =
  * and arriving in Assigned is one fact the desk must apply to two tabs.
  */
 export interface DispatchEventPayload {
-  route_id: number;
-  /** The tab the route just LEFT. Null when the route is brand new. */
-  from: RouteState | null;
-  /** The tab the route just ARRIVED in. Null when the route is gone (deleted). */
-  to: RouteState | null;
-  /** Optional hints the backend may include — not required for correctness. */
-  group_id?: string | null;
+  event: string;
+  at: string;
+  data: {
+    route_id: number;
+    from: RouteState | null;
+    to: RouteState | null;
+    group_id?: string | null;
+  };
 }

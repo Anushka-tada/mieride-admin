@@ -167,25 +167,25 @@ export function UserDirectoryPanel() {
                   </td>
                   
                   {/* Wallet */}
-                  <td className={cn(CELL, 'text-center font-bold')}>
+                  <td className={cn(CELL, 'text-center font-medium')}>
                     {user.wallet}
                   </td>
                   
                   {/* Funds */}
                   <td className={cn(CELL, 'text-center')}>
-                    <button className="bg-[#1C1C1C] text-white px-4 py-1.5 rounded-[5px] text-[11px] font-medium hover:bg-gray-800 transition-colors">
+                    <button className="bg-[#1C1C1C] text-white px-[22px] py-[7px] rounded-[7px] text-[12px] font-medium hover:bg-gray-800 transition-colors">
                       View
                     </button>
                   </td>
                   
                   {/* Last App Open */}
-                  <td className={cn(CELL, 'text-center text-[#6B6B6B]')}>
+                  <td className={cn(CELL, 'text-center ')}>
                     {user.lastAppOpen}
                   </td>
                   
                   {/* Status */}
                   <td className={cn(CELL, 'text-center')}>
-                     <span className={cn("inline-block px-3 py-1 rounded-[5px] text-[11px] font-semibold min-w-[70px]", USER_STATUS_COLORS[user.status])}>
+                     <span className={cn("inline-block px-3 flex justify-center items-center rounded-[5px] text-[12px] font-semibold min-w-[90px] h-[22px]", USER_STATUS_COLORS[user.status])}>
                        {user.status}
                      </span>
                   </td>
@@ -194,7 +194,7 @@ export function UserDirectoryPanel() {
                   <td className={cn(CELL, 'text-center')}>
                     <button 
                       onClick={() => setSelectedUser(user)}
-                      className="bg-[#3B82F6] text-white px-4 py-1.5 rounded-[5px] text-[11px] font-medium hover:bg-blue-600 transition-colors shadow-sm"
+                      className="bg-[#3B82F6] flex items-center justify-center w-[90px] h-[30px] text-white  rounded-[7px] text-[12px] font-medium hover:bg-blue-600 transition-colors shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)]"
                     >
                       View Profile
                     </button>

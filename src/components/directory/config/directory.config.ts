@@ -11,6 +11,6 @@ export const DIRECTORY_QUERY_KEYS = {
 export const USER_STATUS_COLORS: Record<string, string> = {
   'Active': 'bg-[#E2FFEB] text-[#00A431]',
   'In-active': 'bg-[#FFECEB] text-[#DD4132]',
-  'Suspended': 'bg-[#EBF1FF] text-[#3B82F6]',
-  'Blocked': 'bg-[#FFF8E6] text-[#FFB500]',
+  'Suspended': 'bg-[#E8F1FF] text-[#3B82F6]',
+  'Blocked': 'bg-[#FFF6E6] text-[#FFB500]',
 };
