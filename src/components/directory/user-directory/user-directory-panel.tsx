@@ -10,8 +10,8 @@ import { usersQuery } from '../hooks/use-directory';
 import { USER_STATUS_COLORS } from '../config/directory.config';
 import { UserProfileModal } from './user-profile-modal';
 import type { User } from '@/types/directory.types';
-import AppleLogo from '@/assets/icons/apple.svg';
-import AndroidLogo from '@/assets/icons/android.svg';
+import AppleLogo from '@/assets/icons/Apple.svg';
+import AndroidLogo from '@/assets/icons/Android.svg';
 import mail from '@/assets/icons/mail.svg';
 import call from '@/assets/icons/call.svg';
 
@@ -143,24 +143,24 @@ export function UserDirectoryPanel() {
                   {/* Contact Details */}
                   <td className={cn(CELL, 'text-left')}>
                     <div className="flex flex-col gap-1">
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-[7px]">
                         <img src={mail} className="size-3.5"  />
-                        <span className="text-[11px] text-[#1C1C1C] truncate">{user.email}</span>
+                        <span className="text-[12px] font-medium text-[#1C1C1C] truncate">{user.email}</span>
                       </div>
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-[7px]">
                      <img src={call} className="size-3.5"/>
-                        <span className="text-[11px] text-[#1C1C1C]">{user.phone}</span>
+                        <span className="text-[12px] font-medium text-[#1C1C1C]">{user.phone}</span>
                       </div>
                     </div>
                   </td>
                   
                   {/* Device Type */}
                   <td className={cn(CELL, 'text-center')}>
-                    <div className="flex items-center justify-center gap-2">
+                    <div className="flex items-center justify-center gap-2.5">
                       {user.device === 'Android' ? (
-                        <img src="https://upload.wikimedia.org/wikipedia/commons/d/d7/Android_robot.svg" className="size-4" alt="android" />
+                        <img src={AndroidLogo} className="size-[30px]" alt="android" />
                       ) : (
-                        <img src="https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg" className="size-4" alt="apple" />
+                        <img src={AppleLogo} className="size-[30px]" alt="apple" />
                       )}
                       <span className="text-[12px] text-[#1C1C1C] font-medium">{user.device}</span>
                     </div>
