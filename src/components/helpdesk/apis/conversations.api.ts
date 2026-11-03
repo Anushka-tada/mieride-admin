@@ -41,6 +41,8 @@ import type {
   ResolveInput,
   SendMessageInput,
   ThreadPart,
+  TranscriptPartBody,
+  ConversationThreadBody,
 } from '@/types/support.types';
 
 const BASE = '/admin/support/conversations';
@@ -95,21 +97,61 @@ export async function listReasons(signal?: AbortSignal): Promise<string[]> {
 // ── one conversation ──────────────────────────────────────────────────────────────────────────
 
 /** NOT BUILT — phase 3. The header, the state and everything page 16 draws itself from. */
+/**
+ * One part, from the wire shape to the screen's.
+ *
+ * AN `event` IS A SYSTEM LINE, and its text is `label` — composed by the server from the names
+ * stored with the event, so a transcript handed from Ravi to Meera still reads correctly. The
+ * screen has no `event` kind of its own and should not grow one: to an agent reading the case,
+ * "Assigned to Meera" and "ELAYA handed over" are the same kind of line.
+ */
+function toThreadPart(part: TranscriptPartBody): ThreadPart {
+  return {
+    key: part.key,
+    kind: part.kind === 'event' ? 'system' : part.kind,
+    sender_name: part.actor_name,
+    occurred_at: part.occurred_at,
+    body: part.kind === 'event' ? part.label : part.body,
+    // The column is nullable and a message with no media is text.
+    media_type: part.media_type === 'image' || part.media_type === 'voice' ? part.media_type : 'text',
+    media_url: part.media_url,
+    // Neither message table carries a duration yet; the player falls back to its own.
+    media_duration_seconds: null,
+    // Phase 5. `ai_run_id` is the join the trace will hang off.
+    trace: null,
+  };
+}
+
+/**
+ * The conversation screen, in ONE call.
+ *
+ * ============================================================================================
+ * THE ROW IS NESTED AND THE TRANSCRIPT COMES WITH IT
+ * ============================================================================================
+ *
+ * The endpoint answers `{ conversation, composer, …, parts }`, not a flat row — it is, in the
+ * server's words, "a superset of the phase-2 row, so nothing that read it has to change". This
+ * flattens it back to what the screen reads, which is also why the separate `/thread` fetch is
+ * gone: there was never such an endpoint, and the parts were in this response all along.
+ */
 export async function readConversation(reference: string, signal?: AbortSignal): Promise<ConversationDetail> {
-  const { data: body } = await http.get<ApiEnvelope<ConversationDetail>>(
+  const { data: body } = await http.get<ApiEnvelope<ConversationThreadBody>>(
     `${BASE}/${encodeURIComponent(reference)}`,
     { signal, skipSuccessToast: true, skipErrorToast: true },
   );
-  return body.data;
-}
-
-/** NOT BUILT — phase 3. The merge: public messages and private events, in time order. */
-export async function readThread(reference: string, signal?: AbortSignal): Promise<ThreadPart[]> {
-  const { data: body } = await http.get<ApiEnvelope<ThreadPart[]>>(
-    `${BASE}/${encodeURIComponent(reference)}/thread`,
-    { signal, skipSuccessToast: true, skipErrorToast: true },
-  );
-  return body.data;
+  const found = body.data;
+  return {
+    ...found.conversation,
+    composer: found.composer,
+    booking_id: found.booking_id,
+    quick_reply_category_id: found.quick_reply_category_id,
+    opened_at: found.opened_at,
+    first_response: found.first_response,
+    resolution_amount: found.resolution_amount,
+    resolution_ref: found.resolution_ref,
+    resolved_at: found.resolved_at,
+    parts: found.parts.map(toThreadPart),
+  };
 }
 
 /**
@@ -215,13 +257,6 @@ export function conversationQuery(reference: string) {
   return queryOptions({
     queryKey: queryKeys.support.conversation(reference),
     queryFn: ({ signal }: { signal: AbortSignal }) => readConversation(reference, signal),
-  });
-}
-
-export function threadQuery(reference: string) {
-  return queryOptions({
-    queryKey: queryKeys.support.thread(reference),
-    queryFn: ({ signal }: { signal: AbortSignal }) => readThread(reference, signal),
   });
 }
 

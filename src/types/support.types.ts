@@ -225,28 +225,81 @@ export interface ThreadPart {
   trace: ToolTrace | null;
 }
 
-/** The case header and everything the four states on page 16 need to draw themselves. */
-export interface ConversationDetail extends ConversationRow {
-  channel: string;
-  /** The whole name. The list shows an initial; an agent working the case sees all of it. */
-  requester_full_name: string | null;
-  opened_at: string;
-  /** Who the thread was opened by — "opened by ELAYA 4 minutes ago". */
-  opened_by: HandledBy;
-  category_id: number | null;
-  /** The group the composer's chips come from. */
+/**
+ * One part EXACTLY as `GET /admin/support/conversations/:id` returns it.
+ *
+ * The wire shape, not the screen's: `actor_name` rather than `sender_name`, a nullable
+ * `media_type`, and a seventh kind — `event` — that the screen draws as a system line.
+ * `toThreadPart` in `conversations.api.ts` is the one place that translates.
+ */
+export interface TranscriptPartBody {
+  key: string;
+  kind: ThreadPartKind | 'event';
+  actor_id: number | null;
+  actor_name: string | null;
+  body: string | null;
+  components: unknown;
+  media_type: string | null;
+  media_url: string | null;
+  read_at: string | null;
+  event_kind: string | null;
+  /** What an event reads as, composed by the server from the names stored WITH it. */
+  label: string | null;
+  ai_run_id: number | null;
+  occurred_at: string;
+}
+
+/**
+ * The detail endpoint's envelope.
+ *
+ * THE ROW IS NESTED under `conversation` — the server calls it "a superset of the phase-2 row,
+ * so nothing that read it has to change" — and the transcript comes back in the SAME call as
+ * `parts`. There is no `/thread` endpoint; a client that fetched one got a 404.
+ */
+export interface ConversationThreadBody {
+  conversation: ConversationRow;
+  composer: string;
+  booking_id: number | null;
   quick_reply_category_id: number | null;
-  assigned_at: string | null;
-  /** Set while `elaya_state` is `running`: "ELAYA is answering · started 8s ago". */
-  elaya_started_at: string | null;
-  first_response_at: string | null;
+  opened_at: string;
+  first_response: string | null;
   resolution_amount: string | null;
   resolution_ref: string | null;
-  resolved_by_name: string | null;
   resolved_at: string | null;
-  reopened_at: string | null;
+  parts: TranscriptPartBody[];
+}
+
+/** The case header and everything the four states on page 16 need to draw themselves. */
+export interface ConversationDetail extends ConversationRow {
+  /** Which of the five states the composer is in, decided by the server (design page 14). */
+  composer: string;
+  opened_at: string;
+  /** The group the composer's chips come from. */
+  quick_reply_category_id: number | null;
+  /** `5m` — already a label. Against a person, never against ELAYA. */
+  first_response: string | null;
+  resolution_amount: string | null;
+  resolution_ref: string | null;
+  resolved_at: string | null;
   /** Null when the conversation has no booking — Profile → Help has none. */
   booking_id: number | null;
+  /** The merged transcript, from the same call. */
+  parts: ThreadPart[];
+
+  // ---- drawn by the design, not returned by this endpoint yet -------------------------------
+  // Optional so the screen can read them the day they arrive without a second type.
+  channel?: string;
+  /** The whole name. The list shows an initial; an agent working the case sees all of it. */
+  requester_full_name?: string | null;
+  /** Who the thread was opened by — "opened by ELAYA 4 minutes ago". */
+  opened_by?: HandledBy;
+  category_id?: number | null;
+  assigned_at?: string | null;
+  /** Set while `elaya_state` is `running`: "ELAYA is answering · started 8s ago". */
+  elaya_started_at?: string | null;
+  first_response_at?: string | null;
+  resolved_by_name?: string | null;
+  reopened_at?: string | null;
 }
 
 /** THE BOOKING. Not rendered at all when the conversation has no booking. */

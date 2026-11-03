@@ -232,7 +232,8 @@ function StatusLine({
     return (
       <p className="pl-11 text-xs text-muted-foreground">
         ELAYA is answering
-        {conversation.elaya_started_at === null
+        {/* Absent until the endpoint serves it; the line reads without the clause. */}
+        {conversation.elaya_started_at == null
           ? ''
           : `  ·  started ${elapsed(conversation.elaya_started_at, now) ?? ''} ago`}
       </p>
@@ -262,7 +263,7 @@ function StatusLine({
   if (someoneElses) {
     return (
       <p className="pl-11 text-xs text-muted-foreground">
-        {conversation.assigned_to_name} claimed this {ago(conversation.assigned_at, now) ?? ''}
+        {conversation.assigned_to_name} claimed this {ago(conversation.assigned_at ?? null, now) ?? ''}
       </p>
     );
   }

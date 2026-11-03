@@ -23,7 +23,7 @@ import { useCurrentAdmin, usePermission } from '@/auth';
 import { ErrorState } from '@/components/common/feedback/error-state';
 import { PageLoader } from '@/components/common/feedback/page-loader';
 
-import { conversationQuery, threadQuery } from './apis/conversations.api';
+import { conversationQuery } from './apis/conversations.api';
 import { composerQuickRepliesQuery } from './apis/quick-replies.api';
 import { AskForMoreDialog } from './ask-for-more-dialog';
 import { SUPPORT_PERMISSIONS } from './config/conversation-tabs';
@@ -45,8 +45,8 @@ export function ConversationPanel({ reference }: { reference: string }) {
   const canAssign = usePermission(SUPPORT_PERMISSIONS.assign);
   const canResolve = usePermission(SUPPORT_PERMISSIONS.resolve);
 
+  // ONE QUERY. The transcript arrives with the case — there is no separate thread endpoint.
   const conversation = useQuery(conversationQuery(reference));
-  const thread = useQuery(threadQuery(reference));
   const quickReplies = useQuery(
     composerQuickRepliesQuery(conversation.data?.quick_reply_category_id ?? null),
   );
@@ -108,17 +108,7 @@ export function ConversationPanel({ reference }: { reference: string }) {
 
         {/* The only part of this column that scrolls. */}
         <div className="flex-1 overflow-y-auto px-4 py-4">
-          {thread.isPending ? (
-            <PageLoader />
-          ) : thread.isError ? (
-            <ErrorState
-              title="Could not load the transcript"
-              error={thread.error}
-              onRetry={() => void thread.refetch()}
-            />
-          ) : (
-            <ConversationThread parts={thread.data ?? []} />
-          )}
+          <ConversationThread parts={row.parts} />
         </div>
 
         <ReplyComposer

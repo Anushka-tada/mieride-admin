@@ -44,6 +44,11 @@ function base(over: Partial<MockConversation> & Pick<MockConversation, 'id' | 's
   // `...over` is spread last, so `id` and `subject` come from it and nothing is set twice.
   return {
     reference,
+    // The server decides this; the mock answers the common case.
+    composer: 'open',
+    // The transcript now arrives WITH the case. `thread` below is what the fixture builds, and
+    // it is the same list — kept so existing fixture overrides keep working.
+    parts: [],
     channel: 'live_chat',
     requester_type: 'user',
     requester_id: 4400 + over.id,
@@ -71,6 +76,9 @@ function base(over: Partial<MockConversation> & Pick<MockConversation, 'id' | 's
     assigned_at: null,
     elaya_started_at: null,
     first_response_at: null,
+    // The label the endpoint actually returns; `first_response_at` is the timestamp the
+    // design asks for and the endpoint does not serve yet.
+    first_response: null,
     resolution_amount: null,
     resolution_ref: null,
     resolved_by_name: null,

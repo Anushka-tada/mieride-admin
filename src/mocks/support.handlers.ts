@@ -6,8 +6,9 @@
  * - `use_count` is sent here but not by the real ported route, whose shape is frozen. The Used
  *   column therefore shows numbers in development and an em dash against the API. That is the
  *   truth about the column, and hiding it in the mock would hide the gap until release day.
- * - `GET /admin/support/conversations/:id` resolves a reference here as well as an id. The real
- *   route takes an id only; BACKEND-NOTES.md asks for the reference.
+ * - `GET /admin/support/conversations/:id` resolves a reference here as well as an id, and so
+ *   does the real route now: `idFromReference` is the inverse of the function that writes the
+ *   column. There is NO `/thread` endpoint — the transcript comes back with the case as `parts`.
  *
  * Everything under "PHASE 3" has no endpoint at all yet. It is written to the shape
  * `docs/support-desk-plan.md` §6 specifies, so wiring the real thing is a delete of this block.
@@ -168,15 +169,6 @@ export const supportHandlers = [
 
   // PHASE 3 — the detail reads. Declared before the list so `/conversations/:segment` wins over
   // nothing: MSW matches in registration order, and the generic read is last.
-  http.get(apiUrl('/admin/support/conversations/:segment/thread'), async ({ request, params }) => {
-    await delay();
-    const guard = authError(request);
-    if (guard) return guard;
-    const found = find(String(params.segment));
-    if (!found) return HttpResponse.json({ message: 'Not found' }, { status: 404 });
-    return ok(found.thread, 'Transcript retrieved');
-  }),
-
   http.get(apiUrl('/admin/support/conversations/:segment/context/:card'), async ({ request, params }) => {
     await delay();
     const guard = authError(request);
@@ -359,8 +351,41 @@ export const supportHandlers = [
     if (!found) {
       return HttpResponse.json({ message: 'No conversation with that reference.' }, { status: 404 });
     }
-    const { thread: _thread, context: _context, ...detail } = found;
-    return ok(detail, 'Conversation retrieved');
+    // THE REAL SHAPE: the row nested under `conversation`, the chrome beside it, and the
+    // transcript in the same response as `parts`. A flat body here would teach the screen a
+    // shape the API does not send.
+    const { thread, context: _context, ...row } = found;
+    return ok(
+      {
+        conversation: row,
+        composer: row.composer,
+        booking_id: row.booking_id,
+        quick_reply_category_id: row.quick_reply_category_id,
+        opened_at: row.opened_at,
+        first_response: row.first_response,
+        resolution_amount: row.resolution_amount,
+        resolution_ref: row.resolution_ref,
+        resolved_at: row.resolved_at,
+        // The fixture keeps its parts under `thread`; the wire calls them `parts` and names the
+        // sender `actor_name`.
+        parts: thread.map((part) => ({
+          key: part.key,
+          kind: part.kind,
+          actor_id: null,
+          actor_name: part.sender_name,
+          body: part.body,
+          components: null,
+          media_type: part.media_type,
+          media_url: part.media_url,
+          read_at: null,
+          event_kind: null,
+          label: null,
+          ai_run_id: part.trace?.run_id ?? null,
+          occurred_at: part.occurred_at,
+        })),
+      },
+      'Conversation retrieved',
+    );
   }),
 
   // The list. Registered after the paths above, because `/conversations` is the shortest of them.
