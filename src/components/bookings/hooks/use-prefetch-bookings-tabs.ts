@@ -19,6 +19,7 @@ const GROUP_FILTERS: CurrentGroupFilters = {
   perPage: 10,
   date: '',
   region: '',
+  q: '',
 };
 
 /**

@@ -423,3 +423,37 @@ export interface RouteAddRequest {
   distance_km?: string | null;
   driver_pay?: string | null;
 }
+
+
+// src/components/bookings/apis/ride-routes.api.ts
+
+// ---- Trip Chat Messages -------------------------------------------------------------------------
+
+export interface RideMessage {
+  id: number;
+  sender_type: 'rider' | 'driver';
+  message: string; 
+  created_at: string;
+  delivered_at: string | null;
+  read_at: string | null;
+}
+
+export async function fetchRideMessages(
+  bookingId: number,
+  signal?: AbortSignal,
+): Promise<RideMessage[]> {
+  const { data } = await http.get<ApiEnvelope<RideMessage[]>>(
+    `/admin/ride-bookings/${bookingId}/messages`,
+    { signal },
+  );
+  return data.data;
+}
+
+export function rideMessagesQuery(bookingId: number) {
+  return queryOptions({
+    queryKey: ['ride-messages', bookingId],
+    queryFn: ({ signal }) => fetchRideMessages(bookingId, signal),
+    enabled: Number.isInteger(bookingId) && bookingId > 0,
+    // refetchInterval: 10000, 
+  });
+}

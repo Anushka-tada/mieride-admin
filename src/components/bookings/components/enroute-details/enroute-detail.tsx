@@ -345,7 +345,6 @@ import messages from '@/assets/icons/messagesblack.svg'
 import blackFlag from '@/assets/icons/blackflag.svg'
 import {
   TripChatDialog,
-  SAMPLE_TRIP_MESSAGES,
 } from '../complete-details/trip-chat-dialog'
 
 import { toast } from 'sonner';
@@ -409,7 +408,7 @@ export function EnrouteDetail() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
  const [receiptOpen, setReceiptOpen] = useState(false);
-const [chatOpen, setChatOpen] = useState(false);
+const [chatBookingId, setChatBookingId] = useState<number | null>(null);
 const [withdrawOpen, setWithdrawOpen] = useState(false); 
 
   const route = useQuery({ ...routeQuery(id), enabled: Number.isInteger(id) && id > 0 });
@@ -660,17 +659,42 @@ const [withdrawOpen, setWithdrawOpen] = useState(false);
               <div className="flex items-center justify-center gap-2">
                 {isPickup && (
                   <>
-                    <button
+                    {/* <button
                       type="button"
                       aria-label="Call rider"
                       className="grid size-[30px] place-items-center rounded-[7px] bg-[#3B82F6] text-white transition-colors hover:bg-[#2563EB]"
                     >
                       <Phone className="size-[14px] fill-current" strokeWidth={2.2} />
-                    </button>
+                    </button> */}
+                    
+                    <button
+  type="button"
+  aria-label="Call rider"
+  onClick={() => {
+    const rawPhone = stop.rider_phone; 
+    if (!rawPhone) {
+      toast.error('Rider has no phone number');
+      return;
+    }
+    
+    const e164Phone = toE164(rawPhone);
+    if (!e164Phone) return;
+
+    useCallStore.getState().startCall({
+      phoneNumber: e164Phone,
+      riderName: stop.rider_name || 'Rider',
+      riderImage: null, 
+    });
+  }}
+  disabled={!stop.rider_phone} 
+  className="grid size-[30px] place-items-center rounded-[7px] bg-[#3B82F6] text-white transition-colors hover:bg-[#2563EB] disabled:opacity-50 disabled:cursor-not-allowed"
+>
+  <Phone className="size-[14px] fill-current" strokeWidth={2.2} />
+</button>
 
                     <button
                       type="button"
-                      onClick={() => setChatOpen(true)}
+                    onClick={() => setChatBookingId(stop.booking_id)}
                       className="inline-flex h-[30px] items-center gap-1.5 rounded-[6px] bg-[#D0FF13] px-3 text-[12px] font-semibold text-[#1C1C1C] transition-colors hover:bg-[#D0FF13]"
                     >
                       Trip Chat
@@ -713,19 +737,20 @@ const [withdrawOpen, setWithdrawOpen] = useState(false);
 
       <ReceiptDialog scope="route" id={id} open={receiptOpen} onOpenChange={setReceiptOpen} />
 
-         <TripChatDialog
-        open={chatOpen}
-        onOpenChange={setChatOpen}
-        rider={{
-          name: data.stops[0]?.rider_name ?? 'Rider',
-          image: null,
-        }}
-        driver={{
-          name: data.driver?.name ?? 'Driver',
-          image: data.driver?.image ?? null,
-        }}
-        messages={SAMPLE_TRIP_MESSAGES}
-      />
+      <TripChatDialog
+  open={chatBookingId !== null}
+  onOpenChange={(open) => !open && setChatBookingId(null)}
+  bookingId={chatBookingId}
+  rider={{ 
+    // Agar API stop mein rider image de rahi hai toh wo pass karein, warna null
+    name: data.stops.find(s => s.booking_id === chatBookingId)?.rider_name ?? 'Rider', 
+    image: null 
+  }}
+  driver={{ 
+    name: data.driver?.name ?? 'Driver', 
+    image: data.driver?.image ?? null 
+  }}
+/>
       
       <WithdrawConfirmDialog
   open={withdrawOpen}

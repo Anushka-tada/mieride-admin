@@ -1,6 +1,14 @@
-// // src/components/bookings/assigned/components/review-claims-dialog.tsx
-// import {  Copy, Phone, X } from 'lucide-react';
 
+// // api integrated
+
+// // src/components/bookings/assigned/components/review-claims-dialog.tsx
+// import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+// import { Copy, Phone, X } from 'lucide-react';
+// import { useNavigate } from 'react-router';
+// import { toast } from 'sonner';
+
+// import carFill from '@/assets/icons/carFill.svg';
+// import { getErrorMessage } from '@/apis/client';
 // import {
 //   Dialog,
 //   DialogClose,
@@ -8,62 +16,59 @@
 //   DialogDescription,
 //   DialogTitle,
 // } from '@/components/common/ui/dialog';
+// import { queryKeys } from '@/config/query-keys';
 // import { cn } from '@/utils/cn';
+
+// import {
+//   assignRouteClaim,
+//   routeClaimsQuery,
+// } from '../../apis/ride-routes.api';
 
 // interface Props {
 //   open: boolean;
 //   onOpenChange: (open: boolean) => void;
-//   groupId: string | number | null;
+//   routeId: number | null; // <-- groupId ki jagah routeId
 // }
-// import carFill from '@/assets/icons/carFill.svg'
-
-// /** Shape of a driver who claimed this route. Matches the design columns. */
-// interface ClaimedDriver {
-//   id: number;
-//   name: string;
-//   vehicleNo: string;
-//   phone: string;
-//   totalRides: number;
-//   completedRides: number;
-// }
-
-// /**
-//  * MOCK DATA — backend for driver claims is not wired yet (Admin Workspace
-//  * Wiring Guide, §16 gap B3). Swap this out when GET /admin/ride-routes/:id/claims
-//  * (or wherever it lands) starts returning a list.
-//  */
-// const MOCK_DRIVERS: ClaimedDriver[] = Array.from({ length: 9 }, (_, i) => ({
-//   id: i + 1,
-//   name: 'John Doe',
-//   vehicleNo: 'MH 01 M37',
-//   phone: '+1 (234) 560-7896',
-//   totalRides: 50,
-//   completedRides: 42,
-// }));
 
 // const SCROLL_HIDDEN =
 //   '[scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden';
 
-// export function ReviewClaimsDialog({ open, onOpenChange, groupId }: Props) {
-//   const drivers = MOCK_DRIVERS; // 👈 TODO: replace with real query when backend ships
+// export function ReviewClaimsDialog({ open, onOpenChange, routeId }: Props) {
+//   const queryClient = useQueryClient();
+//   const navigate = useNavigate();
+
+//   // 1. API se claims fetch karo
+//   const claimsQuery = useQuery({
+//     ...routeClaimsQuery(routeId ?? 0),
+//     enabled: open && routeId !== null && routeId > 0,
+//   });
+
+//   // 2. Assign mutation
+//   const assignMutation = useMutation({
+//     mutationFn: (driverId: number) => assignRouteClaim(routeId!, driverId),
+//     onSuccess: () => {
+//       toast.success('Driver assigned successfully!');
+//       queryClient.invalidateQueries({ queryKey: queryKeys.dispatch.all });
+//       onOpenChange(false); // Dialog band karo
+//     },
+//     onError: (err) => {
+//       toast.error(getErrorMessage(err));
+//     },
+//   });
 
 //   const handleCopy = (text: string) => {
 //     void navigator.clipboard.writeText(text).catch(() => undefined);
 //   };
 
 //   const handleCall = (phone: string) => {
-//     // Driver call wiring — same pattern as the rest of the app
 //     console.log('[ReviewClaims] Call driver:', phone);
 //   };
 
-//   const handleAssign = (driver: ClaimedDriver) => {
-//     console.log('[ReviewClaims] Assign driver:', driver.id, 'to route:', groupId);
-//     onOpenChange(false);
+//   const handleViewProfile = (driverId: number) => {
+//     navigate(`/workspace/directory/drivers/${driverId}`); // Apne route ke according change kar lena
 //   };
 
-//   const handleViewProfile = (driver: ClaimedDriver) => {
-//     console.log('[ReviewClaims] View profile:', driver.id);
-//   };
+//   const drivers = claimsQuery.data ?? [];
 
 //   return (
 //     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -112,90 +117,103 @@
 
 //           {/* Table — scrollable */}
 //           <div className={cn('min-h-0 flex-1 overflow-auto px-6 pb-6', SCROLL_HIDDEN)}>
-//             <table className="w-full min-w-[1000px] table-fixed border-separate border-spacing-0 text-left text-[12px]">
-//               <colgroup>
-//                 <col className="w-[6%]" />
-//                 <col className="w-[14%]" />
-//                 <col className="w-[14%]" />
-//                 <col className="w-[20%]" />
-//                 <col className="w-[10%]" />
-//                 <col className="w-[10%]" />
-//                 <col className="w-[26%]" />
-//               </colgroup>
-//               <thead>
-//                 <tr>
-//                   <Th>Sr. no</Th>
-//                   <Th>Driver Name</Th>
-//                   <Th>Vehicle No.</Th>
-//                   <Th>Phone No.</Th>
-//                   <Th>Total Ride</Th>
-//                   <Th>Complete Ride</Th>
-//                   <Th last>Action</Th>
-//                 </tr>
-//               </thead>
-//               <tbody>
-//                 {drivers.map((d, i) => (
-//                   <tr key={d.id} className="bg-white">
-//                     <td className={CELL}>{i + 1}.</td>
-//                     <td className={CELL}>{d.name}</td>
-//                     <td className={CELL}>
-//                       <span className="mx-auto inline-flex h-[30px] justify-center w-[120px] items-center gap-1.5 rounded-[7px] bg-[#E5E5E5] px-2.5">
-//                         <img src={carFill} />
-//                         <span className="text-[14px] font-semibold text-[#1C1C1C]">
-//                           {d.vehicleNo}
-//                         </span>
-//                       </span>
-//                     </td>
-//                     <td className={CELL}>
-//                       <div className="flex items-center justify-center gap-4">
-//                         <span className="text-[12px] font-medium text-[#1C1C1C]">
-//                           {d.phone}
-//                         </span>
-//                         <button
-//                           type="button"
-//                           aria-label="Copy phone"
-//                           onClick={() => handleCopy(d.phone)}
-//                           className="text-[#6B6B6B] transition-colors hover:text-[#1C1C1C]"
-//                         >
-//                           <Copy className="size-[16px]" strokeWidth={1.6} />
-//                         </button>
-//                         <button
-//                           type="button"
-//                           aria-label="Call driver"
-//                           onClick={() => handleCall(d.phone)}
-//                           className="grid size-[30px] place-items-center rounded-[7px] bg-[#3B82F6] text-white transition-colors hover:bg-[#2563EB]"
-//                         >
-//                           <Phone
-//                             className="size-[14px] fill-current"
-//                             strokeWidth={2}
-//                           />
-//                         </button>
-//                       </div>
-//                     </td>
-//                     <td className={CELL}>{d.totalRides}</td>
-//                     <td className={CELL}>{d.completedRides}</td>
-//                     <td className={cn(CELL, 'text-center')}>
-//                       <div className="flex items-center justify-center gap-2">
-//                         <button
-//                           type="button"
-//                           onClick={() => handleViewProfile(d)}
-//                           className="h-[30px] rounded-[7px] w-[100px] text-center border border-[#1C1C1C] bg-white px-2 text-[12px] font-medium text-[#1C1C1C] transition-colors hover:bg-[#F7F7F7] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)]"
-//                         >
-//                           View Profile
-//                         </button>
-//                         <button
-//                           type="button"
-//                           onClick={() => handleAssign(d)}
-//                           className="h-[30px] rounded-[7px] w-[100px] text-center bg-[#1C1C1C] px-2 text-[12px] font-medium text-white transition-colors hover:bg-[#333] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)]"
-//                         >
-//                           Assign
-//                         </button>
-//                       </div>
-//                     </td>
+//             {claimsQuery.isPending ? (
+//               <div className="py-10 text-center text-[14px] text-[#6B6B6B]">
+//                 Loading claims...
+//               </div>
+//             ) : claimsQuery.isError ? (
+//               <div className="py-10 text-center text-[14px] text-[#DD4132]">
+//                 Failed to load claims.
+//               </div>
+//             ) : drivers.length === 0 ? (
+//               <div className="py-10 text-center text-[14px] text-[#6B6B6B]">
+//                 No claims on this route yet.
+//               </div>
+//             ) : (
+//               <table className="w-full min-w-[1000px] table-fixed border-separate border-spacing-0 text-left text-[12px]">
+//                 <colgroup>
+//                   <col className="w-[6%]" />
+//                   <col className="w-[14%]" />
+//                   <col className="w-[14%]" />
+//                   <col className="w-[20%]" />
+//                   <col className="w-[10%]" />
+//                   <col className="w-[10%]" />
+//                   <col className="w-[26%]" />
+//                 </colgroup>
+//                 <thead>
+//                   <tr>
+//                     <Th>Sr. no</Th>
+//                     <Th>Driver Name</Th>
+//                     <Th>Vehicle No.</Th>
+//                     <Th>Phone No.</Th>
+//                     <Th>Total Ride</Th>
+//                     <Th>Complete Ride</Th>
+//                     <Th last>Action</Th>
 //                   </tr>
-//                 ))}
-//               </tbody>
-//             </table>
+//                 </thead>
+//                 <tbody>
+//                   {drivers.map((d, i) => (
+//                     <tr key={d.driver_id} className="bg-white">
+//                       <td className={CELL}>{i + 1}.</td>
+//                       <td className={CELL}>{d.name}</td>
+//                       <td className={CELL}>
+//                         <span className="mx-auto inline-flex h-[30px] justify-center w-[120px] items-center gap-1.5 rounded-[7px] bg-[#E5E5E5] px-2.5">
+//                           <img src={carFill} alt="" />
+//                           <span className="text-[14px] font-semibold text-[#1C1C1C]">
+//                             {d.vehicle_no || '--'}
+//                           </span>
+//                         </span>
+//                       </td>
+//                       <td className={CELL}>
+//                         <div className="flex items-center justify-center gap-4">
+//                           <span className="text-[12px] font-medium text-[#1C1C1C]">
+//                             {d.phone}
+//                           </span>
+//                           <button
+//                             type="button"
+//                             aria-label="Copy phone"
+//                             onClick={() => handleCopy(d.phone)}
+//                             className="text-[#6B6B6B] transition-colors hover:text-[#1C1C1C]"
+//                           >
+//                             <Copy className="size-[16px]" strokeWidth={1.6} />
+//                           </button>
+//                           <button
+//                             type="button"
+//                             aria-label="Call driver"
+//                               title="Call"
+//                             onClick={() => handleCall(d.phone)}
+//                             className="grid size-[30px] place-items-center rounded-[7px] bg-[#3B82F6] text-white transition-colors hover:bg-[#2563EB]"
+//                           >
+//                             <Phone className="size-[14px] fill-current" strokeWidth={2} />
+//                           </button>
+//                         </div>
+//                       </td>
+//                       <td className={CELL}>{d.total_rides}</td>
+//                       <td className={CELL}>{d.completed_rides}</td>
+//                       <td className={cn(CELL, 'text-center')}>
+//                         <div className="flex items-center justify-center gap-2">
+//                           <button
+//                             type="button"
+//                             onClick={() => handleViewProfile(d.driver_id)}
+//                             className="h-[30px] rounded-[7px] w-[100px] text-center border border-[#1C1C1C] bg-white px-2 text-[12px] font-medium text-[#1C1C1C] transition-colors hover:bg-[#F7F7F7] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)]"
+//                           >
+//                             View Profile
+//                           </button>
+//                           <button
+//                             type="button"
+//                             onClick={() => assignMutation.mutate(d.driver_id)}
+//                             disabled={assignMutation.isPending}
+//                             className="h-[30px] rounded-[7px] w-[100px] text-center bg-[#1C1C1C] px-2 text-[12px] font-medium text-white transition-colors hover:bg-[#333] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] disabled:opacity-50"
+//                           >
+//                             {assignMutation.isPending ? 'Assigning...' : 'Assign'}
+//                           </button>
+//                         </div>
+//                       </td>
+//                     </tr>
+//                   ))}
+//                 </tbody>
+//               </table>
+//             )}
 //           </div>
 //         </div>
 //       </DialogContent>
@@ -228,9 +246,6 @@
 //   );
 // }
 
-
-// api integrated
-
 // src/components/bookings/assigned/components/review-claims-dialog.tsx
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Copy, Phone, X } from 'lucide-react';
@@ -248,6 +263,9 @@ import {
 } from '@/components/common/ui/dialog';
 import { queryKeys } from '@/config/query-keys';
 import { cn } from '@/utils/cn';
+import { useCallStore } from '@/call';
+import { storageUrl } from '@/utils/storage-url';
+import { toE164 } from '@/utils/phone';
 
 import {
   assignRouteClaim,
@@ -257,7 +275,17 @@ import {
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  routeId: number | null; // <-- groupId ki jagah routeId
+  routeId: number | null;
+}
+
+interface ClaimDriver {
+  driver_id: number;
+  name: string;
+  phone: string;
+  image?: string | null;
+  vehicle_no?: string;
+  total_rides?: number;
+  completed_rides?: number;
 }
 
 const SCROLL_HIDDEN =
@@ -267,19 +295,17 @@ export function ReviewClaimsDialog({ open, onOpenChange, routeId }: Props) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
-  // 1. API se claims fetch karo
   const claimsQuery = useQuery({
     ...routeClaimsQuery(routeId ?? 0),
     enabled: open && routeId !== null && routeId > 0,
   });
 
-  // 2. Assign mutation
   const assignMutation = useMutation({
     mutationFn: (driverId: number) => assignRouteClaim(routeId!, driverId),
     onSuccess: () => {
       toast.success('Driver assigned successfully!');
       queryClient.invalidateQueries({ queryKey: queryKeys.dispatch.all });
-      onOpenChange(false); // Dialog band karo
+      onOpenChange(false);
     },
     onError: (err) => {
       toast.error(getErrorMessage(err));
@@ -290,15 +316,24 @@ export function ReviewClaimsDialog({ open, onOpenChange, routeId }: Props) {
     void navigator.clipboard.writeText(text).catch(() => undefined);
   };
 
-  const handleCall = (phone: string) => {
-    console.log('[ReviewClaims] Call driver:', phone);
+  const handleCall = (driver: ClaimDriver) => {
+    const phoneNumber = toE164(driver.phone);
+    if (!phoneNumber) {
+      toast.error('Driver has no phone number');
+      return;
+    }
+    useCallStore.getState().startCall({
+      phoneNumber,
+      riderName: driver.name,
+      riderImage: driver.image ? storageUrl(driver.image) : null,
+    });
   };
 
   const handleViewProfile = (driverId: number) => {
-    navigate(`/workspace/directory/drivers/${driverId}`); // Apne route ke according change kar lena
+    navigate(`/workspace/directory/drivers/${driverId}`);
   };
 
-  const drivers = claimsQuery.data ?? [];
+  const drivers = (claimsQuery.data ?? []) as ClaimDriver[];
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -337,7 +372,6 @@ export function ReviewClaimsDialog({ open, onOpenChange, routeId }: Props) {
         </DialogClose>
 
         <div className="flex h-full min-h-0 flex-col overflow-hidden bg-white">
-          {/* Header */}
           <div className="shrink-0 px-5 pt-5 pb-3">
             <h2 className="text-[20px] font-bold text-[#1C1C1C]">Select a Driver</h2>
             <p className="mt-0.5 text-[14px] font-medium text-[#1C1C1C]">
@@ -345,7 +379,6 @@ export function ReviewClaimsDialog({ open, onOpenChange, routeId }: Props) {
             </p>
           </div>
 
-          {/* Table — scrollable */}
           <div className={cn('min-h-0 flex-1 overflow-auto px-6 pb-6', SCROLL_HIDDEN)}>
             {claimsQuery.isPending ? (
               <div className="py-10 text-center text-[14px] text-[#6B6B6B]">
@@ -410,16 +443,17 @@ export function ReviewClaimsDialog({ open, onOpenChange, routeId }: Props) {
                           <button
                             type="button"
                             aria-label="Call driver"
-                              title="Call"
-                            onClick={() => handleCall(d.phone)}
-                            className="grid size-[30px] place-items-center rounded-[7px] bg-[#3B82F6] text-white transition-colors hover:bg-[#2563EB]"
+                            title="Call"
+                            onClick={() => handleCall(d)}
+                            disabled={!d.phone}
+                            className="grid size-[30px] place-items-center rounded-[7px] bg-[#3B82F6] text-white transition-colors hover:bg-[#2563EB] disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             <Phone className="size-[14px] fill-current" strokeWidth={2} />
                           </button>
                         </div>
                       </td>
-                      <td className={CELL}>{d.total_rides}</td>
-                      <td className={CELL}>{d.completed_rides}</td>
+                      <td className={CELL}>{d.total_rides ?? '--'}</td>
+                      <td className={CELL}>{d.completed_rides ?? '--'}</td>
                       <td className={cn(CELL, 'text-center')}>
                         <div className="flex items-center justify-center gap-2">
                           <button
@@ -450,8 +484,6 @@ export function ReviewClaimsDialog({ open, onOpenChange, routeId }: Props) {
     </Dialog>
   );
 }
-
-/* ─────────────── Small pieces ─────────────── */
 
 const CELL =
   'h-[60px] border-b border-b-[#E5E5E5]  px-2 text-center text-[12px] font-medium text-[#1C1C1E]';

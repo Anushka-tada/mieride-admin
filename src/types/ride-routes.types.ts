@@ -45,7 +45,8 @@ export interface RouteStop {
   id: number;
   booking_id: number;
    rider_id: number;         // <-- ADDED
-  rider_name: string;       // <-- ADDED
+  rider_name: string;     
+  rider_phone?: string | null; 
   passengers: number; 
   kind: StopKind;
   position: number;

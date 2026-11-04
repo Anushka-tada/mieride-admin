@@ -280,12 +280,10 @@
 // src/components/growth/geo-deals/form/step-2.tsx
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Plus, ChevronDown, Info, MapPin } from 'lucide-react';
+import { Plus, Info, MapPin } from 'lucide-react';
 import { cn } from '@/utils/cn';
 
-// 👇 IMPORT FIX: GeoDealFormData create-panel se aayega
 import type { GeoDealFormData } from '../create-panel';
-// 👇 IMPORT FIX: GeoCity types folder se aayega
 import type { GeoCity } from '@/types/geo-deals.types';
 import { citySearchQuery } from '../hooks/use-geo-deals'; 
 
@@ -295,6 +293,7 @@ import unlock from '@/assets/icons/unlockIcon.svg';
 import deleteIcon from '@/assets/icons/deleteIcon.svg';
 import greenLock from '@/assets/icons/greenLock.svg';
 import greyLock from '@/assets/icons/greyLock.svg';
+import { TimePicker } from '@/components/common/ui/TimePicker';
 
 interface Step2Props {
   formData: GeoDealFormData;
@@ -309,8 +308,10 @@ const TIME_COLUMNS = [
 
 export function Step2({ formData, updateForm, isEditing }: Step2Props) {
   const [activeDayTab, setActiveDayTab] = useState<string>('');
-  const [newTime, setNewTime] = useState('');
-  const [newSeats, setNewSeats] = useState<number | ''>('');
+const [tempInputs, setTempInputs] = useState<Record<'pickup' | 'dropoff', { time: string; seats: number | '' }>>({
+  pickup: { time: '', seats: '' },
+  dropoff: { time: '', seats: '' },
+});
 
   const [cityQuery, setCityQuery] = useState('');
   const [cityOpen, setCityOpen] = useState(false);
@@ -339,13 +340,18 @@ export function Step2({ formData, updateForm, isEditing }: Step2Props) {
     return formData.slots.filter(s => s.weekday === currentDay && s.time_type === type);
   };
 
-  const handleAddSlot = (type: 'pickup' | 'dropoff') => {
-    if (!currentDay || !newTime || !newSeats || Number(newSeats) < 1) return;
-    const newSlot = { weekday: currentDay, time_type: type, time: newTime, seats: Number(newSeats) };
-    updateForm('slots', [...formData.slots, newSlot]);
-    setNewTime('');
-    setNewSeats('');
-  };
+ const handleAddSlot = (type: 'pickup' | 'dropoff') => {
+  const { time, seats } = tempInputs[type];
+  if (!currentDay || !time || !seats || Number(seats) < 1) return;
+
+  const newSlot = { weekday: currentDay, time_type: type, time: time, seats: Number(seats) };
+  updateForm('slots', [...formData.slots, newSlot]);
+  
+  setTempInputs((prev) => ({
+    ...prev,
+    [type]: { time: '', seats: '' }
+  }));
+};
 
   const handleRemoveSlot = (index: number) => {
     updateForm('slots', formData.slots.filter((_, i) => i !== index));
@@ -542,7 +548,7 @@ export function Step2({ formData, updateForm, isEditing }: Step2Props) {
                   {isEditing && (
                     <div className="flex items-center gap-2.5">
                       <div className="relative flex-1">
-                        <select 
+                        {/* <select 
                           value={newTime}
                           onChange={(e) => setNewTime(e.target.value)}
                           className="w-full h-[30px] bg-transparent text-[#BDBDBD] text-[12px] px-3 pr-9 rounded-[7px] appearance-none outline-none border border-[#6B6B6B] focus:border-white"
@@ -555,23 +561,35 @@ export function Step2({ formData, updateForm, isEditing }: Step2Props) {
                           <option value="18:00" className="bg-[#1C1C1C]">06:00 PM</option>
                         </select>
                         <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 size-4 text-white pointer-events-none" />
+                      */}
+      <TimePicker 
+        value={tempInputs[col.type].time} 
+        onChange={(val) => setTempInputs(prev => ({ 
+          ...prev, 
+          [col.type]: { ...prev[col.type], time: val } 
+        }))} 
+      />
+
                       </div>
                       
                       <input 
-                        type="number" 
-                        min="1"
-                        value={newSeats}
-                        onChange={(e) => setNewSeats(e.target.value ? Number(e.target.value) : '')}
-                        placeholder="Enter seat" 
-                        className="w-[160px] h-[30px] bg-transparent text-white placeholder-[#BDBDBD] text-[12px] px-3 rounded-[7px] outline-none border border-[#555] focus:border-white" 
-                      />
+      type="number" 
+      min="1"
+      value={tempInputs[col.type].seats}
+      onChange={(e) => setTempInputs(prev => ({ 
+        ...prev, 
+        [col.type]: { ...prev[col.type], seats: e.target.value ? Number(e.target.value) : '' } 
+      }))}
+      placeholder="Enter seat" 
+      className="w-[160px] h-[30px] bg-transparent text-white placeholder-[#BDBDBD] text-[12px] px-3 rounded-[7px] outline-none border border-[#555] focus:border-white" 
+    />
                       
                       <button 
-                        type="button" 
-                        onClick={() => handleAddSlot(col.type)} 
-                        disabled={!newTime || !newSeats}
-                        className="flex items-center justify-center gap-2.5 h-[30px] w-[110px] bg-white text-[#1C1C1C] rounded-[7px] text-[12px] font-medium hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed"
-                      >
+      type="button" 
+      onClick={() => handleAddSlot(col.type)} 
+      disabled={!tempInputs[col.type].time || !tempInputs[col.type].seats}
+      className="flex items-center justify-center gap-2.5 h-[30px] w-[110px] bg-white text-[#1C1C1C] rounded-[7px] text-[12px] font-medium hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed"
+    >
                         <Plus className="size-4" /> Add
                       </button>
                     </div>
