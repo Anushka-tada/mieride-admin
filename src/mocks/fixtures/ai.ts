@@ -74,7 +74,7 @@ export const AI_AGENTS: AiAgent[] = [
     version: 1,
     role: 'conversation',
     allow_destructive: false,
-    budget: { toolCalls: 4, tokens: 6_000, wallMs: 20_000 },
+    budget: { toolCalls: 4, tokens: null, wallMs: 20_000 },
     flag: 'ai.agents.support.enabled',
     enabled: false,
   },

@@ -10,9 +10,29 @@
  * a socket that patched rows in place would be a second renderer to keep in step with the first.
  * A missed event costs one stale row until the next read, never a wrong one.
  *
- * Only two events exist today — a conversation opening and an agent claiming one. The run
- * lifecycle that drives the live rows on page 8 is phase 4; until it publishes, those rows move
- * on the 30-second re-read. BACKEND-NOTES.md asks for it.
+ * ============================================================================================
+ * EVERY EVENT THE DESK ROOM SENDS, AND THE ENVELOPE IT SENDS THEM IN
+ * ============================================================================================
+ *
+ * `desk:support` publishes six. Subscribing to two of them meant a colleague claiming, assigning,
+ * pausing, resolving or reopening a case moved nothing on anybody else's screen until the queue's
+ * own 30-second re-read came round — and nothing at all on an open conversation, which does not
+ * re-read on a timer.
+ *
+ * The payload arrives WRAPPED: `SocketEmitter` sends `{ event, at, data }` and the fields are
+ * under `data`. Reading `payload.reference` off the envelope gave `undefined` every time, so the
+ * branch that refreshes the conversation on screen never ran once. `socket-message.ts` in the
+ * backend explains why the nesting exists — the Laravel transport it replaces spread the payload
+ * at the top level, where a field called `data` or `event` collided with the frame itself.
+ *
+ * ============================================================================================
+ * AN INCOMING MESSAGE IS NOT ONE OF THE SIX
+ * ============================================================================================
+ *
+ * `support.message` goes to the requester's own room and never to the desk — `live-chat.sockets.ts`
+ * says so and means it: the desk is told about the QUEUE, not about one message. So a rider
+ * replying into a conversation an agent is reading publishes nothing the desk can hear, and the
+ * only thing that brings it onto the screen is `conversationQuery`'s re-read.
  */
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
@@ -22,13 +42,29 @@ import { queryKeys } from '@/config/query-keys';
 import { getSocket } from '@/realtime';
 
 /** The desk room every admin socket joins on connect. Payloads carry nothing rider-identifying. */
-const SUPPORT_EVENTS = ['support.conversation.opened', 'support.conversation.claimed'] as const;
+const SUPPORT_EVENTS = [
+  'support.conversation.opened',
+  'support.conversation.claimed',
+  'support.conversation.assigned',
+  'support.conversation.asked-for-more',
+  'support.conversation.resolved',
+  'support.conversation.reopened',
+] as const;
 
 interface SupportEventPayload {
   conversation_id: number | null;
   reference: string | null;
   team_id: number | null;
   admin_id?: number | null;
+  from_admin_id?: number | null;
+  resolution?: string | null;
+}
+
+/** What every socket map in this backend sends: the frame, with the payload under `data`. */
+interface SocketEnvelope<T> {
+  event: string;
+  at: string;
+  data: T;
 }
 
 export function useSupportEvents(): void {
@@ -41,7 +77,9 @@ export function useSupportEvents(): void {
     if (!env.VITE_SOCKET_ENABLED) return;
     const socket = getSocket();
 
-    const handle = (payload: SupportEventPayload) => {
+    const handle = (message: SocketEnvelope<SupportEventPayload>) => {
+      const payload = message?.data;
+      if (payload === undefined || payload === null) return;
       // Every tab, filter and page of the queue shares this prefix, so one nudge refreshes
       // whichever one happens to be on screen without the socket knowing which that is.
       void queryClient.invalidateQueries({ queryKey: queryKeys.support.conversationLists() });
@@ -50,7 +88,6 @@ export function useSupportEvents(): void {
         void queryClient.invalidateQueries({
           queryKey: queryKeys.support.conversation(payload.reference),
         });
-        void queryClient.invalidateQueries({ queryKey: queryKeys.support.thread(payload.reference) });
       }
     };
 

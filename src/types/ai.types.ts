@@ -43,7 +43,8 @@ export interface AiRole {
 
 export interface AiAgentBudget {
   toolCalls: number;
-  tokens: number;
+  /** `null` is NO token ceiling. A run is still bound by `toolCalls` and `wallMs`. */
+  tokens: number | null;
   wallMs: number;
 }
 

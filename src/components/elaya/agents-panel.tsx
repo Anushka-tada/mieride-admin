@@ -71,8 +71,11 @@ export function AgentsPanel() {
                   )}
                 </div>
                 <p className="text-xs text-muted-foreground tabular-nums">
-                  {agent.budget.toolCalls} tool calls · {formatCount(agent.budget.tokens)} tokens ·{' '}
-                  {(agent.budget.wallMs / 1000).toFixed(0)}s per turn
+                  {agent.budget.toolCalls} tool calls ·{' '}
+                  {agent.budget.tokens === null
+                    ? 'no token limit'
+                    : `${formatCount(agent.budget.tokens)} tokens`}{' '}
+                  · {(agent.budget.wallMs / 1000).toFixed(0)}s per turn
                 </p>
                 <p className="font-mono text-[11px] text-muted-foreground">{agent.flag}</p>
               </div>

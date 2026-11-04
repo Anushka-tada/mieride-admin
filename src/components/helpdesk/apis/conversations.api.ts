@@ -253,10 +253,24 @@ export function reasonsQuery() {
   });
 }
 
+/**
+ * The open conversation, re-read on the same timer as the queue.
+ *
+ * WITHOUT THE INTERVAL THIS QUERY HAD NO WAY TO LEARN ABOUT AN INCOMING MESSAGE. The desk room
+ * publishes six conversation events and `support.message` is not among them — that one goes to
+ * the requester's own room, because the desk is told about the queue rather than about one
+ * message. So a rider replying into a case an agent is reading moved nothing: the panel refreshed
+ * on the agent's own writes, which invalidate it, and otherwise only when the window regained
+ * focus. "It updates when I switch tabs" is that, exactly.
+ *
+ * The list and the tiles have run on `CONVERSATIONS_REFRESH_MS` since phase 2. A conversation
+ * somebody is reading has at least as much claim to it as a list nobody is looking at.
+ */
 export function conversationQuery(reference: string) {
   return queryOptions({
     queryKey: queryKeys.support.conversation(reference),
     queryFn: ({ signal }: { signal: AbortSignal }) => readConversation(reference, signal),
+    refetchInterval: CONVERSATIONS_REFRESH_MS,
   });
 }
 
