@@ -100,18 +100,23 @@ const pages = (): RouteObject[] => [
     lazy: { Component: async () => (await import('@/pages/payments')).PaymentsPage },
   },
 
-   {
-    path: paths.directoryUserAnalytics,
-    lazy: { Component: async () => (await import('@/pages/directory')).DirectoryPage },
-  },
-  {
-    path: paths.directoryUserDirectory,
-    lazy: { Component: async () => (await import('@/pages/directory')).DirectoryPage },
-  },
-  {
-    path: paths.directoryDriverDirectory,
-    lazy: { Component: async () => (await import('@/pages/directory')).DirectoryPage },
-  },
+  //  {
+  //   path: paths.directoryUserAnalytics,
+  //   lazy: { Component: async () => (await import('@/pages/directory')).DirectoryPage },
+  // },
+  // {
+  //   path: paths.directoryUserDirectory,
+  //   lazy: { Component: async () => (await import('@/pages/directory')).DirectoryPage },
+  // },
+  // {
+  //   path: paths.directoryDriverDirectory,
+  //   lazy: { Component: async () => (await import('@/pages/directory')).DirectoryPage },
+  // },
+
+    // Directory routes temporarily disabled
+  comingSoon(paths.directoryUserAnalytics, 'User Analytics'),
+  comingSoon(paths.directoryUserDirectory, 'User Directory'),
+  comingSoon(paths.directoryDriverDirectory, 'Driver Directory'),
   comingSoon(paths.outreach, 'Outreach'),
   {
     path: paths.growth,

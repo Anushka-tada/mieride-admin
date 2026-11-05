@@ -14,7 +14,7 @@ export function UserPaymentsPanel() {
   return (
     <div className="flex flex-col gap-3">
       {!hideTabs && (
-        <div className="flex w-full p-[1px] border-b border-b-[#E5E5E5] mb-2 mt-2">
+        <div className="flex w-full p-[1px] border-b border-b-[#E5E5E5] ">
           {SUB_TABS.map(tab => (
             <button
               key={tab}

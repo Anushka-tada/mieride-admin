@@ -12,6 +12,7 @@ export interface RawInteracRequest {
   reviewed_at: string | null;
   reviewed_by_name: string | null;
   review_note: string | null;
+  elaya_check_status?: string | null;
 }
 
 export interface RawInteracResponse {
@@ -36,6 +37,7 @@ export interface InteracRequest {
   reviewed_at: string | null;
   reviewed_by: string | null;
   reject_reason: string | null;
+  elaya_check_status?: string | null;
 }
 
 export interface InteracResponse {

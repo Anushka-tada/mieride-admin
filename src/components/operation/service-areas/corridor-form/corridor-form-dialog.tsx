@@ -21,7 +21,7 @@ import { CorridorPreview } from './corridor-preview';
 import { MIN_CITIES } from './corridor-form.config';
 import { useUpdateCorridorStatus } from '../hooks/use-service-areas';
 
-// "Sep 28, 05:00 PM" → ISO string
+
 function parsePickerDate(dateStr: string): string {
   if (!dateStr) return '';
   const match = dateStr.match(/^(\w+)\s+(\d+),\s+(\d+):(\d+)\s+(AM|PM)$/);

@@ -1,3 +1,5 @@
+// mieride-admin-panel\src\components\payments\user-payments\interac-e-transfer\hooks\use-interac-e-transfer.ts
+
 import { keepPreviousData, queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { 
   fetchInteracRequests, 
@@ -8,9 +10,7 @@ import {
 
 export function interacRequestsQuery(params: FetchInteracParams) {
   return queryOptions({
-    // 👇 Query key me params object direct daal diya
     queryKey: ['interac-requests', params],
-    // 👇 fetchInteracRequests ko object aur signal pass kiya
     queryFn: ({ signal }) => fetchInteracRequests(params, signal),
     placeholderData: keepPreviousData,
   });

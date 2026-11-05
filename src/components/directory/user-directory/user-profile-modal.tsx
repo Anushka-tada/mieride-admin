@@ -8,6 +8,17 @@ import {
 } from 'lucide-react';
 import { cn } from '@/utils/cn';
 import type { User } from '@/types/directory.types';
+import refferalIcon from '@/assets/icons/refferalIcon.svg';
+import AppleLogo from '@/assets/icons/Apple.svg';
+import AndroidLogo from  '@/assets/icons/Android.svg';
+
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from '@/components/common/ui/dialog';
 
 interface UserProfileModalProps {
   isOpen: boolean;
@@ -28,27 +39,50 @@ export function UserProfileModal({ isOpen, onClose, user }: UserProfileModalProp
   if (!isOpen || !user) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-      <div className="bg-white w-full max-w-[1200px] h-[90vh] rounded-[20px] shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-        
-        {/* Top Header & Close Button */}
-        <div className="flex items-center justify-end px-6 py-4">
-          <button onClick={onClose} className="flex items-center gap-2 px-5 py-2.5 bg-[#1C1C1C] text-white rounded-[8px] text-[13px] font-semibold hover:bg-black transition-colors shadow-sm">
-            <X className="size-4" /> Close
-          </button>
-        </div>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent
+        overlayClassName={cn(
+          'fixed left-[240px] right-0 top-[62px] bottom-0 z-40',
+          'bg-black/20 backdrop-blur-sm',
+        )}
+        className={cn(
+          'fixed bottom-0 left-[240px] right-0 top-[136px] z-50',
+          'w-auto max-w-none translate-x-0 translate-y-0',
+          'flex flex-col p-0 bg-white',
+          'data-[state=open]:animate-[slide-up_300ms_cubic-bezier(0.16,1,0.3,1)]',
+          'data-[state=closed]:animate-[slide-down_220ms_ease-in]',
+        )}
+      >
+        <DialogTitle className="sr-only">User Profile - {user.name}</DialogTitle>
+        <DialogDescription className="sr-only">
+          View and manage user details, funds, and ride history.
+        </DialogDescription>
 
-        {/* Tabs */}
-        <div className="flex justify-center gap-4 px-6 pb-6">
+        {/* Custom Close Button */}
+        <DialogClose asChild>
+          <button
+            type="button"
+            aria-label="Close"
+            className={cn(
+              'absolute -top-[35px] right-0 z-[60] h-[35px] w-[120px]',
+              'flex items-center justify-center gap-1.5 rounded-t-[10px]',
+              'bg-[#1C1C1C] px-3.5 py-1.5 text-[14px] font-semibold text-white',
+              'transition-colors',
+            )}
+          >
+            <X className="size-5" />
+            Close
+          </button>
+        </DialogClose>
+
+        <div className="flex  p-[1px] border-b border-b-[#E5E5E5] bg-white shrink-0 m-[20px] mb-0 mx-[20px]">
           {TABS.map((tab) => (
-            <button 
+            <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={cn(
-                "flex-1 max-w-[250px] py-3 rounded-[10px] text-[14px] font-semibold transition-colors border",
-                activeTab === tab.id 
-                  ? "bg-[#353535] text-white border-transparent shadow-md" 
-                  : "bg-white text-[#1C1C1C] border-[#E5E5E5] hover:bg-gray-50"
+                'flex-1 text-center py-[6px] rounded-[7px] text-[12px] font-medium transition-colors',
+                activeTab === tab.id ? 'bg-[#353535] text-white' : 'text-[#1C1C1C] hover:bg-[#F7F7F7]'
               )}
             >
               {tab.label}
@@ -57,16 +91,14 @@ export function UserProfileModal({ isOpen, onClose, user }: UserProfileModalProp
         </div>
 
         {/* Content Area */}
-        <div className="flex-1 overflow-y-auto px-8 pb-8 bg-[#F8F9FA] rounded-t-[30px] border-t border-[#E5E5E5]">
-          
+        <div className="flex-1 overflow-y-auto p-5 ">
           {activeTab === 'personal' && <PersonalDetailsTab user={user} />}
           {activeTab === 'funds' && <FundsTab user={user} />}
           {activeTab === 'rides' && <RideHistoryTab />}
           {activeTab === 'ratings' && <UserRatingTab />}
-
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -75,77 +107,118 @@ export function UserProfileModal({ isOpen, onClose, user }: UserProfileModalProp
 // ==========================================
 function PersonalDetailsTab({ user }: { user: User }) {
   return (
-    <div className="flex gap-6 pt-6">
-      {/* Left Column */}
+    <div className="flex gap-6 w-full mx-auto">
+      
+      {/* Left Column (Main Content) */}
       <div className="flex-1 flex flex-col gap-5">
         
         {/* Profile Card */}
-        <div className="bg-white rounded-[15px] p-6 border border-[#E5E5E5] shadow-sm flex gap-6 relative">
-          <div className="size-[100px] rounded-[15px] overflow-hidden bg-gray-200 shrink-0 border border-[#E5E5E5]">
-            <img src={`https://i.pravatar.cc/300?u=${user.id}`} alt={user.name} className="w-full h-full object-cover" />
-          </div>
+        <div className="bg-white rounded-[20px] p-5 shadow-[0px_6px_20px_0px_rgba(0,0,0,0.05)] flex items-center justify-between">
           
-          <div className="flex flex-col justify-center">
-            <div className="flex items-center gap-3 mb-2">
-              <span className="bg-[#F3F4F6] text-[#1C1C1C] px-3 py-1 rounded-[6px] text-[12px] font-semibold border border-[#E5E5E5]">ID:- {user.id}</span>
-              <span className={cn("px-3 py-1 rounded-[6px] text-[11px] font-bold", user.status === 'Active' ? 'bg-[#E2FFEB] text-[#00A431]' : 'bg-[#FFECEB] text-[#DD4132]')}>{user.status}</span>
+          <div className="flex items-center gap-[30px]">
+            <div className="size-[140px] rounded-[15px] overflow-hidden bg-gray-200 shrink-0 border border-[#E5E5E5]">
+              <img src={`https://i.pravatar.cc/300?u=${user.id}`} alt={user.name} className="w-full h-full object-cover" />
             </div>
-            <h3 className="text-[32px] font-bold text-[#1C1C1C] leading-tight">{user.name}</h3>
-            <div className="flex items-center gap-4 mt-2 text-[13px] text-[#6B6B6B]">
-              <span className="flex items-center gap-1.5 font-medium"><UserIcon className="size-4" /> Male</span>
-              <span className="flex items-center gap-1.5 font-medium"><Calendar className="size-4" /> Joined | 21 Mar 2023</span>
+            
+            <div className="flex flex-col justify-center gap-1.5">
+              <div className="flex items-center gap-3">
+                <span className="bg-[#F7F7F7]  px-5 py-2 rounded-[6px] text-[16px] font-semibold">ID:- {user.id}</span>
+              
+             
+              </div>
+              <h3 className="text-[50px] font-bold text-[#1C1C1C] leading-tight">{user.name}</h3>
+              <div className="flex items-center gap-4 mt-0.5 text-[16px] text-[#6B6B6B]">
+                <span className="flex items-center gap-1.5 font-medium"><UserIcon className="size-5.5 text-[#1C1C1C]" /> Male</span>
+                <span className="flex items-center gap-1.5 font-medium"><Calendar className="size-5.5 text-[#1C1C1C]" /> Joined | 21 Mar 2023</span>
+              </div>
             </div>
           </div>
 
-          <div className="absolute top-6 right-6 bg-[#F3FFC4] rounded-[10px] p-4 text-center min-w-[140px]">
-            <p className="text-[12px] font-semibold text-[#6B6B6B] mb-1">Wallet Balance</p>
-            <p className="text-[22px] font-bold text-[#1C1C1C]">{user.wallet}</p>
+            <div className = "flex flex-col justify-between h-full items-end">
+              <span className={cn("px-3 py-1.5 w-[80px] rounded-[6px] text-center text-[12px] font-semibold", user.status === 'Active' ? 'bg-[#E2FFEB] text-[#00A431]' : 'bg-[#FFECEB] text-[#DD4132]')}>{user.status}</span>
+             
+
+          <div className="bg-[#F0F9C5] rounded-[10px] p-4  min-w-[160px]">
+            <p className="text-[16px] text-[#1C1C1C] mb-1">Wallet Balance</p>
+            <p className="text-[20px] font-bold text-[#1C1C1C]">{user.wallet}</p>
+          </div>
           </div>
         </div>
 
-        {/* Details Grid */}
-        <div className="grid grid-cols-[1fr_1fr_1.5fr] gap-4">
-          <div className="bg-white border border-[#E5E5E5] rounded-[10px] p-4 flex flex-col gap-1 shadow-sm">
-            <span className="text-[12px] text-[#6B6B6B] flex items-center gap-2"><UserIcon className="size-4"/> Referral Code</span>
-            <span className="text-[16px] font-bold text-[#1C1C1C]">XVIHT04</span>
-          </div>
-          <div className="bg-white border border-[#E5E5E5] rounded-[10px] p-4 flex flex-col gap-1 shadow-sm">
-            <span className="text-[12px] text-[#6B6B6B] flex items-center gap-2"><Phone className="size-4"/> Device Type</span>
-            <span className="text-[16px] font-bold text-[#00A431] flex items-center gap-2">
-               {user.device === 'Android' ? '🤖 Android' : '🍎 Apple'}
-            </span>
-          </div>
-          <div className="bg-[#FFF8E6] border border-[#FBBF24] rounded-[10px] p-4 flex flex-col justify-center shadow-sm">
-            <div className="flex items-center justify-between mb-1">
-              <span className="text-[14px] font-bold text-[#AA7B0A]">Temporary Block</span>
-              <ChevronDown className="size-4 text-[#AA7B0A]" />
+        {/* Lower Details Layout */}
+        <div className="grid grid-cols-[1fr_1fr] gap-5">
+          
+          {/* Left Sub-column */}
+          <div className="flex flex-col gap-3  p-5 bg-white  shadow-[0px_6px_20px_0px_rgba(0,0,0,0.05)] rounded-[20px]">
+            {/* Referral & Device Card */}
+            <div className="bg-white rounded-[12px] p-2 px-5  flex items-center justify-between ">
+              <div className="flex flex-col gap-1 flex-1 items-center justify-center">
+               <div className="flex gap-3 items-center">
+                <img src={refferalIcon} alt="Referral Icon" />
+                <div>
+                 <span className="text-[12px]  flex items-center gap-2">
+                  Referral Code
+                </span>
+                <span className="text-[16px] font-bold text-[#1C1C1C]">XVIHT04</span>
+                </div>
+               </div>
+              </div>
+              
+              <div className="w-[1px] h-10 bg-[#E5E5E5] mx-4" />
+              
+              <div className="flex flex-col gap-1 flex-1 items-center justify-center">
+              <div className="flex gap-3 items-center">
+                {user.device === 'Android' ? (
+                  <img src={AndroidLogo} alt="Android Logo" />
+                ) : (
+                  <img src={AppleLogo} alt="Apple Logo" />
+                )}
+                <div>
+                 <span className="text-[12px] text-[#6B6B6B] flex items-center gap-2">
+                 Device Type
+                </span>
+                <span className="text-[16px] font-bold text-[#00A431] flex items-center gap-1.5">
+                   {user.device === 'Android' ? 'Android' : 'Apple'}
+                </span>
+                </div>
+               </div>
+              </div>
             </div>
-            <span className="text-[13px] font-medium text-[#1C1C1C]">01 Nov 2026 • 03:25 PM</span>
-          </div>
-        </div>
 
-        {/* Contact Info */}
-        <div className="bg-white border border-[#E5E5E5] rounded-[15px] p-5 shadow-sm flex flex-col gap-4">
-          <div className="flex items-center gap-4">
-             <Mail className="size-5 text-[#6B6B6B]" />
-             <div className="flex flex-col">
-                <span className="text-[12px] text-[#6B6B6B]">Email</span>
-                <span className="text-[14px] font-semibold text-[#1C1C1C]">{user.email}</span>
-             </div>
+            {/* Temporary Block Card */}
+            <div className=" border border-[#FFB500] rounded-[10px] p-2 flex flex-col h-[75px] justify-center">
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-[16px] font-semibold text-[#FFB500]">Temporary Block</span>
+                <ChevronDown className="size-4 text-[#FFB500]" />
+              </div>
+              <span className="text-[14px] font-medium text-[#1C1C1C]">01 Nov 2026 • 03:25 PM</span>
+            </div>
           </div>
-          <div className="h-[1px] w-full bg-[#E5E5E5]" />
-          <div className="flex items-center gap-4">
-             <Phone className="size-5 text-[#6B6B6B]" />
-             <div className="flex flex-col">
-                <span className="text-[12px] text-[#6B6B6B]">Phone no.</span>
-                <span className="text-[14px] font-semibold text-[#1C1C1C]">{user.phone}</span>
-             </div>
+
+          {/* Right Sub-column */}
+          <div className=" flex flex-col justify-center ">
+            <div className="flex items-center gap-4  p-3 pb-[23px] border-b border-b-[#E5E5E5] rounded-[8px]">
+               <Mail className="size-6 text-[#1C1c1c] shrink-0" />
+               <div className="flex flex-col w-full">
+                  <span className="text-[16px] ">Email</span>
+                  <span className="h-[40px] flex items-center bg-[#F7F7F7] w-full px-3 text-[16px] font-medium text-[#1C1C1C] rounded-[10px]">{user.email}</span>
+               </div>
+            </div>
+            <div className="flex items-center gap-4  p-3 pt-[23px] rounded-[8px]">
+               <Phone className="size-6 text-[#1C1c1c] shrink-0" />
+               <div className="flex flex-col w-full">
+                  <span className="text-[16px] ">Phone no.</span>
+                  <span className="h-[40px] flex items-center bg-[#F7F7F7] w-full px-3 text-[16px] font-medium text-[#1C1C1C] rounded-[10px] flex items-center gap-2">
+                    <span className="text-[16px]">🇨🇦</span> {user.phone}
+                  </span>
+               </div>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Right Column (Stats) */}
-      <div className="w-[320px] shrink-0 bg-white rounded-[15px] p-6 border border-[#E5E5E5] shadow-sm flex flex-col gap-5">
+      {/* Right Column (Stats Card) */}
+      <div className="w-[320px] shrink-0 bg-white rounded-[20px] p-6 border border-[#E5E5E5] shadow-sm flex flex-col gap-4">
         {[
           { label: 'Last App Open', value: '2d ago' },
           { label: 'Last Ride Booked', value: '1h ago' },
@@ -155,9 +228,9 @@ function PersonalDetailsTab({ user }: { user: User }) {
           { label: 'Total Rides(Lifetime)', value: '75' },
           { label: 'Monthly Ride Count', value: '06' },
         ].map((stat, i) => (
-          <div key={i} className="flex items-center justify-between border-b border-[#F3F4F6] pb-3 last:border-0 last:pb-0">
-            <span className="text-[13px] text-[#6B6B6B] font-medium">{stat.label}</span>
-            <span className="text-[13px] font-bold text-[#1C1C1C]">{stat.value}</span>
+          <div key={i} className="flex items-center justify-between border-b border-[#E5E5E5] pb-3 last:border-0 last:pb-0">
+            <span className="text-[14px] ">{stat.label}</span>
+            <span className="text-[14px] font-semibold text-[#1C1C1C]">{stat.value}</span>
           </div>
         ))}
       </div>
@@ -180,7 +253,7 @@ function FundsTab({ user }: { user: User }) {
   ];
 
   return (
-    <div className="flex gap-6 pt-6">
+    <div className="flex gap-6">
       {/* Left Column (User Funds) */}
       <div className="w-[320px] shrink-0 flex flex-col gap-5">
         <div className="bg-white border border-[#E5E5E5] rounded-[15px] p-6 shadow-sm flex flex-col gap-5">
@@ -243,7 +316,6 @@ function FundsTab({ user }: { user: User }) {
         <div className="flex flex-col gap-4 mt-2">
           {transactions.map((txn, i) => (
             <div key={i}>
-              {/* 👇 Yahan Optional Chaining (?) lagaya hai */}
               {(i === 0 || txn.date !== transactions[i-1]?.date) && (
                 <p className="text-[12px] font-medium text-[#6B6B6B] mb-2">{txn.date}</p>
               )}
@@ -286,7 +358,7 @@ function RideHistoryTab() {
   ];
 
   return (
-    <div className="flex flex-col gap-6 pt-6 bg-white rounded-[15px] p-6 border border-[#E5E5E5] shadow-sm min-h-[500px]">
+    <div className="flex flex-col gap-6 bg-white rounded-[15px] p-6 border border-[#E5E5E5] shadow-sm min-h-[500px]">
       <div className="flex items-center justify-between">
         <div className="flex gap-2">
           {['All Rides', 'Completed', 'Cancelled', 'Refunded', 'No-Show'].map((f, i) => (
@@ -304,7 +376,6 @@ function RideHistoryTab() {
       <div className="flex flex-col gap-4">
         {rides.map((ride, i) => (
           <div key={i}>
-             {/* 👇 Yahan bhi Optional Chaining (?) lagaya hai */}
             {(i === 0 || ride.date !== rides[i-1]?.date) && (
               <p className="text-[12px] font-medium text-[#6B6B6B] mb-3">{ride.date}</p>
             )}
@@ -357,7 +428,7 @@ function UserRatingTab() {
   ];
 
   return (
-    <div className="flex gap-6 pt-6">
+    <div className="flex gap-6">
       {/* Left Column (Overall Rating) */}
       <div className="w-[400px] shrink-0 flex flex-col gap-5">
         <div className="bg-white border border-[#E5E5E5] rounded-[15px] p-8 shadow-sm flex flex-col items-center">

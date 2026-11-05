@@ -8,7 +8,6 @@ import {
   MessageSquareQuote,
   MessagesSquare,
   Receipt,
-  Settings,
   SlidersHorizontal,
   Sparkles,
   type LucideIcon,
@@ -37,6 +36,7 @@ import blogUpdates from '@/assets/icons/blogUpdates.svg';
 import userAnalyticsIcon from '@/assets/icons/userAnalytics.svg';
 import userDirectoryIcon from '@/assets/icons/userDirectory.svg';
 import driverDirectoryIcon from '@/assets/icons/driverDirectory.svg';
+import operationIcon from '@/assets/icons/operationTab.svg'
 import { paths } from './paths';
 
 /** A Lucide icon component, or the imported path of a custom image. */
@@ -47,7 +47,7 @@ export interface SubMenuItem {
   to: string;
   icon: MenuIcon;
   permission?: string;
-}
+}  
 
 export interface MenuSection {
   label: string;
@@ -141,7 +141,7 @@ export const MENU_SECTIONS: MenuSection[] = [
   // Operation — ab yahan custom SVG icons lag gaye hain
   {
     label: 'Operation',
-    icon: Settings,
+    icon: operationIcon,
     base: paths.operation,
     to: paths.operation,
     items: [
