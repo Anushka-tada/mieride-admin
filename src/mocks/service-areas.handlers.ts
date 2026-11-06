@@ -228,23 +228,12 @@ export const serviceAreaHandlers = [
       pricing_model_id: payload.pricing_model_id,
       pricing_model: model?.name ?? 'Unknown',
       direction: payload.direction,
-      cities: payload.city_ids.map((item, idx) => {
-        if (typeof item === 'number') {
-          const city = CITIES_FIXTURE.find((c) => c.id === item);
-          return {
-            id: item,
-            name: city?.name ?? 'Unknown',
-            province: provinceNameForId(city?.province_id),
-            position: idx,
-          };
-        }
-        return {
-          id: Math.floor(Math.random() * 1_000_000) + 1000,
-          name: item.name,
-          province: item.province,
-          position: idx,
-        };
-      }),
+         cities: payload.cities.map((item, idx) => ({
+        id: item.id,
+        name: item.name,
+        province: item.province,
+        position: idx,
+      })),
       ride_frequency_minutes: payload.ride_frequency_minutes,
       status: 'active',
     };
@@ -283,23 +272,12 @@ export const serviceAreaHandlers = [
       pricing_model_id: payload.pricing_model_id,
       pricing_model: model?.name ?? corridors[index]!.pricing_model,
       direction: payload.direction,
-      cities: payload.city_ids.map((item, pos) => {
-        if (typeof item === 'number') {
-          const city = CITIES_FIXTURE.find((c) => c.id === item);
-          return {
-            id: item,
-            name: city?.name ?? 'Unknown',
-            province: provinceNameForId(city?.province_id),
-            position: pos,
-          };
-        }
-        return {
-          id: Math.floor(Math.random() * 1_000_000) + 1000,
-          name: item.name,
-          province: item.province,
-          position: pos,
-        };
-      }),
+          cities: payload.cities.map((item, pos) => ({
+        id: item.id,
+        name: item.name,
+        province: item.province,
+        position: pos,
+      })),
       ride_frequency_minutes: payload.ride_frequency_minutes,
     };
 

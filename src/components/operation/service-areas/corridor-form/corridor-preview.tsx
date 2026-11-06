@@ -180,7 +180,6 @@ import { pricingModelsQuery } from '../hooks/use-service-areas';
 
 interface Props {
   data: CorridorFormData;
-  // 👇 onChange me updater function bhi accept karega
   onChange: (patchOrUpdater: Partial<CorridorFormData> | ((prev: CorridorFormData) => Partial<CorridorFormData>)) => void;
 }
 
@@ -225,7 +224,6 @@ export function CorridorPreview({ data, onChange }: Props) {
 
   const fallbackSummary = '----- • ----- • Pricing Model : -----';
 
-  // 👇 React Stale State Fix: Functional updater use kar rahe hain
   const handleToggle = (pairId: string, field: string, value: boolean) => {
     onChange((prev) => {
       const currentTimings = prev.routeTimings || {};
@@ -293,6 +291,7 @@ export function CorridorPreview({ data, onChange }: Props) {
             </div>
           ) : (
             pairs.map((pair) => {
+              // State se timings uthao
               const timings = data.routeTimings?.[pair.id] || {
                 outbound_pickup_at: false,
                 outbound_dropoff_by: true,
@@ -309,7 +308,6 @@ export function CorridorPreview({ data, onChange }: Props) {
                     {pair.from} → {pair.to}
                   </span>
 
-                  {/* Outbound Checkboxes */}
                   <div className="flex items-center justify-center gap-2.5">
                     <TimingCheckbox 
                       label="Pickup at" 
@@ -323,7 +321,6 @@ export function CorridorPreview({ data, onChange }: Props) {
                     />
                   </div>
 
-                  {/* Return Checkboxes */}
                   <div className="flex items-center justify-center gap-2.5">
                     <TimingCheckbox 
                       label="Pickup at" 
@@ -346,11 +343,9 @@ export function CorridorPreview({ data, onChange }: Props) {
   );
 }
 
-// Checkbox Component
 function TimingCheckbox({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
     <label className="flex cursor-pointer items-center gap-1.5 select-none">
-      {/* 👇 Yahan hidden ki jagah sr-only kiya gaya hai taaki click register ho */}
       <input 
         type="checkbox" 
         className="sr-only" 
