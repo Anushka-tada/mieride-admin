@@ -17,6 +17,17 @@ import { useState } from 'react';
 import { CurrentRideDetailsDialog } from './current-ride-details-dialog';
 
 import { RouteSetupDialog } from './route-setup-dialog';
+import { useMutation, useQueryClient } from '@tanstack/react-query'; 
+import { toast } from 'sonner';
+
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from '@/components/common/ui/dialog';
+
+import { cancelRideBooking } from './api/booking-groups.api';
 
 export interface NumberedGroup {
   srNo: number;
@@ -49,6 +60,38 @@ export function CurrentGroupTable({ groups, isStale = false }: CurrentGroupTable
   };
 
 
+   
+
+  const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
+  const [bookingToCancel, setBookingToCancel] = useState<GroupBooking | null>(null);
+  const queryClient = useQueryClient();
+
+  const cancelMutation = useMutation({
+    mutationFn: (id: number) =>
+      cancelRideBooking(id, {
+        refund_outcome: 'full',
+        refund_destination: 'wallet',
+        cancellation_fee: '0.00',
+        reason: 'Admin cancelled booking',
+        cancelled_by: 'admin',
+      }),
+    onSuccess: () => {
+      toast.success('Booking cancelled successfully');
+      queryClient.invalidateQueries({ queryKey: ['booking-groups'] }); 
+      setCancelDialogOpen(false);
+      setBookingToCancel(null);
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (error: any) => {
+      toast.error(error?.response?.data?.error?.message || 'Failed to cancel booking');
+    },
+  });
+
+  const handleCancelClick = (booking: GroupBooking) => {
+    setBookingToCancel(booking);
+    setCancelDialogOpen(true);
+  };
+
 
   return (
     <div className="relative overflow-x-auto">
@@ -69,7 +112,7 @@ export function CurrentGroupTable({ groups, isStale = false }: CurrentGroupTable
           <col className="w-36" />
           <col className="w-20" />
           <col className="w-28" />
-          <col className="w-24" />
+          <col className="w-60" />
         </colgroup>
         <thead className="h-10 text-sm">
           <tr>
@@ -116,6 +159,7 @@ export function CurrentGroupTable({ groups, isStale = false }: CurrentGroupTable
                 group={index === 0 ? { srNo, size: bookings.length } : undefined}
                 onViewDetails={handleViewDetails}
                   onViewRoute={handleViewRoute} 
+                   onCancelClick={handleCancelClick}
               />
             ))}
           </tbody>
@@ -129,6 +173,44 @@ export function CurrentGroupTable({ groups, isStale = false }: CurrentGroupTable
         onOpenChange={setRouteOpen}
         booking={selectedBooking}
       />
+
+       
+      <Dialog open={cancelDialogOpen} onOpenChange={setCancelDialogOpen}>
+        <DialogContent className="sm:max-w-[400px] p-8 border-none rounded-[16px] gap-8 flex flex-col items-center justify-center">
+          
+          <div className="flex flex-col items-center text-center space-y-2">
+            <DialogTitle className="text-[20px] font-bold text-[#1C1C1C]">
+              Cancel Booking?
+            </DialogTitle>
+            <DialogDescription className="text-[14px] font-medium text-[#6B6B6B]">
+              This action cannot be undone. The booking will be permanently cancelled.
+            </DialogDescription>
+          </div>
+
+          <div className="flex w-full items-center justify-center gap-4">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setCancelDialogOpen(false)}
+              className="h-[45px] w-full max-w-[160px] rounded-[8px] border border-[#E5E5E5] text-[14px] font-medium text-[#1C1C1C] hover:bg-gray-50"
+              disabled={cancelMutation.isPending}
+            >
+              Close
+            </Button>
+            
+            <Button
+              type="button"
+              onClick={() => {
+                if (bookingToCancel) cancelMutation.mutate(bookingToCancel.id);
+              }}
+              className="h-[45px] w-full max-w-[160px] rounded-[8px] bg-[#1C1C1C] text-[14px] font-medium text-[#FFFFFF] hover:bg-[#1C1C1C]"
+              disabled={cancelMutation.isPending}
+            >
+              {cancelMutation.isPending ? 'Cancelling...' : 'Cancel'}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
@@ -160,11 +242,13 @@ function BookingRow({
   group,
   onViewDetails,
    onViewRoute,
+    onCancelClick, 
 }: {
   booking: GroupBooking;
   group?: { srNo: number; size: number };
   onViewDetails: (booking: GroupBooking) => void;
   onViewRoute: (booking: GroupBooking) => void;
+    onCancelClick: (booking: GroupBooking) => void;
 }) {
   const cell = cn(CELL, 'bg-surface', group && 'border-t-[5px] border-background');
   const schedule = formatWallClock(booking.booking_date, booking.booking_time);
@@ -242,27 +326,47 @@ function BookingRow({
       <td className={cn(cell, 'text-center')}>
         <AIConfidenceBadge confidence={booking.ai_confidence} />
       </td>
-      <td className={cn(cell, 'text-center')}>
-        <div className="flex items-center justify-center gap-1.5">
-         <Button
-  type="button"
-  size="icon"
-  title="View Details"
-  className="h-7.5 w-7.5 rounded-md bg-[#3B82F6] text-blue-600 hover:bg-blue-200"
-  onClick={() => onViewDetails(booking)}
->
-  <img src={propertyView} className="h-4 w-4" alt="View Details" />
-</Button>
+           <td className={cn(cell, 'text-center')}>
+        <div className="flex flex-wrap items-center justify-center gap-1.5"> 
+          <Button
+            type="button"
+            size="icon"
+            title="View Details"
+            className="h-7.5 w-7.5 shrink-0 rounded-md bg-[#3B82F6] text-blue-600 hover:bg-blue-200"
+            onClick={() => onViewDetails(booking)}
+          >
+            <img src={propertyView} className="h-4 w-4" alt="View Details" />
+          </Button>
 
-<Button
-  type="button"
-  size="icon"
-  title="Route Setup"
-  className="h-7.5 w-7.5 rounded-md bg-[#1C1C1C] text-white hover:bg-[#333333]"
-  onClick={() => onViewRoute(booking)}
->
-  <img src={neonLocation} className="h-4 w-4" alt="Route Setup" />
-</Button>
+          <Button
+            type="button"
+            size="icon"
+            title="Route Setup"
+            className="h-7.5 w-7.5 shrink-0 rounded-md bg-[#1C1C1C] text-white hover:bg-[#333333]"
+            onClick={() => onViewRoute(booking)}
+          >
+            <img src={neonLocation} className="h-4 w-4" alt="Route Setup" />
+          </Button>
+
+
+          <Button
+            type="button"
+            className="h-7.5 shrink-0 rounded-md bg-white border border-[#1C1C1C] px-2.5 text-[10px] font-semibold text-[#1C1C1C] hover:bg-[#FFFFFF]"
+            onClick={() => onCancelClick(booking)}   
+          >
+            Cancel
+          </Button>
+
+         {group && (
+            <Button
+              type="button"
+              className="h-7.5 shrink-0 rounded-md bg-[#1C1C1C] px-2.5 text-[10px] font-semibold text-[#d0ff13] hover:bg-[#333333]"
+              onClick={() => {
+              }}
+            >
+              Confirm Group
+            </Button>
+          )}
         </div>
       </td>
     </tr>

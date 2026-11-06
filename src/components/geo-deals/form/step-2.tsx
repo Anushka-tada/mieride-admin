@@ -276,7 +276,6 @@
 // }
 
 // \Project\mieride-admin-panel\src\components\geo-deals\form\step-2.tsx
-// api integrated
 // src/components/growth/geo-deals/form/step-2.tsx
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -284,8 +283,8 @@ import { Plus, Info, MapPin } from 'lucide-react';
 import { cn } from '@/utils/cn';
 
 import type { GeoDealFormData } from '../create-panel';
-import type { GeoCity } from '@/types/geo-deals.types';
-import { citySearchQuery } from '../hooks/use-geo-deals'; 
+import type { GeoAddress } from '../apis/geo-deals.api'; 
+import { addressSearchQuery } from '../hooks/use-geo-deals';
 
 import searchIcon from '@/assets/icons/search-normal.svg';
 import lock from '@/assets/icons/lockIcon.svg';
@@ -308,15 +307,17 @@ const TIME_COLUMNS = [
 
 export function Step2({ formData, updateForm, isEditing }: Step2Props) {
   const [activeDayTab, setActiveDayTab] = useState<string>('');
-const [tempInputs, setTempInputs] = useState<Record<'pickup' | 'dropoff', { time: string; seats: number | '' }>>({
-  pickup: { time: '', seats: '' },
-  dropoff: { time: '', seats: '' },
-});
+  const [tempInputs, setTempInputs] = useState<Record<'pickup' | 'dropoff', { time: string; seats: number | '' }>>({
+    pickup: { time: '', seats: '' },
+    dropoff: { time: '', seats: '' },
+  });
 
-  const [cityQuery, setCityQuery] = useState('');
-  const [cityOpen, setCityOpen] = useState(false);
+ 
+  const [addressQuery, setAddressQuery] = useState('');
+  const [addressOpen, setAddressOpen] = useState(false);
 
-  const citiesQuery = useQuery(citySearchQuery(cityQuery));
+  
+  const addressesQuery = useQuery(addressSearchQuery(addressQuery));
 
   const displayDays = formData.selectedDays.length > 0 ? formData.selectedDays : ['sat', 'sun'];
 
@@ -327,10 +328,10 @@ const [tempInputs, setTempInputs] = useState<Record<'pickup' | 'dropoff', { time
   }, [displayDays, activeDayTab]);
 
   useEffect(() => {
-    if (formData.address && !cityQuery) {
-      setCityQuery(formData.address);
+    if (formData.address && !addressQuery) {
+      setAddressQuery(formData.address);
     }
-  }, [formData.address, cityQuery]);
+  }, [formData.address, addressQuery]);
 
   const currentDay = activeDayTab || (displayDays[0] || '');
   const activeIndex = displayDays.indexOf(currentDay);
@@ -340,31 +341,30 @@ const [tempInputs, setTempInputs] = useState<Record<'pickup' | 'dropoff', { time
     return formData.slots.filter(s => s.weekday === currentDay && s.time_type === type);
   };
 
- const handleAddSlot = (type: 'pickup' | 'dropoff') => {
-  const { time, seats } = tempInputs[type];
-  if (!currentDay || !time || !seats || Number(seats) < 1) return;
+  const handleAddSlot = (type: 'pickup' | 'dropoff') => {
+    const { time, seats } = tempInputs[type];
+    if (!currentDay || !time || !seats || Number(seats) < 1) return;
 
-  const newSlot = { weekday: currentDay, time_type: type, time: time, seats: Number(seats) };
-  updateForm('slots', [...formData.slots, newSlot]);
-  
-  setTempInputs((prev) => ({
-    ...prev,
-    [type]: { time: '', seats: '' }
-  }));
-};
+    const newSlot = { weekday: currentDay, time_type: type, time: time, seats: Number(seats) };
+    updateForm('slots', [...formData.slots, newSlot]);
+    
+    setTempInputs((prev) => ({
+      ...prev,
+      [type]: { time: '', seats: '' }
+    }));
+  };
 
   const handleRemoveSlot = (index: number) => {
     updateForm('slots', formData.slots.filter((_, i) => i !== index));
   };
 
-  const handleSelectAddress = (city: GeoCity) => {
-    const fullAddress = `${city.name}${city.province ? `, ${city.province}` : ''}`;
-    updateForm('address', fullAddress);
-    updateForm('lat', city.lat || '');
-    updateForm('long', city.long || '');
-    updateForm('province', city.province || '');
-    setCityQuery(fullAddress);
-    setCityOpen(false);
+  const handleSelectAddress = (addr: GeoAddress) => {
+    updateForm('address', addr.formatted); 
+    updateForm('lat', addr.lat);
+    updateForm('long', addr.long);
+    updateForm('province', addr.province || '');
+    setAddressQuery(addr.formatted); 
+    setAddressOpen(false);
   };
 
   const toggleLock = () => {
@@ -389,16 +389,16 @@ const [tempInputs, setTempInputs] = useState<Record<'pickup' | 'dropoff', { time
             <input
               type="text"
               disabled={!isEditing || formData.isAddressLocked}
-              placeholder="Search city..."
-              value={cityQuery}
+              placeholder="Search address..."
+              value={addressQuery}
               onChange={(e) => {
-                setCityQuery(e.target.value);
-                setCityOpen(true);
+                setAddressQuery(e.target.value);
+                setAddressOpen(true);
                 updateForm('address', e.target.value); 
               }}
-              onFocus={() => setCityOpen(true)}
+              onFocus={() => setAddressOpen(true)}
               onBlur={() => {
-                window.setTimeout(() => setCityOpen(false), 150);
+                window.setTimeout(() => setAddressOpen(false), 150);
               }}
               className={cn(
                 "w-full h-[44px] rounded-[10px] border border-[#6B6B6B] text-[14px] font-medium focus:outline-none transition-colors disabled:cursor-not-allowed",
@@ -408,25 +408,22 @@ const [tempInputs, setTempInputs] = useState<Record<'pickup' | 'dropoff', { time
               )}
             />
 
-          
-
-            {/*  Suggestions Dropdown */}
-            {isEditing && !formData.isAddressLocked && cityOpen && cityQuery.length >= 2 && citiesQuery.data && (
+            {/* Suggestions Dropdown */}
+            {isEditing && !formData.isAddressLocked && addressOpen && addressQuery.length >= 3 && addressesQuery.data && (
               <div className="absolute left-0 right-0 top-full z-50 mt-1 max-h-[240px] overflow-y-auto rounded-[10px] border border-[#E5E5E5] bg-white shadow-[0px_6px_20px_0px_rgba(0,0,0,0.08)]">
-                {citiesQuery.data.length === 0 ? (
-                  <p className="px-4 py-3 text-[12px] text-[#6B6B6B]">No cities found</p>
+                {addressesQuery.data.length === 0 ? (
+                  <p className="px-4 py-3 text-[12px] text-[#6B6B6B]">No addresses found</p>
                 ) : (
-                  citiesQuery.data.map((city) => (
+                  addressesQuery.data.map((addr, i) => (
                     <button
-                      // 👇 Yahan key fix ki hai (lat+long unique hote hain)
-                      key={`${city.lat}-${city.long}`} 
+                      key={`${addr.lat}-${addr.long}-${i}`} 
                       type="button"
                       onMouseDown={(e) => e.preventDefault()}
-                      onClick={() => handleSelectAddress(city)}
+                      onClick={() => handleSelectAddress(addr)}
                       className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-[13px] text-[#1C1C1C] hover:bg-[#F0F0F0]"
                     >
                       <MapPin className="size-4 text-[#6B6B6B]" />
-                      {city.name} {city.province ? `, ${city.province}` : ''}
+                      {addr.formatted} 
                     </button>
                   ))
                 )}
@@ -548,48 +545,33 @@ const [tempInputs, setTempInputs] = useState<Record<'pickup' | 'dropoff', { time
                   {isEditing && (
                     <div className="flex items-center gap-2.5">
                       <div className="relative flex-1">
-                        {/* <select 
-                          value={newTime}
-                          onChange={(e) => setNewTime(e.target.value)}
-                          className="w-full h-[30px] bg-transparent text-[#BDBDBD] text-[12px] px-3 pr-9 rounded-[7px] appearance-none outline-none border border-[#6B6B6B] focus:border-white"
-                        >
-                          <option value="" disabled className="bg-[#1C1C1C]">Select Time</option>
-                          <option value="07:00" className="bg-[#1C1C1C]">07:00 AM</option>
-                          <option value="08:00" className="bg-[#1C1C1C]">08:00 AM</option>
-                          <option value="09:00" className="bg-[#1C1C1C]">09:00 AM</option>
-                          <option value="17:00" className="bg-[#1C1C1C]">05:00 PM</option>
-                          <option value="18:00" className="bg-[#1C1C1C]">06:00 PM</option>
-                        </select>
-                        <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 size-4 text-white pointer-events-none" />
-                      */}
-      <TimePicker 
-        value={tempInputs[col.type].time} 
-        onChange={(val) => setTempInputs(prev => ({ 
-          ...prev, 
-          [col.type]: { ...prev[col.type], time: val } 
-        }))} 
-      />
-
+                        <TimePicker 
+                          value={tempInputs[col.type].time} 
+                          onChange={(val) => setTempInputs(prev => ({ 
+                            ...prev, 
+                            [col.type]: { ...prev[col.type], time: val } 
+                          }))} 
+                        />
                       </div>
                       
                       <input 
-      type="number" 
-      min="1"
-      value={tempInputs[col.type].seats}
-      onChange={(e) => setTempInputs(prev => ({ 
-        ...prev, 
-        [col.type]: { ...prev[col.type], seats: e.target.value ? Number(e.target.value) : '' } 
-      }))}
-      placeholder="Enter seat" 
-      className="w-[160px] h-[30px] bg-transparent text-white placeholder-[#BDBDBD] text-[12px] px-3 rounded-[7px] outline-none border border-[#555] focus:border-white" 
-    />
+                        type="number" 
+                        min="1"
+                        value={tempInputs[col.type].seats}
+                        onChange={(e) => setTempInputs(prev => ({ 
+                          ...prev, 
+                          [col.type]: { ...prev[col.type], seats: e.target.value ? Number(e.target.value) : '' } 
+                        }))}
+                        placeholder="Enter seat" 
+                        className="w-[160px] h-[30px] bg-transparent text-white placeholder-[#BDBDBD] text-[12px] px-3 rounded-[7px] outline-none border border-[#555] focus:border-white" 
+                      />
                       
                       <button 
-      type="button" 
-      onClick={() => handleAddSlot(col.type)} 
-      disabled={!tempInputs[col.type].time || !tempInputs[col.type].seats}
-      className="flex items-center justify-center gap-2.5 h-[30px] w-[110px] bg-white text-[#1C1C1C] rounded-[7px] text-[12px] font-medium hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed"
-    >
+                        type="button" 
+                        onClick={() => handleAddSlot(col.type)} 
+                        disabled={!tempInputs[col.type].time || !tempInputs[col.type].seats}
+                        className="flex items-center justify-center gap-2.5 h-[30px] w-[110px] bg-white text-[#1C1C1C] rounded-[7px] text-[12px] font-medium hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
                         <Plus className="size-4" /> Add
                       </button>
                     </div>

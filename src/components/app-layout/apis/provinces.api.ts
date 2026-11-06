@@ -15,7 +15,7 @@ export async function listProvinces(signal?: AbortSignal): Promise<Province[]> {
   return body.data;
 }
 
-/** Provinces rarely change: fetched once an hour at most. */
+
 export function provincesQuery() {
   return queryOptions({
     queryKey: queryKeys.provinces.all,

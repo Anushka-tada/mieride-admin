@@ -19,6 +19,10 @@ interface Props {
   onChange: (value: CorridorFormCity) => void;
   onRemove: () => void;
   canRemove: boolean;
+    onDragStart?: (e: React.DragEvent) => void;
+  onDragOver?: (e: React.DragEvent) => void;
+  onDragEnd?: (e: React.DragEvent) => void;
+  isDragging?: boolean;
 }
 
 export function CorridorCityRow({
@@ -28,11 +32,15 @@ export function CorridorCityRow({
   onChange,
   onRemove,
   canRemove,
+    onDragStart,
+  onDragOver,
+  onDragEnd,
+  isDragging,
+  
 }: Props) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState(value.name);
 
-  // Parent se value.name externally change ho (e.g. clear hone par) to input sync ho jaye
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setQuery(value.name);
@@ -45,10 +53,21 @@ export function CorridorCityRow({
   const icon = isFirst ? cityTop : isLast ? cityBottom : cityMedium;
 
   return (
-    <div className="relative flex items-center gap-3 border-b-[0.5px] border-b-[#E5E5E5] bg-white px-[10px] py-[5px] transition-colors focus-within:border-[#1C1C1C]">
-      {/* Position icon */}
-      <div className="flex size-5 shrink-0 items-center justify-center">
-        <img src={icon} alt="" className="size-4" aria-hidden />
+        <div 
+      className={cn(
+        "relative flex items-center gap-3 border-b-[0.5px] border-b-[#E5E5E5] bg-white px-[10px] py-[5px] transition-colors focus-within:border-[#1C1C1C]",
+        isDragging && "opacity-40 bg-gray-50" 
+      )}
+      onDragOver={onDragOver}
+    >
+     
+           <div 
+        className="flex size-5 shrink-0 items-center justify-center cursor-grab active:cursor-grabbing hover:bg-gray-100 rounded" 
+        draggable={true} 
+        onDragStart={onDragStart}
+        onDragEnd={onDragEnd}
+      >
+        <img src={icon} alt="drag-handle" className="size-4 pointer-events-none" aria-hidden />
       </div>
 
       {/* Number badge */}
@@ -111,7 +130,7 @@ export function CorridorCityRow({
         )}
       </div>
 
-      {/* Remove / Clear — always enabled */}
+     
       <button
         type="button"
         onClick={onRemove}

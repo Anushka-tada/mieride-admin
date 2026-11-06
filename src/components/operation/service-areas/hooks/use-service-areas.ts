@@ -199,3 +199,21 @@ export function pricingModelsQuery() {
     staleTime: SERVICE_AREA_STALE_TIME,
   });
 }
+
+// src/components/operation/service-areas/hooks/use-service-areas.ts
+import { useQuery } from '@tanstack/react-query';
+import { getCorridorPreview } from '../apis/service-areas.api';
+
+
+
+
+export function useCorridorPreview(
+  cities: Array<{ id: number; name: string; province: string }>, 
+  direction: string | null
+) {
+  return useQuery({
+    queryKey: ['corridor-preview', cities, direction],
+    queryFn: () => getCorridorPreview({ cities, direction: direction as 'one_way' | 'two_way' }),
+   enabled: cities.length >= 2 && !!direction && cities.every(c => c.id !== undefined),
+  });
+}

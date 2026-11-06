@@ -214,7 +214,7 @@ export function Step3({ formData, updateForm, handleImageUpload, isEditing }: St
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   
-  // 👇 FIX: Yahan se <Corridor[]> hata diya hai. TanStack Query khud type le lega.
+
   const { data: corridors = [] } = useQuery(corridorsQuery());
 
   useEffect(() => {
@@ -268,7 +268,6 @@ export function Step3({ formData, updateForm, handleImageUpload, isEditing }: St
           {isDropdownOpen && isEditing && (
             <div className="absolute top-[65px] left-0 w-full bg-white border border-[#E5E5E5] rounded-[10px] shadow-[0px_8px_30px_rgba(0,0,0,0.12)] z-50 max-h-[250px] overflow-y-auto">
               {corridors.map((corridor) => {
-                // 👇 Yahan bhi koi error nahi aayega kyunki corridor ka type ab properly infer ho raha hai
                 const label = corridor.cities.map((city) => city.name).join(' → ');
                 
                 return (

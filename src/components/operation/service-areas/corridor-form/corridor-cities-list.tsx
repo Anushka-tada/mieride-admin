@@ -8,12 +8,38 @@ import type { CorridorFormCity } from '@/types/service-areas.types';
 import { CorridorCityRow } from './corridor-city-row';
 import { MIN_CITIES } from './corridor-form.config';
 
+import { useState } from 'react';
+
 interface Props {
   cities: CorridorFormCity[];
   onChange: (cities: CorridorFormCity[]) => void;
 }
 
 export function CorridorCitiesList({ cities, onChange }: Props) {
+
+    const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+
+  const handleDragStart = (e: React.DragEvent, index: number) => {
+    setDraggedIndex(index);
+    e.dataTransfer.effectAllowed = 'move';
+  };
+
+  const handleDragOver = (e: React.DragEvent, index: number) => {
+    e.preventDefault();
+    if (draggedIndex === null || draggedIndex === index) return;
+
+    const next = [...cities];
+    const item = next.splice(draggedIndex, 1)[0]!;
+    next.splice(index, 0, item);
+    
+    onChange(next);
+    setDraggedIndex(index);
+  };
+
+  const handleDragEnd = () => {
+    setDraggedIndex(null);
+  };
+
   const updateCity = (index: number, value: CorridorFormCity) => {
     const next = [...cities];
     next[index] = value;
@@ -29,11 +55,6 @@ export function CorridorCitiesList({ cities, onChange }: Props) {
     onChange([...cities, { id: null, name: '' }]);
   };
 
-  /**
-   * Row ke X ka handler:
-   *  - Agar total > MIN_CITIES  → row hata do
-   *  - Agar total === MIN_CITIES → us row ki city clear kar do (field rahegi)
-   */
   const handleRemoveOrClear = (index: number) => {
     if (cities.length > MIN_CITIES) {
       removeCity(index);
@@ -44,7 +65,6 @@ export function CorridorCitiesList({ cities, onChange }: Props) {
 
   return (
     <div className="space-y-3">
-      {/* Header: label + counter + add button */}
       <div className="flex items-center justify-between">
         <span className="text-[12px] font-semibold text-[#1C1C1C]">
           Corridor Cities
@@ -73,7 +93,7 @@ export function CorridorCitiesList({ cities, onChange }: Props) {
         </div>
       </div>
 
-      {/* City rows */}
+    
       <div>
         {cities.map((city, idx) => (
           <CorridorCityRow
@@ -84,6 +104,10 @@ export function CorridorCitiesList({ cities, onChange }: Props) {
             onChange={(v) => updateCity(idx, v)}
             onRemove={() => handleRemoveOrClear(idx)}
             canRemove={cities.length > MIN_CITIES}
+             onDragStart={(e) => handleDragStart(e, idx)}
+            onDragOver={(e) => handleDragOver(e, idx)}
+            onDragEnd={handleDragEnd}
+            isDragging={draggedIndex === idx}
           />
         ))}
       </div>

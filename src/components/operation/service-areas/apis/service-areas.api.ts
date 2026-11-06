@@ -334,3 +334,24 @@ export async function listPricingModels(
   );
   return body.data;
 }
+
+
+export interface CorridorPreviewPayload {
+  cities: Array<{ id: number; name: string; province: string }>;
+  direction: 'one_way' | 'two_way';
+}
+
+export interface PreviewRouteResponse {
+  from_city_id: number;
+  to_city_id: number;
+  from_city: string;
+  to_city: string;
+}
+
+export async function getCorridorPreview(payload: CorridorPreviewPayload): Promise<PreviewRouteResponse[]> {
+  const { data } = await http.post<ApiEnvelope<PreviewRouteResponse[]>>(
+    '/admin/corridors/preview', 
+    payload
+  );
+  return data.data;
+}

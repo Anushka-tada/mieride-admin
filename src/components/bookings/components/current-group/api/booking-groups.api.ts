@@ -317,3 +317,16 @@ export function currentGroupDatesQuery() {
     staleTime: 5 * 60_000,
   });
 }
+
+export interface CancelBookingPayload {
+  refund_outcome: 'full' | 'partial' | 'none' | 'double';
+  refund_destination: string;
+  cancellation_fee: string;
+  reason: string;
+  cancelled_by: string;
+}
+
+export async function cancelRideBooking(id: number, payload: CancelBookingPayload) {
+  const { data } = await http.post(`/admin/ride-bookings/${id}/cancel`, payload);
+  return data;
+}

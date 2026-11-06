@@ -49,7 +49,7 @@ export function addressSearchQuery(query: string) {
   return queryOptions({
     queryKey: [...GEO_DEALS_QUERY_KEYS.all, 'address-search', query],
     queryFn: ({ signal }) => searchGeoAddress(query, signal),
-    enabled: query.length >= 2, // 2 characters ke baad hi call kare
+    enabled: query.length >= 3, 
     staleTime: 30_000,
   });
 }

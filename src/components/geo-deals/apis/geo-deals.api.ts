@@ -54,14 +54,6 @@ export interface GeoAddressSuggestion {
 }
 
 
-export async function searchGeoAddress(query: string, signal?: AbortSignal) {
-  const { data: body } = await http.post<{ data: GeoAddressSuggestion[] }>(
-    '/public/geo/address-city',
-    { address: query },
-    { signal }
-  );
-  return body.data;
-}
 
 
 interface CitiesListResponse {
@@ -80,6 +72,29 @@ export async function searchGeoCities(
   const params = new URLSearchParams({ q: query, limit: '50' });
   const { data: body } = await http.get<CitiesListResponse>(
     `/admin/cities?${params.toString()}`,
+    { signal },
+  );
+  return body.data;
+}
+
+
+export interface GeoAddress {
+  formatted: string; 
+  lat: string;
+  long: string;
+  city: string;
+  province: string;
+  postcode?: string;
+}
+
+
+export async function searchGeoAddress(
+  query: string,
+  signal?: AbortSignal,
+): Promise<GeoAddress[]> {
+  const params = new URLSearchParams({ q: query, limit: '10' });
+  const { data: body } = await http.get<{ data: GeoAddress[] }>(
+    `/admin/geo/addresses?${params.toString()}`,
     { signal },
   );
   return body.data;
