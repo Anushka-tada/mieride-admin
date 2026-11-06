@@ -1,9 +1,10 @@
+
 // // src/components/operation/service-areas/corridors-tab.tsx
 // import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 // import { ListFilter, Plus, SearchX } from 'lucide-react';
-// import { useState } from 'react';
+// import { useMemo, useState } from 'react';
 
-// import type { Paginated } from '@/apis/client';
+// import { type Paginated } from '@/apis/client';
 // import { EmptyState } from '@/components/common/feedback/empty-state';
 // import { ErrorState } from '@/components/common/feedback/error-state';
 // import { Button } from '@/components/common/ui/button';
@@ -14,43 +15,88 @@
 // import { cn } from '@/utils/cn';
 // import type {
 //   Corridor,
-//   CorridorDirection,
-//   CorridorFilterCount,
+//   CorridorFormCity,
 //   CorridorFormData,
 //   CorridorPayload,
-//   CorridorStatus,
+//   CorridorRouteInput,
+//   CorridorSummaryChip,
+  
 // } from '@/types/service-areas.types';
+// import { useCreateCity } from './hooks/use-service-areas'; 
 
-// import { CORRIDOR_STATUS_COLORS } from './config/service-areas.config';
+// import { chipColorFor, CORRIDOR_STATUS_COLORS } from './config/service-areas.config';
 // import { CorridorFormDialog } from './corridor-form/corridor-form-dialog';
 // import {
-//   corridorFilterCountsQuery,
 //   corridorsQuery,
 //   useCreateCorridor,
 //   useUpdateCorridor,
 // } from './hooks/use-service-areas';
+// import { searchCities } from './apis/service-areas.api';
+
+// const FALLBACK_CHIPS: FilterChip[] = [
+//   { id: 'all', label: 'All', count: 0, dotColor: '#00A431' },
+// ];
+
+// interface CorridorsSummary {
+//   provinces: CorridorSummaryChip[];
+//   totalAll: number;
+// }
+
+// type CorridorsPage = Paginated<Corridor, CorridorsSummary>;
+
+// /** Every (i < j) pair of city ids, with the default Figma checkbox state. */
+// function buildRoutes(cities: CorridorFormCity[]): CorridorRouteInput[] {
+//   const ids = cities.filter((c) => c.id !== null).map((c) => c.id!);
+//   const routes: CorridorRouteInput[] = [];
+//   for (let i = 0; i < ids.length; i++) {
+//     for (let j = i + 1; j < ids.length; j++) {
+//       routes.push({
+//         from_city_id: ids[i]!,
+//         to_city_id: ids[j]!,
+//         outbound_pickup_at: false,
+//         outbound_dropoff_by: true,
+//         return_pickup_at: false,
+//         return_dropoff_by: true,
+//       });
+//     }
+//   }
+//   return routes;
+// }
 
 // export function CorridorsTab() {
 //   const [search, setSearch] = useState('');
 //   const [province, setProvince] = useState('all');
 //   const [page, setPage] = useState(1);
 //   const [dialogOpen, setDialogOpen] = useState(false);
-//   // null = create mode; set = edit mode
 //   const [editingCorridor, setEditingCorridor] = useState<Corridor | null>(null);
 
 //   const filters = { search, province, page };
 //   const query = useQuery(corridorsQuery(filters));
-//   const countsQuery = useQuery(corridorFilterCountsQuery());
 
 //   const createMutation = useCreateCorridor();
 //   const updateMutation = useUpdateCorridor();
+//   const createCityMutation = useCreateCity(); 
 
-//   const chips: FilterChip[] = (countsQuery.data ?? []).map((c: CorridorFilterCount) => ({
-//     id: c.id,
-//     label: c.label,
-//     count: c.count,
-//     dotColor: c.dotColor,
-//   }));
+//   // Chips from meta.summary.provinces — fallback if not loaded yet
+//   const chips: FilterChip[] = useMemo(() => {
+//     const summary = (query.data as CorridorsPage | undefined)?.summary;
+//     if (!summary) return FALLBACK_CHIPS;
+
+//     return [
+//       {
+//         id: 'all',
+//         label: 'All',
+//         count: summary.totalAll,
+//         dotColor: chipColorFor('all'),
+//       },
+//       ...summary.provinces.map((p) => ({
+//         id: p.province,
+//         label: p.province,
+//         count: p.count,
+//         dotColor: chipColorFor(p.province),
+//       })),
+//     ];
+//   }, [query.data]);
 
 //   const handleCreateClick = () => {
 //     setEditingCorridor(null);
@@ -62,30 +108,112 @@
 //     setDialogOpen(true);
 //   };
 
-// const handleSubmit = (payload: CorridorFormData) => {
-//   const body: CorridorPayload = {
-//     name: payload.name,
-//     pricing_model: payload.pricing_model,
-//     direction: payload.direction as CorridorDirection,
-//     ride_frequency: payload.ride_frequency!,
-//     cities: payload.cities,
-//     status: payload.status as CorridorStatus,
-//     // Only send maintenance_until when status is maintenance
-//     maintenance_until:
-//       payload.status === 'maintenance' ? payload.maintenance_until : undefined,
+
+//     const handleSubmit = async (form: CorridorFormData) => {
+//     // 1. Sirf un cities ko uthao jinka naam blank na ho
+//     const filledCities = form.cities.filter((c) => c.name.trim().length > 0);
+
+//     // 2. Duplicate naamo ko hatao
+//     const uniqueCities = Array.from(
+//       new Map(filledCities.map((c) => [c.name.trim().toLowerCase(), c])).values()
+//     );
+
+//     try {
+//       // 3. Un cities ko dhundo jinka ID null hai
+//       const newCities = uniqueCities.filter((c) => c.id === null);
+      
+//       // Fix 1: Map me province bhi add kar diya taaki TypeScript khush rahe
+//       const uniqueNewCitiesMap = new Map<string, { name: string; province: string }>();
+      
+//       newCities.forEach((c) => {
+//         const cityName = c.name.trim();
+//         if (!uniqueNewCitiesMap.has(cityName)) {
+//           uniqueNewCitiesMap.set(cityName, { 
+//             name: cityName,
+//             province: c.province || 'Ontario' // Fallback province
+//           });
+//         }
+//       });
+
+//       const citiesToCreate = Array.from(uniqueNewCitiesMap.values());
+//       const createdCityIdsByName = new Map<string, number>();
+
+//       // 4. Nayi cities create karein
+//       if (citiesToCreate.length > 0) {
+//         await Promise.all(
+//           citiesToCreate.map(async (cityPayload) => {
+//             try {
+//               const createdCity = await createCityMutation.mutateAsync(cityPayload);
+//               createdCityIdsByName.set(cityPayload.name, createdCity.id);
+//             } catch (error: unknown) { // Fix 2: any ki jagah unknown use kiya
+              
+//               // Error ko safely type kiya
+//               const err = error as { response?: { data?: { error?: { code?: string } } } };
+//               const errorCode = err?.response?.data?.error?.code;
+              
+//               if (errorCode === 'CITY_ALREADY_EXISTS') {
+//                 const existingCities = await searchCities(cityPayload.name);
+//                 const match = existingCities.find(
+//                   (c) => c.name.toLowerCase() === cityPayload.name.toLowerCase() && c.id !== null
+//                 );
+                
+//                 if (match && match.id) {
+//                   createdCityIdsByName.set(cityPayload.name, match.id);
+//                 } else {
+//                   // Fix 3: Error ke andar cause: error pass kar diya
+//                   throw new Error(`City exists but ID not found: ${cityPayload.name}`, { cause: error });
+//                 }
+//               } else {
+//                 throw error; 
+//               }
+//             }
+//           })
+//         );
+//       }
+
+//       // 5. Ab final cities array (Objects) banayein
+//       const finalCitiesPayload = uniqueCities.map((c) => {
+//         let finalId = c.id;
+//         if (finalId === null) {
+//           finalId = createdCityIdsByName.get(c.name.trim())!;
+//         }
+//         return {
+//           id: finalId,
+//           name: c.name.trim(),
+//           province: c.province || 'Ontario',
+//         };
+//       });
+
+//       // 6. Routes banane ke liye IDs nikaalein
+//       const finalCityIds = finalCitiesPayload.map((c) => c.id);
+//       const citiesForRoutes = finalCityIds.map((id) => ({ id, name: '' } as CorridorFormCity));
+//       const routes = buildRoutes(citiesForRoutes);
+
+//       // 7. Final Payload
+//       const body: CorridorPayload = {
+//         name: form.name.trim(),
+//         province: 'Ontario',
+//         pricing_model_id: form.pricing_model_id!,
+//         ride_frequency_minutes: form.ride_frequency_minutes!,
+//         direction: form.direction!,
+//         cities: finalCitiesPayload, 
+//         routes,
+//       };
+
+//       // 8. Save/Update
+//       if (editingCorridor) {
+//         updateMutation.mutate(
+//           { id: editingCorridor.id, payload: body },
+//           { onSuccess: () => setDialogOpen(false) }
+//         );
+//       } else {
+//         createMutation.mutate(body, { onSuccess: () => setDialogOpen(false) });
+//       }
+//     } catch (error) {
+//       console.error('Failed to submit corridor:', error);
+//     }
 //   };
 
-//   if (editingCorridor) {
-//     updateMutation.mutate(
-//       { id: editingCorridor.id, payload: body },
-//       { onSuccess: () => setDialogOpen(false) },
-//     );
-//   } else {
-//     createMutation.mutate(body, { onSuccess: () => setDialogOpen(false) });
-//   }
-// };
-
-//   // Combined loading state for both mutations.
 //   const isSubmitting = createMutation.isPending || updateMutation.isPending;
 
 //   return (
@@ -113,7 +241,7 @@
 //         </div>
 //       </div>
 
-//       {/* Search + pagination row */}
+//       {/* Search + filter + pagination */}
 //       <div className="flex flex-wrap items-center gap-3">
 //         <SearchInput
 //           value={search}
@@ -172,10 +300,8 @@
 //         </span>
 //       </div>
 
-//       {/* List */}
-//       <CorridorList query={query} onManage={handleManage} />
+//       <CorridorList query={query as UseQueryResult<CorridorsPage>} onManage={handleManage} />
 
-//       {/* Create / Edit dialog */}
 //       <CorridorFormDialog
 //         open={dialogOpen}
 //         onOpenChange={setDialogOpen}
@@ -188,7 +314,7 @@
 // }
 
 // interface ListProps {
-//   query: UseQueryResult<Paginated<Corridor>>;
+//   query: UseQueryResult<CorridorsPage>;
 //   onManage: (corridor: Corridor) => void;
 // }
 
@@ -242,6 +368,12 @@
 //   index: number;
 //   onManage: (corridor: Corridor) => void;
 // }) {
+//   const cityNames = corridor.cities
+//     .slice()
+//     .sort((a, b) => a.position - b.position)
+//     .map((c) => c.name)
+//     .join(' → ');
+
 //   return (
 //     <div className="flex h-[50px] items-center gap-4 border-b border-b-[#E5E5E5] bg-white px-4 py-3">
 //       <span className="w-[80px] shrink-0 text-center text-[12px] font-medium text-[#1C1C1C]">
@@ -249,7 +381,7 @@
 //       </span>
 
 //       <span className="w-[120px] shrink-0 text-center text-[12px] font-medium text-[#1C1C1C]">
-//         {corridor.corridor_code}
+//         {corridor.code}
 //       </span>
 
 //       <span className="w-[160px] shrink-0 text-center text-[12px] font-medium text-[#1C1C1C]">
@@ -261,17 +393,17 @@
 //       </span>
 
 //       <span className="w-[300px] flex-1 text-center text-[12px] font-medium text-[#1C1C1C]">
-//         {corridor.cities.join(' → ')}
+//         {cityNames}
 //       </span>
 
 //       <span className="w-[150px] shrink-0 text-center text-[12px] font-medium text-[#1C1C1C]">
-//         {corridor.ride_frequency} Minutes
+//         {corridor.ride_frequency_minutes} Minutes
 //       </span>
 
 //       <span className="w-[110px] shrink-0 text-center">
 //         <span
 //           className={cn(
-//             'inline-block h-[20px] w-[90px] rounded-[4px] text-[12px] font-semibold leading-[22px]',
+//             'inline-block h-[20px] w-[90px] rounded-[4px] text-[12px] font-semibold',
 //             CORRIDOR_STATUS_COLORS[corridor.status] ?? 'bg-gray-100 text-gray-600',
 //           )}
 //         >
@@ -308,12 +440,10 @@ import { Skeleton } from '@/components/common/ui/skeleton';
 import { cn } from '@/utils/cn';
 import type {
   Corridor,
-  CorridorFormCity,
   CorridorFormData,
   CorridorPayload,
   CorridorRouteInput,
   CorridorSummaryChip,
-  
 } from '@/types/service-areas.types';
 import { useCreateCity } from './hooks/use-service-areas'; 
 
@@ -324,6 +454,7 @@ import {
   useCreateCorridor,
   useUpdateCorridor,
 } from './hooks/use-service-areas';
+import { searchCities } from './apis/service-areas.api';
 
 const FALLBACK_CHIPS: FilterChip[] = [
   { id: 'all', label: 'All', count: 0, dotColor: '#00A431' },
@@ -335,25 +466,6 @@ interface CorridorsSummary {
 }
 
 type CorridorsPage = Paginated<Corridor, CorridorsSummary>;
-
-/** Every (i < j) pair of city ids, with the default Figma checkbox state. */
-function buildRoutes(cities: CorridorFormCity[]): CorridorRouteInput[] {
-  const ids = cities.filter((c) => c.id !== null).map((c) => c.id!);
-  const routes: CorridorRouteInput[] = [];
-  for (let i = 0; i < ids.length; i++) {
-    for (let j = i + 1; j < ids.length; j++) {
-      routes.push({
-        from_city_id: ids[i]!,
-        to_city_id: ids[j]!,
-        outbound_pickup_at: false,
-        outbound_dropoff_by: true,
-        return_pickup_at: false,
-        return_dropoff_by: true,
-      });
-    }
-  }
-  return routes;
-}
 
 export function CorridorsTab() {
   const [search, setSearch] = useState('');
@@ -369,7 +481,6 @@ export function CorridorsTab() {
   const updateMutation = useUpdateCorridor();
   const createCityMutation = useCreateCity(); 
 
-  // Chips from meta.summary.provinces — fallback if not loaded yet
   const chips: FilterChip[] = useMemo(() => {
     const summary = (query.data as CorridorsPage | undefined)?.summary;
     if (!summary) return FALLBACK_CHIPS;
@@ -400,72 +511,111 @@ export function CorridorsTab() {
     setDialogOpen(true);
   };
 
- // src/components/operation/service-areas/corridors-tab.tsx
-
- const handleSubmit = async (form: CorridorFormData) => {
+  const handleSubmit = async (form: CorridorFormData) => {
     const filledCities = form.cities.filter((c) => c.name.trim().length > 0);
 
-   
-    // const newCitiesToCreate: { name: string; province: string }[] = [];
-    
-    // Deduplicate new cities (agar user ne same city 2 baar add ki ho)
-    const uniqueNewCitiesMap = new Map<string, { name: string; province: string }>();
-
-    filledCities.forEach((c) => {
-      if (c.source === 'geoapify' || !c.id) {
-        const cityName = c.name.trim();
-        if (!uniqueNewCitiesMap.has(cityName)) {
-          uniqueNewCitiesMap.set(cityName, {
-            name: cityName,
-            province: c.province || 'Ontario', // Fallback province
-          });
-        }
-      }
-    });
-
-    const newCities = Array.from(uniqueNewCitiesMap.values());
+    const uniqueCities = Array.from(
+      new Map(filledCities.map((c) => [c.name.trim().toLowerCase(), c])).values()
+    );
 
     try {
-      // 2. Nayi cities ko backend par create karein
-      let createdCities: { id: number; name: string }[] = [];
-      if (newCities.length > 0) {
-        createdCities = await Promise.all(
-          newCities.map((city) => createCityMutation.mutateAsync(city))
-        );
-      }
-
-      // 3. Final city_ids banaayein (order maintain karte hue)
-      const finalCityIdsInOrder: number[] = [];
+      const newCities = uniqueCities.filter((c) => c.id === null);
       
-      filledCities.forEach((c) => {
-        if (c.source === 'geoapify' || !c.id) {
-          // Nayi create hui city ka ID dhundhein
-          const created = createdCities.find((cc) => cc.name === c.name.trim());
-          if (created) {
-            finalCityIdsInOrder.push(created.id);
-          }
-        } else {
-          // Existing city ka ID
-          finalCityIdsInOrder.push(c.id);
+      const uniqueNewCitiesMap = new Map<string, { name: string; province: string }>();
+      
+      newCities.forEach((c) => {
+        const cityName = c.name.trim();
+        if (!uniqueNewCitiesMap.has(cityName)) {
+          uniqueNewCitiesMap.set(cityName, { 
+            name: cityName,
+            province: c.province || 'Ontario' 
+          });
         }
       });
 
-      // 4. Ab routes banaayein (sirf IDs ke saath)
-      const citiesForRoutes = finalCityIdsInOrder.map((id) => ({ id, name: '' }));
-      const routes = buildRoutes(citiesForRoutes);
+      const citiesToCreate = Array.from(uniqueNewCitiesMap.values());
+      const createdCityIdsByName = new Map<string, number>();
 
-      // 5. Final Payload taiyaar karein
+      if (citiesToCreate.length > 0) {
+        await Promise.all(
+          citiesToCreate.map(async (cityPayload) => {
+            try {
+              const createdCity = await createCityMutation.mutateAsync(cityPayload);
+              createdCityIdsByName.set(cityPayload.name, createdCity.id);
+            } catch (error: unknown) { 
+              const err = error as { response?: { data?: { error?: { code?: string } } } };
+              const errorCode = err?.response?.data?.error?.code;
+              
+              if (errorCode === 'CITY_ALREADY_EXISTS') {
+                const existingCities = await searchCities(cityPayload.name);
+                const match = existingCities.find(
+                  (c) => c.name.toLowerCase() === cityPayload.name.toLowerCase() && c.id !== null
+                );
+                
+                if (match && match.id) {
+                  createdCityIdsByName.set(cityPayload.name, match.id);
+                } else {
+                  throw new Error(`City exists but ID not found: ${cityPayload.name}`, { cause: error });
+                }
+              } else {
+                throw error; 
+              }
+            }
+          })
+        );
+      }
+
+      const finalCitiesPayload = uniqueCities.map((c) => {
+        let finalId = c.id;
+        if (finalId === null) {
+          finalId = createdCityIdsByName.get(c.name.trim())!;
+        }
+        return {
+          id: finalId,
+          name: c.name.trim(),
+          province: c.province || 'Ontario',
+        };
+      });
+
+        const routes: CorridorRouteInput[] = [];
+      for (let i = 0; i < finalCitiesPayload.length; i++) {
+        for (let j = i + 1; j < finalCitiesPayload.length; j++) {
+          const fromCity = finalCitiesPayload[i]!;
+          const toCity = finalCitiesPayload[j]!;
+          
+          const pairId = `${fromCity.name}-${toCity.name}`;
+          
+          
+          const timings = form.routeTimings?.[pairId] || {
+            outbound_pickup_at: false,
+            outbound_dropoff_by: true,
+            return_pickup_at: false,
+            return_dropoff_by: true,
+          };
+
+          routes.push({
+            from_city_id: fromCity.id,
+            to_city_id: toCity.id,
+            outbound_pickup_at: timings.outbound_pickup_at,
+            outbound_dropoff_by: timings.outbound_dropoff_by,
+            return_pickup_at: timings.return_pickup_at,
+            return_dropoff_by: timings.return_dropoff_by,
+          });
+        }
+      }
+
+      // 7. Final Payload
       const body: CorridorPayload = {
         name: form.name.trim(),
-        province: 'Ontario', // TODO: Backend se poochne ke baad dynamic karein
+        province: 'Ontario',
         pricing_model_id: form.pricing_model_id!,
         ride_frequency_minutes: form.ride_frequency_minutes!,
         direction: form.direction!,
-        city_ids: finalCityIdsInOrder,
-        routes,
+        cities: finalCitiesPayload, 
+        routes, // Yahan humara updated routes array ja raha hai
       };
 
-      // 6. Corridor create ya update karein
+      // 8. Save/Update
       if (editingCorridor) {
         updateMutation.mutate(
           { id: editingCorridor.id, payload: body },
@@ -475,8 +625,7 @@ export function CorridorsTab() {
         createMutation.mutate(body, { onSuccess: () => setDialogOpen(false) });
       }
     } catch (error) {
-      console.error('Failed to create new cities or corridor:', error);
-      // Yahan user ko toast/message dikhayein ki city create nahi ho payi
+      console.error('Failed to submit corridor:', error);
     }
   };
 

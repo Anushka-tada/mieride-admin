@@ -115,8 +115,13 @@ export function CorridorFormDialog({
     }
   }, [open, corridor]);
 
-  const handleChange = (patch: Partial<CorridorFormData>) => {
-    setData((prev) => ({ ...prev, ...patch }));
+ const handleChange = (
+    patchOrUpdater: Partial<CorridorFormData> | ((prev: CorridorFormData) => Partial<CorridorFormData>)
+  ) => {
+    setData((prev) => {
+      const patch = typeof patchOrUpdater === 'function' ? patchOrUpdater(prev) : patchOrUpdater;
+      return { ...prev, ...patch };
+    });
   };
 
   // Edit mode: status change ki API call
@@ -140,7 +145,8 @@ export function CorridorFormDialog({
     updateStatusMutation.mutate({ id: corridor.id, payload });
   };
 
-  const filledCities = data.cities.filter((c) => c.id !== null);
+   const filledCities = data.cities.filter((c) => c.name.trim().length > 0);
+
   const canSubmit =
     data.name.trim().length > 0 &&
     data.pricing_model_id !== null &&
@@ -207,7 +213,7 @@ export function CorridorFormDialog({
           </div>
 
           <aside className="flex flex-col overflow-y-auto border-l border-[#E5E5E5] bg-white px-8 py-8">
-            <CorridorPreview data={data} />
+              <CorridorPreview data={data} onChange={handleChange} />
 
             <div className="mt-auto flex justify-end pt-8">
               <button

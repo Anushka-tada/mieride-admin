@@ -98,6 +98,13 @@ export interface CorridorFormData {
   cities: CorridorFormCity[];
   status: CorridorStatus | '';
   maintenance_until: string; 
+
+   routeTimings?: Record<string, {
+    outbound_pickup_at: boolean;
+    outbound_dropoff_by: boolean;
+    return_pickup_at: boolean;
+    return_dropoff_by: boolean;
+  }>;
 }
 
 /** Payload for create — omits id/code/cities/routes because backend generates them. */
@@ -122,7 +129,7 @@ export interface CorridorPayload {
   pricing_model_id: number;
   ride_frequency_minutes: number;
   direction: CorridorDirection;
-   city_ids: (number | CityPayload)[];
+    cities: Array<{ id: number; name: string; province: string }>;
   routes: CorridorRouteInput[];
 }
 // ─────────── City Routes ───────────
