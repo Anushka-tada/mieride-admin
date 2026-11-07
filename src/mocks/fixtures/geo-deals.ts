@@ -9,7 +9,7 @@ export const GEO_DEALS_FIXTURE: GeoDeal[] = [
     image: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=800&q=80',
     location: 'Toronto Pearson international airport',
     discount_percent: '50.00',
-    days_of_week: ['sat', 'sun'],
+    days_of_week: ['sat', 'sun'],  
     schedule_label: 'Saturday & Sunday',
     start_date: '2026-10-24',
     end_date: '2026-11-18',

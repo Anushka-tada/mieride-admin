@@ -1,8 +1,8 @@
 // src/components/directory/user-directory/user-profile-modal.tsx
 import { useState } from 'react';
 import { 
-  X, Mail, Phone, Calendar, User as UserIcon, 
-  Wallet, ArrowRight, Plus, Minus, Search,
+  X, Mail, Phone, Calendar, 
+ ArrowRight, Plus, Minus, Search,
   Clock, CreditCard, RotateCcw, Gift, ShoppingBag, 
   ChevronDown, Star
 } from 'lucide-react';
@@ -11,6 +11,9 @@ import type { User } from '@/types/directory.types';
 import refferalIcon from '@/assets/icons/refferalIcon.svg';
 import AppleLogo from '@/assets/icons/Apple.svg';
 import AndroidLogo from  '@/assets/icons/Android.svg';
+import genderIcon from '@/assets/icons/gender-male.svg';
+import userFunds from '@/assets/icons/userFunds.svg';
+import wallet from '@/assets/icons/wallet.svg';
 
 import {
   Dialog,
@@ -128,7 +131,7 @@ function PersonalDetailsTab({ user }: { user: User }) {
               </div>
               <h3 className="text-[50px] font-bold text-[#1C1C1C] leading-tight">{user.name}</h3>
               <div className="flex items-center gap-4 mt-0.5 text-[16px] text-[#6B6B6B]">
-                <span className="flex items-center gap-1.5 font-medium"><UserIcon className="size-5.5 text-[#1C1C1C]" /> Male</span>
+                <span className="flex items-center gap-1.5 font-medium"><img src={genderIcon} alt="Gender Icon"  className='size-5.5'/> Male</span>
                 <span className="flex items-center gap-1.5 font-medium"><Calendar className="size-5.5 text-[#1C1C1C]" /> Joined | 21 Mar 2023</span>
               </div>
             </div>
@@ -255,71 +258,81 @@ function FundsTab({ user }: { user: User }) {
   return (
     <div className="flex gap-6">
       {/* Left Column (User Funds) */}
-      <div className="w-[320px] shrink-0 flex flex-col gap-5">
-        <div className="bg-white border border-[#E5E5E5] rounded-[15px] p-6 shadow-sm flex flex-col gap-5">
-          <h3 className="text-[16px] font-bold text-[#1C1C1C] flex items-center gap-2">
-             <Wallet className="size-5" /> User Funds
+      <div className="w-[320px] shrink-0 flex flex-col gap-2 ">
+          <h3 className="text-[16px] font-bold text-[#1C1C1C] flex items-center gap-2.5 pt-4 pb-3">
+          <img src={userFunds} /> User Funds
           </h3>
+          <div className='flex flex-col justify-between h-full'>
+        <div className=" flex flex-col gap-[15px]">
+        
           
-          <div className="bg-[#F8F9FA] rounded-[10px] p-4 relative overflow-hidden">
-            <span className="text-[13px] text-[#6B6B6B] font-medium">MIE Wallet</span>
-            <p className="text-[24px] font-bold text-[#1C1C1C] mt-1">{user.wallet || '$0.00'}</p>
-            <Wallet className="absolute right-[-10px] bottom-[-10px] size-20 text-[#E5E5E5] opacity-50" />
+          <div className="bg-[#F7F7F7] rounded-[10px] p-4 py-3 relative overflow-hidden">
+            <span className="text-[14px] text-[#1C1C1C] ">MIE Wallet</span>
+            <p className="text-[25px] font-bold text-[#1C1C1C]">{user.wallet || '$0.00'}</p>
+            <img src={wallet} className="absolute right-[0px] bottom-[2px]  text-[#E5E5E5] opacity-50" />
           </div>
 
           <div className="flex flex-col gap-2">
-            <span className="text-[13px] font-semibold text-[#1C1C1C]">Adjustment Type</span>
-            <div className="flex bg-[#F3F4F6] p-1 rounded-[8px]">
-              <button onClick={() => setActionType('add')} className={cn("flex-1 py-1.5 rounded-[6px] text-[13px] font-medium flex items-center justify-center gap-1", actionType === 'add' ? "bg-white shadow-sm text-[#1C1C1C]" : "text-[#6B6B6B]")}>
-                <Plus className="size-4" /> Add Funds
+            <span className="text-[12px] font-semibold text-[#1C1C1C]">Adjustment Type</span>
+            <div className="flex bg-[#F7F7F7] p-1 rounded-[25px]">
+              <button onClick={() => setActionType('add')} className={cn("flex-1 py-1.5 rounded-[25px] text-[14px] font-medium flex items-center justify-center gap-2.5", actionType === 'add' ? "bg-[#353535] text-[#FFFFFF]" : "text-[#1C1C1C]")}>
+                <Plus className="size-4 rounded-full p-0.5 border" /> Add Funds
               </button>
-              <button onClick={() => setActionType('deduct')} className={cn("flex-1 py-1.5 rounded-[6px] text-[13px] font-medium flex items-center justify-center gap-1", actionType === 'deduct' ? "bg-white shadow-sm text-[#1C1C1C]" : "text-[#6B6B6B]")}>
-                <Minus className="size-4" /> Deduct Funds
+              <button onClick={() => setActionType('deduct')} className={cn("flex-1 py-1.5 rounded-[25px] text-[14px] font-medium flex items-center justify-center gap-2.5", actionType === 'deduct' ? "bg-[#353535] text-[#FFFFFF]" : "text-[#1C1C1C]")}>
+                <Minus className="size-4 rounded-full p-0.5 border" /> Deduct Funds
               </button>
             </div>
           </div>
 
           <div className="flex flex-col gap-2">
-            <span className="text-[13px] font-semibold text-[#1C1C1C]">Adjustment Amount</span>
-            <input type="text" defaultValue="$10.00" className="h-[40px] px-3 rounded-[8px] border border-[#E5E5E5] text-[14px] font-semibold focus:outline-none" />
+            <span className="text-[12px] font-semibold text-[#1C1C1C]">Adjustment Amount</span>
+            <input type="text" defaultValue="$10.00" className="h-[50px] px-3 rounded-[10px] border border-[#6B6B6B] text-[20px] font-bold focus:outline-none" />
           </div>
 
           <div className="flex flex-col gap-2">
-            <span className="text-[13px] font-semibold text-[#1C1C1C]">Reason</span>
-            <select className="h-[40px] px-3 rounded-[8px] border border-[#E5E5E5] text-[14px] focus:outline-none bg-white">
+            <span className="text-[12px] font-semibold text-[#1C1C1C]">Reason</span>
+            <select className="h-[50px] px-3 rounded-[10px] border border-[#6B6B6B] text-[14px] focus:outline-none bg-white">
               <option>Select reason</option>
             </select>
           </div>
+          </div>
 
-          <button className="mt-2 w-full py-3 bg-[#1C1C1C] text-white rounded-[8px] text-[14px] font-semibold hover:bg-black transition-colors">
+          <button className="mt-2 w-full py-[13px] bg-[#1C1C1C] text-white rounded-[10px] text-[16px] font-medium hover:bg-black transition-colors">
             Submit
           </button>
+        
+        
         </div>
       </div>
 
+
       {/* Right Column (Transactions) */}
-      <div className="flex-1 bg-white border border-[#E5E5E5] rounded-[15px] p-6 shadow-sm flex flex-col gap-4">
-        <div className="flex items-center justify-between">
-          <div className="flex gap-2">
+      <div className="flex-1 flex flex-col gap-5 ">
+         <div className="flex items-center justify-between ">
+          <div className="flex gap-2 bg-[#F7F7F7] rounded-[20px]">
             {['All', 'Money Added', 'Money Spent', 'Refunds & Adjustments'].map((f, i) => (
-              <button key={f} className={cn("px-4 py-1.5 rounded-full text-[12px] font-medium border", i === 0 ? "bg-[#1C1C1C] text-white border-transparent" : "bg-white text-[#6B6B6B] border-[#E5E5E5]")}>
+              <button key={f} className={cn("px-[27px] py-2 rounded-[22px] text-[12px] font-medium ", i === 0 ? "bg-[#353535] text-white border-transparent" : " text-[#1C1C1E] ")}>
                 {f}
               </button>
             ))}
           </div>
-          <div className="relative w-[200px]">
-            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#9CA3AF]" />
-            <input type="text" placeholder="Search..." className="w-full h-[34px] pl-9 pr-3 rounded-full border border-[#E5E5E5] text-[12px]" />
+          <div className="relative w-[250px]">
+          <Search
+  className="absolute left-2 top-1/2 size-6 -translate-y-1/2 text-[#1C1C1C]"
+  strokeWidth={1.5}
+/>
+            <input type="text" placeholder="Search..." className="w-full h-[34px] pl-9 pr-3 rounded-full border border-[#6B6B6B] border-[0.5px] text-[12px]" />
           </div>
         </div>
+      <div className="flex-1  flex flex-col gap-4">
 
-        <div className="flex flex-col gap-4 mt-2">
+        <div className="flex flex-col gap-2.5">
           {transactions.map((txn, i) => (
             <div key={i}>
               {(i === 0 || txn.date !== transactions[i-1]?.date) && (
-                <p className="text-[12px] font-medium text-[#6B6B6B] mb-2">{txn.date}</p>
+                <p className="text-[12px]  text-[#6B6B6B] ">{txn.date}</p>
               )}
-              <div className="flex items-center gap-4 p-3 rounded-[10px] border border-[#F3F4F6] bg-[#F9FAFB]">
+              <div className="flex items-center gap-4 p-3 rounded-[10px] border border-[#E5E5E5] bg-[#F9FAFB]">
                 <div className={cn("size-10 rounded-full flex items-center justify-center shrink-0", txn.bg, txn.color)}>
                    {txn.type === 'topup' && <Clock className="size-5" />}
                    {txn.type === 'ride' && <CreditCard className="size-5" />}
@@ -341,6 +354,7 @@ function FundsTab({ user }: { user: User }) {
           ))}
         </div>
       </div>
+      </div>
     </div>
   );
 }
@@ -360,16 +374,19 @@ function RideHistoryTab() {
   return (
     <div className="flex flex-col gap-6 bg-white rounded-[15px] p-6 border border-[#E5E5E5] shadow-sm min-h-[500px]">
       <div className="flex items-center justify-between">
-        <div className="flex gap-2">
+        <div className="flex gap-0 bg-[#F7F7F7] rounded-[20px]">
           {['All Rides', 'Completed', 'Cancelled', 'Refunded', 'No-Show'].map((f, i) => (
-            <button key={f} className={cn("px-5 py-2 rounded-full text-[13px] font-medium border", i === 0 ? "bg-[#353535] text-white border-transparent" : "bg-white text-[#6B6B6B] border-[#E5E5E5] hover:bg-gray-50")}>
+            <button key={f} className={cn("px-[34px] py-2 rounded-[22px] text-[12px] font-medium", i === 0 ? "bg-[#353535] text-white border-transparent" : " text-[#1C1C1E] ")}>
               {f}
             </button>
           ))}
         </div>
-        <div className="relative w-[250px]">
-          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#9CA3AF]" />
-          <input type="text" placeholder="Search..." className="w-full h-[38px] pl-9 pr-3 rounded-full border border-[#E5E5E5] text-[13px]" />
+        <div className="relative w-[350px]">
+               <Search
+  className="absolute left-2 top-1/2 size-6 -translate-y-1/2 text-[#1C1C1C]"
+  strokeWidth={1.5}
+/>
+          <input type="text" placeholder="Search..." className="w-full h-[38px] pl-9 pr-3 rounded-full border border-[#6B6B6B] border-[0.5px] text-[13px]" />
         </div>
       </div>
 
@@ -430,27 +447,27 @@ function UserRatingTab() {
   return (
     <div className="flex gap-6">
       {/* Left Column (Overall Rating) */}
-      <div className="w-[400px] shrink-0 flex flex-col gap-5">
-        <div className="bg-white border border-[#E5E5E5] rounded-[15px] p-8 shadow-sm flex flex-col items-center">
+      <div className="w-[500px] shrink-0 flex flex-col gap-5 ">
+        <div className="bg-white  p-8  flex flex-col items-center shadow-[0px_6px_20px_0px_rgba(0,0,0,0.05)] rounded-[20px]">
           
-          <div className="flex items-center gap-6 w-full justify-center mb-8">
-            <div className="size-24 rounded-full bg-[#353535] text-white flex items-center justify-center text-[36px] font-bold">
+          <div className="flex items-center bg-[#F7F7F7]  gap-7.5 w-full p-2.5 mb-[50px] rounded-[15px]">
+            <div className="size-[90px] rounded-full bg-[#353535] text-white flex items-center justify-center text-[30px] font-bold">
               3.0
             </div>
-            <div className="flex gap-1">
-              {[1, 2, 3].map(s => <Star key={s} className="size-8 fill-[#FBBF24] text-[#FBBF24]" />)}
-              {[4, 5].map(s => <Star key={s} className="size-8 text-[#FBBF24]" />)}
+            <div className="flex gap-3">
+              {[1, 2, 3].map(s => <Star key={s} className="size-[30px] fill-[#FFB500] text-[#FFB500]" />)}
+              {[4, 5].map(s => <Star key={s} className="size-[30px] text-[#FFB500]" />)}
             </div>
           </div>
 
-          <div className="flex flex-col gap-4 w-full">
+          <div className="flex flex-col gap-[30px] w-full">
             {ratings.map((r) => (
               <div key={r.score} className="flex items-center gap-4">
-                <span className="text-[13px] font-medium text-[#6B6B6B] w-12">{r.score} Star</span>
-                <div className="flex-1 h-3 bg-[#F3F4F6] rounded-full overflow-hidden">
-                  <div className="h-full bg-[#00A431] rounded-full" style={{ width: r.percent }} />
+                <span className="text-[14px] font-medium text-[#6B6B6B] w-12">{r.score} Star</span>
+                <div className="flex-1 h-[25px] bg-[#F5F5F5] rounded-[5px] overflow-hidden">
+                  <div className="h-full bg-[#00A431] rounded-[5px]" style={{ width: r.percent }} />
                 </div>
-                <span className="text-[13px] font-bold text-[#1C1C1C] w-10 text-right">{r.percent}</span>
+                <span className="text-[16px] font-bold text-[#1C1C1C] w-10 text-right">{r.percent}</span>
               </div>
             ))}
           </div>
@@ -458,25 +475,25 @@ function UserRatingTab() {
       </div>
 
       {/* Right Column (Reviews List) */}
-      <div className="flex-1 flex flex-col gap-4">
+      <div className="flex-1 flex flex-col gap-2.5">
         {reviews.map((rev, i) => (
-          <div key={i} className="bg-white border border-[#E5E5E5] rounded-[15px] p-5 shadow-sm flex items-start gap-4">
-             <div className="size-10 rounded-full bg-gray-200 overflow-hidden shrink-0">
+          <div key={i} className="bg-white border border-[#E5E5E5] border-[0.5px] rounded-[15px] p-[12px] flex items-center gap-4">
+             <div className="size-[50px] rounded-full bg-gray-200 overflow-hidden shrink-0">
                 <img src={`https://i.pravatar.cc/150?img=${i + 20}`} alt="avatar" />
              </div>
              <div className="flex-1">
                 <div className="flex items-center justify-between mb-1">
-                  <p className="text-[14px] font-bold text-[#1C1C1C]">{rev.name}</p>
-                  <span className="text-[11px] text-[#6B6B6B]">{rev.time}</span>
+                  <p className="text-[16px] font-bold text-[#1C1C1C]">{rev.name}</p>
+                  <span className="text-[12px] font-medium text-[#6B6B6B]">{rev.time}</span>
                 </div>
-                <div className="flex gap-0.5 mb-2">
+                <div className="flex gap-[6.4px] mb-[7px]">
                    {[1, 2, 3, 4, 5].map(s => (
-                     <Star key={s} className={cn("size-4", s <= rev.stars ? "fill-[#FBBF24] text-[#FBBF24]" : "text-[#E5E5E5]")} />
+                     <Star key={s} className={cn("size-[18px]", s <= rev.stars ? "fill-[#FFB500] text-[#FFB500]" : "text-[#FFB500]")} />
                    ))}
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-[5px]">
                    {rev.tags.map(tag => (
-                     <span key={tag} className="bg-[#F3F4F6] text-[#6B6B6B] px-3 py-1 rounded-[6px] text-[11px] font-medium">
+                     <span key={tag} className="bg-[#F7F7F7] text-[#1C1C1C] px-[15px] py-[9px] rounded-[7px] text-[14px] font-medium">
                        {tag}
                      </span>
                    ))}

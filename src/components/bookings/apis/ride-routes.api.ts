@@ -36,7 +36,7 @@ interface Collection<T> {
 const PER_PAGE = 20;
 
 function paginate<T>(body: Collection<T>): Paginated<T> {
-  const perPage = body.meta.perPage || PER_PAGE;
+  const perPage = PER_PAGE; 
   return {
     items: body.data,
     page: body.meta.page,
@@ -52,7 +52,7 @@ function paginate<T>(body: Collection<T>): Paginated<T> {
 function filterParams(filters: RouteFilters): Record<string, string | number> {
   return {
     page: filters.page,
-    per_page: PER_PAGE,
+    perPage: PER_PAGE,
     ...(filters.q ? { q: filters.q } : {}),
     ...(filters.region ? { region: filters.region } : {}),
   };
