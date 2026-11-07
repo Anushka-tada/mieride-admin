@@ -183,52 +183,6 @@ const HEAD =
 const CELL =
   'px-3 h-[60px] align-middle text-[10px] font-medium text-[#1C1C1C] bg-surface border-t-[10px] border-t-background border-b border-b-[#E5E5E5]';
 
-/**
- * Earning Status tone. The verdict (Profit / Loss / Break-even) is the SETTLEMENT's, but the
- * route list only carries the driver payout — see BACKEND-NOTES.md. So the tone is inferred
- * from the payout's sign, and the full verdict is on the detail screen. If the backend later
- * sends a signed margin, swap it in and keep this function as-is.
- */
-// type EarningTone = 'profit' | 'loss' | 'break_even' | 'unknown';
-
-// function earningTone(amount: string | number | null): EarningTone {
-//   if (amount === null) return 'unknown';
-//   const n = Number(amount);
-//   if (!Number.isFinite(n)) return 'unknown';
-//   if (n > 0) return 'profit';
-//   if (n < 0) return 'loss';
-//   return 'break_even';
-// }
-
-/**
- * Figma-exact palette for the earning pill and its amount. Break-even shows no amount — the
- * design prints only the pill, since "Break-even Ride" already says the figure is zero.
- */
-// const EARNING_STYLE: Record<
-//   EarningTone,
-//   { pill: string; text: string; label: string }
-// > = {
-//   profit: {
-//     pill: 'bg-[#E5FFEC] text-[#00A431]',
-//     text: 'text-[#00A431]',
-//     label: 'Profit Ride',
-//   },
-//   loss: {
-//     pill: 'bg-[#FFEEED] text-[#DD4132]',
-//     text: 'text-[#DD4132]',
-//     label: 'Loss Ride',
-//   },
-//   break_even: {
-//     pill: 'bg-[#FFF6E6] text-[#E4A200]',
-//     text: 'text-[#E4A200]',
-//     label: 'Break-even Ride',
-//   },
-//   unknown: {
-//     pill: 'bg-[#F5F5F5] text-[#6B6B6B]',
-//     text: 'text-[#6B6B6B]',
-//     label: '--',
-//   },
-// };
 
 /** Completed: settled routes, newest work first. The money lives on the detail screen. */
 export function CompletedPanel() {
@@ -237,7 +191,8 @@ export function CompletedPanel() {
 
   const routes = useQuery(routesQuery('completed', filters));
   const rows = routes.data?.items ?? [];
-  const offset = ((routes.data?.page ?? 1) - 1) * 20;
+   const perPage = routes.data?.perPage ?? 20; 
+  const offset = ((routes.data?.page ?? 1) - 1) * perPage;
 
   return (
     <div className="space-y-4 pt-4">

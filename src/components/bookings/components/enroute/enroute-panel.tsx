@@ -214,31 +214,39 @@ const CELL =
 function formatPickupDateTime(value: string | null | undefined) {
   if (!value) return <span className="text-[#6B6B6B]">--</span>;
 
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return <span className="text-[#6B6B6B]">--</span>;
+  const [datePart = '', timePart = ''] = value.split('T');
 
-  const time = d.toLocaleTimeString('en-GB', {
-    timeZone: 'America/Toronto',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: true,
-  });
+  const [year, month, day] = datePart.split('-');
+  const [hour = '00', minute = '00'] = timePart.split(':');
 
-  const date = d.toLocaleDateString('en-GB', {
-    timeZone: 'America/Toronto',
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  });
+  const hours = Number(hour);
+
+  if (!year || !month || !day || !Number.isFinite(hours)) {
+    return <span className="text-[#6B6B6B]">--</span>;
+  }
+
+  const months = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  ];
+
+  const displayHour = hours % 12 || 12;
+  const period = hours >= 12 ? 'pm' : 'am';
+
+  const time = `${String(displayHour).padStart(2, '0')}:${minute} ${period}`;
+  const date = `${day} ${months[Number(month) - 1]} ${year}`;
 
   return (
     <div className="flex flex-col items-center leading-tight">
-      <span className="text-[12px] font-medium tabular-nums text-[#1C1C1C]">{time}</span>
-      <span className="text-[10px] font-medium text-[#6B6B6B]">{date}</span>
+      <span className="text-[12px] font-medium tabular-nums text-[#1C1C1C]">
+        {time}
+      </span>
+      <span className="text-[10px] font-medium text-[#6B6B6B]">
+        {date}
+      </span>
     </div>
   );
 }
-
 /** Enroute: routes a driver is actually running. A flat list — the stops live on the detail page. */
 export function EnroutePanel() {
   const { filters, setFilters, resetFilters, hasActiveFilters } = useRouteFilters();

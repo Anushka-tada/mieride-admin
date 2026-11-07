@@ -315,6 +315,7 @@ function BookingRow({
         {schedule ? (
           <>
             <p>{booking.time_choice === 'dropoff_by' ? 'Arrive by' : 'Pickup at'}</p>
+              {/* <p>{booking.time_choice === 'dropoff_by' ? 'Dropoff by' : 'Pickup at'}</p> */}
             <p>{schedule}</p>
           </>
         ) : (

@@ -26,19 +26,26 @@ import { ReviewClaimsDialog } from './review-claims-dialog';
 function AssignedTimeCell({ value }: { value: string | null | undefined }) {
   if (!value) return <span className="text-[#6B6B6B]">--</span>;
 
-  const d = new Date(value);
-  // Agar format date nahi hai, to jo raw string aayi hai wahi dikha do
-  if (Number.isNaN(d.getTime())) return <span className="text-[10px] text-[#6B6B6B]">{value}</span>;
+  const [datePart = '', timePart = ''] = value.split('T');
 
-  const time = d.toLocaleTimeString('en-GB', {
-    timeZone: 'America/Toronto',
+  const [year = '', month = '', day = ''] = datePart.split('-');
+  const [hour = '00', minute = '00'] = timePart.split(':');
+
+  const time = new Date(
+    2000, 0, 1,
+    Number(hour),
+    Number(minute)
+  ).toLocaleTimeString('en-GB', {
     hour: '2-digit',
     minute: '2-digit',
     hour12: true,
   });
 
-  const date = d.toLocaleDateString('en-GB', {
-    timeZone: 'America/Toronto',
+  const date = new Date(
+    Number(year),
+    Number(month) - 1,
+    Number(day)
+  ).toLocaleDateString('en-GB', {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -46,8 +53,12 @@ function AssignedTimeCell({ value }: { value: string | null | undefined }) {
 
   return (
     <div className="flex flex-col items-center justify-center leading-tight">
-      <span className="text-[10px] font-medium tabular-nums text-[#1C1C1C]">{time}</span>
-      <span className="text-[9px] font-medium text-[#6B6B6B] mt-0.5">{date}</span>
+      <span className="text-[10px] font-medium tabular-nums text-[#1C1C1C]">
+        {time}
+      </span>
+      <span className="text-[9px] font-medium text-[#6B6B6B] mt-0.5">
+        {date}
+      </span>
     </div>
   );
 }

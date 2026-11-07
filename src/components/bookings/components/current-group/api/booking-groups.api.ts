@@ -200,16 +200,21 @@ function rowToBooking(row: WaitingBooking): GroupBooking {
   let bookingTime: string | null = null;
 
   // The workspace renders Toronto local. The API sends ISO-8601 UTC.
+  // if (departAt) {
+  //   const d = new Date(departAt);
+  //   if (!Number.isNaN(d.getTime())) {
+  //     bookingDate = d.toLocaleDateString('en-CA', { timeZone: 'America/Toronto' });
+  //     bookingTime = d.toLocaleTimeString('en-GB', {
+  //       timeZone: 'America/Toronto',
+  //       hour12: false,
+  //     });
+  //   }
+  // }
+
+  
   if (departAt) {
-    const d = new Date(departAt);
-    if (!Number.isNaN(d.getTime())) {
-      // en-CA gives YYYY-MM-DD, en-GB gives HH:mm:ss (24-hour)
-      bookingDate = d.toLocaleDateString('en-CA', { timeZone: 'America/Toronto' });
-      bookingTime = d.toLocaleTimeString('en-GB', {
-        timeZone: 'America/Toronto',
-        hour12: false,
-      });
-    }
+    bookingDate = departAt.slice(0, 10); 
+    bookingTime = departAt.slice(11, 19);
   }
 
   return {

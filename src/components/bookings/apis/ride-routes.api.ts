@@ -46,10 +46,13 @@ function paginate<T>(body: Collection<T>): Paginated<T> {
   };
 }
 
+
+
 /** Only send a filter that has a value: an empty `q` would be a search for nothing. */
 function filterParams(filters: RouteFilters): Record<string, string | number> {
   return {
     page: filters.page,
+    per_page: PER_PAGE,
     ...(filters.q ? { q: filters.q } : {}),
     ...(filters.region ? { region: filters.region } : {}),
   };

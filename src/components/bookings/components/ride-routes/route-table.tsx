@@ -717,6 +717,35 @@ function ScheduleBadge({ route }: { route: Route }) {
 }
 
 
+// function FirstPickup({ value }: { value: string | null | undefined }) {
+//   if (!value) return <span className="text-muted-foreground">--</span>;
+
+//   const d = new Date(value);
+//   if (Number.isNaN(d.getTime())) return <span className="text-muted-foreground">--</span>;
+
+//   const time = d.toLocaleTimeString('en-GB', {
+//     timeZone: 'America/Toronto',
+//     hour: '2-digit',
+//     minute: '2-digit',
+//     hour12: true,
+//   });
+
+//   const date = d.toLocaleDateString('en-GB', {
+//     timeZone: 'America/Toronto',
+//     day: '2-digit',
+//     month: 'short',
+//     year: 'numeric',
+//   });
+
+//   return (
+//     <div className="leading-tight">
+//       <div className="text-[10px] font-medium tabular-nums text-[#1C1C1C]">{time}</div>
+//       <div className="text-[10px] font-medium text-[#1b1b1b]">{date}</div>
+//     </div>
+//   );
+// }
+
+
 function FirstPickup({ value }: { value: string | null | undefined }) {
   if (!value) return <span className="text-muted-foreground">--</span>;
 
@@ -724,14 +753,14 @@ function FirstPickup({ value }: { value: string | null | undefined }) {
   if (Number.isNaN(d.getTime())) return <span className="text-muted-foreground">--</span>;
 
   const time = d.toLocaleTimeString('en-GB', {
-    timeZone: 'America/Toronto',
+    timeZone: 'UTC', 
     hour: '2-digit',
     minute: '2-digit',
     hour12: true,
   });
 
   const date = d.toLocaleDateString('en-GB', {
-    timeZone: 'America/Toronto',
+    timeZone: 'UTC', 
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -744,6 +773,7 @@ function FirstPickup({ value }: { value: string | null | undefined }) {
     </div>
   );
 }
+
 function Countdown({ route }: { route: Route }) {
   const [left, setLeft] = useState(() => secondsUntil(route.offer_expires_at));
 
