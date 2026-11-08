@@ -263,7 +263,7 @@ import type {
 
 import { CorridorDetailsForm } from './corridor-details-form';
 import { CorridorPreview } from './corridor-preview';
-import { MIN_CITIES } from './corridor-form.config';
+import { DEFAULT_ROUTE_TIMINGS, MIN_CITIES } from './corridor-form.config';
 import { useUpdateCorridorStatus } from '../hooks/use-service-areas';
 
 function parsePickerDate(dateStr: string): string {
@@ -333,9 +333,13 @@ export function CorridorFormDialog({
   useEffect(() => {
     if (!open) return;
     if (corridor) {
-      // 👇 Backend routes ko state me map karna
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const initialRouteTimings: Record<string, any> = {};
+      // The stored routes, back into the shape the preview edits.
+      //
+      // EVERY FIELD IS CARRIED, AND `is_preferred` IS WHY THAT MATTERS NOW. A field left out here
+      // reads as `undefined`, the preview shows the control off, and the next Save writes that
+      // back — so opening a corridor and saving it unchanged would quietly drop the star and hand
+      // the journey to whichever other corridor still claims it.
+      const initialRouteTimings: NonNullable<CorridorFormData['routeTimings']> = {};
 
       if (corridor.routes) {
         corridor.routes.forEach((route) => {
@@ -347,6 +351,9 @@ export function CorridorFormDialog({
             outbound_dropoff_by: route.outbound_dropoff_by,
             return_pickup_at: route.return_pickup_at,
             return_dropoff_by: route.return_dropoff_by,
+            // `??` and not a bare read: a corridor stored before the column existed comes back
+            // without the field, and `undefined` in a boolean prop is not the same as off.
+            is_preferred: route.is_preferred ?? DEFAULT_ROUTE_TIMINGS.is_preferred,
           };
         });
       }

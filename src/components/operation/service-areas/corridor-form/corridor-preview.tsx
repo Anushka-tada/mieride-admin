@@ -3,9 +3,12 @@
 // src/components/operation/service-areas/corridor-form/corridor-preview.tsx
 import { useQuery } from '@tanstack/react-query';
 import gisRoute from '@/assets/icons/gis_route.svg';
+import { StarToggle } from '@/components/common/ui/star-toggle';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/common/ui/tooltip';
 import { cn } from '@/utils/cn';
 import type { CorridorFormData } from '@/types/service-areas.types';
 import { pricingModelsQuery } from '../hooks/use-service-areas';
+import { DEFAULT_ROUTE_TIMINGS } from './corridor-form.config';
 
 interface Props {
   data: CorridorFormData;
@@ -17,6 +20,18 @@ interface RoutePair {
   from: string;
   to: string;
 }
+
+/** One field of a route row. Keeps `handleToggle` from accepting a name nothing reads. */
+type RouteTimingField = keyof NonNullable<CorridorFormData['routeTimings']>[string];
+
+/**
+ * The column track, declared once.
+ *
+ * The header and the rows used to carry the same literal twice, so adding the fourth column
+ * meant changing two strings and a miss would show as a table whose headings sit over the wrong
+ * cells — the kind of break that looks like a styling accident rather than a missed edit.
+ */
+const ROUTE_GRID = 'grid-cols-[2fr_1.9fr_1.9fr_0.9fr]';
 
 function buildRoutePairs(cityNames: string[]): RoutePair[] {
   const pairs: RoutePair[] = [];
@@ -53,17 +68,12 @@ export function CorridorPreview({ data, onChange }: Props) {
 
   const fallbackSummary = '----- • ----- • Pricing Model : -----';
 
-  const handleToggle = (pairId: string, field: string, value: boolean) => {
+  // TYPED TO THE SHAPE, not to `string`. A mistyped field name used to compile and then write a
+  // key the submit builder never reads, which looks exactly like a toggle that does not save.
+  const handleToggle = (pairId: string, field: RouteTimingField, value: boolean) => {
     onChange((prev) => {
       const currentTimings = prev.routeTimings || {};
-      const defaultTimings = {
-        outbound_pickup_at: false,
-        outbound_dropoff_by: true,
-        return_pickup_at: false,
-        return_dropoff_by: true,
-      };
-
-      const pairTimings = currentTimings[pairId] || defaultTimings;
+      const pairTimings = currentTimings[pairId] || DEFAULT_ROUTE_TIMINGS;
 
       return {
         routeTimings: {
@@ -107,10 +117,26 @@ export function CorridorPreview({ data, onChange }: Props) {
       </div>
 
       <div className="overflow-hidden border border-[#E5E5E5]">
-        <div className="grid h-[30px] grid-cols-[2.2fr_2fr_2fr] items-center bg-[#E5E5E5] px-4">
+        <div className={cn('grid h-[30px] items-center bg-[#E5E5E5] px-4', ROUTE_GRID)}>
           <span className="text-center text-[12px] font-bold text-[#1C1C1C]">Route</span>
           <span className="text-center text-[12px] font-bold text-[#1C1C1C]">Outbound Timing</span>
           <span className="text-center text-[12px] font-bold text-[#1C1C1C]">Return Timing</span>
+          {/*
+            THE HEADER CARRIES THE EXPLANATION, NOT THE ROWS. A column of stars is only obvious
+            once somebody knows corridors can overlap, and repeating the sentence on every row
+            would be noise next to a control that is already labelled for a screen reader.
+          */}
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span className="cursor-help text-center text-[12px] font-bold text-[#1C1C1C] underline decoration-dotted decoration-from-font underline-offset-2">
+                Preferred
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>
+              When more than one corridor serves a journey, the preferred one prices it. Both
+              directions of a route follow the same star.
+            </TooltipContent>
+          </Tooltip>
         </div>
 
         <div className="max-h-[340px] overflow-y-auto bg-white p-3">
@@ -120,18 +146,15 @@ export function CorridorPreview({ data, onChange }: Props) {
             </div>
           ) : (
             pairs.map((pair) => {
-              // State se timings uthao
-              const timings = data.routeTimings?.[pair.id] || {
-                outbound_pickup_at: false,
-                outbound_dropoff_by: true,
-                return_pickup_at: false,
-                return_dropoff_by: true,
-              };
+              const timings = data.routeTimings?.[pair.id] || DEFAULT_ROUTE_TIMINGS;
 
               return (
                 <div
                   key={pair.id}
-                  className="grid grid-cols-[2.2fr_2fr_2fr] items-center border-b border-[#F0F0F0] px-4 py-2.5 last:border-b-0"
+                  className={cn(
+                    'grid items-center border-b border-[#F0F0F0] px-4 py-2.5 last:border-b-0',
+                    ROUTE_GRID,
+                  )}
                 >
                   <span className="truncate text-[14px] font-semibold text-[#1C1C1C]">
                     {pair.from} → {pair.to}
@@ -160,6 +183,14 @@ export function CorridorPreview({ data, onChange }: Props) {
                       label="Drop-off by" 
                       checked={timings.return_dropoff_by} 
                       onChange={(v) => handleToggle(pair.id, 'return_dropoff_by', v)} 
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-center">
+                    <StarToggle
+                      pressed={timings.is_preferred}
+                      onPressedChange={(v) => handleToggle(pair.id, 'is_preferred', v)}
+                      aria-label={`Prefer this corridor for ${pair.from} to ${pair.to}`}
                     />
                   </div>
                 </div>

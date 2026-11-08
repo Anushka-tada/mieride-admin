@@ -449,6 +449,7 @@ import { useCreateCity } from './hooks/use-service-areas';
 
 import { chipColorFor, CORRIDOR_STATUS_COLORS } from './config/service-areas.config';
 import { CorridorFormDialog } from './corridor-form/corridor-form-dialog';
+import { DEFAULT_ROUTE_TIMINGS } from './corridor-form/corridor-form.config';
 import {
   corridorsQuery,
   useCreateCorridor,
@@ -586,12 +587,7 @@ export function CorridorsTab() {
           const pairId = `${fromCity.name}-${toCity.name}`;
           
           
-          const timings = form.routeTimings?.[pairId] || {
-            outbound_pickup_at: false,
-            outbound_dropoff_by: true,
-            return_pickup_at: false,
-            return_dropoff_by: true,
-          };
+          const timings = form.routeTimings?.[pairId] || DEFAULT_ROUTE_TIMINGS;
 
           routes.push({
             from_city_id: fromCity.id,
@@ -600,6 +596,7 @@ export function CorridorsTab() {
             outbound_dropoff_by: timings.outbound_dropoff_by,
             return_pickup_at: timings.return_pickup_at,
             return_dropoff_by: timings.return_dropoff_by,
+            is_preferred: timings.is_preferred,
           });
         }
       }

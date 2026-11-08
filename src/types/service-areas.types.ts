@@ -47,6 +47,11 @@ export interface CorridorRoute {
   outbound_dropoff_by: boolean;
   return_pickup_at: boolean;
   return_dropoff_by: boolean;
+  /**
+   * Whether this corridor prices the journey when more than one corridor serves it. Covers BOTH
+   * directions of the pair — the backend keeps one flag per route row, not one per direction.
+   */
+  is_preferred: boolean;
 }
 
 export interface CorridorMaintenance {
@@ -99,12 +104,17 @@ export interface CorridorFormData {
   status: CorridorStatus | '';
   maintenance_until: string; 
 
-   routeTimings?: Record<string, {
-    outbound_pickup_at: boolean;
-    outbound_dropoff_by: boolean;
-    return_pickup_at: boolean;
-    return_dropoff_by: boolean;
-  }>;
+  /** Per route row, keyed by `${from}-${to}` city names. `DEFAULT_ROUTE_TIMINGS` is the default. */
+  routeTimings?: Record<
+    string,
+    {
+      outbound_pickup_at: boolean;
+      outbound_dropoff_by: boolean;
+      return_pickup_at: boolean;
+      return_dropoff_by: boolean;
+      is_preferred: boolean;
+    }
+  >;
 }
 
 /** Payload for create — omits id/code/cities/routes because backend generates them. */
@@ -115,6 +125,7 @@ export interface CorridorRouteInput {
   outbound_dropoff_by: boolean;
   return_pickup_at: boolean;
   return_dropoff_by: boolean;
+  is_preferred: boolean;
 }
 
 export interface CityPayload {

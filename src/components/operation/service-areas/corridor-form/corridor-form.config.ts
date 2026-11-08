@@ -49,3 +49,23 @@ export const STATUS_OPTIONS = [
 ] as const;
 
 export const MIN_CITIES = 2;
+
+/**
+ * What one route row starts at before the desk touches it.
+ *
+ * ONE COPY, BECAUSE THERE WERE FOUR. The preview seeded a row, the preview's toggle seeded it
+ * again, the submit builder seeded it a third time and the edit loader built its own — so a field
+ * added to the shape had to be added in four places, and the one that was missed would send
+ * `undefined` to the API without anything looking wrong on screen.
+ *
+ * IT MATCHES THE BACKEND'S OWN DEFAULTS (`DEFAULT_ROUTE_FLAGS`): arrive-by, which is bookable,
+ * and NOT preferred — a new route claims no priority over a corridor that already serves the
+ * journey, and the save refuses it by name if two of them end up claiming none.
+ */
+export const DEFAULT_ROUTE_TIMINGS = {
+  outbound_pickup_at: false,
+  outbound_dropoff_by: true,
+  return_pickup_at: false,
+  return_dropoff_by: true,
+  is_preferred: false,
+} as const;
