@@ -174,7 +174,7 @@ export const MENU_SECTIONS: MenuSection[] = [
         label: 'Cancellation', 
         to: paths.operationCancellation, 
         icon: cancellationIcon,
-        permission: 'operation.cancellations.read' 
+        permission: 'operations.cancellation-policy.read' 
       },
     ],
   },

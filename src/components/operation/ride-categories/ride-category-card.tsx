@@ -7,6 +7,7 @@ import { cn } from '@/utils/cn';
 import type { RideItem, DisplayStatus } from '@/types/ride-categories.types';
 
 import { CARD_THEMES } from './config/ride-categories.config';
+import { Can } from '@/auth';
 
 const FALLBACK_THEME = {
   bg: 'bg-gray-100',
@@ -86,6 +87,7 @@ export function RideCategoryCard({ item, onSetStatus }: Props) {
                 Primary
               </button>
             ) : (
+                 <Can permission="content.services.update">
               <button
                 type="button"
                 onClick={() => onSetStatus(item)}
@@ -93,12 +95,14 @@ export function RideCategoryCard({ item, onSetStatus }: Props) {
               >
                 Set Status
               </button>
+              </Can>
             )}
           </div>
         ) : (
           /* Extended: info pill above + full-width Update Status */
           <div className="flex flex-col gap-2.5">
             <InfoPill item={item} status={status} />
+                <Can permission="content.services.update">
             <button
               type="button"
               onClick={() => onSetStatus(item)}
@@ -106,6 +110,7 @@ export function RideCategoryCard({ item, onSetStatus }: Props) {
             >
               Update Status
             </button>
+            </Can>
           </div>
         )}
       </div>

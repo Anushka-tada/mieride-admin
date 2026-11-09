@@ -238,6 +238,7 @@ import { Skeleton } from '@/components/common/ui/skeleton';
 import { cn } from '@/utils/cn';
 import type { Province } from '@/types/service-areas.types';
 
+import { Can } from '@/auth';
 import { ProvinceRow } from './province-row';
 import {
   provincesQuery,
@@ -331,7 +332,7 @@ export function ProvincesTab() {
           placeholder="HST (%)"
           className="h-[35px] w-[100px] rounded-[7px] border border-[0.5px] border-[#ababab] bg-white px-2.25 text-[12px] text-[#6B6B6B] outline-none"
         />
-
+        <Can permission="pricing.provinces.create">
         <button
           type="button"
           onClick={handleAddProvince}
@@ -345,6 +346,7 @@ export function ProvincesTab() {
         >
           {createMutation.isPending ? 'Adding...' : 'Add Province'}
         </button>
+        </Can>
 
         {query.data && (
           <div className="ml-auto">

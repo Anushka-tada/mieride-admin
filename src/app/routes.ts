@@ -1,6 +1,6 @@
 import { redirect, type RouteObject } from 'react-router';
 
-import { RequireAuth, RequireGuest,
+import { RequireAuth, RequireGuest, requirePermission,
  //  requirePermission
    } from '@/auth';
 import { PageLoader } from '@/components/common/feedback/page-loader';
@@ -166,25 +166,30 @@ const pages = (): RouteObject[] => [
     path: paths.operation,
     loader: () => redirect(paths.operationRideCategories),
   },
-  {
+ {
     path: paths.operationRideCategories,
+    middleware: [requirePermission('content.services.read')], 
     lazy: { Component: async () => (await import('@/pages/operation')).OperationPage },
   },
   {
     path: paths.operationPricingModel,
+       middleware: [requirePermission('pricing.rates.read')], 
     lazy: { Component: async () => (await import('@/pages/operation')).OperationPage },
   },
   {
     path: paths.operationServiceAreas,
+      middleware: [requirePermission('pricing.provinces.read')],
     lazy: { Component: async () => (await import('@/pages/operation')).OperationPage },
   },
 
   {
     path: paths.operationDriverSettings,
+    middleware: [requirePermission('drivers.settings.read')],
     lazy: { Component: async () => (await import('@/pages/operation')).OperationPage },
   },
   {
     path: paths.operationCancellation,
+     middleware: [requirePermission('operations.cancellation-policy.read')],
     lazy: { Component: async () => (await import('@/pages/operation')).OperationPage },
   },
   {

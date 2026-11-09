@@ -265,6 +265,7 @@ import { CorridorDetailsForm } from './corridor-details-form';
 import { CorridorPreview } from './corridor-preview';
 import { DEFAULT_ROUTE_TIMINGS, MIN_CITIES } from './corridor-form.config';
 import { useUpdateCorridorStatus } from '../hooks/use-service-areas';
+import { Can } from '@/auth';
 
 function parsePickerDate(dateStr: string): string {
   if (!dateStr) return '';
@@ -484,6 +485,7 @@ export function CorridorFormDialog({
             <CorridorPreview data={data} onChange={handleChange} />
 
             <div className="mt-auto flex justify-end pt-8">
+                  <Can permission={isEdit ? 'pricing.corridors.update' : 'pricing.corridors.create'}>
               <button
                 type="button"
                 onClick={handleSubmit}
@@ -503,6 +505,7 @@ export function CorridorFormDialog({
                     ? 'Save Changes'
                     : 'Create Corridor'}
               </button>
+              </Can>
             </div>
           </aside>
         </div>

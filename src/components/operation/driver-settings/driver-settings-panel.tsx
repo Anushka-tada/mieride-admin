@@ -191,12 +191,12 @@ import { DriverPayRules } from './driver-pay-rules';
 import { PayoutScheduleSection } from './payout-schedule';
 import { RateTableSection } from './rate-table-section';
 import { driverSettingsQuery, useUpdateDriverSettings } from './hooks/use-driver-settings';
+import { Can } from '@/auth'; 
 
 const TABS = ['Driver Pay & Payout Rules', 'Assignment Rules', 'Driver Levels'] as const;
 type Tab = typeof TABS[number];
 
 export function DriverSettingsPanel() {
-  // 👇 FIX: error aur refetch add kiya
   const { data, isLoading, isError, error, refetch } = useQuery(driverSettingsQuery());
   
   const [activeTab, setActiveTab] = useState<Tab>('Driver Pay & Payout Rules');
@@ -267,12 +267,14 @@ export function DriverSettingsPanel() {
         </div>
         
         {/* Top Right Log Button */}
+          <Can permission="drivers.settings.read">
         <button 
           type="button" 
           className="bg-[#1C1C1C] text-white px-8 py-[7px] rounded-[7px] font-semibold text-[14px]"
         >
           Log
         </button>
+        </Can>
       </div>
 
       {/* TAB CONTENT: Driver Pay & Payout Rules */}
@@ -353,6 +355,7 @@ export function DriverSettingsPanel() {
 
         {/* Right Side: Buttons */}
         <div className="flex gap-4">
+            <Can permission="drivers.settings.update">
           {isEditing ? (
             <>
               <button
@@ -377,6 +380,7 @@ export function DriverSettingsPanel() {
               Edit
             </button>
           )}
+          </Can>
         </div>
       </div>
     </div>

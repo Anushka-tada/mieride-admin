@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Button } from '@/components/common/ui/button';
 import { cn } from '@/utils/cn';
 import type { Province } from '@/types/service-areas.types';
+import { Can } from '@/auth';
 
 interface Props {
   province: Province;
@@ -75,6 +76,7 @@ export function ProvinceRow({
       </div>
 
       <div className="flex w-[350px] shrink-0 items-center justify-center gap-3">
+           <Can permission="pricing.provinces.update">
         {isEditing ? (
           <Button
             type="button"
@@ -94,7 +96,9 @@ export function ProvinceRow({
             Edit
           </Button>
         )}
-
+        </Can>
+         
+           <Can permission="pricing.provinces.delete">
         <Button
           type="button"
           onClick={() => onDelete(province.id)}
@@ -103,6 +107,7 @@ export function ProvinceRow({
         >
           Delete
         </Button>
+        </Can>
       </div>
     </div>
   );

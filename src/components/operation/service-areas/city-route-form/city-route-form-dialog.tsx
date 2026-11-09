@@ -27,8 +27,9 @@ import type { CityRoute, CityRouteFormData } from '@/types/service-areas.types';
 import { citiesSearchQuery, pricingModelsQuery } from '../hooks/use-service-areas';
 import { 
   CITY_ROUTE_RIDE_FREQUENCY_OPTIONS, 
-  CITY_ROUTE_STATUS_OPTIONS // 👈 Import kiya
+  CITY_ROUTE_STATUS_OPTIONS 
 } from './city-route-form.config';
+import { Can } from '@/auth';
 
 const EMPTY_FORM: CityRouteFormData = {
   city_id: null,
@@ -309,6 +310,7 @@ export function CityRouteFormDialog({
           </div>
 
           <div className="mt-auto px-6 pb-6 pt-8">
+                 <Can permission={isEdit ? 'pricing.city-routes.update' : 'pricing.city-routes.create'}>
             <button
               type="button"
               onClick={handleSubmit}
@@ -322,6 +324,7 @@ export function CityRouteFormDialog({
             >
               {buttonLabel}
             </button>
+            </Can>
           </div>
         </div>
       </DialogContent>

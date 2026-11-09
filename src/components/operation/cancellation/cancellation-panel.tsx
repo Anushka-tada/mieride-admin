@@ -14,6 +14,7 @@ import {
 } from './config/cancellation.config';
 import type { RiderCancellationRule, PolicyExceptionRule } from '@/types/cancellation.types';
 import { DriverCancellationsTab } from './driver-cancellations-tab';
+import { Can } from '@/auth'; 
 
 // --- Reusable UI Components ---
 
@@ -389,6 +390,7 @@ export function CancellationPanel() {
 
       {/* Bottom Action Bar */}
       <div className="flex items-center justify-end mt-10">
+         <Can permission="operations.cancellation-policy.update">
         {isEditing ? (
           <div className="flex gap-4">
             <button
@@ -413,6 +415,7 @@ export function CancellationPanel() {
             Edit
           </button>
         )}
+        </Can>
       </div>
     </div>
   );

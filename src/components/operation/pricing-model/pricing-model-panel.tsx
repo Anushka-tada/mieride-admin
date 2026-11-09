@@ -1,102 +1,3 @@
-// // src/components/operation/pricing-model/pricing-model-panel.tsx
-// import { useState } from 'react';
-
-// import { PRICING_MODEL_FIXTURE } from '@/mocks/fixtures/pricing-model';
-
-// import { PricingModelSection } from './pricing-model-section';
-// import { useUpdatePricingModel } from './hooks/use-pricing-model';
-// import { hasChanges } from './utils/pricing-model.utils';
-
-// export function PricingModelPanel() {
-//   const data = PRICING_MODEL_FIXTURE;
-
-//   const [draft, setDraft] = useState<Record<string, Record<string, number>>>({});
-//   const [isEditing, setIsEditing] = useState(false);
-
-//   const updateMutation = useUpdatePricingModel();
-
-//   const handleChange = (rowId: string, columnId: string, value: number) => {
-//     setDraft((prev) => ({
-//       ...prev,
-//       [rowId]: { ...(prev[rowId] ?? {}), [columnId]: value },
-//     }));
-//   };
-
-//   const dirty = hasChanges(data.sections, draft);
-
-//   const handleEdit = () => setIsEditing(true);
-
-//   const handleDiscard = () => {
-//     setDraft({});
-//     setIsEditing(false);
-//   };
-
-//   const handleSave = () => {
-//     const updates = Object.entries(draft).flatMap(([rowId, cols]) =>
-//       Object.entries(cols).map(([columnId, value]) => ({ rowId, columnId, value })),
-//     );
-
-//     updateMutation.mutate(
-//       { updates },
-//       {
-//         onSuccess: () => {
-//           setIsEditing(false);
-//           setDraft({});
-//         },
-//       },
-//     );
-//   };
-
-//   return (
-//     <div className="space-y-10">
-//       {/* Sections */}
-//       {data.sections.map((section) => (
-//         <PricingModelSection
-//           key={section.id}
-//           section={section}
-//           draft={draft}
-//           onChange={handleChange}
-//           isEditing={isEditing}
-//         />
-//       ))}
-
-//       {/* Bottom action buttons */}
-//       <div className="flex justify-end gap-3 pt-4">
-//         {isEditing ? (
-//           <>
-//             <button
-//               type="button"
-//               onClick={handleDiscard}
-//               disabled={updateMutation.isPending}
-//               className="h-[50px] w-[200px] rounded-[10px] border border-[#1C1C1C] bg-white text-[16px] font-semibold text-[#1C1C1C] transition-colors hover:bg-[#F7F7F7] disabled:cursor-not-allowed disabled:opacity-50 shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)]"
-//             >
-//               Discard Changes
-//             </button>
-//             <button
-//               type="button"
-//               onClick={handleSave}
-//               disabled={!dirty || updateMutation.isPending}
-//               className="h-[50px] w-[200px] rounded-[10px] bg-[#1C1C1C] text-[16px] font-semibold text-white transition-colors hover:bg-[#333333] disabled:cursor-not-allowed disabled:bg-[#E5E5E5] disabled:text-[#9B9B9B] disabled:opacity-100"
-//             >
-//               {updateMutation.isPending ? 'Saving...' : 'Save Changes'}
-//             </button>
-//           </>
-//         ) : (
-//           <button
-//             type="button"
-//             onClick={handleEdit}
-//             className="h-[50px] w-[200px] rounded-[10px] bg-[#1C1C1C] text-[16px] font-semibold text-white transition-colors hover:bg-[#333333]"
-//           >
-//             Edit
-//           </button>
-//         )}
-//       </div>
-//     </div>
-//   );
-// }
-
-// api integration
-
 
 // src/components/operation/pricing-model/pricing-model-panel.tsx
 import { useQuery } from '@tanstack/react-query';
@@ -106,6 +7,7 @@ import type {
   PricingModelUpdate,
   PricingRow,
 } from '@/types/pricing-model.types';
+import { Can } from '@/auth';
 
 import {  NUMERIC_ROW_KEYS} from './config/pricing-model.config';
 import { pricingModelQuery, useUpdatePricingModel } from './hooks/use-pricing-model';
@@ -280,6 +182,7 @@ export function PricingModelPanel() {
 
       {/* Action buttons */}
       <div className="flex justify-end gap-3 pt-4">
+         <Can permission="pricing.rates.update">
         {isEditing ? (
           <>
             <button
@@ -308,6 +211,7 @@ export function PricingModelPanel() {
             Edit
           </button>
         )}
+        </Can>
       </div>
     </div>
   );

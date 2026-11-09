@@ -30,6 +30,7 @@ import {
   useCreateCityRoute,
   useUpdateCityRoute,
 } from './hooks/use-service-areas';
+import { Can } from '@/auth'; 
 
 const FALLBACK_CHIPS: FilterChip[] = [
   { id: 'all', label: 'All', count: 0, dotColor: '#00A431' },
@@ -120,6 +121,7 @@ export function CityRoutesTab() {
         />
 
         <div className="ml-auto">
+             <Can permission="pricing.city-routes.create">
           <button
             type="button"
             onClick={handleAddCityRoute}
@@ -128,6 +130,7 @@ export function CityRoutesTab() {
             <Plus className="size-4" />
             Add City Route
           </button>
+          </Can>
         </div>
       </div>
 
@@ -292,6 +295,7 @@ function CityRouteRow({
       </span>
 
       <span className="flex w-[130px] shrink-0 items-center justify-center">
+         <Can permission="pricing.city-routes.update">
         <Button
           type="button"
           onClick={() => onManage(route)}
@@ -299,6 +303,7 @@ function CityRouteRow({
         >
           Manage
         </Button>
+        </Can>
       </span>
     </div>
   );

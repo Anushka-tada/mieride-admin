@@ -22,6 +22,7 @@ import { CorridorCitiesList } from './corridor-cities-list';
 import { DIRECTION_OPTIONS, RIDE_FREQUENCY_OPTIONS } from './corridor-form.config';
 import { StatusSelect } from './status-select';
 import { pricingModelsQuery } from '../hooks/use-service-areas';
+import { Can } from '@/auth';
 
 interface Props {
   data: CorridorFormData;
@@ -216,7 +217,16 @@ export function CorridorDetailsForm({
 
         <div ref={untilSectionRef} className="flex items-start gap-3">
           <div className="w-[245px] shrink-0">
-            <StatusSelect value={data.status} onChange={handleStatusChange} />
+              <Can 
+              permission="pricing.corridors.update"
+              fallback={
+                <div className="flex h-[40px] w-full items-center rounded-[10px] border-[0.5px] border-[#c1c1c1] bg-[#F9F9F9] px-3.5 text-[14px] font-semibold capitalize text-[#6B6B6B]">
+                  {data.status || 'Select Status'}
+                </div>
+              }
+            >
+              <StatusSelect value={data.status} onChange={handleStatusChange} />
+            </Can>
           </div>
 
           {isMaintenance && (

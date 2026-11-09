@@ -15,6 +15,7 @@ import {
 
 import { cn } from '@/utils/cn';
 import type { RideItem, DisplayStatus } from '@/types/ride-categories.types';
+import { Can } from '@/auth'; 
 
 import { CARD_THEMES } from './config/ride-categories.config';
 
@@ -84,6 +85,7 @@ export function RideTypeCard({ item, onSetStatus }: Props) {
 
       <div className="mt-2 flex items-center justify-between">
         <StatusBadge item={item} status={status} />
+          <Can permission="pricing.rides.update">
         <button
           type="button"
           onClick={() => onSetStatus(item)}
@@ -91,6 +93,7 @@ export function RideTypeCard({ item, onSetStatus }: Props) {
         >
           {buttonLabel}
         </button>
+        </Can>
       </div>
     </div>
   );
