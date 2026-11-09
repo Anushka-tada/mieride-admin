@@ -1,6 +1,8 @@
 import { redirect, type RouteObject } from 'react-router';
 
-import { RequireAuth, RequireGuest, requirePermission } from '@/auth';
+import { RequireAuth, RequireGuest,
+ //  requirePermission
+   } from '@/auth';
 import { PageLoader } from '@/components/common/feedback/page-loader';
 import { RouteError } from '@/components/common/feedback/route-error';
 import { paths } from '@/config/paths';
@@ -26,23 +28,23 @@ const pages = (): RouteObject[] => [
   { path: paths.workspace, loader: () => redirect(paths.bookings) },
   {
     path: paths.bookingsTab,
-    middleware: [requirePermission('booking.dashboard.sharing_ride.view')],
+   // middleware: [requirePermission('booking.dashboard.sharing_ride.view')],
     lazy: { Component: async () => (await import('@/pages/bookings')).BookingsPage },
   },
   comingSoon(paths.bookingDetails, 'Booking details'),
   {
     path: paths.routeAssign,
-    middleware: [requirePermission('dispatch.routes.update')],
+  //  middleware: [requirePermission('dispatch.routes.update')],
     lazy: { Component: async () => (await import('@/pages/bookings/route-assign')).RouteAssignPage },
   },
   {
     path: paths.routeEnroute,
-    middleware: [requirePermission('dispatch.routes.read')],
+   // middleware: [requirePermission('dispatch.routes.read')],
     lazy: { Component: async () => (await import('@/pages/bookings/route-enroute')).RouteEnroutePage },
   },
   {
     path: paths.routeSettlement,
-    middleware: [requirePermission('dispatch.routes.read')],
+  //  middleware: [requirePermission('dispatch.routes.read')],
     lazy: {
       Component: async () => (await import('@/pages/bookings/route-settlement')).RouteSettlementPage,
     },
@@ -64,27 +66,27 @@ const pages = (): RouteObject[] => [
    */
   {
     path: paths.helpdeskConversations,
-    middleware: [requirePermission('support.conversation.view')],
+  //  middleware: [requirePermission('support.conversation.view')],
     lazy: { Component: async () => (await import('@/pages/helpdesk')).HelpdeskPage },
   },
   {
     path: paths.helpdeskQuickReplies,
-    middleware: [requirePermission('support.quick_reply.manage')],
+  //  middleware: [requirePermission('support.quick_reply.manage')],
     lazy: { Component: async () => (await import('@/pages/helpdesk')).HelpdeskPage },
   },
   {
     path: paths.helpdeskCategories,
-    middleware: [requirePermission('support.settings.manage')],
+ //   middleware: [requirePermission('support.settings.manage')],
     lazy: { Component: async () => (await import('@/pages/helpdesk')).HelpdeskPage },
   },
   {
     path: paths.helpdeskTeams,
-    middleware: [requirePermission('support.settings.manage')],
+ //   middleware: [requirePermission('support.settings.manage')],
     lazy: { Component: async () => (await import('@/pages/helpdesk')).HelpdeskPage },
   },
   {
     path: paths.helpdeskSla,
-    middleware: [requirePermission('support.settings.manage')],
+ //   middleware: [requirePermission('support.settings.manage')],
     lazy: { Component: async () => (await import('@/pages/helpdesk')).HelpdeskPage },
   },
   {

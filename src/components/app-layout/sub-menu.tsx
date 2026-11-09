@@ -1,6 +1,6 @@
 import { NavLink, useLocation } from 'react-router';
 
-import { Can } from '@/auth';
+// import { Can } from '@/auth';
 import { menuSectionFor, type SubMenuItem } from '@/config/navigation';
 import { cn } from '@/utils/cn';
 
@@ -19,13 +19,14 @@ export function SubMenu({ className }: { className?: string }) {
       className={cn('w-45 flex-col gap-1 overflow-y-auto p-2.5', className)}
     >
       {items.map((item) =>
-        item.permission ? (
-          <Can key={item.to} permission={item.permission}>
-            <SubMenuLink item={item} />
-          </Can>
-        ) : (
-          <SubMenuLink key={item.to} item={item} />
-        ),
+        // item.permission ? (
+        //   <Can key={item.to} permission={item.permission}>
+        //     <SubMenuLink item={item} />
+        //   </Can>
+        // ) : (
+        //   <SubMenuLink key={item.to} item={item} />
+        // ),
+         <SubMenuLink key={item.to} item={item} />
       )}
     </nav>
   );

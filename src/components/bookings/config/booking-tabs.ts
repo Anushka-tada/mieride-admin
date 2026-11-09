@@ -1,3 +1,4 @@
+//C:\Users\J s\OneDrive\Desktop\Project\mieride-admin-panel\src\components\bookings\config\booking-tabs.ts
 /** A tab of the Bookings page. `permission` hides it from admins without it. */
 export interface BookingTab {
   key: string;

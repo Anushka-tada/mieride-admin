@@ -139,17 +139,43 @@ export const MENU_SECTIONS: MenuSection[] = [
   },
 
   // Operation — ab yahan custom SVG icons lag gaye hain
+  
   {
     label: 'Operation',
     icon: operationIcon,
     base: paths.operation,
     to: paths.operation,
     items: [
-      { label: 'Ride Setup', to: paths.operationRideCategories, icon: rideSetupIcon },
-      { label: 'Pricing Model', to: paths.operationPricingModel, icon: pricingModelIcon },
-      { label: 'Service Areas', to: paths.operationServiceAreas, icon: serviceAreasIcon },
-      { label: 'Driver Settings', to: paths.operationDriverSettings, icon: driverSettingsIcon },
-      { label: 'Cancellation', to: paths.operationCancellation, icon: cancellationIcon },
+      { 
+        label: 'Ride Setup', 
+        to: paths.operationRideCategories, 
+        icon: rideSetupIcon,
+        permission: 'content.services.read' 
+      },
+      { 
+        label: 'Pricing Model', 
+        to: paths.operationPricingModel, 
+        icon: pricingModelIcon,
+        permission: 'pricing.rates.read' 
+      },
+      { 
+        label: 'Service Areas', 
+        to: paths.operationServiceAreas, 
+        icon: serviceAreasIcon,
+        permission: 'pricing.provinces.read' 
+      },
+      { 
+        label: 'Driver Settings', 
+        to: paths.operationDriverSettings, 
+        icon: driverSettingsIcon,
+        permission: 'drivers.settings.read' 
+      },
+      { 
+        label: 'Cancellation', 
+        to: paths.operationCancellation, 
+        icon: cancellationIcon,
+        permission: 'operation.cancellations.read' 
+      },
     ],
   },
 

@@ -11,7 +11,9 @@ import { PricingModelPanel } from '../../components/operation/pricing-model/pric
 import { ServiceAreasPanel } from '../../components/operation/service-areas/service-areas-panel';
 import { DriverSettingsPanel } from '@/components/operation/driver-settings/driver-settings-panel';
 import { CancellationPanel } from '@/components/operation/cancellation/cancellation-panel';
-
+import { OPERATION_TABS } from '@/components/operation/config/operation-tabs'; 
+import { hasPermission } from '@/auth/permissions';
+import { useSessionStore } from '@/auth/session-store';
 
 
 export function OperationPage() {
@@ -19,10 +21,19 @@ export function OperationPage() {
   const { pathname } = useLocation();
 
    usePrefetchOperation(); 
+
+     const session = useSessionStore((state) => state.session);
+  
    
 
   if (pathname === paths.operation) {
     return <Navigate to={paths.operationRideCategories} replace />;
+  }
+
+   const currentTab = OPERATION_TABS.find(tab => tab.path === pathname);
+  
+  if (currentTab && !hasPermission(session, currentTab.permission)) {
+       return <NotFound />; 
   }
 
    let content: React.ReactNode;
