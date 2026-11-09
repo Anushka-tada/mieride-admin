@@ -33,13 +33,13 @@
 //       <div>
 //         <h2 className="text-[20px] font-bold text-[#1C1C1C]">Driver Pay Rules</h2>
 //         <p className="text-[14px] font-medium text-[#000000]">
-//           Set driver pay methods and minimum earnings by ride group.
+//           Set driver pay methods and minimum earnings by ride preference.
 //         </p>
 //       </div>
 
 //       {/* Aapka exact header, bas grid align kiya hai */}
 //       <div className={cn(CELL_GRID, 'mt-[27px] h-[30px] rounded-[7px] bg-[#E5E5E5] px-4')}>
-//         <span className="text-center text-[14px] font-semibold text-[#1C1C1C]">Ride Group</span>
+//         <span className="text-center text-[14px] font-semibold text-[#1C1C1C]">Ride Preference</span>
 //         <span className="text-center text-[14px] font-semibold text-[#1C1C1C]">Pay Rule</span>
 //         <span className="text-end text-[14px] font-semibold text-[#1C1C1C]">Minimum Pay</span>
 //       </div>
@@ -161,12 +161,12 @@ export function DriverPayRules({ rules, onChange, isEditing }: Props) {
       <div>
         <h2 className="text-[20px] font-bold text-[#1C1C1C]">Driver Pay Rules</h2>
         <p className="text-[14px] font-medium text-[#000000]">
-          Set driver pay methods and minimum earnings by ride group.
+          Set driver pay methods and minimum earnings by ride preference.
         </p>
       </div>
 
       <div className={cn(CELL_GRID, 'mt-[27px] h-[30px] rounded-[7px] bg-[#E5E5E5] px-4')}>
-        <span className="text-center text-[14px] font-semibold text-[#1C1C1C]">Ride Group</span>
+        <span className="text-center text-[14px] font-semibold text-[#1C1C1C]">Ride Preference</span>
         <span className="text-center text-[14px] font-semibold text-[#1C1C1C]">Pay Rule</span>
         <span className="text-end text-[14px] font-semibold text-[#1C1C1C]">Minimum Pay</span>
       </div>

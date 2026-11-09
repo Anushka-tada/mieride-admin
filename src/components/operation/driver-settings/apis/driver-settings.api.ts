@@ -219,7 +219,8 @@ interface ApiLevel {
 }
 
 interface ApiLevelRate {
-  ride_id: number;
+  // The kind of work (`driver_ride_preferences`), which is what dispatch matches a driver on.
+  preference_id: number;
   driver_level_id: number;
   channel: 'instant' | 'board';
   rate: string | null;
@@ -258,8 +259,8 @@ interface ApiAssignment {
 interface ApiResponse {
   data: {
     pay_rules?: Array<{
-      ride_id: number;
-      ride: string;
+      preference_id: number;
+      preference: string;
       pay_rule: string;
       rate: string;
       minimum_pay: string;
@@ -334,8 +335,8 @@ function fromResponse(body: ApiResponse): DriverSettings {
   const apiAssignment = d.assignment || defaultAssignment;
 
   const payRules: DriverPayRule[] = rawPayRules.map((r) => ({
-    id: String(r.ride_id),
-    rideGroup: r.ride,
+    id: String(r.preference_id),
+    rideGroup: r.preference,
     payRule: r.pay_rule as DriverPayRule['payRule'],
     rate: toNumber(r.rate),
     minimumPay: toNumber(r.minimum_pay),
@@ -373,7 +374,7 @@ function fromResponse(body: ApiResponse): DriverSettings {
 
   const instantRates: RideRate[] = payRules.map((rule) => {
     const rowRates = rawLevelRates.filter(
-      (lr) => lr.ride_id === Number(rule.id) && lr.channel === 'instant'
+      (lr) => lr.preference_id === Number(rule.id) && lr.channel === 'instant'
     );
     const getRate = (levelId: number) => toNumber(rowRates.find(lr => lr.driver_level_id === levelId)?.rate);
     
@@ -389,7 +390,7 @@ function fromResponse(body: ApiResponse): DriverSettings {
 
   const rideBoardRates: RideRate[] = payRules.map((rule) => {
     const rowRates = rawLevelRates.filter(
-      (lr) => lr.ride_id === Number(rule.id) && lr.channel === 'board'
+      (lr) => lr.preference_id === Number(rule.id) && lr.channel === 'board'
     );
     const getRate = (levelId: number) => toNumber(rowRates.find(lr => lr.driver_level_id === levelId)?.rate);
     
@@ -411,25 +412,25 @@ function toPayload(settings: DriverSettings) {
 
   settings.instantRates.forEach((row) => {
     level_rates.push(
-      { ride_id: Number(row.id), driver_level_id: 1, channel: 'instant', rate: toStringAmount(row.silver) },
-      { ride_id: Number(row.id), driver_level_id: 2, channel: 'instant', rate: toStringAmount(row.gold) },
-      { ride_id: Number(row.id), driver_level_id: 3, channel: 'instant', rate: toStringAmount(row.platinum) },
-      { ride_id: Number(row.id), driver_level_id: 4, channel: 'instant', rate: toStringAmount(row.diamond) },
+      { preference_id: Number(row.id), driver_level_id: 1, channel: 'instant', rate: toStringAmount(row.silver) },
+      { preference_id: Number(row.id), driver_level_id: 2, channel: 'instant', rate: toStringAmount(row.gold) },
+      { preference_id: Number(row.id), driver_level_id: 3, channel: 'instant', rate: toStringAmount(row.platinum) },
+      { preference_id: Number(row.id), driver_level_id: 4, channel: 'instant', rate: toStringAmount(row.diamond) },
     );
   });
 
   settings.rideBoardRates.forEach((row) => {
     level_rates.push(
-      { ride_id: Number(row.id), driver_level_id: 1, channel: 'board', rate: toStringAmount(row.silver) },
-      { ride_id: Number(row.id), driver_level_id: 2, channel: 'board', rate: toStringAmount(row.gold) },
-      { ride_id: Number(row.id), driver_level_id: 3, channel: 'board', rate: toStringAmount(row.platinum) },
-      { ride_id: Number(row.id), driver_level_id: 4, channel: 'board', rate: toStringAmount(row.diamond) },
+      { preference_id: Number(row.id), driver_level_id: 1, channel: 'board', rate: toStringAmount(row.silver) },
+      { preference_id: Number(row.id), driver_level_id: 2, channel: 'board', rate: toStringAmount(row.gold) },
+      { preference_id: Number(row.id), driver_level_id: 3, channel: 'board', rate: toStringAmount(row.platinum) },
+      { preference_id: Number(row.id), driver_level_id: 4, channel: 'board', rate: toStringAmount(row.diamond) },
     );
   });
 
   return {
     pay_rules: settings.payRules.map((r) => ({
-      ride_id: Number(r.id),
+      preference_id: Number(r.id),
       pay_rule: r.payRule,
       rate: toStringAmount(r.rate) || "0.00",
       minimum_pay: toStringAmount(r.minimumPay) || "0.00",

@@ -34,7 +34,7 @@ export function RateTableSection({ title, subtitle, data, onChange, isEditing }:
       {/* Header */}
       <div className={cn(CELL_GRID, 'h-[30px] mb-4 bg-[#E5E5E5] rounded-[7px]')}>
         <div className="flex h-full items-center bg-[#E5E5E5] rounded-tl-[7px] rounded-bl-[7px] px-4">
-          <span className="text-[14px] font-semibold text-[#1C1C1C]">Ride Group</span>
+          <span className="text-[14px] font-semibold text-[#1C1C1C]">Ride Preference</span>
         </div>
         <div className={cn('flex h-full items-center justify-center', headerColors.silver)}>
           <span className="text-[14px] font-semibold">Silver</span>
@@ -55,7 +55,7 @@ export function RateTableSection({ title, subtitle, data, onChange, isEditing }:
         {data.map(row => (
           <div key={row.id} className={cn(CELL_GRID, 'py-[5px]')}>
             
-            {/* Ride Group (with bottom border) */}
+            {/* Ride Preference (with bottom border) */}
             <div className="flex h-[30px] items-center border-b-[1px] border-[#E5E5E5] pl-2">
               <span className="text-[12px] font-semibold text-[#1C1C1C]">{row.rideGroup}</span>
             </div>

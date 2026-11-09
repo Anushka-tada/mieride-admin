@@ -96,14 +96,14 @@
 //           <div className="grid grid-cols-2 gap-5">
 //             <RateTableSection
 //               title="Instant Rate"
-//               subtitle="Set the rates for instant rides by ride group and driver level"
+//               subtitle="Set the rates for instant rides by ride preference and driver level"
 //               data={current.instantRates || []}
 //               onChange={(rates) => setDraft({ ...current, instantRates: rates })}
 //               isEditing={isEditing}
 //             />
 //             <RateTableSection
 //               title="Ride Board Rate"
-//               subtitle="Set the rates for ride board rides by ride group and driver level"
+//               subtitle="Set the rates for ride board rides by ride preference and driver level"
 //               data={current.rideBoardRates || []}
 //               onChange={(rates) => setDraft({ ...current, rideBoardRates: rates })}
 //               isEditing={isEditing}
@@ -296,14 +296,14 @@ export function DriverSettingsPanel() {
           <div className="grid grid-cols-2 gap-5">
             <RateTableSection
               title="Instant Rate"
-              subtitle="Set the rates for instant rides by ride group and driver level"
+              subtitle="Set the rates for instant rides by ride preference and driver level"
               data={current.instantRates || []}
               onChange={(rates) => setDraft({ ...current, instantRates: rates })}
               isEditing={isEditing}
             />
             <RateTableSection
               title="Ride Board Rate"
-              subtitle="Set the rates for ride board rides by ride group and driver level"
+              subtitle="Set the rates for ride board rides by ride preference and driver level"
               data={current.rideBoardRates || []}
               onChange={(rates) => setDraft({ ...current, rideBoardRates: rates })}
               isEditing={isEditing}

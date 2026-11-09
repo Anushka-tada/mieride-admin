@@ -144,7 +144,7 @@ interface ApiLevel {
 }
 
 interface ApiLevelRate {
-  ride_id: number;
+  preference_id: number;
   driver_level_id: number;
   channel: 'instant' | 'board';
   rate: string | null;
@@ -152,8 +152,8 @@ interface ApiLevelRate {
 
 interface ApiDriverSettingsResponse {
   pay_rules: Array<{
-    ride_id: number;
-    ride: string;
+    preference_id: number;
+    preference: string;
     pay_rule: string;
     rate: string;
     minimum_pay: string;
@@ -201,10 +201,10 @@ function formatToApiResponse(data: DriverSettings): ApiDriverSettingsResponse {
   const pushRates = (rates: RideRate[], channel: 'instant' | 'board') => {
     rates.forEach((r) => {
       level_rates.push(
-        { ride_id: Number(r.id), driver_level_id: 1, channel, rate: String(r.silver) },
-        { ride_id: Number(r.id), driver_level_id: 2, channel, rate: String(r.gold) },
-        { ride_id: Number(r.id), driver_level_id: 3, channel, rate: String(r.platinum) },
-        { ride_id: Number(r.id), driver_level_id: 4, channel, rate: String(r.diamond) }
+        { preference_id: Number(r.id), driver_level_id: 1, channel, rate: String(r.silver) },
+        { preference_id: Number(r.id), driver_level_id: 2, channel, rate: String(r.gold) },
+        { preference_id: Number(r.id), driver_level_id: 3, channel, rate: String(r.platinum) },
+        { preference_id: Number(r.id), driver_level_id: 4, channel, rate: String(r.diamond) }
       );
     });
   };
@@ -214,8 +214,8 @@ function formatToApiResponse(data: DriverSettings): ApiDriverSettingsResponse {
 
   return {
     pay_rules: data.payRules.map((r) => ({
-      ride_id: Number(r.id),
-      ride: r.rideGroup,
+      preference_id: Number(r.id),
+      preference: r.rideGroup,
       pay_rule: r.payRule,
       rate: toAmountString(r.rate) || '0.00',
       minimum_pay: toAmountString(r.minimumPay) || '0.00',
