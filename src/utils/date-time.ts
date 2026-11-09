@@ -111,7 +111,7 @@
 // }
 
 
-import { BUSINESS_TIME_ZONE } from '@/config/locale';
+// import { BUSINESS_TIME_ZONE } from '@/config/locale';
 
 type Parts = Record<Intl.DateTimeFormatPartTypes, string>;
 
@@ -122,7 +122,7 @@ function partsOf(date: Date, options: Intl.DateTimeFormatOptions): Partial<Parts
 }
 
 /** "Friday, 18 Sep (09:49 AM)": `date` on the UTC clock (backend time). */
-export function formatClock(date: Date, timeZone = 'UTC'): string {
+export function formatClock(date: Date, timeZone = 'America/Toronto'): string {
   const p = partsOf(date, {
     timeZone,
     weekday: 'long',
@@ -136,13 +136,13 @@ export function formatClock(date: Date, timeZone = 'UTC'): string {
 }
 
 /** The hour (0–23) of `date` on the business clock. */
-export function businessHour(date: Date, timeZone = BUSINESS_TIME_ZONE): number {
+export function businessHour(date: Date, timeZone = 'America/Toronto'): number {
   const p = partsOf(date, { timeZone, hour: 'numeric', hourCycle: 'h23' });
   return Number(p.hour);
 }
 
 /** "Good Morning" before noon, "Good Afternoon" until 5 pm, then "Good Evening". */
-export function greetingFor(date: Date, timeZone = BUSINESS_TIME_ZONE): string {
+export function greetingFor(date: Date, timeZone = 'America/Toronto'): string {
   const hour = businessHour(date, timeZone);
   if (hour < 12) return 'Good Morning';
   if (hour < 17) return 'Good Afternoon';
@@ -174,7 +174,7 @@ export function formatWallClock(
 /**
  * An ISO instant on the UTC clock (backend time) — "02 Jun, 06:00 AM".
  */
-export function formatInstant(iso: string | null | undefined, timeZone = 'UTC'): string | null {
+export function formatInstant(iso: string | null | undefined, timeZone = 'America/Toronto'): string | null {
   if (!iso) return null;
   const at = new Date(iso);
   if (Number.isNaN(at.getTime())) return null;
@@ -188,11 +188,10 @@ export function formatInstant(iso: string | null | undefined, timeZone = 'UTC'):
   });
   return `${p.day} ${p.month}, ${p.hour}:${p.minute} ${p.dayPeriod}`;
 }
-
 /**
  * Only the time on the UTC clock (backend time) — "06:00 AM".
  */
-export function formatInstantTime(iso: string | null | undefined, timeZone = 'UTC'): string | null {
+export function formatInstantTime(iso: string | null | undefined, timeZone = 'America/Toronto'): string | null {
   if (!iso) return null;
   const at = new Date(iso);
   if (Number.isNaN(at.getTime())) return null;

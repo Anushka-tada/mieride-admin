@@ -2,7 +2,7 @@
 import { VisuallyHidden } from 'radix-ui';
 import { generatePath, Navigate, useNavigate, useParams } from 'react-router';
 
-import { hasPermission, useSessionStore } from '@/auth';
+//import { hasPermission, useSessionStore } from '@/auth';
 import { BOOKING_TABS, DEFAULT_BOOKING_TAB } from '@/components/bookings/config/booking-tabs';
 import { CancelledPanel } from '@/components/bookings/components/cancelled/cancelled-panel';
 import { CompletedPanel } from '@/components/bookings/components/completed/completed-panel';
@@ -72,13 +72,15 @@ export function BookingsPage() {
 
    usePrefetchBookingsTabs();
 
-  const session = useSessionStore((state) => state.session);
+ // const session = useSessionStore((state) => state.session);
 
   if (!tab) {
     return <Navigate to={generatePath(paths.bookingsTab, { tab: DEFAULT_BOOKING_TAB })} replace />;
   }
 
-  const tabs = BOOKING_TABS.filter((item) => !item.permission || hasPermission(session, item.permission));
+  // const tabs = BOOKING_TABS.filter((item) => !item.permission || hasPermission(session, item.permission));
+  const tabs = BOOKING_TABS; 
+
   const current = tabs.find((item) => item.key === tab);
   if (!current) return <NotFound />;
 

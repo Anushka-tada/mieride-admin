@@ -308,22 +308,27 @@ const bookingBadgeClass = (ride_type: string) =>
 function ManualTimeCell({ value }: { value: string | null }) {
   if (!value) return <span className="text-[10px] text-[#6B6B6B]">--</span>;
 
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return <span className="text-[10px] text-[#6B6B6B]">--</span>;
+  const [datePart = '', timePart = ''] = value.split('T');
+  if (!datePart || !timePart) return <span className="text-[10px] text-[#6B6B6B]">--</span>;
 
-  const time = d.toLocaleTimeString('en-GB', { 
-    timeZone: 'UTC', 
-    hour: '2-digit', 
-    minute: '2-digit', 
-    hour12: true 
-  });
-  
-  const date = d.toLocaleDateString('en-GB', { 
-    timeZone: 'UTC', 
-    day: '2-digit', 
-    month: 'short', 
-    year: 'numeric' 
-  });
+  const [year = '', month = '', day = ''] = datePart.split('-');
+  const [hour = '00', minute = '00'] = timePart.split(':');
+
+  const hours = Number(hour);
+  if (!year || !month || !day || !Number.isFinite(hours)) {
+    return <span className="text-[10px] text-[#6B6B6B]">--</span>;
+  }
+
+  const months = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  ];
+
+  const displayHour = hours % 12 || 12;
+  const period = hours >= 12 ? 'pm' : 'am';
+
+  const time = `${String(displayHour).padStart(2, '0')}:${minute} ${period}`;
+  const date = `${day} ${months[Number(month) - 1]} ${year}`;
 
   return (
     <div className="flex flex-col items-center leading-tight">
@@ -338,6 +343,53 @@ function ManualTimeCell({ value }: { value: string | null }) {
  * This function groups stops by booking_id and builds the exact shape
  * that ManualRegularRow / ManualMultiStopRow expect.
  */
+// function mapStopsToBookings(route: Route): RouteBooking[] {
+//   const stops = route.stops ?? [];
+//   const grouped = new Map<number, RouteStop[]>();
+
+//   // 1. Group stops by booking_id
+//   stops.forEach((stop) => {
+//     if (!grouped.has(stop.booking_id)) {
+//       grouped.set(stop.booking_id, []);
+//     }
+//     grouped.get(stop.booking_id)!.push(stop);
+//   });
+
+//   // 2. Convert groups into RouteBooking objects
+//   return Array.from(grouped.entries()).map(([bookingId, bStops]) => {
+//     const pickup = bStops.find((s) => s.kind === 'pickup');
+//     const dropoff = bStops.find((s) => s.kind === 'dropoff');
+    
+//     // Sort stops by position for multi-stop display
+//     const sortedStops = [...bStops].sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+//     const isMultiStop = bStops.length > 2;
+
+//        return {
+//       id: bookingId,
+//       booking_code: `BID${String(bookingId).padStart(5, '0')}`,
+//       source: pickup?.address ?? '',
+//       destination: dropoff?.address ?? '',
+//       rider: {
+//         id: pickup?.rider_id ?? dropoff?.rider_id ?? 0, // <-- ID add kiya
+//         name: pickup?.rider_name ?? dropoff?.rider_name ?? '--',
+//         unique_id: String(pickup?.rider_id ?? dropoff?.rider_id ?? '--'),
+//         image: null,
+//       },
+//       ride_type: route.ride_type ?? '--',
+//       ride_sub_type: '', // <-- null ki jagah empty string (kyunki type 'string' maang raha hai)
+//       scheduled_time: pickup?.scheduled_at ?? dropoff?.scheduled_at ?? null,
+
+//       passengers: pickup?.passengers ?? dropoff?.passengers ?? null,
+//       stops: isMultiStop
+//         ? sortedStops.map((s, i) => ({
+//             order: i, // Multi-stop row ke numbered circles ke liye
+//             address: s.address,
+//           }))
+//         : undefined,
+//     } as RouteBooking; 
+//   });
+// }
+
 function mapStopsToBookings(route: Route): RouteBooking[] {
   const stops = route.stops ?? [];
   const grouped = new Map<number, RouteStop[]>();
@@ -350,43 +402,67 @@ function mapStopsToBookings(route: Route): RouteBooking[] {
     grouped.get(stop.booking_id)!.push(stop);
   });
 
+  const result: RouteBooking[] = [];
+
   // 2. Convert groups into RouteBooking objects
-  return Array.from(grouped.entries()).map(([bookingId, bStops]) => {
-    const pickup = bStops.find((s) => s.kind === 'pickup');
-    const dropoff = bStops.find((s) => s.kind === 'dropoff');
-    
-    // Sort stops by position for multi-stop display
-    const sortedStops = [...bStops].sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+  grouped.forEach((bStops, bookingId) => {
     const isMultiStop = bStops.length > 2;
+    const sortedStops = [...bStops].sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
 
-       return {
-      id: bookingId,
-      booking_code: `BID${String(bookingId).padStart(5, '0')}`,
-      source: pickup?.address ?? '',
-      destination: dropoff?.address ?? '',
-      rider: {
-        id: pickup?.rider_id ?? dropoff?.rider_id ?? 0, // <-- ID add kiya
-        name: pickup?.rider_name ?? dropoff?.rider_name ?? '--',
-        unique_id: String(pickup?.rider_id ?? dropoff?.rider_id ?? '--'),
-        image: null,
-      },
-      ride_type: route.ride_type ?? '--',
-      ride_sub_type: '', // <-- null ki jagah empty string (kyunki type 'string' maang raha hai)
-      scheduled_time: pickup?.scheduled_at ?? dropoff?.scheduled_at ?? null,
-
-      passengers: pickup?.passengers ?? dropoff?.passengers ?? null,
-      stops: isMultiStop
-        ? sortedStops.map((s, i) => ({
-            order: i, // Multi-stop row ke numbered circles ke liye
-            address: s.address,
-          }))
-        : undefined,
-    } as RouteBooking; 
+    if (isMultiStop) {
+      // Agar 2 se zyada stops hain, toh MultiStop row banayenge
+      const pickup = bStops.find((s) => s.kind === 'pickup');
+      const dropoff = bStops.find((s) => s.kind === 'dropoff');
+      
+      result.push({
+        id: bookingId,
+        booking_code: `BID${String(bookingId).padStart(5, '0')}`,
+        source: pickup?.address ?? '',
+        destination: dropoff?.address ?? '',
+        rider: {
+          id: pickup?.rider_id ?? dropoff?.rider_id ?? 0,
+          name: pickup?.rider_name ?? dropoff?.rider_name ?? '--',
+          unique_id: String(pickup?.rider_id ?? dropoff?.rider_id ?? '--'),
+          image: null,
+        },
+        ride_type: route.ride_type ?? '--',
+        ride_sub_type: '',
+        scheduled_time: pickup?.scheduled_at ?? dropoff?.scheduled_at ?? null,
+        passengers: pickup?.passengers ?? dropoff?.passengers ?? null,
+        stops: sortedStops.map((s, i) => ({
+          order: i,
+          address: s.address,
+        })),
+      } as RouteBooking);
+    } else {
+      // Agar sirf 1 pickup aur 1 dropoff hai, toh dono ki alag-alag row banayenge
+      bStops.forEach((stop) => {
+        const isPickup = stop.kind === 'pickup';
+        result.push({
+          id: stop.id, // Har row ka unique id stop.id hoga
+          booking_code: `BID${String(bookingId).padStart(5, '0')}`,
+          source: isPickup ? stop.address : '',
+          destination: !isPickup ? stop.address : '',
+          rider: {
+            id: stop.rider_id ?? 0,
+            name: stop.rider_name ?? '--',
+            unique_id: String(stop.rider_id ?? '--'),
+            image: null,
+          },
+          ride_type: route.ride_type ?? '--',
+          ride_sub_type: '',
+          scheduled_time: stop.scheduled_at ?? null,
+          passengers: stop.passengers ?? null,
+          stops: undefined,
+        } as RouteBooking);
+      });
+    }
   });
+
+  return result;
 }
 
 export function ManualBookingsPanel({ route }: { route: Route }) {
-  // Use the mapper function instead of relying on route.bookings
   const bookings = mapStopsToBookings(route);
 
   const sourceBookings = bookings.filter(

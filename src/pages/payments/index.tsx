@@ -4,7 +4,7 @@ import { env } from '@/config/env';
 import { paths } from '@/config/paths';
 import { NotFound } from '@/components/common/feedback/not-found';
 
-// 👇 Direct panels import karein, wrapper nahi
+
 import { UserPaymentsPanel } from '../../components/payments/user-payments/user-payments-panel';
 import { usePrefetchPayments } from '../../components/payments/hooks/use-prefetch-payments';
 
@@ -16,7 +16,6 @@ export function PaymentsPage() {
    usePrefetchPayments();
 
 
-  // Direct /payments pe aane par user-payments par redirect
   if (pathname === paths.payments) {
     return <Navigate to={paths.paymentsUser} replace />;
   }

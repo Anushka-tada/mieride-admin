@@ -717,6 +717,9 @@ function ScheduleBadge({ route }: { route: Route }) {
 }
 
 
+
+
+
 // function FirstPickup({ value }: { value: string | null | undefined }) {
 //   if (!value) return <span className="text-muted-foreground">--</span>;
 
@@ -724,14 +727,14 @@ function ScheduleBadge({ route }: { route: Route }) {
 //   if (Number.isNaN(d.getTime())) return <span className="text-muted-foreground">--</span>;
 
 //   const time = d.toLocaleTimeString('en-GB', {
-//     timeZone: 'America/Toronto',
+//     timeZone: 'UTC', 
 //     hour: '2-digit',
 //     minute: '2-digit',
 //     hour12: true,
 //   });
 
 //   const date = d.toLocaleDateString('en-GB', {
-//     timeZone: 'America/Toronto',
+//     timeZone: 'UTC', 
 //     day: '2-digit',
 //     month: 'short',
 //     year: 'numeric',
@@ -745,26 +748,31 @@ function ScheduleBadge({ route }: { route: Route }) {
 //   );
 // }
 
-
 function FirstPickup({ value }: { value: string | null | undefined }) {
   if (!value) return <span className="text-muted-foreground">--</span>;
 
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return <span className="text-muted-foreground">--</span>;
+  const [datePart = '', timePart = ''] = value.split('T');
+  if (!datePart || !timePart) return <span className="text-muted-foreground">--</span>;
 
-  const time = d.toLocaleTimeString('en-GB', {
-    timeZone: 'UTC', 
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: true,
-  });
+  const [year, month, day] = datePart.split('-');
+  const [hour = '00', minute = '00'] = timePart.split(':');
 
-  const date = d.toLocaleDateString('en-GB', {
-    timeZone: 'UTC', 
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  });
+  const hours = Number(hour);
+
+  if (!year || !month || !day || !Number.isFinite(hours)) {
+    return <span className="text-muted-foreground">--</span>;
+  }
+
+  const months = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  ];
+
+  const displayHour = hours % 12 || 12;
+  const period = hours >= 12 ? 'pm' : 'am';
+
+  const time = `${String(displayHour).padStart(2, '0')}:${minute} ${period}`;
+  const date = `${day} ${months[Number(month) - 1]} ${year}`;
 
   return (
     <div className="leading-tight">
