@@ -13,10 +13,7 @@ import { DriverSettingsPanel } from '@/components/operation/driver-settings/driv
 import { CancellationPanel } from '@/components/operation/cancellation/cancellation-panel';
 
 
-/**
- * Workspace → Operation. The sidebar handles the sub-navigation, so this page just
- * swaps the panel based on the current URL.
- */
+
 export function OperationPage() {
 
   const { pathname } = useLocation();
@@ -24,7 +21,6 @@ export function OperationPage() {
    usePrefetchOperation(); 
    
 
-  // Agar user direct /operation pe aata hai, toh use Ride Categories pe redirect kar do
   if (pathname === paths.operation) {
     return <Navigate to={paths.operationRideCategories} replace />;
   }
@@ -32,7 +28,6 @@ export function OperationPage() {
    let content: React.ReactNode;
 
 
-  // URL ke hisaab se panel render karo
   switch (pathname) {
     case paths.operationRideCategories:
       content = <RideCategoriesPanel />;
