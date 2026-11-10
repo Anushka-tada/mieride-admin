@@ -1146,16 +1146,47 @@ export function RouteSetupDialog({ open, onOpenChange, booking }: Props) {
         });
 
         const updated = await queryClient.fetchQuery(routeQuery(submittedRouteId!));
-        const orderedStops: { id: number; kind: 'pickup' | 'dropoff'; position: number }[] = [];
 
-        pickupStops.forEach((s, i) => {
-          const match = updated.stops.find((u) => u.booking_id === s.booking_id && u.kind === 'pickup');
-          if (match) orderedStops.push({ id: match.id, kind: 'pickup', position: i + 1 });
-        });
-        dropStops.forEach((s, i) => {
-          const match = updated.stops.find((u) => u.booking_id === s.booking_id && u.kind === 'dropoff');
-          if (match) orderedStops.push({ id: match.id, kind: 'dropoff', position: i + 1 });
-        });
+        // ====================================================================================
+        // EVERY STOP ON THE ROUTE HAS TO BE NAMED, OR THE EDIT DELETES THE REST
+        // ====================================================================================
+        //
+        // `PATCH :id` takes `stops` as THE WHOLE LIST: a stop left out is deleted, and a booking
+        // that loses both of its stops is detached and handed back to Current Group.
+        //
+        // This used to build that list from `pickupStops`/`dropStops`, which hold the arrangement
+        // as it stood BEFORE the add — `previewAddition` answers with the route WITHOUT the
+        // joiner. So the two stops `addToRoute` had just created were never named, and this PATCH
+        // deleted them and nulled the booking's `ride_route_id` a moment after the POST set it.
+        //
+        // AND IT FAILED SILENTLY, which is why it looked like the add had never happened:
+        // `orderProblem` checks that positions run 1..n WITHIN THE LIST IT IS GIVEN, so a list
+        // that is merely short is valid. Nothing refused it.
+        //
+        // So the arrangement decides the ORDER of the rows it knows, and anything on the route it
+        // does not know follows at the end — which is where `addBookings` appended it anyway.
+        const orderedStops: { id: number; kind: 'pickup' | 'dropoff'; position: number }[] = [];
+        // A middle stop of a multi-stop private booking cannot be named at all — the server's
+        // `STOP_KINDS` is pickup and dropoff — so an edit would delete it. Leave the order alone
+        // rather than destroy one: the POST above has already re-planned the drive.
+        const nameable = updated.stops.filter((u) => u.kind === 'pickup' || u.kind === 'dropoff');
+        if (nameable.length === updated.stops.length) {
+          for (const kind of ['pickup', 'dropoff'] as const) {
+            const arranged = kind === 'pickup' ? pickupStops : dropStops;
+            const onRoute = nameable.filter((u) => u.kind === kind);
+            const named = new Set<number>();
+            let position = 0;
+            for (const s of arranged) {
+              const match = onRoute.find((u) => u.booking_id === s.booking_id);
+              if (match === undefined || named.has(match.id)) continue;
+              orderedStops.push({ id: match.id, kind, position: ++position });
+              named.add(match.id);
+            }
+            for (const u of onRoute) {
+              if (!named.has(u.id)) orderedStops.push({ id: u.id, kind, position: ++position });
+            }
+          }
+        }
 
         if (orderedStops.length > 0) {
           await editRoute(submittedRouteId!, { stops: orderedStops });
