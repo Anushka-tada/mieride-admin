@@ -335,3 +335,9 @@ export async function cancelRideBooking(id: number, payload: CancelBookingPayloa
   const { data } = await http.post(`/admin/ride-bookings/${id}/cancel`, payload);
   return data;
 }
+
+export async function confirmRideGroup(bookingId: number) {
+ 
+  const { data } = await http.post(`/admin/ride-bookings/${bookingId}/move-to-new-group`);
+  return data;
+}

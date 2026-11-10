@@ -27,8 +27,7 @@ import {
   DialogTitle,
 } from '@/components/common/ui/dialog';
 
-import { cancelRideBooking } from './api/booking-groups.api';
-
+import { cancelRideBooking, confirmRideGroup } from './api/booking-groups.api';
 export interface NumberedGroup {
   srNo: number;
   bookings: BookingGroup;
@@ -64,6 +63,10 @@ export function CurrentGroupTable({ groups, isStale = false }: CurrentGroupTable
 
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
   const [bookingToCancel, setBookingToCancel] = useState<GroupBooking | null>(null);
+
+    const [confirmDialogOpen, setConfirmDialogOpen] = useState(false);
+  const [bookingToConfirm, setBookingToConfirm] = useState<GroupBooking | null>(null);
+
   const queryClient = useQueryClient();
 
   const cancelMutation = useMutation({
@@ -87,11 +90,30 @@ export function CurrentGroupTable({ groups, isStale = false }: CurrentGroupTable
     },
   });
 
+  const confirmMutation = useMutation({
+    mutationFn: (bookingId: number) => confirmRideGroup(bookingId),
+    onSuccess: () => {
+      toast.success('Group confirmed successfully');
+      queryClient.invalidateQueries({ queryKey: ['booking-groups'] }); 
+      setConfirmDialogOpen(false);
+      setBookingToConfirm(null);
+    },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onError: (error: any) => {
+      toast.error(error?.response?.data?.error?.message || 'Failed to confirm group');
+    },
+  });
+
   const handleCancelClick = (booking: GroupBooking) => {
     setBookingToCancel(booking);
     setCancelDialogOpen(true);
   };
 
+ 
+  const handleConfirmClick = (booking: GroupBooking) => {
+    setBookingToConfirm(booking);
+    setConfirmDialogOpen(true);
+  };
 
   return (
     <div className="relative overflow-x-auto">
@@ -160,6 +182,7 @@ export function CurrentGroupTable({ groups, isStale = false }: CurrentGroupTable
                 onViewDetails={handleViewDetails}
                   onViewRoute={handleViewRoute} 
                    onCancelClick={handleCancelClick}
+                    onConfirmClick={handleConfirmClick}
               />
             ))}
           </tbody>
@@ -211,6 +234,43 @@ export function CurrentGroupTable({ groups, isStale = false }: CurrentGroupTable
           </div>
         </DialogContent>
       </Dialog>
+
+  
+      <Dialog open={confirmDialogOpen} onOpenChange={setConfirmDialogOpen}>
+        <DialogContent className="sm:max-w-[400px] p-8 border-none rounded-[16px] gap-8 flex flex-col items-center justify-center">
+          <div className="flex flex-col items-center text-center space-y-2">
+            <DialogTitle className="text-[20px] font-bold text-[#1C1C1C]">
+              Confirm Group?
+            </DialogTitle>
+            <DialogDescription className="text-[14px] font-medium text-[#6B6B6B]">
+              Are you sure you want to confirm this group? The booking will be confirmed.
+            </DialogDescription>
+          </div>
+
+          <div className="flex w-full items-center justify-center gap-4">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setConfirmDialogOpen(false)}
+              className="h-[45px] w-full max-w-[160px] rounded-[8px] border border-[#E5E5E5] text-[14px] font-medium text-[#1C1C1C] hover:bg-gray-50"
+              disabled={confirmMutation.isPending}
+            >
+              Close
+            </Button>
+            
+            <Button
+              type="button"
+              onClick={() => {
+                if (bookingToConfirm) confirmMutation.mutate(bookingToConfirm.id);
+              }}
+              className="h-[45px] w-full max-w-[160px] rounded-[8px] bg-[#1C1C1C] text-[14px] font-medium text-[#FFFFFF] hover:bg-[#1C1C1C]"
+              disabled={confirmMutation.isPending}
+            >
+              {confirmMutation.isPending ? 'Confirming...' : 'Confirm'}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
@@ -243,12 +303,14 @@ function BookingRow({
   onViewDetails,
    onViewRoute,
     onCancelClick, 
+     onConfirmClick,
 }: {
   booking: GroupBooking;
   group?: { srNo: number; size: number };
   onViewDetails: (booking: GroupBooking) => void;
   onViewRoute: (booking: GroupBooking) => void;
     onCancelClick: (booking: GroupBooking) => void;
+     onConfirmClick: (booking: GroupBooking) => void; 
 }) {
   const cell = cn(CELL, 'bg-surface', group && 'border-t-[5px] border-background');
   const schedule = formatWallClock(booking.booking_date, booking.booking_time);
@@ -362,8 +424,7 @@ function BookingRow({
             <Button
               type="button"
               className="h-7.5 shrink-0 rounded-md bg-[#1C1C1C] px-2.5 text-[10px] font-semibold text-[#d0ff13] hover:bg-[#333333]"
-              onClick={() => {
-              }}
+              onClick={() => onConfirmClick(booking)} 
             >
               Confirm Group
             </Button>
