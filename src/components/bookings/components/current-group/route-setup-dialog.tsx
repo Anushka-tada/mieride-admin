@@ -972,6 +972,7 @@ import reorderBottom from '@/assets/icons/citybottom.svg';
 import { 
   addToRoute, 
   editRoute, 
+  findRouteByGroupId,
   previewAddition, 
   requestAddToRoute, 
   routeQuery,
@@ -988,13 +989,6 @@ interface Props {
 
 const SCROLL_HIDDEN =
   '[scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden';
-
-function parseRouteId(input: string): number | null {
-  const match = input.trim().match(/^(?:GRP)?-?0*(\d+)$/i);
-  if (!match) return null;
-  const n = Number(match[1]);
-  return Number.isFinite(n) && n > 0 ? n : null;
-}
 
 function toISO(input: string | null | undefined): string | undefined {
   if (!input) return undefined;
@@ -1037,6 +1031,10 @@ function formatDecimal(val: string | null | undefined): string | null {
 export function RouteSetupDialog({ open, onOpenChange, booking }: Props) {
   const [routeInput, setRouteInput] = useState('');
   const [submittedRouteId, setSubmittedRouteId] = useState<number | null>(null);
+  // The Group ID box resolves what the operator typed to a route BEFORE anything is fetched by id.
+  // These two carry that step's own state: it can fail on its own, with its own message.
+  const [isResolving, setIsResolving] = useState(false);
+  const [lookupError, setLookupError] = useState<Error | null>(null);
 
   const [firstPickupAt, setFirstPickupAt] = useState<string | undefined>();
   const [routeMinutes, setRouteMinutes] = useState<string>('');
@@ -1053,6 +1051,8 @@ export function RouteSetupDialog({ open, onOpenChange, booking }: Props) {
     if (!open) {
       setRouteInput('');
       setSubmittedRouteId(null);
+      setLookupError(null);
+      setIsResolving(false);
       setFirstPickupAt(undefined);
       setRouteMinutes('');
       setDistanceKm('');
@@ -1199,10 +1199,37 @@ export function RouteSetupDialog({ open, onOpenChange, booking }: Props) {
     setDropStops(drops);
   }, [preview.data]);
 
-  const handleFetch = () => {
-    const id = parseRouteId(routeInput);
-    if (id === null) return;
-    setSubmittedRouteId(id);
+  // ============================================================================================
+  // THE TYPED TEXT IS SEARCHED FOR, NOT TREATED AS A ROUTE ID
+  // ============================================================================================
+  //
+  // This used to strip `GRP` and the padding and put the bare number straight into the URL. That
+  // is right only when the operator copied the id off a route tab. Current Group's own Group ID
+  // column prints the rider-side POOL id, so an operator moving a booking onto that group typed
+  // `21` and the panel answered "route id 21 doesn't exist" — an id they had never typed, about a
+  // resource they had not named.
+  //
+  // So the box asks the server to find it. `findRouteByGroupId` sends no `state`, which is what
+  // lets one box find a group whatever tab its route is on.
+  const handleFetch = async () => {
+    const q = routeInput.trim();
+    if (q === '') return;
+    setIsResolving(true);
+    setLookupError(null);
+    try {
+      const found = await findRouteByGroupId(q);
+      if (found === null) {
+        setSubmittedRouteId(null);
+        setLookupError(new Error(`No route found for ${q}. Check the Group ID, or build the route first.`));
+        return;
+      }
+      setSubmittedRouteId(found.id);
+    } catch (err) {
+      setSubmittedRouteId(null);
+      setLookupError(err instanceof Error ? err : new Error('Could not look up that Group ID.'));
+    } finally {
+      setIsResolving(false);
+    }
   };
 
   return (
@@ -1251,11 +1278,12 @@ export function RouteSetupDialog({ open, onOpenChange, booking }: Props) {
           <RouteSetupColumn
             routeInput={routeInput}
             onRouteInputChange={setRouteInput}
-            onFetch={handleFetch}
-            isLoading={preview.isLoading}
-            canFetch={parseRouteId(routeInput) !== null}
+            onFetch={() => void handleFetch()}
+            isLoading={isResolving || preview.isLoading}
+            // ANY non-blank text, because the server resolves three forms of it and `21` is one.
+            canFetch={routeInput.trim() !== ''}
             preview={preview.data}
-            error={preview.error}
+            error={lookupError ?? preview.error}
             firstPickupAt={firstPickupAt ?? ''}
             onFirstPickupAtChange={setFirstPickupAt}
             routeMinutes={routeMinutes}

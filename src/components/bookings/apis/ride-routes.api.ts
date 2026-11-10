@@ -94,6 +94,27 @@ export async function fetchRoutes(
   return paginate(data);
 }
 
+/**
+ * Route Setup's **Group ID** box: find one route by whatever the operator typed.
+ *
+ * NO `state`, DELIBERATELY. The tabs each ask for one; this is not a tab. A desk moving a booking
+ * onto an existing group does not know, and should not have to guess, which tab that group's route
+ * is sitting on today — so the search spans every state at once, which `page(state: null)` on the
+ * server is built for.
+ *
+ * The server accepts three forms of the same thing: `GRP00012`, a bare route id, and the rider-side
+ * pool id that Current Group prints in its own Group ID column. Resolving here rather than
+ * formatting the number into the URL is what stops the panel reporting "route 21 does not exist"
+ * for an id the operator never typed.
+ */
+export async function findRouteByGroupId(q: string, signal?: AbortSignal): Promise<Route | null> {
+  const { data } = await http.get<Collection<Route>>('/admin/ride-routes', {
+    params: { page: 1, q },
+    signal,
+  });
+  return data.data[0] ?? null;
+}
+
 export function routesQuery(state: RouteState, filters: RouteFilters) {
   return queryOptions({
     queryKey: queryKeys.dispatch.routes(state, filters),
