@@ -144,11 +144,14 @@ export function EmailPanel() {
   const { data, isLoading } = useQuery(emailsQuery(folder));
   const emails = data || [];
 
-  // Client-side search
+
   const filteredEmails = useMemo(() => {
-    if (!searchQuery) return emails;
+    const sortedEmails = [...emails].sort((a, b) => b.date.localeCompare(a.date));
+
+    if (!searchQuery) return sortedEmails;
+
     const lowerQ = searchQuery.toLowerCase();
-    return emails.filter(
+    return sortedEmails.filter(
       (e) =>
         e.senderName.toLowerCase().includes(lowerQ) ||
         e.subject.toLowerCase().includes(lowerQ) ||

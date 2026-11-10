@@ -5,7 +5,7 @@ import { UserPaymentsPanel } from './user-payments/user-payments-panel';
 const TABS = ['User Payments', 'Driver Payouts'] as const;
 type Tab = typeof TABS[number];
 
-// 👇 Naya Prop add kiya
+
 export function PaymentsPanel({ initialTab = 'user' }: { initialTab?: 'user' | 'driver' }) {
   const defaultTab = initialTab === 'driver' ? 'Driver Payouts' : 'User Payments';
   const [activeTab, setActiveTab] = useState<Tab>(defaultTab);

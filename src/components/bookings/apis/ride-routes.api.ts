@@ -478,6 +478,63 @@ export function rideMessagesQuery(bookingId: number) {
     queryKey: ['ride-messages', bookingId],
     queryFn: ({ signal }) => fetchRideMessages(bookingId, signal),
     enabled: Number.isInteger(bookingId) && bookingId > 0,
-    // refetchInterval: 10000, 
+  });
+}
+
+
+export interface RouteCandidate {
+  id: number;
+  name: string;
+  unique_id: string | null;
+  image: string | null;
+  vehicle_no: string | null;
+  vehicle_size: string | null;
+  total_rides: number | null;
+  city: string | null;
+  ride_preferences?: string | null; 
+  distance_range?: string | null;
+}
+
+export interface CandidatesResponse {
+  data: RouteCandidate[];
+  current_page: number;
+  last_page: number;
+  total: number;
+}
+
+export async function fetchRouteCandidates(
+  routeId: number,
+  tab: string,
+  q: string,
+  page: number,
+  signal?: AbortSignal
+): Promise<CandidatesResponse> {
+  const params = new URLSearchParams({
+    tab: tab === 'all' ? 'all' : tab, 
+    page: String(page),
+    ...(q ? { q } : {}),
+  });
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { data } = await http.get<any>(
+    `/admin/ride-routes/${routeId}/candidates?${params.toString()}`,
+    { signal }
+  );
+  
+  
+  return {
+    data: data.data || [],
+    current_page: data.current_page || data.meta?.page || 1,
+    last_page: data.last_page || data.meta?.total_pages || 1,
+    total: data.total || data.meta?.total || 0,
+  };
+}
+
+export function routeCandidatesQuery(routeId: number, tab: string, q: string, page: number) {
+  return queryOptions({
+    queryKey: ['route-candidates', routeId, tab, q, page],
+    queryFn: ({ signal }) => fetchRouteCandidates(routeId, tab, q, page, signal),
+    enabled: routeId > 0,
+    placeholderData: keepPreviousData,
   });
 }

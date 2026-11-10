@@ -173,7 +173,6 @@ import { Button } from '@/components/common/ui/button';
 import { Skeleton } from '@/components/common/ui/skeleton';
 import type { WaitingBooking } from '@/types/ride-routes.types';
 import { cn } from '@/utils/cn';
-import { formatInstant } from '@/utils/date-time';
 
 import location from '@/assets/icons/green_location.svg';
 import redLocation from '@/assets/icons/red_location.svg';
@@ -193,6 +192,23 @@ interface QueueTableProps {
   isStale?: boolean;
 }
 
+
+function formatApiTime(isoString: string | null) {
+  if (!isoString) return '';
+  const date = new Date(isoString);
+  if (isNaN(date.getTime())) return isoString;
+  
+  const day = String(date.getUTCDate()).padStart(2, '0');
+  const month = date.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' });
+  let hours = date.getUTCHours();
+  const minutes = String(date.getUTCMinutes()).padStart(2, '0');
+  const ampm = hours >= 12 ? 'PM' : 'AM';
+  hours = hours % 12;
+  hours = hours ? hours : 12;
+  const strHours = String(hours).padStart(2, '0');
+  
+  return `${day} ${month}, ${strHours}:${minutes} ${ampm}`;
+}
 
 
 /** `BID00001`. The API sends a plain integer and takes no position on the prefix. */
@@ -366,9 +382,9 @@ export function QueueTable({
                         <p className="text-[12px] font-medium text-[#1C1C1C]">
                           {row.time_choice === 'dropoff_by' ? 'Arrive by' : 'Pickup at'}
                         </p>
-                        <p className="text-[12px] font-medium text-[#1C1C1C]">
-                          {formatInstant(row.depart_at)}
-                        </p>
+                      <p className="text-[12px] font-medium text-[#1C1C1C]">
+  {formatApiTime(row.depart_at)}
+</p>
                       </>
                     )}
                   </td>

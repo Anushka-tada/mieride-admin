@@ -449,7 +449,7 @@ export function AssignPanel() {
 
   const assign = useMutation({
     mutationFn: () =>
-      assignRoute(id, { driver_ids: [...drivers], pay, ...(picked ? { suggestion: picked } : {}) }),
+     assignRoute(id, { driver_ids: [...drivers], pay: formatPay(pay), ...(picked ? { suggestion: picked } : {}) }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.dispatch.all });
       void navigate(generatePath(paths.bookingsTab, { tab: 'assigned' }));
@@ -457,7 +457,7 @@ export function AssignPanel() {
   });
 
   const board = useMutation({
-    mutationFn: () => postToBoard(id, { pay, ...(picked ? { suggestion: picked } : {}) }),
+    mutationFn: () => postToBoard(id, { pay: formatPay(pay), ...(picked ? { suggestion: picked } : {}) }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.dispatch.all });
       void navigate(generatePath(paths.bookingsTab, { tab: 'assigned' }));
@@ -521,7 +521,9 @@ export function AssignPanel() {
 
 
         <DriverPicker
+          routeId={id}
           tab={tab}
+          
           onTabChange={setTab}
           q={q}
           onQChange={(next) => {
@@ -629,11 +631,12 @@ export function AssignPanel() {
         <span className="flex w-11 items-center justify-center border-r border-[#E5E5E5] text-[18px] font-semibold text-[#1C1C1C]">
           $
         </span>
-        <input
+              <input
           inputMode="decimal"
           className="w-24 border-0 bg-transparent px-3 text-[14px] font-medium tabular-nums text-[#1C1C1C] outline-none"
           value={pay}
           onChange={(e) => setPay(e.target.value)}
+          onBlur={() => setPay(formatPay(pay), picked)} 
         />
       </div>
 
@@ -823,3 +826,11 @@ function marginTone(margin: string | null): string {
   if (value === 0) return 'text-[#6B6B6B]';
   return value > 0 ? 'text-[#00A431]' : 'text-[#DD4132]';
 }
+
+
+const formatPay = (val: string) => {
+  if (!val || val.trim() === '') return '';
+  const num = Number(val);
+  if (Number.isNaN(num)) return val;
+  return num.toFixed(2);
+};
