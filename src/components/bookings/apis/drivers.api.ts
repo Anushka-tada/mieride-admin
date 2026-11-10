@@ -21,7 +21,9 @@ export interface DriverOption {
 
 interface DriverSearchResponse {
   data: Record<string, unknown>[];
-  beside?: { total_records?: number; total_pages?: number };
+  total_records?: number;
+  total_pages?: number;
+  current_page?: number;
 }
 
 const text = (row: Record<string, unknown>, key: string): string | null => {
@@ -57,14 +59,14 @@ export async function searchDrivers(
       id: Number(row['id']),
       name: [text(row, 'first_name'), text(row, 'last_name')].filter(Boolean).join(' ') || '--',
       unique_id: text(row, 'unique_id'),
-      image: text(row, 'driver_image'),
+      image: text(row, 'image'),
       vehicle_no: text(row, 'vehicle_no'),
       vehicle_name: text(row, 'vehicle_name'),
       vehicle_size: text(row, 'vehicle_size'),
       city: text(row, 'driver_city'),
     })),
-    page: params.page,
-    lastPage: Math.max(1, Number(data.beside?.total_pages) || 1),
-    total: Number(data.beside?.total_records) || 0,
+      page: Number(data.current_page) || params.page, 
+    lastPage: Math.max(1, Number(data.total_pages) || 1), 
+    total: Number(data.total_records) || 0,
   };
 }

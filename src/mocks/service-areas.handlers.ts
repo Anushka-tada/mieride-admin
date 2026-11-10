@@ -8,6 +8,7 @@ import type {
   CorridorPayload,
   Province,
   ProvincePayload,
+  CityPayload,
 } from '@/types/service-areas.types';
 
 import {
@@ -22,8 +23,9 @@ import { apiUrl } from './utils';
 let provinces: Province[] = [...PROVINCES_FIXTURE];
 let corridors: Corridor[] = [...CORRIDORS_FIXTURE];
 let cityRoutes: CityRoute[] = [...CITY_ROUTES_FIXTURE];
+let cities = [...CITIES_FIXTURE]; // 👈 Naya state add kiya
 
-function provinceNameForId(id?: number): string {
+function provinceNameForId(id?: number | null): string {
   return PROVINCES_FIXTURE.find((p) => p.id === id)?.name ?? 'Ontario';
 }
 
@@ -128,16 +130,17 @@ export const serviceAreaHandlers = [
     return new HttpResponse(null, { status: 204 });
   }),
 
-  // ─────────────────────────── Cities search ───────────────────────────
+  // ─────────────────────────── Cities search & create ───────────────────────────
 
   http.get(apiUrl('/admin/cities'), ({ request }) => {
     const url = new URL(request.url);
     const q = (url.searchParams.get('q') ?? '').toLowerCase().trim();
     const limit = Number(url.searchParams.get('limit') ?? 50);
 
+    // 👈 Ab yahan 'cities' array use ho raha hai
     const filtered = q
-      ? CITIES_FIXTURE.filter((c) => c.name.toLowerCase().includes(q))
-      : CITIES_FIXTURE;
+      ? cities.filter((c) => c.name.toLowerCase().includes(q))
+      : cities;
 
     return HttpResponse.json({
       message: 'Cities retrieved',
@@ -150,6 +153,42 @@ export const serviceAreaHandlers = [
         total: filtered.length,
       },
     });
+  }),
+
+  // 👈 Naya POST handler add kiya
+  http.post(apiUrl('/admin/cities'), async ({ request }) => {
+    const payload = (await request.json()) as CityPayload & { province?: string };
+
+    // Check if city already exists
+    const existing = cities.find(c => c.name.toLowerCase() === payload.name.toLowerCase());
+    if (existing) {
+      return HttpResponse.json(
+        { error: { code: 'CITY_ALREADY_EXISTS', message: 'City already exists.' } },
+        { status: 409 }
+      );
+    }
+
+    const newCity = {
+      id: Math.max(0, ...cities.map(c => c.id ?? 0)) + 1,
+      name: payload.name,
+      province_id: payload.province_id ?? null,
+      province: payload.province_id ? provinceNameForId(payload.province_id) : (payload.province || 'Ontario'),
+      lat: payload.lat ?? null,
+      long: payload.long ?? null,
+      source: 'manual'
+    };
+    
+    cities = [...cities, newCity];
+
+    return HttpResponse.json(
+      {
+        message: 'City created',
+        status: 'success',
+        statusCode: '201',
+        data: newCity,
+      },
+      { status: 201 }
+    );
   }),
 
   // ─────────────────────────── Pricing models list ───────────────────────────
@@ -379,7 +418,7 @@ export const serviceAreaHandlers = [
 
   http.post(apiUrl('/admin/city-routes'), async ({ request }) => {
     const payload = (await request.json()) as CityRoutePayload;
-    const city = CITIES_FIXTURE.find((c) => c.id === payload.city_id);
+    const city = cities.find((c) => c.id === payload.city_id); // 👈 Updated to use `cities`
     const model = PRICING_MODELS_FIXTURE.find((m) => m.id === payload.pricing_model_id);
 
     const time_option =
@@ -455,7 +494,7 @@ export const serviceAreaHandlers = [
       );
     }
 
-    const city = CITIES_FIXTURE.find((c) => c.id === payload.city_id);
+    const city = cities.find((c) => c.id === payload.city_id); // 👈 Updated to use `cities`
     const model = PRICING_MODELS_FIXTURE.find((m) => m.id === payload.pricing_model_id);
 
     const time_option =
@@ -499,4 +538,5 @@ export function resetServiceAreaMocks() {
   provinces = [...PROVINCES_FIXTURE];
   corridors = [...CORRIDORS_FIXTURE];
   cityRoutes = [...CITY_ROUTES_FIXTURE];
+  cities = [...CITIES_FIXTURE]; // 👈 Reset logic update kiya
 }

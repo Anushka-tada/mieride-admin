@@ -96,16 +96,24 @@ export function CorridorsTab() {
     );
 
     try {
-      const newCities = uniqueCities.filter((c) => c.id === null);
+               const newCities = uniqueCities.filter((c) => c.id === null);
       
-      const uniqueNewCitiesMap = new Map<string, { name: string; province: string }>();
+    
+      const uniqueNewCitiesMap = new Map<string, { 
+        name: string; 
+        province_id?: number; 
+        lat?: string; 
+        long?: string;
+      }>();
       
       newCities.forEach((c) => {
         const cityName = c.name.trim();
         if (!uniqueNewCitiesMap.has(cityName)) {
           uniqueNewCitiesMap.set(cityName, { 
             name: cityName,
-            province: c.province || 'Ontario' 
+            province_id: c.province_id ?? undefined,
+            lat: c.lat ?? undefined,
+            long: c.long ?? undefined,
           });
         }
       });

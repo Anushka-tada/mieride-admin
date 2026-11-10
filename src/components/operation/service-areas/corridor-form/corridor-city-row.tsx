@@ -111,6 +111,9 @@ export function CorridorCityRow({
                         name: city.name,
                         province: city.province,
                         source: city.source,
+                          province_id: city.province_id,
+      lat: city.lat,
+      long: city.long,
                       });
                       setQuery(city.name);
                       setOpen(false);

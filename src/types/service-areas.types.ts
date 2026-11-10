@@ -91,7 +91,10 @@ export interface CorridorSummaryChip {
 export interface CorridorFormCity {
   id: number | null;
   name: string;
-    province?: string; 
+  province?: string; 
+  province_id?: number | null; 
+  lat?: string | null;      
+  long?: string | null;    
   source?: string; 
 }
 
@@ -129,8 +132,10 @@ export interface CorridorRouteInput {
 }
 
 export interface CityPayload {
-  name: string;
-  province: string;
+   name: string;
+  province_id?: number;
+  lat?: string;        
+  long?: string; 
 }
 
 
@@ -196,9 +201,11 @@ export interface CityRoutePayload {
 export interface CityOption {
   id: number;
   name: string;
-  province_id?: number;
   province?: string;
    source?: string; 
+     province_id?: number | null;
+  lat?: string | null;     
+  long?: string | null; 
 }
 
 export interface PricingModelOption {
