@@ -246,6 +246,12 @@ export function DriverSettingsPanel() {
     );
   }
 
+  // A grid figure is read under its row's pay rule — 70 is 70% of the fare where the group is on
+  // Fare Percentage and $0.70/km where it is on Per Kilometre. The card holds that choice, so the
+  // grids ask it rather than keeping a second copy that can disagree.
+  const payRuleFor = (rideGroup: string) =>
+    current.payRules.find((r) => r.id === rideGroup)?.payRule;
+
   return (
     <div className="flex flex-col gap-6">
       {/* Top Header & Tabs */}
@@ -294,19 +300,24 @@ export function DriverSettingsPanel() {
             />
           </div>
 
-          {/* Bottom Row (New Rates) */}
+          {/* The two grids. The figure a route pays is a cell of one of them: Instant Rate
+              prices a direct offer and Ride Board Rate prices the board. */}
           <div className="grid grid-cols-2 gap-5">
             <RateTableSection
               title="Instant Rate"
-              subtitle="Set the rates for instant rides by ride preference and driver level"
+              subtitle="Set the rates for instant rides by ride group and driver level"
+              levels={current.levels}
               data={current.instantRates || []}
+              payRuleFor={payRuleFor}
               onChange={(rates) => setDraft({ ...current, instantRates: rates })}
               isEditing={isEditing}
             />
             <RateTableSection
               title="Ride Board Rate"
-              subtitle="Set the rates for ride board rides by ride preference and driver level"
+              subtitle="Set the rates for ride board rides by ride group and driver level"
+              levels={current.levels}
               data={current.rideBoardRates || []}
+              payRuleFor={payRuleFor}
               onChange={(rates) => setDraft({ ...current, rideBoardRates: rates })}
               isEditing={isEditing}
             />

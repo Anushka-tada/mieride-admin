@@ -89,11 +89,22 @@ export type ScheduledMethod =
 export type FailedAttemptAction =
   | 'move_to_manual' | 'post_to_ride_board' | 'increase_pay_and_retry';
 
+/**
+ * One row of Driver Pay Rules — one per RIDE GROUP.
+ *
+ * Sharing, Personal • 4-Seater, Personal • 6-Seater, Premium. The server derives these from the
+ * ride catalogue (`is_shared`, then `is_premium`, then `seats`), so a new seat count adds a row
+ * without a release and the client never builds the list itself.
+ *
+ * NO RATE. The card sets the pay METHOD and the floor; the figure is a cell of the Instant Rate
+ * and Ride Board Rate grids below it, per driver level and per channel.
+ */
 export interface DriverPayRule {
+  /** `sharing` | `personal_4` | `personal_6` | `premium` — what a Publish sends back. */
   id: string;
+  /** `Personal • 4-Seater` — the Ride Group column. */
   rideGroup: string;
   payRule: PayRule;
-  rate: number;
   minimumPay: number;
 }
 
@@ -130,22 +141,34 @@ export interface AssignmentRules {
   notifyDriverRouteChanges: boolean; // 👈 PDF ke hisaab se yahan aaya
 }
 
-export interface DriverLevelRates {
-  silver: number;
-  gold: number;
-  platinum: number;
-  diamond: number;
+/**
+ * One column of both rate grids.
+ *
+ * FROM THE SERVER, NOT A CONSTANT HERE. The ids are rows of `driver_levels`; hard-coding 1 to 4
+ * writes every rate against whatever happens to hold those ids, which is only Silver to Diamond
+ * on a database nobody has edited by hand.
+ */
+export interface DriverLevel {
+  id: number;
+  /** `Silver` — what the column header prints, and what tints it. */
+  name: string;
 }
 
-export interface RideRate extends DriverLevelRates {
+/** One row of a rate grid: a ride group, and its figure at each level. */
+export interface RideRate {
+  /** The ride group key, matching the pay rule's `id`. */
   id: string;
   rideGroup: string;
+  /** Keyed by driver level id. Null is an empty cell, which is NOT a rate of zero. */
+  rates: Record<number, number | null>;
 }
 
 export interface DriverSettings {
   payRules: DriverPayRule[];
   payout: PayoutSchedule;
   assignment: AssignmentRules;
+  /** The grids' columns, lowest rung first. Silver is the one every driver is paid at. */
+  levels: DriverLevel[];
   instantRates: RideRate[];
   rideBoardRates: RideRate[];
 }

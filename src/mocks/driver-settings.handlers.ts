@@ -144,7 +144,7 @@ interface ApiLevel {
 }
 
 interface ApiLevelRate {
-  preference_id: number;
+  ride_group: string;
   driver_level_id: number;
   channel: 'instant' | 'board';
   rate: string | null;
@@ -152,8 +152,8 @@ interface ApiLevelRate {
 
 interface ApiDriverSettingsResponse {
   pay_rules: Array<{
-    preference_id: number;
-    preference: string;
+    ride_group: string;
+    ride_group_label: string;
     pay_rule: string;
     rate: string;
     minimum_pay: string;
@@ -200,12 +200,15 @@ function formatToApiResponse(data: DriverSettings): ApiDriverSettingsResponse {
 
   const pushRates = (rates: RideRate[], channel: 'instant' | 'board') => {
     rates.forEach((r) => {
-      level_rates.push(
-        { preference_id: Number(r.id), driver_level_id: 1, channel, rate: String(r.silver) },
-        { preference_id: Number(r.id), driver_level_id: 2, channel, rate: String(r.gold) },
-        { preference_id: Number(r.id), driver_level_id: 3, channel, rate: String(r.platinum) },
-        { preference_id: Number(r.id), driver_level_id: 4, channel, rate: String(r.diamond) }
-      );
+      data.levels.forEach((level) => {
+        level_rates.push({
+          ride_group: r.id,
+          driver_level_id: level.id,
+          channel,
+          // An empty cell goes back as null, which is what the server stores it as.
+          rate: toAmountString(r.rates[level.id] ?? null),
+        });
+      });
     });
   };
 
@@ -214,10 +217,11 @@ function formatToApiResponse(data: DriverSettings): ApiDriverSettingsResponse {
 
   return {
     pay_rules: data.payRules.map((r) => ({
-      preference_id: Number(r.id),
-      preference: r.rideGroup,
+      ride_group: r.id,
+      ride_group_label: r.rideGroup,
       pay_rule: r.payRule,
-      rate: toAmountString(r.rate) || '0.00',
+      // The server's fallback for an empty base-level cell. The card does not set it.
+      rate: '0.00',
       minimum_pay: toAmountString(r.minimumPay) || '0.00',
     })),
     payout: {

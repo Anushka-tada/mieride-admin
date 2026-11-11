@@ -205,6 +205,7 @@
 import { http } from '@/apis/client';
 import type {
   AssignmentRules,
+  DriverLevel,
   DriverPayRule,
   DriverSettings,
   PayoutSchedule,
@@ -219,10 +220,11 @@ interface ApiLevel {
 }
 
 interface ApiLevelRate {
-  // The kind of work (`driver_ride_preferences`), which is what dispatch matches a driver on.
-  preference_id: number;
+  /** The ride group — `sharing`, `personal_4` — the same key the pay rule carries. */
+  ride_group: string;
   driver_level_id: number;
   channel: 'instant' | 'board';
+  /** Null is an EMPTY cell, which the server reads as "fall back to the pay rule's own rate". */
   rate: string | null;
 }
 
@@ -259,9 +261,10 @@ interface ApiAssignment {
 interface ApiResponse {
   data: {
     pay_rules?: Array<{
-      preference_id: number;
-      preference: string;
+      ride_group: string;
+      ride_group_label: string;
       pay_rule: string;
+      /** The server's fallback for an empty Silver cell. Read-only here: the card has no Rate. */
       rate: string;
       minimum_pay: string;
     }>;
@@ -335,10 +338,9 @@ function fromResponse(body: ApiResponse): DriverSettings {
   const apiAssignment = d.assignment || defaultAssignment;
 
   const payRules: DriverPayRule[] = rawPayRules.map((r) => ({
-    id: String(r.preference_id),
-    rideGroup: r.preference,
+    id: r.ride_group,
+    rideGroup: r.ride_group_label,
     payRule: r.pay_rule as DriverPayRule['payRule'],
-    rate: toNumber(r.rate),
     minimumPay: toNumber(r.minimum_pay),
   }));
 
@@ -372,67 +374,57 @@ function fromResponse(body: ApiResponse): DriverSettings {
     notifyDriverRouteChanges: apiAssignment.notify_driver_route_changes ?? false,
   };
 
-  const instantRates: RideRate[] = payRules.map((rule) => {
-    const rowRates = rawLevelRates.filter(
-      (lr) => lr.preference_id === Number(rule.id) && lr.channel === 'instant'
-    );
-    const getRate = (levelId: number) => toNumber(rowRates.find(lr => lr.driver_level_id === levelId)?.rate);
-    
-    return {
-      id: rule.id,
-      rideGroup: rule.rideGroup,
-      silver: getRate(1),
-      gold: getRate(2),
-      platinum: getRate(3),
-      diamond: getRate(4),
-    };
-  });
+  // THE COLUMNS COME FROM THE SERVER. `driver_levels` ids are rows, not constants, so a grid
+  // built against a hard-coded 1-to-4 writes rates against whatever holds those ids.
+  const levels: DriverLevel[] = (d.levels ?? []).map((l) => ({ id: l.id, name: l.name }));
 
-  const rideBoardRates: RideRate[] = payRules.map((rule) => {
-    const rowRates = rawLevelRates.filter(
-      (lr) => lr.preference_id === Number(rule.id) && lr.channel === 'board'
-    );
-    const getRate = (levelId: number) => toNumber(rowRates.find(lr => lr.driver_level_id === levelId)?.rate);
-    
-    return {
-      id: rule.id,
-      rideGroup: rule.rideGroup,
-      silver: getRate(1),
-      gold: getRate(2),
-      platinum: getRate(3),
-      diamond: getRate(4),
-    };
-  });
+  const gridFor = (channel: 'instant' | 'board'): RideRate[] =>
+    payRules.map((rule) => {
+      const row = rawLevelRates.filter((lr) => lr.ride_group === rule.id && lr.channel === channel);
+      const rates: Record<number, number | null> = {};
+      for (const level of levels) {
+        // An absent cell stays NULL. Reading it as 0 would show the desk a rate of zero where
+        // the server will in fact fall back to the pay rule, and save that zero on the next
+        // Publish — which is the figure a driver is then paid.
+        rates[level.id] = toNullableNumber(row.find((lr) => lr.driver_level_id === level.id)?.rate);
+      }
+      return { id: rule.id, rideGroup: rule.rideGroup, rates };
+    });
 
-  return { payRules, payout, assignment, instantRates, rideBoardRates };
+  return {
+    payRules,
+    payout,
+    assignment,
+    levels,
+    instantRates: gridFor('instant'),
+    rideBoardRates: gridFor('board'),
+  };
 }
 
 function toPayload(settings: DriverSettings) {
   const level_rates: ApiLevelRate[] = [];
 
-  settings.instantRates.forEach((row) => {
-    level_rates.push(
-      { preference_id: Number(row.id), driver_level_id: 1, channel: 'instant', rate: toStringAmount(row.silver) },
-      { preference_id: Number(row.id), driver_level_id: 2, channel: 'instant', rate: toStringAmount(row.gold) },
-      { preference_id: Number(row.id), driver_level_id: 3, channel: 'instant', rate: toStringAmount(row.platinum) },
-      { preference_id: Number(row.id), driver_level_id: 4, channel: 'instant', rate: toStringAmount(row.diamond) },
-    );
-  });
+  const pushGrid = (rows: RideRate[], channel: 'instant' | 'board') => {
+    for (const row of rows) {
+      for (const level of settings.levels) {
+        level_rates.push({
+          ride_group: row.id,
+          driver_level_id: level.id,
+          channel,
+          rate: toStringAmount(row.rates[level.id] ?? null),
+        });
+      }
+    }
+  };
 
-  settings.rideBoardRates.forEach((row) => {
-    level_rates.push(
-      { preference_id: Number(row.id), driver_level_id: 1, channel: 'board', rate: toStringAmount(row.silver) },
-      { preference_id: Number(row.id), driver_level_id: 2, channel: 'board', rate: toStringAmount(row.gold) },
-      { preference_id: Number(row.id), driver_level_id: 3, channel: 'board', rate: toStringAmount(row.platinum) },
-      { preference_id: Number(row.id), driver_level_id: 4, channel: 'board', rate: toStringAmount(row.diamond) },
-    );
-  });
+  pushGrid(settings.instantRates, 'instant');
+  pushGrid(settings.rideBoardRates, 'board');
 
   return {
+    // NO `rate`. The pay rule sets the method and the floor; the figure is a grid cell.
     pay_rules: settings.payRules.map((r) => ({
-      preference_id: Number(r.id),
+      ride_group: r.id,
       pay_rule: r.payRule,
-      rate: toStringAmount(r.rate) || "0.00",
       minimum_pay: toStringAmount(r.minimumPay) || "0.00",
     })),
     payout: {

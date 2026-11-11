@@ -131,12 +131,12 @@
 
 import { ChevronDown } from 'lucide-react';
 import { Select as SelectPrimitive } from 'radix-ui';
-import { useState } from 'react';
 
 import { cn } from '@/utils/cn';
 import type { DriverPayRule, PayRule } from '@/types/driver-settings.types';
 
 import { PAY_RULE_OPTIONS } from './config/driver-settings.config';
+import { NumericField } from './numeric-field';
 
 interface Props {
   rules: DriverPayRule[];
@@ -150,77 +150,14 @@ const fieldClass = (isEditing: boolean) =>
     isEditing ? 'border border-[#ababab] bg-white' : 'bg-[#E5E5E5]',
   );
 
-const CELL_GRID = 'grid grid-cols-[1.1fr_1.5fr_1fr_1fr] items-center gap-2';
-
-/** What a rate is quoted in. The pay rule IS the unit: a percent of the fare, or dollars per km. */
-const rateUnit = (payRule: PayRule): string => (payRule === 'per_kilometre' ? '$/Km' : '%');
-
 /**
- * A money or percentage box.
+ * Three columns: Ride Group, Pay Rule, Minimum Pay.
  *
- * It holds what is being typed and only formats on blur. Formatting on every keystroke instead
- * re-renders `50` as `5.00` mid-entry, and the next digit lands on a value that has already
- * rounded away — so `70` commits as `7` and no figure above 9 can be typed at all. While the
- * field is being edited `draft` is the text; `null` hands display back to the stored number.
+ * NO RATE COLUMN. What a ride group pays is a cell of the Instant Rate and Ride Board Rate grids
+ * on this same tab — per driver level, and per channel — which is why there are two of them. This
+ * card sets the METHOD that figure is read under, and the floor beneath it.
  */
-function NumericField({
-  value,
-  onCommit,
-  unit,
-  unitSide,
-  isEditing,
-  label,
-}: {
-  value: number;
-  onCommit: (value: number) => void;
-  unit: string;
-  unitSide: 'start' | 'end';
-  isEditing: boolean;
-  /** Each row repeats these boxes, so the unit alone does not say which ride preference it pays. */
-  label: string;
-}) {
-  const [draft, setDraft] = useState<string | null>(null);
-
-  const adornment = (
-    <span
-      className={cn(
-        'flex shrink-0 items-center justify-center bg-[#6B6B6B] text-[12px] font-semibold transition-colors',
-        unit.length > 1 ? 'w-[46px]' : 'w-[28px]',
-        isEditing ? 'text-[#D0FF13]' : 'text-[#FFFFFF]',
-      )}
-    >
-      {unit}
-    </span>
-  );
-
-  return (
-    <div
-      className={cn(
-        'flex h-[30px] w-full items-stretch overflow-hidden rounded-[7px] transition-colors',
-        isEditing ? 'border border-[#ababab] bg-white' : 'bg-[#E5E5E5]',
-      )}
-    >
-      {unitSide === 'start' && adornment}
-      <input
-        type="text"
-        inputMode="decimal"
-        aria-label={label}
-        value={draft ?? (value ? value.toFixed(2) : '')}
-        onChange={(e) => {
-          // Digits and a single point: `7.5.5` is not a number and would commit as 0.
-          const [whole = '', ...rest] = e.target.value.replace(/[^0-9.]/g, '').split('.');
-          const raw = rest.length > 0 ? `${whole}.${rest.join('')}` : whole;
-          setDraft(raw);
-          onCommit(Number(raw) || 0);
-        }}
-        onBlur={() => setDraft(null)}
-        disabled={!isEditing}
-        className="w-full bg-transparent px-3 text-left text-[12px] text-[#1C1C1C] outline-none disabled:opacity-100"
-      />
-      {unitSide === 'end' && adornment}
-    </div>
-  );
-}
+const CELL_GRID = 'grid grid-cols-[1.1fr_1.5fr_1fr] items-center gap-2';
 
 export function DriverPayRules({ rules, onChange, isEditing }: Props) {
   const updateRow = (id: string, patch: Partial<DriverPayRule>) => {
@@ -232,14 +169,13 @@ export function DriverPayRules({ rules, onChange, isEditing }: Props) {
       <div>
         <h2 className="text-[20px] font-bold text-[#1C1C1C]">Driver Pay Rules</h2>
         <p className="text-[14px] font-medium text-[#000000]">
-          Set driver pay methods, rates and minimum earnings by ride preference.
+          Set driver pay methods and minimum earnings by ride group.
         </p>
       </div>
 
       <div className={cn(CELL_GRID, 'mt-[27px] h-[30px] rounded-[7px] bg-[#E5E5E5] px-4')}>
-        <span className="text-center text-[14px] font-semibold text-[#1C1C1C]">Ride Preference</span>
+        <span className="text-center text-[14px] font-semibold text-[#1C1C1C]">Ride Group</span>
         <span className="text-center text-[14px] font-semibold text-[#1C1C1C]">Pay Rule</span>
-        <span className="text-center text-[14px] font-semibold text-[#1C1C1C]">Rate</span>
         <span className="text-end text-[14px] font-semibold text-[#1C1C1C]">Minimum Pay</span>
       </div>
 
@@ -293,19 +229,9 @@ export function DriverPayRules({ rules, onChange, isEditing }: Props) {
               </SelectPrimitive.Portal>
             </SelectPrimitive.Root>
 
-            {/* The figure the pay rule multiplies: the unit follows the rule, the number does not. */}
-            <NumericField
-              value={rule.rate}
-              onCommit={(rate) => updateRow(rule.id, { rate })}
-              unit={rateUnit(rule.payRule)}
-              unitSide="end"
-              isEditing={isEditing}
-              label={`Rate for ${rule.rideGroup}`}
-            />
-
             <NumericField
               value={rule.minimumPay}
-              onCommit={(minimumPay) => updateRow(rule.id, { minimumPay })}
+              onCommit={(minimumPay) => updateRow(rule.id, { minimumPay: minimumPay ?? 0 })}
               unit="$"
               unitSide="start"
               isEditing={isEditing}
