@@ -91,6 +91,7 @@ function toRow(c: MockConversation): ConversationRow {
     due_at: c.due_at,
     resolution: c.resolution,
     last_activity_at: c.last_activity_at,
+    new_messages: c.new_messages,
   };
 }
 

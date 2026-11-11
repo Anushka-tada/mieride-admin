@@ -68,6 +68,14 @@ export interface ConversationRow {
   /** The Resolved tab's Reason column: "Refunded", "No action needed". */
   resolution: string | null;
   last_activity_at: string;
+  /**
+   * Messages the requester has sent since the desk last answered.
+   *
+   * ZERO IS "WE HAVE THE LAST WORD", not "nobody is waiting". It is NOT an unread count —
+   * nothing records that an agent read anything, so the server counts who spoke last, which
+   * means it cannot be cleared by opening a thread and walking away.
+   */
+  new_messages: number;
 }
 
 export interface ConversationPageBody {

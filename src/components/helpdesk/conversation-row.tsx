@@ -86,9 +86,34 @@ export function ConversationRow({ row, meId, hide, onClaim, claiming }: Conversa
       </Cell>
 
       <Cell>
-        <span className="block truncate text-sm" title={row.subject}>
-          {row.subject}
-        </span>
+        {/* ====================================================================================
+            WHICH ROWS ARE WAITING ON US
+            ====================================================================================
+
+            The queue is ordered by recency, and recency alone cannot tell a rider's reply from
+            an agent reassigning the case — so the count is what says a thread has something in
+            it nobody has answered. Until it existed the desk opened conversations one at a time
+            to find out.
+
+            ON THE SUBJECT, because that is the column an agent reads to decide whether to open
+            a row. The weight carries it at a glance and the count says how much is waiting. */}
+        <div className="flex items-center gap-2">
+          <span
+            className={cn('min-w-0 truncate text-sm', row.new_messages > 0 && 'font-semibold')}
+            title={row.subject}
+          >
+            {row.subject}
+          </span>
+          {row.new_messages > 0 && (
+            <Badge
+              tone="danger"
+              className="shrink-0 px-1.5 py-0 text-[11px] tabular-nums"
+              aria-label={`${row.new_messages} new ${row.new_messages === 1 ? 'message' : 'messages'}`}
+            >
+              {row.new_messages}
+            </Badge>
+          )}
+        </div>
       </Cell>
 
       {shows('handled') && (

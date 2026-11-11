@@ -22,6 +22,7 @@ function row(over: Partial<ConversationRow> = {}): ConversationRow {
     requester_id: 4412,
     requester_name: 'Maya R.',
     subject: 'Driver never arrived',
+    new_messages: 0,
     category_name: 'Safety',
     status: 'open',
     handled_by: 'elaya',

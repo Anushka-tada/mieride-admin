@@ -46,6 +46,8 @@ function base(over: Partial<MockConversation> & Pick<MockConversation, 'id' | 's
     reference,
     // The server decides this; the mock answers the common case.
     composer: 'open',
+    // Nobody is waiting on the desk by default; the fixtures below set it where they mean to.
+    new_messages: 0,
     // The transcript now arrives WITH the case. `thread` below is what the fixture builds, and
     // it is the same list — kept so existing fixture overrides keep working.
     parts: [],
@@ -280,10 +282,13 @@ export const SUPPORT_CONVERSATIONS: MockConversation[] = [
     waiting: '21s',
     last_activity_at: minutesAgo(0.4),
     opened_at: minutesAgo(0.4),
+    // Two replies nobody has answered: the row the badge exists for.
+    new_messages: 2,
   }),
   SR_10428,
   base({
     id: 10443,
+    new_messages: 1,
     subject: 'When is my payout',
     requester_name: 'Ken O.',
     requester_full_name: 'Ken Osei',
