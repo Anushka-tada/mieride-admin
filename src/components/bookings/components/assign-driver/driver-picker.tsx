@@ -206,7 +206,7 @@ const TH = 'bg-[#E5E5E5] px-3 py-[9px] text-[12px] font-semibold text-[#1C1C1C] 
 const TD = 'px-3 py-2 align-middle text-[12px] text-[#1C1C1C] font-medium border-b border-b-[#E5E5E5]';
 
 interface CandidateDriver {
-  id: number;
+  driver_id: number;
   name: string;
   image: string | null;
   vehicle_no?: string | null;
@@ -276,15 +276,15 @@ export function DriverPicker({
   const calculatedLastPage = Math.max(1, Math.ceil(total / perPage));
   
   const lastPage = candidates.data?.last_page || candidates.data?.meta?.total_pages || calculatedLastPage;
-  const allSelected =
+   const allSelected =
     rows.length > 0 &&
-    rows.every((d: CandidateDriver) => selected.has(d.id));
+    rows.every((d: CandidateDriver) => selected.has(d.driver_id)); 
 
   const toggleAll = () => {
     if (!rows.length) return;
     rows.forEach((d: CandidateDriver) => {
-      const has = selected.has(d.id);
-      if (allSelected ? has : !has) onToggle(d.id);
+      const has = selected.has(d.driver_id); 
+      if (allSelected ? has : !has) onToggle(d.driver_id); 
     });
   };
 
@@ -377,7 +377,7 @@ export function DriverPicker({
                 </thead>
                 <tbody>
                   {rows.map((driver: CandidateDriver) => (
-                    <tr key={driver.id} className="border-b border-[#F0F0F0] transition-colors hover:bg-[#FAFAFA]">
+                    <tr key={driver.driver_id} className="border-b border-[#F0F0F0] transition-colors hover:bg-[#FAFAFA]">
                       <td className={cn(TD, 'text-left')}>
                         <div className="flex items-center gap-2.5">
                           <Avatar className="size-[30px] shrink-0">
@@ -397,8 +397,8 @@ export function DriverPicker({
                       <td className={cn(TD, 'text-center')}>
                         <input
                           type="checkbox"
-                          checked={selected.has(driver.id)}
-                          onChange={() => onToggle(driver.id)}
+                          checked={selected.has(driver.driver_id)}
+                          onChange={() => onToggle(driver.driver_id)}
                           className="size-[15px] accent-[#000000]"
                         />
                       </td>
@@ -438,7 +438,7 @@ export function DriverPicker({
                 </thead>
                 <tbody>
                   {rows.map((driver: CandidateDriver) => (
-                    <tr key={driver.id} className="border-b border-[#F0F0F0] transition-colors">
+                    <tr key={driver.driver_id} className="border-b border-[#F0F0F0] transition-colors">
                       <td className={cn(TD, 'text-left')}>
                         <div className="flex items-center gap-2.5">
                           <Avatar className="size-[30px] shrink-0">
@@ -470,8 +470,8 @@ export function DriverPicker({
                       <td className={cn(TD, 'text-center')}>
                         <input
                           type="checkbox"
-                          checked={selected.has(driver.id)}
-                          onChange={() => onToggle(driver.id)}
+                          checked={selected.has(driver.driver_id)}
+                          onChange={() => onToggle(driver.driver_id)}
                           className="size-[15px] accent-[#000000]"
                         />
                       </td>
@@ -511,7 +511,7 @@ export function DriverPicker({
                 </thead>
                 <tbody>
                   {rows.map((driver: CandidateDriver) => (
-                    <tr key={driver.id} className="border-b border-[#F0F0F0] transition-colors">
+                    <tr key={driver.driver_id} className="border-b border-[#F0F0F0] transition-colors">
                       <td className={cn(TD, 'text-left')}>
                         <div className="flex items-center gap-2.5">
                           <Avatar className="size-[30px] shrink-0">
@@ -541,8 +541,8 @@ export function DriverPicker({
                       <td className={cn(TD, 'text-center')}>
                         <input
                           type="checkbox"
-                          checked={selected.has(driver.id)}
-                          onChange={() => onToggle(driver.id)}
+                          checked={selected.has(driver.driver_id)}
+                          onChange={() => onToggle(driver.driver_id)}
                           className="size-[15px] accent-[#000000]"
                         />
                       </td>
