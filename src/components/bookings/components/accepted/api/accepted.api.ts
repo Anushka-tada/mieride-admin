@@ -245,8 +245,14 @@ function bookingsFromRoute(route: Route): AcceptedBooking[] {
     }));
   }
 
-  // 2. Agar bookings nahi hain, toh `stops` ko 1:1 map karo (PDF: Each stop is its own row)
-  return (route.stops ?? []).map((stop) => ({
+   const sortedStops = [...(route.stops ?? [])].sort((a, b) => {
+    if (a.kind !== b.kind) {
+      return a.kind === 'pickup' ? -1 : 1;
+    }
+    return (a.position ?? 0) - (b.position ?? 0);
+  });
+
+   return sortedStops.map((stop) => ({
     id: stop.booking_id,
     booking_code: `BID${String(stop.booking_id).padStart(5, '0')}`,
     rider: {
@@ -255,7 +261,6 @@ function bookingsFromRoute(route: Route): AcceptedBooking[] {
       name: stop.rider_name || 'Unknown Rider',
       image: null,
     },
-    // Pickup stop me source, Dropoff stop me destination
     source: stop.kind === 'pickup' ? stop.address : '',
     destination: stop.kind === 'dropoff' ? stop.address : '',
     ride_type: route.ride_type || '--',

@@ -2063,8 +2063,12 @@ function StatCard({
 
 function StopTimeline({ route, onOpenChat }: { route: Route; onOpenChat: (bookingId: number) => void }) {
   const ordered = [
-    ...route.stops.filter((s) => s.kind === 'pickup'),
-    ...route.stops.filter((s) => s.kind === 'dropoff'),
+    ...route.stops
+      .filter((s) => s.kind === 'pickup')
+      .sort((a, b) => (a.position ?? 0) - (b.position ?? 0)), 
+    ...route.stops
+      .filter((s) => s.kind === 'dropoff')
+      .sort((a, b) => (a.position ?? 0) - (b.position ?? 0)), 
   ];
   if (ordered.length === 0) return null;
 

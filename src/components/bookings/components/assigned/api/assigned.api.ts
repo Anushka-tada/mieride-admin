@@ -265,7 +265,15 @@ function scheduleFromRoute(route: Route): {
 }
 
 function bookingsFromRoute(route: Route): AssignedBooking[] {
-  return (route.stops ?? []).map((stop) => ({
+ 
+  const sortedStops = [...(route.stops ?? [])].sort((a, b) => {
+    if (a.kind !== b.kind) {
+      return a.kind === 'pickup' ? -1 : 1;
+    }
+     return a.position - b.position;
+  });
+
+   return sortedStops.map((stop) => ({
     id: stop.booking_id,
     booking_code: `BID${String(stop.booking_id).padStart(5, '0')}`,
     rider: {

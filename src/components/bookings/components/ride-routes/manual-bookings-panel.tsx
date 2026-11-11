@@ -391,7 +391,13 @@ function ManualTimeCell({ value }: { value: string | null }) {
 // }
 
 function mapStopsToBookings(route: Route): RouteBooking[] {
-  const stops = route.stops ?? [];
+  const stops = [...(route.stops ?? [])].sort((a, b) => {
+    if (a.kind !== b.kind) {
+      return a.kind === 'pickup' ? -1 : 1;
+    }
+    return (a.position ?? 0) - (b.position ?? 0);
+  });
+  
   const grouped = new Map<number, RouteStop[]>();
 
   // 1. Group stops by booking_id

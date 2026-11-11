@@ -33,7 +33,6 @@ const HEAD = 'bg-muted px-2 py-3 font-semibold whitespace-nowrap text-center tex
 
 export function AssignedPanel() {
   const { filters, setFilters, resetFilters, hasActiveFilters } = useAssignedFilters();
-  // ❌ Removed const [search, setSearch] = useState('');
   const [expandedIds, setExpandedIds] = useState<Set<number>>(new Set());
   const [paymentId, setPaymentId] = useState<number | null>(null);
   const queryClient = useQueryClient();

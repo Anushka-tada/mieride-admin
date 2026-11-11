@@ -446,8 +446,17 @@ const [withdrawOpen, setWithdrawOpen] = useState(false);
   }
 
   const data: Route = route.data;
-  const pickups = data.stops.filter((s) => s.kind === 'pickup');
-  const dropoffs = data.stops.filter((s) => s.kind === 'dropoff');
+  // const pickups = data.stops.filter((s) => s.kind === 'pickup');
+  // const dropoffs = data.stops.filter((s) => s.kind === 'dropoff');
+
+  
+  const pickups = data.stops
+    .filter((s) => s.kind === 'pickup')
+    .sort((a, b) => (a.position ?? 0) - (b.position ?? 0)); 
+
+  const dropoffs = data.stops
+    .filter((s) => s.kind === 'dropoff')
+    .sort((a, b) => (a.position ?? 0) - (b.position ?? 0)); 
 
   return (
     <div className="space-y-5">

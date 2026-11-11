@@ -28,7 +28,7 @@ import pricingModelIcon from '@/assets/icons/pricingModel.svg';
 import serviceAreasIcon from '@/assets/icons/serviceAreas.svg';
 import driverSettingsIcon from '@/assets/icons/driverSettings.svg';
 import cancellationIcon from '@/assets/icons/cancellationIcon.png';
-import userPayment from '@/assets/icons/user_payments.svg';
+import userPayment from '@/assets/icons/userPayment.svg';
 import driverPayment from '@/assets/icons/driver_payouts.svg';
 import Rewards from '@/assets/icons/rewardsIcon.svg';
 import geoDeals from '@/assets/icons/geoDeals.svg';

@@ -25,7 +25,7 @@ export function TopBar() {
       <div className="ml-auto flex items-center gap-5">
         <time
           dateTime={now.toISOString()}
-          className="hidden h-[30px] w-[200px] items-center rounded-[7px] bg-chrome-deep px-4 text-sm font-semibold whitespace-nowrap text-chrome-foreground lg:flex"
+          className="hidden h-[30px] w-[228px] items-center rounded-[7px] bg-chrome-deep px-4 text-sm font-semibold whitespace-nowrap text-chrome-foreground lg:flex"
         >
           {formatClock(now)}
         </time>

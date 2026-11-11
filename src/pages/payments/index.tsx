@@ -4,17 +4,15 @@ import { env } from '@/config/env';
 import { paths } from '@/config/paths';
 import { NotFound } from '@/components/common/feedback/not-found';
 
-
 import { UserPaymentsPanel } from '../../components/payments/user-payments/user-payments-panel';
 import { usePrefetchPayments } from '../../components/payments/hooks/use-prefetch-payments';
-
-// import { DriverPayoutsPanel } from '../../components/payments/driver-payouts/driver-payouts-panel';
+// 👇 Naya layout import kiya
+import { DriverPayoutsLayout } from '../../components/payments/driver-payouts/driver-payouts-layout';
 
 export function PaymentsPage() {
   const { pathname } = useLocation();
 
-   usePrefetchPayments();
-
+  usePrefetchPayments();
 
   if (pathname === paths.payments) {
     return <Navigate to={paths.paymentsUser} replace />;
@@ -27,11 +25,8 @@ export function PaymentsPage() {
       content = <UserPaymentsPanel />;
       break;
     case paths.paymentsDriver:
-      content = (
-        <div className="p-10 text-center bg-white rounded-[15px] shadow-[0px_6px_20px_0px_rgba(0,0,0,0.06)] text-[14px] text-[#6B6B6B]">
-          Driver Payouts Coming Soon...
-        </div>
-      );
+      // 👇 Yahan Layout render kiya
+      content = <DriverPayoutsLayout />;
       break;
     default:
       content = <NotFound />;
