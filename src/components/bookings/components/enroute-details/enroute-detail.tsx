@@ -630,14 +630,14 @@ const [withdrawOpen, setWithdrawOpen] = useState(false);
   </span>
 </td>
             {/* Scheduled For — pickup only */}
-            <td className="h-[50px] bg-white px-3 text-center align-middle">
-              <span className="text-[10px] font-medium text-[#1C1C1C]">
-                {isPickup && stop.scheduled_at
-                  ? `Pickup at | ${formatInstantTime(stop.scheduled_at)}`
-                  : '--'}
-              </span>
-            </td>
-
+          
+<td className="h-[50px] bg-white px-3 text-center align-middle">
+  <span className="text-[10px] font-medium text-[#1C1C1C]">
+    {stop.scheduled_at
+      ? `${isPickup ? 'Pickup at' : 'Drop-off at'} | ${formatInstantTime(stop.scheduled_at)}`
+      : '--'}
+  </span>
+</td>
             {/* Driver Status */}
             <td className="h-[50px] bg-white px-3 text-center align-middle">
               <span

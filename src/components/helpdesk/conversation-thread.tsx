@@ -32,7 +32,8 @@ import type { ThreadPart, ThreadPartKind } from '@/types/support.types';
 import { ToolTrace } from './tool-trace';
 import { initials, isSameDay, threadDay, threadTime } from './utils/conversation-format';
 
-export function ConversationThread({ parts }: { parts: readonly ThreadPart[] }) {
+export function ConversationThread({ parts, onScrollToBottom }: { parts: readonly ThreadPart[], onScrollToBottom?: () => void }) {
+
   const now = new Date();
 
   return (
@@ -50,7 +51,7 @@ export function ConversationThread({ parts }: { parts: readonly ThreadPart[] }) 
               {part.kind === 'system' ? (
                 <SystemLine part={part} now={now} />
               ) : (
-                <MessageBlock part={part} now={now} />
+               <MessageBlock part={part} now={now} onScrollToBottom={onScrollToBottom} />
               )}
             </li>
           </Fragment>
@@ -81,8 +82,9 @@ function SystemLine({ part, now }: { part: ThreadPart; now: Date }) {
   );
 }
 
-function MessageBlock({ part, now }: { part: ThreadPart; now: Date }) {
+function MessageBlock({ part, now, onScrollToBottom }: { part: ThreadPart; now: Date; onScrollToBottom?: () => void }) {
   const note = part.kind === 'note';
+ 
 
   return (
     <div
@@ -115,7 +117,7 @@ function MessageBlock({ part, now }: { part: ThreadPart; now: Date }) {
             <p className="mt-0.5 text-sm leading-[21px] whitespace-pre-wrap">{part.body}</p>
           )}
 
-          <Attachment part={part} />
+         <Attachment part={part} onScrollToBottom={onScrollToBottom} />
         </div>
       </div>
 
@@ -131,14 +133,15 @@ function MessageBlock({ part, now }: { part: ThreadPart; now: Date }) {
  * NOTHING IS TRANSCRIBED. A voice note shows a player and its length, because a wrong
  * transcription of a safety complaint is worse than no transcription of one.
  */
-function Attachment({ part }: { part: ThreadPart }) {
+function Attachment({ part, onScrollToBottom }: { part: ThreadPart, onScrollToBottom?: () => void }) {
   if (part.media_url === null) return null;
   const href = storageUrl(part.media_url) ?? part.media_url;
 
   if (part.media_type === 'image') {
     return (
       <a href={href} target="_blank" rel="noreferrer" className="mt-2 inline-block">
-        <img src={href} alt="Attachment" className="w-60 rounded-lg border border-border" />
+        <img src={href} alt="Attachment" className="w-60 rounded-lg border border-border"
+          onLoad={onScrollToBottom} />
       </a>
     );
   }

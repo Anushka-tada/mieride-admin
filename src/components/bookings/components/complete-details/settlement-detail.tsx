@@ -1496,7 +1496,6 @@ import {
   type SettleBody,
 } from '../../apis/ride-routes.api';
 import { ReceiptDialog } from '../../receipt-dialog';
-import { RideTypeChip } from '../../route-cells';
 import { bookingLabel, twoDigits } from '../../utils/route-labels';
 
 /** "25.50" → 2550, so column totals cannot drift. */
@@ -1513,7 +1512,7 @@ export function SettlementDetail() {
 
   const settlement = useQuery({ ...settlementQuery(id), enabled: Number.isInteger(id) && id > 0 });
 
-  if (!Number.isInteger(id) || id <= 0) return <NotFound />;
+  if (!Number.isInteger(id) || id <= 0)   return <NotFound />;
   if (settlement.isPending) return <Skeleton className="my-6 h-[40rem] w-full" />;
   if (settlement.isError) {
     return (
@@ -1661,8 +1660,19 @@ function SettlementView({ id, data }: { id: number; data: Settlement }) {
                   <td className={cn(TABLE_CELL, 'text-center')}>${booking.base_fare}</td>
                   <td className={cn(TABLE_CELL, 'text-center')}>{twoDigits(booking.passengers)}</td>
                   <td className={cn(TABLE_CELL, 'text-center')}>{booking.category}</td>
-                  <td className={cn(TABLE_CELL, 'text-center')}>
-                    <RideTypeChip name={booking.ride_type} accent={booking.accent} />
+                                   <td className={cn(TABLE_CELL, 'text-center')}>
+                    <span
+                      className="inline-block whitespace-nowrap rounded-[5px] px-2.5 py-1 text-[10px] font-medium leading-[14px]"
+                      style={{
+                        backgroundColor: booking.accent ?? '#F7F7F7',
+                        color: booking.ride_type.includes('Saver') ? '#FFB500' : 
+                               booking.ride_type.includes('Premium') ? '#8B57ED' : 
+                               booking.ride_type.includes('Personal Express') ? '#3B82F6' : 
+                               booking.ride_type.includes('Personal Saver') ? '#00A431' : '#1C1C1C'
+                      }}
+                    >
+                      {booking.ride_type}
+                    </span>
                   </td>
                   <td className={cn(TABLE_CELL, 'text-center font-semibold')}>${booking.hst}</td>
                   <td className={cn(TABLE_CELL, 'text-center font-semibold')}>${booking.total}</td>

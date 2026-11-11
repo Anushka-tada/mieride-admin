@@ -17,7 +17,6 @@
  * somewhere else, because the question it answers is "do I believe this sentence".
  */
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
 
 import { useCurrentAdmin, usePermission } from '@/auth';
 import { ErrorState } from '@/components/common/feedback/error-state';
@@ -36,6 +35,7 @@ import { useSocketConnected } from './hooks/use-support-events';
 import { ReassignDialog } from './reassign-dialog';
 import { ReplyComposer } from './reply-composer';
 import { ResolveDialog } from './resolve-dialog';
+import { useState, useRef, useEffect , useCallback } from 'react';
 
 export function ConversationPanel({ reference }: { reference: string }) {
   const meId = useCurrentAdmin()?.id ?? null;
@@ -53,6 +53,20 @@ export function ConversationPanel({ reference }: { reference: string }) {
 
   const actions = useConversationActions(reference);
   const [dialog, setDialog] = useState<'resolve' | 'reassign' | 'ask' | null>(null);
+
+   const scrollToBottom = useCallback(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
+  }, []);
+
+
+   const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const timer = setTimeout(scrollToBottom, 100);
+    return () => clearTimeout(timer);
+  }, [conversation.data?.parts, scrollToBottom]);
 
   if (conversation.isPending) return <PageLoader />;
   if (conversation.isError || conversation.data === undefined) {
@@ -110,8 +124,8 @@ export function ConversationPanel({ reference }: { reference: string }) {
         />
 
         {/* The only part of this column that scrolls. */}
-        <div className="flex-1 overflow-y-auto px-4 py-4">
-          <ConversationThread parts={row.parts} />
+        <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-4">
+         <ConversationThread parts={row.parts} onScrollToBottom={scrollToBottom} />
         </div>
 
         <ReplyComposer
