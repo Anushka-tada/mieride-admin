@@ -165,7 +165,21 @@ export async function assignRoute(
   return data.data;
 }
 
-export async function postToBoard(id: number, body: { pay: string; suggestion?: string }): Promise<Route> {
+/**
+ * `driver_ids` IS NOT AN OFFER LIST HERE, which is the whole difference from `assignRoute`.
+ *
+ * Those drivers are not asked, given a countdown or notified: the posting simply appears on their
+ * Ride Board past the work preferences, distance limit and shared availability that would have
+ * hidden it. Claiming it is their answer, and the desk still chooses between claimants.
+ *
+ * ALWAYS SENT, EVEN EMPTY. The server treats an omitted list as "leave the last posting's
+ * hand-picked drivers alone" and an empty one as "nobody in particular", and this screen is a
+ * fresh decision every time it opens — so the box the operator is looking at is the list.
+ */
+export async function postToBoard(
+  id: number,
+  body: { pay: string; driver_ids: number[]; suggestion?: string },
+): Promise<Route> {
   const { data } = await http.post<ApiEnvelope<Route>>(`/admin/ride-routes/${id}/post-to-board`, body);
   return data.data;
 }

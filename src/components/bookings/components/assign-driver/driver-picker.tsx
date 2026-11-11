@@ -202,6 +202,26 @@ function seats(size: string | number | null | undefined): string {
   return /^\d+$/.test(str) ? `${str}-Seater` : str;
 }
 
+/**
+ * The two reasons a tick changes nothing, in the words an operator needs.
+ *
+ * ============================================================================================
+ * ONLY THE ONES THAT SURVIVE A RIDE BOARD INVITE BELONG HERE
+ * ============================================================================================
+ *
+ * Ticking a driver and pressing Post to Ride Board puts the posting on their board past their own
+ * work preferences, distance range and shared availability — so naming those would read as a
+ * warning about something that has already been handled.
+ *
+ * These two are not the driver's to declare and are not lifted. A driver on another ride at that
+ * hour cannot take this one, and a blocked driver is serving a penalty with its own screen. Both
+ * would make the tick a silent no-op, which is the one outcome the operator cannot see.
+ */
+const BLOCKING_REASON: Record<string, string> = {
+  on_route: 'On another ride at this time',
+  suspended: 'Blocked from dispatch',
+};
+
 const TH = 'bg-[#E5E5E5] px-3 py-[9px] text-[12px] font-semibold text-[#1C1C1C] whitespace-nowrap';
 const TD = 'px-3 py-2 align-middle text-[12px] text-[#1C1C1C] font-medium border-b border-b-[#E5E5E5]';
 
@@ -217,6 +237,15 @@ interface CandidateDriver {
   distance_range?: string | null;
   pickup_proximity?: string | null;
   seats?:  number | string  | null
+  /**
+   * Why this driver is not a clean choice, on the All Drivers tab only.
+   *
+   * `preference` | `capacity` | `distance` | `availability` | `on_route` | `suspended` |
+   * `unprofitable`, or null. Every row is still assignable: the tab answers with the whole
+   * approved pool and says what is wrong with each one, rather than leaving a short table
+   * unexplained.
+   */
+  rejection?: string | null;
 }
 
 interface CandidatesResponse {
@@ -521,6 +550,13 @@ export function DriverPicker({
                             <p className=" text-[12px] font-medium text-[#1C1C1C]">
                               {driver.name}
                             </p>
+                            {/* Said once, beside the name, because it is a fact about this driver
+                                and not about the column it would otherwise need. */}
+                            {driver.rejection && BLOCKING_REASON[driver.rejection] && (
+                              <p className="text-[10px] font-medium text-[#DD4132]">
+                                {BLOCKING_REASON[driver.rejection]}
+                              </p>
+                            )}
                           </div>
                         </div>
                       </td>

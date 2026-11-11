@@ -456,8 +456,23 @@ export function AssignPanel() {
     },
   });
 
+  /**
+   * Post to Ride Board carries the SAME tick boxes, meaning something different.
+   *
+   * On Assign Now they are the drivers being asked — an offer each, a countdown on every one. Here
+   * they are drivers the posting is made visible to, past the availability, distance limit and
+   * ride preferences that would have hidden it. Nothing is sent to them; claiming is their answer.
+   *
+   * SENT EVEN WHEN EMPTY, because this screen is a fresh decision each time it opens and the
+   * server reads an omitted list as "keep the last posting's".
+   */
   const board = useMutation({
-    mutationFn: () => postToBoard(id, { pay: formatPay(pay), ...(picked ? { suggestion: picked } : {}) }),
+    mutationFn: () =>
+      postToBoard(id, {
+        pay: formatPay(pay),
+        driver_ids: [...drivers],
+        ...(picked ? { suggestion: picked } : {}),
+      }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.dispatch.all });
       void navigate(generatePath(paths.bookingsTab, { tab: 'assigned' }));
@@ -779,11 +794,20 @@ export function AssignPanel() {
               {assign.isPending ? 'Assigning…' : 'Assign Now'}
             </Button>
           </div>
-          {drivers.size === 0 && (
-            <p className="text-[11px] text-[#6B6B6B]">
-              Assign Now needs at least one driver ticked. Post to Ride Board offers it to everyone.
-            </p>
-          )}
+          {/* What each button will do with the ticks as they stand. The two are not alternatives
+              for the same action: one asks, the other opens. */}
+          <p className="text-[11px] text-[#6B6B6B]">
+            {drivers.size === 0 ? (
+              'Assign Now needs at least one driver ticked. Post to Ride Board opens the ride to every eligible driver.'
+            ) : (
+              <>
+                Assign Now asks {drivers.size === 1 ? 'this driver' : `these ${drivers.size} drivers`} directly, with a
+                countdown. Post to Ride Board opens the ride to every eligible driver, and{' '}
+                {drivers.size === 1 ? 'they see' : `these ${drivers.size} see`} it even where their own
+                availability, distance range or ride preferences would hide it.
+              </>
+            )}
+          </p>
         </aside>
       </div>
 
