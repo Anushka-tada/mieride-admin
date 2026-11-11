@@ -971,11 +971,9 @@ import reorderBottom from '@/assets/icons/citybottom.svg';
 
 import { 
   addToRoute, 
-  editRoute, 
   findRouteByGroupId,
   previewAddition, 
   requestAddToRoute, 
-  routeQuery,
   fetchAddRequest,
   withdrawAddRequest,
   type RouteAddRequest 
@@ -1042,6 +1040,28 @@ export function RouteSetupDialog({ open, onOpenChange, booking }: Props) {
   const [driverPay, setDriverPay] = useState<string>('');
   const [notifyDriver, setNotifyDriver] = useState(true); // 👈 New state for toggle
 
+  // ============================================================================================
+  // WHICH FIGURES THE OPERATOR ACTUALLY TYPED — NOT WHICH ONES THIS PANEL IS SHOWING
+  // ============================================================================================
+  //
+  // The three boxes are PREFILLED from the preview, which answers with the route as it stands
+  // WITHOUT the joiner, so sending them back claims the desk set figures it never touched.
+  //
+  // THE RE-PLAN REPLACES ALL THREE EITHER WAY — the provider's answer is the route — so this is
+  // not what makes the numbers correct. It matters when the provider CANNOT be reached: the add
+  // still lands, and a blank box that went as `null` would have cleared the route's distance on
+  // the way past, leaving it emptier than before the booking joined. A field nobody edited is
+  // not sent, so nothing of the route's is written over on a call that could not measure it.
+  const [edited, setEdited] = useState<Set<'firstPickupAt' | 'routeMinutes' | 'distanceKm'>>(new Set());
+  const markEdited = (field: 'firstPickupAt' | 'routeMinutes' | 'distanceKm') =>
+    setEdited((was) => (was.has(field) ? was : new Set(was).add(field)));
+
+  /** `undefined` is "not sent", which is the only way to ask the server to work a figure out. */
+  const sentFirstPickupAt = () => (edited.has('firstPickupAt') ? toISO(firstPickupAt) : undefined);
+  const sentRouteMinutes = () =>
+    edited.has('routeMinutes') ? (routeMinutes ? Number(routeMinutes) : null) : undefined;
+  const sentDistanceKm = () => (edited.has('distanceKm') ? formatDecimal(distanceKm) : undefined);
+
   const [pickupStops, setPickupStops] = useState<RouteStop[]>([]);
   const [dropStops, setDropStops] = useState<RouteStop[]>([]);
 
@@ -1057,6 +1077,7 @@ export function RouteSetupDialog({ open, onOpenChange, booking }: Props) {
       setRouteMinutes('');
       setDistanceKm('');
       setDriverPay('');
+      setEdited(new Set());
       setPickupStops([]);
       setDropStops([]);
       setNotifyDriver(true);
@@ -1076,9 +1097,9 @@ export function RouteSetupDialog({ open, onOpenChange, booking }: Props) {
     queryFn: () =>
       previewAddition(submittedRouteId!, {
         booking_ids: [booking!.id],
-        first_pickup_at: toISO(firstPickupAt),
-        route_minutes: routeMinutes ? Number(routeMinutes) : null,
-        distance_km: formatDecimal(distanceKm),
+        first_pickup_at: sentFirstPickupAt(),
+        route_minutes: sentRouteMinutes(),
+        distance_km: sentDistanceKm(),
         driver_pay: formatDecimal(driverPay),
       }),
     enabled: submittedRouteId !== null && !!booking && open,
@@ -1129,9 +1150,9 @@ export function RouteSetupDialog({ open, onOpenChange, booking }: Props) {
         await requestAddToRoute(submittedRouteId!, {
           booking_ids: [booking!.id],
           plan,
-          first_pickup_at: toISO(firstPickupAt),
-          route_minutes: routeMinutes ? Number(routeMinutes) : null,
-          distance_km: formatDecimal(distanceKm),
+          first_pickup_at: sentFirstPickupAt(),
+          route_minutes: sentRouteMinutes(),
+          distance_km: sentDistanceKm(),
           driver_pay: formatDecimal(driverPay),
           notify_driver: notifyDriver, // 👈 Pass toggle state
         });
@@ -1139,58 +1160,24 @@ export function RouteSetupDialog({ open, onOpenChange, booking }: Props) {
       } else {
         await addToRoute(submittedRouteId!, {
           booking_ids: [booking!.id],
-          first_pickup_at: toISO(firstPickupAt),
-          route_minutes: routeMinutes ? Number(routeMinutes) : null,
-          distance_km: formatDecimal(distanceKm),
+          first_pickup_at: sentFirstPickupAt(),
+          route_minutes: sentRouteMinutes(),
+          distance_km: sentDistanceKm(),
           driver_pay: formatDecimal(driverPay),
         });
 
-        const updated = await queryClient.fetchQuery(routeQuery(submittedRouteId!));
-
         // ====================================================================================
-        // EVERY STOP ON THE ROUTE HAS TO BE NAMED, OR THE EDIT DELETES THE REST
+        // NO FOLLOW-UP EDIT. `POST :id/stops` HAS ALREADY PLANNED THE ROUTE
         // ====================================================================================
         //
-        // `PATCH :id` takes `stops` as THE WHOLE LIST: a stop left out is deleted, and a booking
-        // that loses both of its stops is detached and handed back to Current Group.
+        // This used to PATCH the stop list afterwards to impose the panel's arrangement. It no
+        // longer can mean anything: a re-plan takes the order from the provider, so a sequence
+        // sent here would be replaced by the same answer a second provider call away.
         //
-        // This used to build that list from `pickupStops`/`dropStops`, which hold the arrangement
-        // as it stood BEFORE the add — `previewAddition` answers with the route WITHOUT the
-        // joiner. So the two stops `addToRoute` had just created were never named, and this PATCH
-        // deleted them and nulled the booking's `ride_route_id` a moment after the POST set it.
-        //
-        // AND IT FAILED SILENTLY, which is why it looked like the add had never happened:
-        // `orderProblem` checks that positions run 1..n WITHIN THE LIST IT IS GIVEN, so a list
-        // that is merely short is valid. Nothing refused it.
-        //
-        // So the arrangement decides the ORDER of the rows it knows, and anything on the route it
-        // does not know follows at the end — which is where `addBookings` appended it anyway.
-        const orderedStops: { id: number; kind: 'pickup' | 'dropoff'; position: number }[] = [];
-        // A middle stop of a multi-stop private booking cannot be named at all — the server's
-        // `STOP_KINDS` is pickup and dropoff — so an edit would delete it. Leave the order alone
-        // rather than destroy one: the POST above has already re-planned the drive.
-        const nameable = updated.stops.filter((u) => u.kind === 'pickup' || u.kind === 'dropoff');
-        if (nameable.length === updated.stops.length) {
-          for (const kind of ['pickup', 'dropoff'] as const) {
-            const arranged = kind === 'pickup' ? pickupStops : dropStops;
-            const onRoute = nameable.filter((u) => u.kind === kind);
-            const named = new Set<number>();
-            let position = 0;
-            for (const s of arranged) {
-              const match = onRoute.find((u) => u.booking_id === s.booking_id);
-              if (match === undefined || named.has(match.id)) continue;
-              orderedStops.push({ id: match.id, kind, position: ++position });
-              named.add(match.id);
-            }
-            for (const u of onRoute) {
-              if (!named.has(u.id)) orderedStops.push({ id: u.id, kind, position: ++position });
-            }
-          }
-        }
-
-        if (orderedStops.length > 0) {
-          await editRoute(submittedRouteId!, { stops: orderedStops });
-        }
+        // AND IT WAS THE DANGEROUS CALL ON THIS SCREEN. `PATCH :id` reads `stops` as THE WHOLE
+        // LIST — a stop left out is deleted and a booking that loses both is detached — while
+        // `orderProblem` only checks the positions it is GIVEN, so a short list was accepted in
+        // silence. That is how an add could appear to have never happened.
         return { type: 'write' };
       }
     },
@@ -1316,11 +1303,20 @@ export function RouteSetupDialog({ open, onOpenChange, booking }: Props) {
             preview={preview.data}
             error={lookupError ?? preview.error}
             firstPickupAt={firstPickupAt ?? ''}
-            onFirstPickupAtChange={setFirstPickupAt}
+            onFirstPickupAtChange={(v) => {
+              markEdited('firstPickupAt');
+              setFirstPickupAt(v);
+            }}
             routeMinutes={routeMinutes}
-            onRouteMinutesChange={setRouteMinutes}
+            onRouteMinutesChange={(v) => {
+              markEdited('routeMinutes');
+              setRouteMinutes(v);
+            }}
             distanceKm={distanceKm}
-            onDistanceKmChange={setDistanceKm}
+            onDistanceKmChange={(v) => {
+              markEdited('distanceKm');
+              setDistanceKm(v);
+            }}
             driverPay={driverPay}
             onDriverPayChange={setDriverPay}
             pickupStops={pickupStops}

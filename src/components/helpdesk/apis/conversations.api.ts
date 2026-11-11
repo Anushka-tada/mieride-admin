@@ -23,7 +23,7 @@
  */
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 
-import { http, type ApiEnvelope } from '@/apis/client';
+import { getErrorMessage, http, isApiError, toFormData, type ApiEnvelope } from '@/apis/client';
 import { queryKeys } from '@/config/query-keys';
 
 import { ALL, CONVERSATIONS_REFRESH_MS } from '../config/filters.config';
@@ -186,9 +186,49 @@ export async function assignConversation(id: number, input: AssignInput): Promis
   return body.data;
 }
 
-/** NOT BUILT — phase 3. The composer. `internal: true` writes an event and nothing else. */
+/**
+ * Why a send was refused, in the server's own words.
+ *
+ * ============================================================================================
+ * THE USEFUL SENTENCE IS IN `details`, AND `message` IS THE GENERIC HALF
+ * ============================================================================================
+ *
+ * A field problem answers `{ error: { message: 'Some fields are invalid.', details: { image:
+ * ['That photo is too large. 10 MB is the limit.'] } } }`. The shared client lifts field bags
+ * out of `errors` and `data` — the two shapes the ported routes use — and not out of this
+ * envelope, so an agent who attaches a PDF would be told only that something was invalid.
+ *
+ * `ApiError.body` is documented as the way out for "the rare screen that needs a route-specific
+ * key", and the composer is one: the two refusals it can provoke are both about the file, and
+ * neither is guessable from the generic line.
+ */
+export function sendFailureReason(error: unknown): string {
+  if (isApiError(error) && isRecord(error.body)) {
+    const envelope = error.body['error'];
+    const details = isRecord(envelope) ? envelope['details'] : undefined;
+    if (isRecord(details)) {
+      for (const messages of Object.values(details)) {
+        const first = Array.isArray(messages) ? messages[0] : messages;
+        if (typeof first === 'string' && first.trim() !== '') return first;
+      }
+    }
+  }
+  return getErrorMessage(error);
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/**
+ * The composer. `internal: true` writes an event and nothing else.
+ *
+ * MULTIPART ONLY WHEN THERE IS A FILE. Every route reads both, and a JSON body is the cheaper
+ * and more readable of the two — so the encoding follows the message rather than the endpoint.
+ */
 export async function sendMessage(id: number, input: SendMessageInput): Promise<ThreadPart> {
-  const { data: body } = await http.post<ApiEnvelope<ThreadPart>>(`${BASE}/${id}/messages`, input);
+  const { image, ...fields } = input;
+  const payload = image === undefined || image === null ? fields : toFormData({ ...fields, image });
+  const { data: body } = await http.post<ApiEnvelope<ThreadPart>>(`${BASE}/${id}/messages`, payload);
   return body.data;
 }
 

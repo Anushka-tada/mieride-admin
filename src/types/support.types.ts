@@ -352,6 +352,14 @@ export interface SendMessageInput {
   internal: boolean;
   /** The quick reply the text came from, so its `use_count` can be incremented. */
   quick_reply_id?: number;
+  /**
+   * One photo, sent WITH the message — the request becomes multipart.
+   *
+   * A PHOTO IS A REPLY, so `body` may be empty when this is set; the thread already renders an
+   * image a rider sent, and this is the half of it the agent never had. Never on a note: a note
+   * is a row in the events table, which has nowhere to put a file.
+   */
+  image?: File | null;
 }
 
 export type Resolution = 'refunded' | 'adjusted' | 'declined' | 'none';

@@ -23,7 +23,7 @@ import { useCurrentAdmin, usePermission } from '@/auth';
 import { ErrorState } from '@/components/common/feedback/error-state';
 import { PageLoader } from '@/components/common/feedback/page-loader';
 
-import { conversationQuery } from './apis/conversations.api';
+import { conversationQuery, sendFailureReason } from './apis/conversations.api';
 import { composerQuickRepliesQuery } from './apis/quick-replies.api';
 import { AskForMoreDialog } from './ask-for-more-dialog';
 import { SUPPORT_PERMISSIONS } from './config/conversation-tabs';
@@ -81,7 +81,10 @@ export function ConversationPanel({ reference }: { reference: string }) {
             ? 'mine'
             : 'someone-else';
 
-  const send = (input: SendMessageInput) => actions.reply.mutate({ id, input });
+  // `onSent` is what empties the composer, so a failed send keeps the agent's words and their
+  // photo and a successful one does not leave either behind to be sent twice.
+  const send = (input: SendMessageInput, onSent: () => void) =>
+    actions.reply.mutate({ id, input }, { onSuccess: onSent });
 
   const busy =
     actions.claim.isPending ||
@@ -119,6 +122,7 @@ export function ConversationPanel({ reference }: { reference: string }) {
           canAssign={canAssign}
           sending={actions.reply.isPending}
           failed={actions.reply.isError}
+          failureReason={actions.reply.isError ? sendFailureReason(actions.reply.error) : null}
           onSend={send}
           onClaim={() => actions.claim.mutate(id)}
           onTakeOver={() => actions.takeOver.mutate(id)}
