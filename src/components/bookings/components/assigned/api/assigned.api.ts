@@ -280,7 +280,7 @@ function bookingsFromRoute(route: Route): AssignedBooking[] {
       id: stop.rider_id || 0,
       unique_id: '',
       name: stop.rider_name || 'Unknown Rider',
-      image: null,
+      image: stop.rider_image ?? null,
     },
     source: stop.kind === 'pickup' ? stop.address : '',
     destination: stop.kind === 'dropoff' ? stop.address : '',

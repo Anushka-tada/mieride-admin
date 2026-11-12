@@ -339,6 +339,7 @@ const RIDE_TYPE_STYLES: Record<string, string> = {
   'Sharing Saver': 'bg-[#FFF1CF] text-[#FFB500]',
   'Personal Express': 'bg-[#E8F1FF] text-[#3B82F6]',
   'Personal Saver': 'bg-[#E2FFEB] text-[#00A431]',
+  'Mie Personal Saver': 'bg-[#E2FFEB] text-[#00A431]', 
   'Mie Sharing Assured': 'bg-[#EFFF9F] text-[#1C1C1C]',
   'Mie Sharing Saver': 'bg-[#FFF1CF] text-[#FFB500]',
   'Mie Personal Express': 'bg-[#E8F1FF] text-[#3B82F6]',

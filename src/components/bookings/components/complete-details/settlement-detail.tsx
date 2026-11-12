@@ -1476,7 +1476,7 @@ import sourceIcon from '@/assets/icons/green_location.svg';
 import destinationIcon from '@/assets/icons/red_location.svg';
 import tripTime from '@/assets/icons/tripTime.svg';
 import adjustment from '@/assets/icons/adjusment.svg';
-import schedulePickup from '@/assets/icons/schedulePickup.svg';
+// import schedulePickup from '@/assets/icons/schedulePickup.svg';
 import actualCompletion from '@/assets/icons/actualCompletion.svg';
 import rideTotal from '@/assets/icons/rideTotal.svg';
 import driverPay from '@/assets/icons/driverPay.svg';
@@ -1504,7 +1504,7 @@ function parseRawDateTime(isoStr: string | null | undefined) {
   const [datePart, timePart] = isoStr.split('T');
   if (!datePart || !timePart) return { date: isoStr, time: '--' };
   
-  const [year, month, day] = datePart.split('-');
+  const [ month, day] = datePart.split('-');
   const [hourStr, minuteStr] = timePart.split(':');
   
   let hours = Number(hourStr);
@@ -1515,8 +1515,8 @@ function parseRawDateTime(isoStr: string | null | undefined) {
   const monthName = months[Number(month) - 1];
   
   return {
-    date: `${day} ${monthName} ${year}`,
-    time: `${hours}:${minuteStr} ${ampm}`
+    date: `${Number(day)} ${monthName}`, // "5 Oct" (Year removed, leading zero removed)
+    time: `${hours.toString().padStart(2, '0')}:${minuteStr} ${ampm}` // "03:00 PM" (Padding added)
   };
 }
 
@@ -1751,12 +1751,20 @@ function SettlementView({ id, data }: { id: number; data: Settlement }) {
             icon={<img src={adjustment} alt="" />}
             tone="amber"
           />
-         <StatCard
-  value={`${parseRawDateTime(route.first_pickup_at).date}, ${parseRawDateTime(route.first_pickup_at).time}`}
-  label="Scheduled Pickup"
-            icon={<img src={schedulePickup} alt="" />}
-            tone="skyblue"
-          />
+        <StatCard
+  value={(() => {
+    const latest = data.bookings.reduce<string | null>(
+      (latest, b) => b.dropoff_time && (latest === null || b.dropoff_time > latest) ? b.dropoff_time : latest,
+      null,
+    );
+    if (!latest) return '--';
+    const parsed = parseRawDateTime(latest);
+    return `${parsed.date} | ${parsed.time}`;
+  })()}
+  label="Actual Completion"
+  icon={<img src={actualCompletion} alt="" />}
+  tone="red"
+/>
         <StatCard
   value={(() => {
     const latest = data.bookings.reduce<string | null>(
@@ -2109,12 +2117,13 @@ function StopTimeline({ route, onOpenChat }: { route: Route; onOpenChat: (bookin
 
   return (
     <section className="overflow-x-auto rounded-[15px] border border-[#E5E5E5] bg-white px-5 py-5">
-      <ol className="relative flex min-w-max items-start">
+    <ol className="relative flex w-full min-w-max items-start justify-between">
         {/* Continuous lime line behind the circles */}
-        <span
-          aria-hidden
-          className="pointer-events-none absolute left-[8%] right-[8%] top-[calc(34px/2-2px)] h-[6px] bg-[#D0FF13]"
-        />
+       <span
+  aria-hidden
+  className="pointer-events-none absolute top-[calc(34px/2-2px)] h-[6px] bg-[#D0FF13]"
+  style={{ left: COL / 2, right: CIRCLE / 2 }}
+/>
 
         {ordered.map((stop) => {
           const done = stop.completed_at !== null;
@@ -2201,7 +2210,7 @@ function StopTimeline({ route, onOpenChat }: { route: Route; onOpenChat: (bookin
 
         {/* Final flag circle */}
         <li
-          className="relative ml-10 flex shrink-0 flex-col items-center"
+        className="relative flex shrink-0 flex-col items-center"
           style={{ width: `${CIRCLE}px` }}
         >
           <span

@@ -15,7 +15,7 @@ export interface RouteBookingRider {
   id: number;
   unique_id: string | null;
   name: string;
-  image: string | null;
+  rider_image: string | null;
 }
 
 export interface RouteBooking {
@@ -56,6 +56,7 @@ export interface RouteStop {
   rider_state: StopRiderState;
   arrived_at: string | null;
   completed_at: string | null;
+   rider_image: string | null;
 }
 
 /** The driver panel. Counts are over THIS flow — the admin driver screen's own figures come from

@@ -292,6 +292,7 @@ const BOOKING_BADGE_STYLES: Record<string, string> = {
   Premium: 'bg-[#F4EAFF] text-[#8B57ED]',
   'Personal Express': 'bg-[#E8F1FF] text-[#3B82F6]',
   'Personal Saver': 'bg-[#E2FFEB] text-[#00A431]',
+  'Mie Personal Saver': 'bg-[#E2FFEB] text-[#00A431]', 
   'Mie Sharing Assured': 'bg-[#EFFF9F] text-[#1C1C1C]',
   'Mie Sharing Saver': 'bg-[#FFF1CF] text-[#FFB500]',
   'Mie Personal Express': 'bg-[#E8F1FF] text-[#3B82F6]',
@@ -440,7 +441,7 @@ function mapStopsToBookings(route: Route): RouteBooking[] {
           id: pickup?.rider_id ?? dropoff?.rider_id ?? 0,
           name: pickup?.rider_name ?? dropoff?.rider_name ?? '--',
           unique_id: formatRiderId(pickup?.rider_id ?? dropoff?.rider_id),
-          image: null,
+          rider_image: pickup?.rider_image ?? dropoff?.rider_image ?? null,
         },
         ride_type: route.ride_type ?? '--',
         ride_sub_type: '',
@@ -464,13 +465,14 @@ function mapStopsToBookings(route: Route): RouteBooking[] {
             id: stop.rider_id ?? 0,
             name: stop.rider_name ?? '--',
                unique_id: formatRiderId(stop.rider_id),
-            image: null,
+           rider_image: stop.rider_image ?? null, 
           },
           ride_type: route.ride_type ?? '--',
           ride_sub_type: '',
           scheduled_time: stop.scheduled_at ?? null,
           passengers: stop.passengers ?? null,
           stops: undefined,
+          
         } as RouteBooking);
       });
     }
@@ -559,7 +561,7 @@ function ManualRegularRow({ booking, seats }: { booking: RouteBooking; seats: nu
             'size-[35px] shrink-0  ring-offset-white',
           )}
         >
-          <AvatarImage src={storageUrl(booking.rider.image)} alt={booking.rider.name} />
+          <AvatarImage src={storageUrl(booking.rider.rider_image)} alt={booking.rider.name} />
           <AvatarFallback className="text-[10px]">{initials}</AvatarFallback>
         </Avatar>
         <div className="min-w-0">
@@ -655,7 +657,7 @@ function ManualMultiStopRow({ booking , seats }: { booking: RouteBooking; seats:
       {/* 2. Avatar + name — SAME 170px column, SAME structure as regular row */}
      <div className="flex min-w-0 flex-1 items-center gap-2.5 pt-[4px]">
         <Avatar className="size-[35px] shrink-0 shadow-[0_1px_2px_0_rgba(0,0,0,0.08)]">
-          <AvatarImage src={storageUrl(booking.rider.image)} alt={booking.rider.name} />
+          <AvatarImage src={storageUrl(booking.rider.rider_image)} alt={booking.rider.name} />
           <AvatarFallback className="text-[10px]">{initials}</AvatarFallback>
         </Avatar>
         <div className="min-w-0">

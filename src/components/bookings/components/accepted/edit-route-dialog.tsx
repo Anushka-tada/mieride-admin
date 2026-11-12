@@ -827,8 +827,9 @@ import {
 import { getErrorMessage } from '@/apis/client';
 import { queryKeys } from '@/config/query-keys';
 import { cn } from '@/utils/cn';
-import { formatInstant } from '@/utils/date-time';
+// import { formatInstant } from '@/utils/date-time';
 import type { RouteStop } from '@/types/ride-routes.types';
+import { RouteDateTimePicker } from './../../route-date-time-picker'; 
 
 import {
   editRoute,
@@ -847,6 +848,29 @@ const SCROLL_HIDDEN =
   '[scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden';
 
 const ROUTE_TIME_CHOICES = [15, 30, 45, 60, 75, 90, 105, 120];
+
+function formatPickupDisplay(isoString: string | null | undefined) {
+  if (!isoString) return 'Select Date';
+  
+  // Direct string se extract (Timezone conversion bypass karne ke liye)
+  try {
+    const [datePart = '', timePart = '00:00:00'] = isoString.split('T');
+    const [, monthStr = '01', day = '01'] = datePart.split('-');
+    const [hourStr = '00', minuteStr = '00'] = timePart.split(':');
+    
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const monthName = months[parseInt(monthStr, 10) - 1] || 'Jan';
+    
+    const h24 = parseInt(hourStr, 10);
+    const ampm = h24 >= 12 ? 'PM' : 'AM';
+    const h12 = h24 % 12 || 12;
+    
+    return `${monthName} ${day}, ${String(h12).padStart(2, '0')}:${minuteStr} ${ampm}`;
+  } catch (err) {
+    console.log(err);
+    return 'Select Date';
+  }
+}
 
 interface Props {
   routeId: number | null;
@@ -869,6 +893,7 @@ export function EditRouteDialog({ routeId, open, onOpenChange }: Props) {
   const [distance, setDistance] = useState('');
   const [driverPay, setDriverPay] = useState('');
 
+    const [showPicker, setShowPicker] = useState(false); 
   /* ────── Orderable stop lists ────── */
   // State rather than a derived const: dragging re-orders locally before the PATCH.
   const [pickups, setPickups] = useState<RouteStop[]>([]);
@@ -915,7 +940,15 @@ export function EditRouteDialog({ routeId, open, onOpenChange }: Props) {
     );
   }, [route]);
 
-  const pickupOptions = buildPickupOptions(route?.first_pickup_at);
+  // const pickupOptions = buildPickupOptions(route?.first_pickup_at);
+
+//   function toLocalInput(iso: string): string {
+//   if (!iso) return '';
+//   const at = new Date(iso);
+//   const pad = (n: number) => String(n).padStart(2, '0');
+//   return `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}T${pad(at.getHours())}:${pad(at.getMinutes())}`;
+// }
+
   const routeTimeOptions = ROUTE_TIME_CHOICES.includes(routeMinutes)
     ? ROUTE_TIME_CHOICES
     : [...ROUTE_TIME_CHOICES, routeMinutes].sort((a, b) => a - b);
@@ -1106,26 +1139,50 @@ export function EditRouteDialog({ routeId, open, onOpenChange }: Props) {
               </div>
 
               {/* 3-field row */}
-              <div className="mt-4 grid h-[80px] grid-cols-[45%_29%_26%] overflow-hidden rounded-[10px] border border-[0.5px] border-[#E5E5E5] bg-[#F7F7F7]">
+<div className="mt-4 grid min-h-[80px] grid-cols-[45%_29%_26%] rounded-[10px] border border-[0.5px] border-[#E5E5E5] bg-[#F7F7F7]">
                 <div className="relative flex h-full flex-col items-center justify-center gap-1.5 px-3">
                   <label htmlFor="first-pickup" className="text-[12px] text-[#1C1C1C]">
                     First Pickup Time
                   </label>
-                  <div className="relative w-full">
-                    <select
-                      id="first-pickup"
-                      value={firstPickup}
-                      onChange={(e) => setFirstPickup(e.target.value)}
-                      className="h-[40px] w-full appearance-none rounded-[8px] border border-[#6B6B6B] bg-white px-3 pr-8 text-[16px] text-[#1C1C1C] outline-none focus:border-[#1C1C1C]"
-                    >
-                      {pickupOptions.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </option>
-                      ))}
-                    </select>
-                    <Chevron />
-                  </div>
+            <div className="relative w-full">
+  {/* Dropdown jesa dikhne wala Button */}
+  <button
+    type="button"
+    onClick={() => setShowPicker(!showPicker)}
+    className="flex h-[40px] w-full items-center justify-between rounded-[8px] border border-[#6B6B6B] bg-white px-3 text-[16px] text-[#1C1C1C] outline-none focus:border-[#1C1C1C]"
+  >
+    <span className="truncate">
+      {firstPickup ? formatPickupDisplay(firstPickup) : 'Select Date'}
+    </span>
+    <Chevron />
+  </button>
+
+  {/* Custom Picker Dropdown */}
+  {showPicker && (
+    <>
+      {/* Backdrop to close on outside click */}
+      <div className="fixed inset-0 z-40" onClick={() => setShowPicker(false)} />
+      
+      <div className="absolute top-[45px] left-0 z-50 w-[320px] overflow-hidden rounded-xl border border-[#E5E5E5] bg-white shadow-xl">
+        <RouteDateTimePicker
+          value={firstPickup}
+          onChange={(iso) => {
+            setFirstPickup(iso);
+          }}
+        />
+        <div className="flex justify-end border-t border-[#E5E5E5] bg-[#F9FAF4] p-2">
+          <button
+            type="button"
+            onClick={() => setShowPicker(false)}
+            className="rounded-[5px] bg-[#1C1C1C] px-4 py-1.5 text-[12px] font-semibold text-white hover:bg-[#333]"
+          >
+            Done
+          </button>
+        </div>
+      </div>
+    </>
+  )}
+</div>
                   <span className="absolute top-[16px] right-0 bottom-[16px] w-px bg-[#E5E5E5]" />
                 </div>
 
@@ -1329,14 +1386,14 @@ function reorderArray<T>(arr: T[], from: number, to: number): T[] {
   return next;
 }
 
-function buildPickupOptions(currentIso: string | undefined) {
-  if (!currentIso) return [];
-  const base = new Date(currentIso).getTime();
-  return [0, 15, 30, 45, 60].map((offset) => {
-    const iso = new Date(base + offset * 60_000).toISOString();
-    return { value: iso, label: formatInstant(iso) ?? iso };
-  });
-}
+// function buildPickupOptions(currentIso: string | undefined) {
+//   if (!currentIso) return [];
+//   const base = new Date(currentIso).getTime();
+//   return [0, 15, 30, 45, 60].map((offset) => {
+//     const iso = new Date(base + offset * 60_000).toISOString();
+//     return { value: iso, label: formatInstant(iso) ?? iso };
+//   });
+// }
 
 /* ─────────────── Pickup row ─────────────── */
 

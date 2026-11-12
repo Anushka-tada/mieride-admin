@@ -378,7 +378,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { MoveRight, RefreshCw, X } from 'lucide-react';
 import { useState } from 'react';
-import { formatInstant } from '@/utils/date-time';
+// import { formatInstant } from '@/utils/date-time';
 
 import { getErrorMessage } from '@/apis/client';
 import {
@@ -397,7 +397,10 @@ import destinationLocation from '@/assets/icons/destinationIcon.svg';
 import reorderTop from '@/assets/icons/citytop.svg';
 import reorderMiddle from '@/assets/icons/cityMedium.svg';
 import reorderBottom from '@/assets/icons/citybottom.svg'; 
+import { RouteDateTimePicker } from './route-date-time-picker'; 
 
+// import {  useRef } from 'react';
+// import { createPortal } from 'react-dom'; 
 import {
   addToRoute,
   editRoute,
@@ -415,12 +418,35 @@ interface Props {
   onOpenChange: (open: boolean) => void;
 }
 
+function formatPickupDisplay(isoString: string | null | undefined) {
+  if (!isoString) return 'Select Date';
+  
+  // Direct string se extract
+  try {
+    const [datePart = '', timePart = '00:00:00'] = isoString.split('T');
+    const [, monthStr = '01', day = '01'] = datePart.split('-');
+    const [hourStr = '00', minuteStr = '00'] = timePart.split(':');
+    
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const monthName = months[parseInt(monthStr, 10) - 1] || 'Jan';
+    
+    const h24 = parseInt(hourStr, 10);
+    const ampm = h24 >= 12 ? 'PM' : 'AM';
+    const h12 = h24 % 12 || 12;
+    
+    return `${monthName} ${day}, ${String(h12).padStart(2, '0')}:${minuteStr} ${ampm}`;
+  } catch (err) {
+    console.log(err);
+    return 'Select Date';
+  }
+}
 function parseBookingId(text: string): number | null {
   const id = Number(text.trim().replace(/^BID/i, ''));
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
 // function toLocalInput(iso: string): string {
+//   if (!iso) return '';
 //   const at = new Date(iso);
 //   const pad = (n: number) => String(n).padStart(2, '0');
 //   return `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}T${pad(at.getHours())}:${pad(at.getMinutes())}`;
@@ -488,6 +514,18 @@ function EditRouteForm({ route, onDone }: { route: Route; onDone: () => void }) 
  const [firstPickup, setFirstPickup] = useState(route.first_pickup_at);
 const [routeMinutes, setRouteMinutes] = useState<number>(route.route_minutes ?? 45);
   const [distance, setDistance] = useState(route.distance_km ?? '');
+  const [showPicker, setShowPicker] = useState(false); 
+
+   //const buttonRef = useRef<HTMLDivElement>(null);
+  // const [coords, setCoords] = useState({ top: 0, left: 0 });
+
+  // const handleOpenPicker = () => {
+  //   if (buttonRef.current) {
+  //     const rect = buttonRef.current.getBoundingClientRect();
+  //     setCoords({ top: rect.bottom + 5, left: rect.left });
+  //   }
+  //   setShowPicker(!showPicker);
+  // };
   
   // FIX 1: Added setPay so the input can actually be typed into
   const [pay, setPay] = useState(route.driver_pay ?? '');
@@ -655,26 +693,46 @@ if (routeMinutes !== route.route_minutes) {
 
         {/* 3-field row */}
 
-<div className="mt-4 grid h-[80px] grid-cols-[45%_29%_26%] overflow-hidden rounded-[10px] border border-[0.5px] border-[#E5E5E5] bg-[#F7F7F7]">
+<div className="mt-4 grid min-h-[80px] grid-cols-[45%_29%_26%] rounded-[10px] border border-[0.5px] border-[#E5E5E5] bg-[#F7F7F7]">
   <div className="relative flex h-full flex-col items-center justify-center gap-1.5 px-3">
     <label htmlFor="first-pickup" className="text-[12px] text-[#1C1C1C]">
       First Pickup Time
     </label>
-    <div className="relative w-full">
-      <select
-        id="first-pickup"
-        value={firstPickup}
-        onChange={(e) => setFirstPickup(e.target.value)}
-        className="h-[40px] w-full appearance-none rounded-[8px] border border-[#6B6B6B] bg-white px-3 pr-8 text-[16px] text-[#1C1C1C] outline-none focus:border-[#1C1C1C]"
-      >
-        {buildPickupOptions(route.first_pickup_at).map((opt) => (
-          <option key={opt.value} value={opt.value}>
-            {opt.label}
-          </option>
-        ))}
-      </select>
-      <Chevron />
-    </div>
+ <div className="relative w-full">
+  {/* Button jo Date/Time dikhayega */}
+  <div
+    onClick={() => setShowPicker(!showPicker)}
+    className="relative flex h-[40px] w-full cursor-pointer items-center justify-between rounded-[8px] border border-[#6B6B6B] bg-white px-3 text-[16px] text-[#1C1C1C]"
+  >
+    <span className="truncate">{formatPickupDisplay(firstPickup)}</span>
+    <Chevron />
+  </div>
+
+  {/* Custom Picker Dropdown */}
+  {showPicker && (
+    <>
+      {/* Backdrop click to close */}
+      <div className="fixed inset-0 z-40" onClick={() => setShowPicker(false)} />
+      
+      {/* Picker Container - z-50 lagaya hai */}
+      <div className="absolute top-[45px] left-0 z-50 w-[320px] overflow-hidden rounded-xl border border-[#E5E5E5] bg-white shadow-xl">
+        <RouteDateTimePicker
+          value={firstPickup}
+          onChange={(iso) => setFirstPickup(iso)}
+        />
+        <div className="flex justify-end border-t border-[#E5E5E5] bg-[#F9FAF4] p-2">
+          <button
+            type="button"
+            onClick={() => setShowPicker(false)}
+            className="rounded-[5px] bg-[#1C1C1C] px-4 py-1.5 text-[12px] font-semibold text-white hover:bg-[#333]"
+          >
+            Done
+          </button>
+        </div>
+      </div>
+    </>
+  )}
+</div>
     <span className="absolute top-[16px] right-0 bottom-[16px] w-px bg-[#E5E5E5]" />
   </div>
 
@@ -1081,11 +1139,11 @@ function Chevron() {
   );
 }
 
-function buildPickupOptions(currentIso: string | undefined) {
-  if (!currentIso) return [];
-  const base = new Date(currentIso).getTime();
-  return [0, 15, 30, 45, 60].map((offset) => {
-    const iso = new Date(base + offset * 60_000).toISOString();
-    return { value: iso, label: formatInstant(iso) ?? iso };
-  });
-}
+// function buildPickupOptions(currentIso: string | undefined) {
+//   if (!currentIso) return [];
+//   const base = new Date(currentIso).getTime();
+//   return [0, 15, 30, 45, 60].map((offset) => {
+//     const iso = new Date(base + offset * 60_000).toISOString();
+//     return { value: iso, label: formatInstant(iso) ?? iso };
+//   });
+// }

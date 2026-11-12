@@ -410,6 +410,22 @@ import { useCallStore } from '@/call';
 import { toE164 } from '@/utils/phone';
 
 
+function formatStopTime(value: string | null | undefined) {
+  if (!value) return '--';
+  const [datePart = '', timePart = ''] = value.split('T');
+  if (!datePart || !timePart) return '--';
+  
+  const [hour = '00', minute = '00'] = timePart.split(':');
+  const hours = Number(hour);
+  
+  if (!Number.isFinite(hours)) return '--';
+  
+  const displayHour = hours % 12 || 12;
+  const period = hours >= 12 ? 'PM' : 'AM';
+  
+  return `${String(displayHour).padStart(2, '0')}:${minute} ${period}`;
+}
+
 function formatRiderId(id: number | string | null | undefined): string {
   if (id == null || id === '') return '--';
   const str = String(id).trim();
@@ -425,6 +441,7 @@ const BOOKING_BADGE_STYLES: Record<string, string> = {
   Premium: 'bg-[#F4EAFF] text-[#8B57ED]',
   'Personal Express': 'bg-[#E8F1FF] text-[#3B82F6]',
   'Personal Saver': 'bg-[#E2FFEB] text-[#00A431]',
+  'Mie Personal Saver': 'bg-[#E2FFEB] text-[#00A431]', 
   'Mie Sharing Assured': 'bg-[#EFFF9F] text-[#1C1C1C]',
   'Mie Sharing Saver': 'bg-[#FFF1CF] text-[#FFB500]',
   'Mie Personal Express': 'bg-[#E8F1FF] text-[#3B82F6]',
@@ -442,7 +459,7 @@ export function RouteBookingsPanel({ route }: { route: Route }) {
       id: stop.rider_id || 0,
       unique_id: formatRiderId(stop.rider_id),
       name: stop.rider_name || 'Unknown Rider',
-      image: null,
+      rider_image: stop.rider_image ?? null,
     },
     // Pickup stop me source, Dropoff stop me destination
     source: stop.kind === 'pickup' ? stop.address : '',
@@ -519,13 +536,13 @@ function RegularBookingRow({ booking, seats }: { booking: RouteBooking; seats: n
       </span>
 
       <Avatar className="size-[35px] shrink-0 shadow-[0_1px_2px_0_rgba(0,0,0,0.08)]">
-        <AvatarImage src={storageUrl(booking.rider.image)} alt={booking.rider.name} />
+        <AvatarImage src={storageUrl(booking.rider.rider_image)} alt={booking.rider.name} />
         <AvatarFallback className="text-[10px]">{initials}</AvatarFallback>
       </Avatar>
 
       <div className="w-[86px] shrink-0">
-        <p className="truncate font-medium text-[10px] text-[#6B6B6B]">{booking.rider.unique_id || '--'}</p>
-        <p className="truncate font-medium text-[12px] font-semibold text-[#1C1C1C]">
+        <p className=" font-medium text-[10px] text-[#6B6B6B]">{booking.rider.unique_id || '--'}</p>
+        <p className=" font-medium text-[12px] font-semibold text-[#1C1C1C]">
           {booking.rider.name}
         </p>
       </div>
@@ -535,14 +552,14 @@ function RegularBookingRow({ booking, seats }: { booking: RouteBooking; seats: n
         {hasSource ? (
           <>
             <img src={location} alt="" className="size-3 shrink-0" />
-            <span className="text-[10px] font-medium leading-tight text-[#1C1C1C] max-w-[150px] truncate" title={booking.source}>
+            <span className="text-[10px] font-medium leading-tight text-[#1C1C1C] max-w-[150px] " title={booking.source}>
               {booking.source}
             </span>
           </>
         ) : (
           <>
             <img src={redLocation} alt="" className="size-3 shrink-0" />
-            <span className="text-[10px] font-medium leading-tight text-[#1C1C1C] max-w-[150px] truncate" title={booking.destination}>
+            <span className="text-[10px] font-medium leading-tight text-[#1C1C1C] max-w-[150px] " title={booking.destination}>
               {booking.destination}
             </span>
           </>
@@ -566,9 +583,9 @@ function RegularBookingRow({ booking, seats }: { booking: RouteBooking; seats: n
         )}
       </div>
 
-      <span className="w-[100px] shrink-0 text-center font-medium text-[10px] tabular-nums text-[#1C1C1C]">
-        {booking.scheduled_time ? new Date(booking.scheduled_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '--'}
-      </span>
+     <span className="w-[100px] shrink-0 text-center font-medium text-[10px] tabular-nums text-[#1C1C1C]">
+  {formatStopTime(booking.scheduled_time)}
+</span>
 
       {booking.passengers !== null ? (
         <div className="w-[100px]">
@@ -604,13 +621,13 @@ function MultiStopBookingRow({ booking, seats }: { booking: RouteBooking; seats:
       </span>
 
       <Avatar className="size-[35px] shrink-0 shadow-[0_1px_2px_0_rgba(0,0,0,0.08)]">
-        <AvatarImage src={storageUrl(booking.rider.image)} alt={booking.rider.name} />
+        <AvatarImage src={storageUrl(booking.rider.rider_image)} alt={booking.rider.name} />
         <AvatarFallback className="text-[10px]">{initials}</AvatarFallback>
       </Avatar>
 
       <div className="w-[86px] shrink-0">
-        <p className="truncate font-medium text-[10px] text-[#6B6B6B]">{booking.rider.unique_id || '--'}</p>
-        <p className="truncate font-medium text-[12px] font-semibold text-[#1C1C1C]">
+        <p className=" font-medium text-[10px] text-[#6B6B6B]">{booking.rider.unique_id || '--'}</p>
+        <p className=" font-medium text-[12px] font-semibold text-[#1C1C1C]">
           {booking.rider.name}
         </p>
       </div>
@@ -653,7 +670,7 @@ function MultiStopBookingRow({ booking, seats }: { booking: RouteBooking; seats:
       </div>
 
       <span className="w-[70px] shrink-0 self-center text-center font-medium text-[10px] tabular-nums text-[#1C1C1C]">
-        {booking.scheduled_time ?? '--'}
+       {formatStopTime(booking.scheduled_time)}
       </span>
 
       <span className="w-[44px] shrink-0 self-center text-center text-[11px] text-[#6B6B6B]">--</span>
@@ -739,7 +756,7 @@ function RouteDriverCard({ driver }: { driver: RouteDriver }) {
         <div className="flex items-center gap-3 text-[12px] font-semibold text-[#1C1C1C] mt-[21px]">
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <Mail className="size-[13px] shrink-0 text-[#1C1C1C]" strokeWidth={1.6} />
-            <span className="truncate text-[12px] font-semibold">{driver.email}</span>
+            <span className=" text-[12px] font-semibold">{driver.email}</span>
             <button
               type="button"
               aria-label="Copy email"
@@ -754,7 +771,7 @@ function RouteDriverCard({ driver }: { driver: RouteDriver }) {
 
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <img src={Call} className="w-[12px]" alt="" />
-            <span className="truncate">{driver.phone}</span>
+            <span className="">{driver.phone}</span>
             <button
               type="button"
               aria-label="Copy phone"

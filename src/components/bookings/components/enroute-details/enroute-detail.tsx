@@ -331,7 +331,9 @@ import {
   withdrawRoute,
 } from '../../apis/ride-routes.api';
 import { ReceiptDialog } from '../../receipt-dialog';
-import { bookingLabel, twoDigits } from '../../utils/route-labels';
+import {  twoDigits } from '../../utils/route-labels';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/common/ui/avatar';
+
 
 import sourceIcon from '@/assets/icons/green_location.svg';
 import destinationIcon from '@/assets/icons/red_location.svg';
@@ -355,6 +357,13 @@ import { storageUrl } from '@/utils/storage-url';
 import { WithdrawConfirmDialog } from '../../components/assigned/withdraw-confirm-dialog';
 
 /* ─────────────── Status helpers ─────────────── */
+
+function formatRiderId(id: number | string | null | undefined): string {
+  if (id == null || id === '') return '--';
+  const str = String(id).trim();
+  if (/[a-zA-Z]/.test(str)) return str;
+  return `MIEDR${str.padStart(4, '0')}`;
+}
 
 /** `near` reads differently at a pickup and at a drop-off — one state, two labels. */
 function driverStatus(stop: RouteStop): { text: string; tone: string } {
@@ -480,13 +489,13 @@ const [withdrawOpen, setWithdrawOpen] = useState(false);
       <ArrowLeft className="size-4" />
       Back
     </Button>
-    <Button
-      variant="outline"
-      onClick={() => setReceiptOpen(true)}
-      className="h-[40px] w-[120px] rounded-[8px] border border-[#1C1C1C] bg-white text-[15px] font-semibold text-[#1C1C1C] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] hover:bg-[#F7F7F7]"
-    >
-      Payment
-    </Button>
+   <Button
+  variant="outline"
+  disabled={true} 
+  className="h-[40px] w-[120px] rounded-[8px] border border-[#1C1C1C] bg-white text-[15px] font-semibold text-[#1C1C1C] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] hover:bg-[#F7F7F7] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white"
+>
+  Payment
+</Button>
     <Button
   disabled={withdraw.isPending}
   onClick={() => setWithdrawOpen(true)}  
@@ -594,19 +603,26 @@ const [withdrawOpen, setWithdrawOpen] = useState(false);
 </td>
 
             {/* Rider — avatar + name + id */}
+                      {/* Rider — avatar + name + id */}
             <td className="h-[50px] bg-white px-3 align-middle">
               <div className="flex items-center gap-2.5">
-                <div className="size-[35px] shrink-0 overflow-hidden rounded-full bg-[#E5E5E5]">
-                  <div className="grid h-full place-items-center text-[10px] font-bold text-[#6B6B6B]">
-                    {bookingLabel(stop.booking_id).slice(0, 2)}
-                  </div>
-                </div>
+                
+                {/* Avatar with API Image */}
+                <Avatar className="size-[35px] shrink-0 shadow-[0_1px_2px_0_rgba(0,0,0,0.08)]">
+                  <AvatarImage src={storageUrl(stop.rider_image)} alt={stop.rider_name || 'Rider'} />
+                  <AvatarFallback className="text-[10px] bg-[#E5E5E5] text-[#6B6B6B] font-bold">
+                    {stop.rider_name?.substring(0, 2).toUpperCase() || '--'}
+                  </AvatarFallback>
+                </Avatar>
+
                 <div className="min-w-0">
-                  <p className="truncate text-[10px] font-medium text-[#1C1C1C]">
-                    {bookingLabel(stop.booking_id)}
+                  {/* Rider ID (MIEDR...) */}
+                  <p className="truncate text-[10px] font-medium text-[#6B6B6B]">
+                    {formatRiderId(stop.rider_id)}
                   </p>
+                  {/* Rider Name */}
                   <p className="truncate text-[12px] font-semibold text-[#1C1C1E]">
-{stop.rider_name ?? '--'}
+                    {stop.rider_name ?? '--'}
                   </p>
                 </div>
               </div>

@@ -184,6 +184,21 @@ const CELL =
   'px-3 h-[60px] align-middle text-[10px] font-medium text-[#1C1C1C] bg-surface border-t-[10px] border-t-background border-b border-b-[#E5E5E5]';
 
 
+  const BOOKING_BADGE_STYLES: Record<string, string> = {
+  'Sharing Assured': 'bg-[#EFFF9F] text-[#1C1C1C]',
+  'Sharing Saver': 'bg-[#FFF1CF] text-[#FFB500]',
+  Premium: 'bg-[#F4EAFF] text-[#8B57ED]',
+  'Personal Express': 'bg-[#E8F1FF] text-[#3B82F6]',
+  'Personal Saver': 'bg-[#E2FFEB] text-[#00A431]',
+  'Mie Personal Saver': 'bg-[#E2FFEB] text-[#00A431]', 
+  'Mie Sharing Assured': 'bg-[#EFFF9F] text-[#1C1C1C]',
+  'Mie Sharing Saver': 'bg-[#FFF1CF] text-[#FFB500]',
+  'Mie Personal Express': 'bg-[#E8F1FF] text-[#3B82F6]',
+};
+
+const bookingBadgeClass = (ride_type: string) =>
+  BOOKING_BADGE_STYLES[ride_type] ?? 'bg-[#F7F7F7] text-[#1C1C1C]';
+
 /** Completed: settled routes, newest work first. The money lives on the detail screen. */
 export function CompletedPanel() {
   const { filters, setFilters, resetFilters, hasActiveFilters } = useRouteFilters();
@@ -270,7 +285,7 @@ export function CompletedPanel() {
             <thead>
               <tr>
                 <th className={cn(HEAD, 'rounded-l-xl')}>Sr no.</th>
-                <th className={HEAD}>Group ID</th>
+                <th className={HEAD}> Ride Reference</th>
                 <th className={HEAD}>Driver Name</th>
                 {/* Single header spanning both Source and Destination columns */}
                 <th scope="col" colSpan={2} className={HEAD}>
@@ -302,11 +317,16 @@ export function CompletedPanel() {
                     <td className={cn(CELL, 'text-center tabular-nums')}>{offset + i + 1}.</td>
 
                     {/* Group ID chip */}
-                    <td className={cn(CELL, 'text-center')}>
-                      <span className="inline-flex h-[20px] min-w-[50px] items-center justify-center rounded-[5px] bg-[#F0F0F0] px-3 text-[10px] font-medium text-[#1C1C1C]">
-                        {route.group_id ?? '--'}
-                      </span>
-                    </td>
+<td className={cn(CELL, 'text-start')}>
+  <div className="flex flex-col items-start justify-center leading-tight">
+    <span className="text-[10px] font-medium text-[#1C1C1C]">
+      {String(route.group_id).startsWith('BID') ? 'Booking ID' : 'Group ID'}
+    </span>
+    <span className="mt-0.5 text-[10px] font-medium text-[#1C1C1C]">
+      {route.group_id ?? '--'}
+    </span>
+  </div>
+</td>
 
                     {/* Driver Name */}
                     <td className={cn(CELL, 'text-center')}>
@@ -341,7 +361,31 @@ export function CompletedPanel() {
                     <td className={cn(CELL, 'text-center')}>{route.category ?? '--'}</td>
 
                     {/* Ride Type */}
-                    <td className={cn(CELL, 'text-center')}>{route.ride_type ?? '--'}</td>
+                   {/* Ride Type */}
+{/* Ride Type */}
+<td className={cn(CELL, 'text-center')}>
+  {route.ride_type ? (
+    <div className="flex flex-col items-center justify-center leading-tight">
+      <span
+        className={cn(
+          'inline-flex items-center justify-center h-[20px] min-w-[110px] rounded-[5px] px-1 py-1 text-[10px] font-medium leading-[13px]',
+          bookingBadgeClass(route.ride_type),
+        )}
+      >
+        {route.ride_type}
+      </span>
+      
+      {/* Seater text add kiya gaya hai */}
+      {route.seats != null && (
+        <p className="mt-0.5 text-[10px] font-medium text-[#1C1C1E]">
+          {route.seats}-Seater
+        </p>
+      )}
+    </div>
+  ) : (
+    '--'
+  )}
+</td>
 
                     {/* Ride Schedule — two lines, "Pickup at" muted above the time */}
                     <td className={CELL}>
@@ -379,7 +423,8 @@ export function CompletedPanel() {
 
                     {/* Driver Payout */}
 <td className={cn(CELL, 'text-center font-semibold')}>
-  {route.driver_pay === null ? '--' : `$${route.driver_pay}`}
+  {/* {route.driver_pay === null ? '--' : `$${route.driver_pay}`} */}
+  NA
 </td>
 
                     {/* Action — blue pill with arrow */}

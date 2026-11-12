@@ -169,7 +169,6 @@ import { Pagination } from '@/components/common/ui/pagination';
 import { SearchInput } from '@/components/common/ui/search-input';
 import type { Cancellation, RefundOutcome } from '@/types/ride-routes.types';
 import { cn } from '@/utils/cn';
-import { formatInstant } from '@/utils/date-time';
 
 import location from '@/assets/icons/green_location.svg';
 import redLocation from '@/assets/icons/red_location.svg';
@@ -182,6 +181,7 @@ import { TableSkeleton } from '../../route-cells';
 import { bookingLabel, twoDigits } from '../../utils/route-labels';
 import { ListFilter } from 'lucide-react';
 import { Button } from '@/components/common/ui/button';
+import { storageUrl } from '@/utils/storage-url';
 
 
 /** Assigned/Manual chrome — muted header band, white card rows with a 10px background gap. */
@@ -204,6 +204,8 @@ const RIDE_TYPE_STYLES: Record<string, string> = {
   'Sharing Saver': 'bg-[#FFF1CF] text-[#FFB500]',
   'Personal Express': 'bg-[#E8F1FF] text-[#3B82F6]',
   'Personal Saver': 'bg-[#E2FFEB] text-[#00A431]',
+  
+  'Mie Personal Saver': 'bg-[#E2FFEB] text-[#00A431]',
   'Mie Sharing Assured': 'bg-[#EFFF9F] text-[#1C1C1C]',
   'Mie Sharing Saver': 'bg-[#FFF1CF] text-[#B45309]',
   'Mie Personal Express': 'bg-[#E8F1FF] text-[#3B82F6]',
@@ -223,7 +225,30 @@ type ExtraFields = {
   scheduled_at?: string | null;
   ride_sub_type?: string | null;
   seats?: number | null; 
+  depart_date?: string | null;   
+  depart_time?: string | null; 
 };
+
+function formatDepartDateTime(dateStr: string | null | undefined, timeStr: string | null | undefined) {
+  if (!dateStr) return '--';
+  
+  // "2026-11-13" ko parse karein
+  const [, month, day] = dateStr.split('-');
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const monthName = months[Number(month) - 1];
+  
+  // "06:00" ko parse karein
+  let timeFormatted = '';
+  if (timeStr) {
+    const [hour, minute] = timeStr.split(':');
+    const h24 = Number(hour);
+    const ampm = h24 >= 12 ? 'PM' : 'AM';
+    const h12 = h24 % 12 || 12;
+    timeFormatted = `${String(h12).padStart(2, '0')}:${minute} ${ampm}`;
+  }
+
+  return `${day} ${monthName}${timeFormatted ? `, ${timeFormatted}` : ''}`;
+}
 
 /**
  * Cancelled: one row per cancelled BOOKING, not per route.
@@ -361,7 +386,7 @@ export function CancelledPanel() {
                         <div className="size-[35px] shrink-0 overflow-hidden rounded-full bg-[#E5E5E5]">
                           {row.rider_image ? (
                             <img
-                              src={row.rider_image}
+                             src={storageUrl(row.rider_image)}
                               alt=""
                               className="h-full w-full object-cover"
                             />
@@ -372,10 +397,10 @@ export function CancelledPanel() {
                           )}
                         </div>
                         <div className="min-w-0">
-                          <p className="truncate text-[10px] font-medium text-[#6B6B6B]">
+                          <p className=" text-[10px] font-medium text-[#6B6B6B]">
                             {row.rider_unique_id ?? '--'}
                           </p>
-                          <p className="truncate text-[12px] font-semibold text-[#1C1C1C]">
+                          <p className=" text-[12px] font-semibold text-[#1C1C1C]">
                             {row.rider_name ?? '--'}
                           </p>
                         </div>
@@ -427,7 +452,7 @@ export function CancelledPanel() {
                       <div className="leading-tight">
                         <div className="text-[11px] text-[#1C1C1E]">Pickup at</div>
                         <div className="mt-0.5 text-[12px] font-medium tabular-nums text-[#1C1C1C]">
-                          {row.scheduled_at ? formatInstant(row.scheduled_at) : '--'}
+                          {formatDepartDateTime(row.depart_date, row.depart_time)}
                         </div>
                       </div>
                     </td>
