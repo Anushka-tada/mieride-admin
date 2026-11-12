@@ -376,7 +376,7 @@ function BookingRow({
             <td className={cn(cell, 'text-left whitespace-nowrap')}>
         {schedule ? (
           <>
-            <p>{booking.time_choice === 'dropoff_by' ? 'Arrive by' : 'Pickup at'}</p>
+            <p>{booking.time_choice === 'dropoff_by' ? 'Drop-off' : 'Pickup at'}</p>
               {/* <p>{booking.time_choice === 'dropoff_by' ? 'Dropoff by' : 'Pickup at'}</p> */}
             <p>{schedule}</p>
           </>

@@ -656,7 +656,7 @@ function PaymentContent({
 
   const receiptId = `MIERD-${String(route.id).padStart(9, '0')}`;
   const scheduled = formatInstant(route.first_pickup_at) ?? '--';
-  const totalPassengers = bookings.reduce((sum, b) => sum + b.passengers, 0);
+  // const totalPassengers = bookings.reduce((sum, b) => sum + b.passengers, 0);
 
   return (
     // 🎯 This id is what handleDownload targets with html2canvas
@@ -731,7 +731,7 @@ function PaymentContent({
         <div className="overflow-x-auto">
           <table className="w-full min-w-[1000px] table-fixed border-separate border-spacing-0 text-left text-[11px]">
             <colgroup>
-              <col className="w-[10%]" />
+              <col className="w-[9%]" />
               <col className="w-[8%]" />
               <col className="w-[14%]" />
               <col className="w-[14%]" />
@@ -741,7 +741,7 @@ function PaymentContent({
               <col className="w-[10%]" />
               <col className="w-[6%]" />
               <col className="w-[6%]" />
-              <col className="w-[6%]" />
+              <col className="w-[7%]" />
             </colgroup>
             <thead>
               <tr>
@@ -773,7 +773,7 @@ function PaymentContent({
                   ${data.rider_base}
                 </td>
                 <td className="px-3 py-[11px] text-center text-[12px] font-semibold text-[#1C1C1C]">
-                  {String(totalPassengers).padStart(2, '0')}
+                  {/* {String(totalPassengers).padStart(2, '0')} */}
                 </td>
                 <td colSpan={2} />
                 <td className="px-3 py-[11px] text-center text-[12px] font-semibold text-[#1C1C1C]">
@@ -860,10 +860,10 @@ function BookingRow({ booking }: { booking: SettlementBooking }) {
       <td className={cellBase}>{booking.rider}</td>
       <td className={cellBase}>{booking.booking_id}</td>
       <td className={cn(cellBase, 'text-left')} title={booking.source}>
-        <div className="line-clamp-2">{booking.source}</div>
+        <div className="line-clamp-3">{booking.source}</div>
       </td>
       <td className={cn(cellBase, 'text-left')} title={booking.destination}>
-        <div className="line-clamp-2">{booking.destination}</div>
+        <div className="line-clamp-3">{booking.destination}</div>
       </td>
       <td className={cellBase}>${booking.base_fare}</td>
       <td className={cellBase}>

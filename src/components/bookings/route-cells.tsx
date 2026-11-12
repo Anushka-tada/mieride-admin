@@ -82,7 +82,7 @@ export function ScheduleCell({ at, choice }: { at: string | null; choice: string
   return (
     <>
       <div className="text-[10px] text-muted-foreground">
-        {choice === 'dropoff_by' ? 'Arrive by' : 'Pickup at'}
+        {choice === 'dropoff_by' ? 'Drop-off' : 'Pickup at'}
       </div>
       <div>{at}</div>
     </>

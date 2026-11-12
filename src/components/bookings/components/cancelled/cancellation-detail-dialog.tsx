@@ -551,7 +551,7 @@ export function CancellationDetailDialog({ cancellation, open, onOpenChange }: P
   value={
     ride?.is_asap
       ? 'ASAP'
-      : `${ride?.time_choice === 'dropoff_by' ? 'Arrive by' : 'Pickup at'} ${
+      : `${ride?.time_choice === 'dropoff_by' ? 'Drop-off' : 'Pickup at'} ${
           ride?.depart_date ? formatRawDateTime(`${ride.depart_date}T${ride.depart_time}`) : '--'
         }`
   }

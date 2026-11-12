@@ -249,7 +249,7 @@
 // src/components/bookings/assigned/components/review-claims-dialog.tsx
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Copy, Phone, X } from 'lucide-react';
-import { useNavigate } from 'react-router';
+//import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 
 import carFill from '@/assets/icons/carFill.svg';
@@ -293,7 +293,7 @@ const SCROLL_HIDDEN =
 
 export function ReviewClaimsDialog({ open, onOpenChange, routeId }: Props) {
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
 
   const claimsQuery = useQuery({
     ...routeClaimsQuery(routeId ?? 0),
@@ -329,9 +329,9 @@ export function ReviewClaimsDialog({ open, onOpenChange, routeId }: Props) {
     });
   };
 
-  const handleViewProfile = (driverId: number) => {
-    navigate(`/workspace/directory/drivers/${driverId}`);
-  };
+  // const handleViewProfile = (driverId: number) => {
+  //   navigate(`/workspace/directory/drivers/${driverId}`);
+  // };
 
   const drivers = (claimsQuery.data ?? []) as ClaimDriver[];
 
@@ -456,13 +456,14 @@ export function ReviewClaimsDialog({ open, onOpenChange, routeId }: Props) {
                       <td className={CELL}>{d.completed_rides ?? '--'}</td>
                       <td className={cn(CELL, 'text-center')}>
                         <div className="flex items-center justify-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => handleViewProfile(d.driver_id)}
-                            className="h-[30px] rounded-[7px] w-[100px] text-center border border-[#1C1C1C] bg-white px-2 text-[12px] font-medium text-[#1C1C1C] transition-colors hover:bg-[#F7F7F7] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)]"
-                          >
-                            View Profile
-                          </button>
+                        <button
+  type="button"
+  disabled
+  // onClick={() => handleViewProfile(d.driver_id)}
+  className="h-[30px] rounded-[7px] w-[100px] text-center border border-[#1C1C1C] bg-white px-2 text-[12px] font-medium text-[#1C1C1C] transition-colors hover:bg-[#F7F7F7] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] disabled:opacity-50 disabled:cursor-not-allowed"
+>
+  View Profile
+</button>
                           <button
                             type="button"
                             onClick={() => assignMutation.mutate(d.driver_id)}

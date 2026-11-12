@@ -378,6 +378,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { MoveRight, RefreshCw, X } from 'lucide-react';
 import { useState } from 'react';
+import { formatInstant } from '@/utils/date-time';
 
 import { getErrorMessage } from '@/apis/client';
 import {
@@ -395,6 +396,7 @@ import sourceLocation from '@/assets/icons/sourceIcon.svg';
 import destinationLocation from '@/assets/icons/destinationIcon.svg';
 import reorderTop from '@/assets/icons/citytop.svg';
 import reorderMiddle from '@/assets/icons/cityMedium.svg';
+import reorderBottom from '@/assets/icons/citybottom.svg'; 
 
 import {
   addToRoute,
@@ -418,11 +420,11 @@ function parseBookingId(text: string): number | null {
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
-function toLocalInput(iso: string): string {
-  const at = new Date(iso);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}T${pad(at.getHours())}:${pad(at.getMinutes())}`;
-}
+// function toLocalInput(iso: string): string {
+//   const at = new Date(iso);
+//   const pad = (n: number) => String(n).padStart(2, '0');
+//   return `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}T${pad(at.getHours())}:${pad(at.getMinutes())}`;
+// }
 
 /** Safely formats a string to a two-place decimal string (e.g., "35.00"). */
 function formatDecimal(val: string | null | undefined): string | null {
@@ -483,10 +485,8 @@ export function EditRouteDialog({ route, open, onOpenChange }: Props) {
 function EditRouteForm({ route, onDone }: { route: Route; onDone: () => void }) {
   const queryClient = useQueryClient();
   const [stops, setStops] = useState<RouteStop[]>(route.stops);
-  const [firstPickup, setFirstPickup] = useState(() => toLocalInput(route.first_pickup_at));
-  const [minutes, setMinutes] = useState(
-    route.route_minutes === null ? '' : String(route.route_minutes),
-  );
+ const [firstPickup, setFirstPickup] = useState(route.first_pickup_at);
+const [routeMinutes, setRouteMinutes] = useState<number>(route.route_minutes ?? 45);
   const [distance, setDistance] = useState(route.distance_km ?? '');
   
   // FIX 1: Added setPay so the input can actually be typed into
@@ -500,6 +500,7 @@ function EditRouteForm({ route, onDone }: { route: Route; onDone: () => void }) 
 
   // FIX 2: Drag state
   const [draggedId, setDraggedId] = useState<number | null>(null);
+   const [draggedPendingId, setDraggedPendingId] = useState<number | null>(null);
 
   const fetchBooking = useMutation({
     mutationFn: (bookingId: number) => fetchBookingDetail(bookingId),
@@ -543,6 +544,30 @@ function EditRouteForm({ route, onDone }: { route: Route; onDone: () => void }) 
     e.dataTransfer.setData('text/plain', String(id));
   };
 
+    // 👇 Naye Pending Drag Handlers
+  const handlePendingDragStart = (e: React.DragEvent, id: number) => {
+    setDraggedPendingId(id);
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', String(id));
+  };
+
+  const handlePendingDragEnter = (targetId: number) => {
+    if (draggedPendingId === null || draggedPendingId === targetId) return;
+    setPending((prev) => {
+      const oldIndex = prev.findIndex((p) => p.bookingId === draggedPendingId);
+      const newIndex = prev.findIndex((p) => p.bookingId === targetId);
+      if (oldIndex === -1 || newIndex === -1) return prev;
+      
+      const newPending = [...prev];
+      const [draggedItem] = newPending.splice(oldIndex, 1);
+      if (!draggedItem) return prev;
+      newPending.splice(newIndex, 0, draggedItem);
+      return newPending;
+    });
+  };
+
+  const handlePendingDragEnd = () => setDraggedPendingId(null);
+
   const handleDragEnter = (kind: 'pickup' | 'dropoff', targetId: number) => {
     if (draggedId === null || draggedId === targetId) return;
     
@@ -585,11 +610,12 @@ function EditRouteForm({ route, onDone }: { route: Route; onDone: () => void }) 
     );
     if (JSON.stringify(order) !== JSON.stringify(settled)) body.stops = order;
 
-    if (firstPickup && toLocalInput(route.first_pickup_at) !== firstPickup) {
-      body.first_pickup_at = new Date(firstPickup).toISOString();
-    }
-    const nextMinutes = minutes.trim() === '' ? null : Number(minutes);
-    if (nextMinutes !== route.route_minutes) body.route_minutes = nextMinutes;
+    if (firstPickup && firstPickup !== route.first_pickup_at) {
+  body.first_pickup_at = firstPickup;
+}
+if (routeMinutes !== route.route_minutes) {
+  body.route_minutes = routeMinutes;
+}
 
     // FIX 3: Apply formatDecimal to prevent API errors
     const nextDistance = formatDecimal(distance);
@@ -628,54 +654,68 @@ function EditRouteForm({ route, onDone }: { route: Route; onDone: () => void }) 
         </div>
 
         {/* 3-field row */}
-        <div className="mt-4 grid h-[80px] grid-cols-[43%_33%_24%] overflow-hidden rounded-[10px] border border-[#E5E5E5] bg-[#F7F7F7]">
-          <div className="relative flex h-full flex-col items-center justify-center gap-1.5 px-3">
-            <label htmlFor="first-pickup" className="text-[12px] text-[#1C1C1C]">
-              First Pickup Time
-            </label>
-            <input
-              id="first-pickup"
-              type="datetime-local"
-              value={firstPickup}
-              onChange={(e) => setFirstPickup(e.target.value)}
-              className="h-[40px] w-full rounded-[8px] border border-[#6B6B6B] bg-white px-3 text-[14px] text-[#1C1C1C] outline-none focus:border-[#1C1C1C]"
-            />
-            <span className="absolute top-[16px] right-0 bottom-[16px] w-px bg-[#E5E5E5]" />
-          </div>
 
-          <div className="relative flex h-full flex-col items-center justify-center gap-1.5 px-3">
-            <label htmlFor="route-minutes" className="text-[12px] text-[#1C1C1C]">
-              Route Time
-            </label>
-            <input
-              id="route-minutes"
-              type="number"
-              min={0}
-              placeholder="min"
-              value={minutes}
-              onChange={(e) => setMinutes(e.target.value)}
-              className="h-[40px] w-full rounded-[8px] border border-[#6B6B6B] bg-white px-3 text-[14px] text-[#1C1C1C] outline-none focus:border-[#1C1C1C]"
-            />
-            <span className="absolute top-[16px] right-0 bottom-[16px] w-px bg-[#E5E5E5]" />
-          </div>
+<div className="mt-4 grid h-[80px] grid-cols-[45%_29%_26%] overflow-hidden rounded-[10px] border border-[0.5px] border-[#E5E5E5] bg-[#F7F7F7]">
+  <div className="relative flex h-full flex-col items-center justify-center gap-1.5 px-3">
+    <label htmlFor="first-pickup" className="text-[12px] text-[#1C1C1C]">
+      First Pickup Time
+    </label>
+    <div className="relative w-full">
+      <select
+        id="first-pickup"
+        value={firstPickup}
+        onChange={(e) => setFirstPickup(e.target.value)}
+        className="h-[40px] w-full appearance-none rounded-[8px] border border-[#6B6B6B] bg-white px-3 pr-8 text-[16px] text-[#1C1C1C] outline-none focus:border-[#1C1C1C]"
+      >
+        {buildPickupOptions(route.first_pickup_at).map((opt) => (
+          <option key={opt.value} value={opt.value}>
+            {opt.label}
+          </option>
+        ))}
+      </select>
+      <Chevron />
+    </div>
+    <span className="absolute top-[16px] right-0 bottom-[16px] w-px bg-[#E5E5E5]" />
+  </div>
 
-          <div className="flex h-full flex-col items-center justify-center gap-1.5 px-3">
-            <label htmlFor="route-distance" className="text-[12px] text-[#1C1C1C]">
-              Distance
-            </label>
-            <div className="flex w-full items-center gap-2">
-              <input
-                id="route-distance"
-                inputMode="decimal"
-                placeholder="Km"
-                value={distance}
-                onChange={(e) => setDistance(e.target.value)}
-                className="h-[40px] min-w-0 flex-1 rounded-[8px] border border-[#6B6B6B] bg-white px-3 text-center text-[14px] text-[#1C1C1C] outline-none focus:border-[#1C1C1C]"
-              />
-              <span className="shrink-0 text-[12px] text-[#1C1C1C]">Km</span>
-            </div>
-          </div>
-        </div>
+  <div className="relative flex h-full flex-col items-center justify-center gap-1.5 px-3">
+    <label htmlFor="route-time" className="text-[12px] text-[#1C1C1C]">
+      Route Time
+    </label>
+    <div className="relative w-full">
+      <select
+        id="route-time"
+        value={routeMinutes}
+        onChange={(e) => setRouteMinutes(Number(e.target.value))}
+        className="h-[40px] w-full appearance-none rounded-[8px] border border-[#6B6B6B] bg-white px-3 pr-8 text-[16px] text-[#1C1C1C] outline-none focus:border-[#1C1C1C]"
+      >
+        {[15, 30, 45, 60, 75, 90, 105, 120].map((m) => (
+          <option key={m} value={m}>
+            {m} min
+          </option>
+        ))}
+      </select>
+      <Chevron />
+    </div>
+    <span className="absolute top-[16px] right-0 bottom-[16px] w-px bg-[#E5E5E5]" />
+  </div>
+
+  <div className="flex h-full flex-col items-center justify-center gap-1.5 px-3">
+    <label htmlFor="route-distance" className="text-[12px] text-[#1C1C1C]">
+      Distance
+    </label>
+    <div className="flex w-full items-center gap-2">
+      <input
+        id="route-distance"
+        type="text"
+        value={distance}
+        onChange={(e) => setDistance(e.target.value)}
+        className="h-[40px] min-w-0 flex-1 rounded-[8px] border border-[#6B6B6B] bg-white px-3 text-center text-[16px] text-[#1C1C1C] outline-none focus:border-[#1C1C1C]"
+      />
+      <span className="shrink-0 text-[12px] text-[#1C1C1C]">Km</span>
+    </div>
+  </div>
+</div>
 
         {/* Pickup stops */}
         <div className="mt-5 space-y-5">
@@ -695,36 +735,57 @@ function EditRouteForm({ route, onDone }: { route: Route; onDone: () => void }) 
           ))}
 
           {/* Pending pickups (fetched, not yet added) */}
-          {pending.map((b) => (
-            <div key={b.bookingId} className="relative flex items-stretch gap-2.5">
-              <div className="relative flex w-[14px] shrink-0 flex-col items-center self-stretch">
-                <span className="z-10 mt-[3px] size-[20px] shrink-0 rounded-full bg-[#1C1C1C]" />
-              </div>
-              <span className="mt-[3px] w-[70px] shrink-0 text-[10px] text-[#6B6B6B]">
-                {bookingLabel(b.bookingId)}
-              </span>
-              <span className="my-[3px] w-px shrink-0 self-stretch bg-[#8e8e8e]" />
-              <span className="mt-[4px] min-w-0 flex-1 truncate text-[13px] font-medium text-[#1C1C1C]">
-                {b.pickup}
-              </span>
-              <div className="flex shrink-0 items-center gap-2 self-center">
-                <span className="rounded-full bg-[#D0FF13] px-2 py-0.5 text-[10px] font-semibold text-[#1C1C1C]">
-                  New
-                </span>
-                <button
-                  type="button"
-                  aria-label={`Do not add ${bookingLabel(b.bookingId)}`}
-                  onClick={() =>
-                    setPending((cur) => cur.filter((x) => x.bookingId !== b.bookingId))
-                  }
-                  className="text-[#1C1C1C] hover:text-[#DD4132]"
-                >
-                  <X className="size-4" />
-                </button>
-              </div>
-            </div>
-          ))}
+             {pending.map((b, i) => {
+           const overallIndex = pickups.length + i;
+            const totalOverall = pickups.length + pending.length;
+            const isFirst = overallIndex === 0;
+            const isLast = overallIndex === totalOverall - 1;
+            const grip = isFirst ? reorderTop : isLast ? reorderBottom : reorderMiddle;
 
+            return (
+              <div
+                key={b.bookingId}
+                draggable 
+                onDragStart={(e) => handlePendingDragStart(e, b.bookingId)}
+                onDragEnter={() => handlePendingDragEnter(b.bookingId)}
+                onDragEnd={handlePendingDragEnd}
+                onDragOver={(e) => e.preventDefault()}
+                className={cn(
+                  "relative flex items-stretch gap-2.5 transition-opacity",
+                  draggedPendingId === b.bookingId && "opacity-40"
+                )}
+              >
+                <div className="relative flex w-[14px] shrink-0 flex-col items-center self-stretch">
+                  <span className="z-10 mt-[3px] size-[20px] shrink-0 rounded-full bg-[#1C1C1C]" />
+                </div>
+                <span className="mt-[3px] w-[70px] shrink-0 text-[10px] text-[#6B6B6B]">
+                  {bookingLabel(b.bookingId)}
+                </span>
+                <span className="my-[3px] w-px shrink-0 self-stretch bg-[#8e8e8e]" />
+                <span className="mt-[4px] min-w-0 flex-1  text-[13px] font-medium text-[#1C1C1C]">
+                  {b.pickup}
+                </span>
+                <div className="flex shrink-0 items-center gap-2 self-center">
+                
+                  <button
+                    type="button"
+                    aria-label={`Do not add ${bookingLabel(b.bookingId)}`}
+                    onClick={() =>
+                      setPending((cur) => cur.filter((x) => x.bookingId !== b.bookingId))
+                    }
+                    className="rounded-[5px] bg-[#3B82F6] px-[10px] py-[2px] text-[10px] font-semibold text-white transition-colors hover:bg-[#2563EB]"
+                  >
+                    Unlink
+                  </button>
+                  <div className="flex items-center gap-0.5">
+                    <span className="cursor-grab active:cursor-grabbing">
+                      <img src={grip} alt="" className="size-[16px] select-none" draggable={false} />
+                    </span>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
           {/* Add-booking row */}
           <div className="flex items-center gap-2.5">
             <div className="w-[14px] shrink-0" />
@@ -810,7 +871,7 @@ function EditRouteForm({ route, onDone }: { route: Route; onDone: () => void }) 
       </div>
 
       {/* ───── Footer ───── */}
-      <div className="shrink-0 space-y-[15px] border-t border-[#E5E5E5] px-5 py-4">
+      <div className="shrink-0 space-y-[15px]  px-5 py-4">
         {/* FIX 4: Disable Notify Driver as per PDF guidelines */}
         <label 
           className="flex cursor-not-allowed items-center gap-2.5 opacity-60"
@@ -830,20 +891,20 @@ function EditRouteForm({ route, onDone }: { route: Route; onDone: () => void }) 
             )}
           >
             {notifyDriver && (
-              <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
-                <path
-                  d="M1 4L3.5 6.5L9 1"
-                  stroke="white"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            )}
+                  <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+                    <path
+                      d="M1 4L3.5 6.5L9 1"
+                      stroke="white"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                )}
           </span>
-          <span className="text-[14px] text-[#000000]">
-            Notify driver about route changes
-          </span>
+          <span className="text-[14px] text-[#000000] font-semibold">
+                Notify driver about route changes
+              </span>
         </label>
 
         <button
@@ -883,7 +944,8 @@ function PickupRow({
   isDragging: boolean;
 }) {
   const isFirst = index === 0;
-  const grip = isFirst ? reorderTop : reorderMiddle;
+  const isLast = index === total - 1;
+  const grip = isFirst ? reorderTop : isLast ? reorderBottom : reorderMiddle;
 
   return (
     <div
@@ -912,7 +974,7 @@ function PickupRow({
 
       <span className="my-[3px] w-px shrink-0 self-stretch bg-[#8e8e8e]" />
 
-      <span className="mt-[4px] min-w-0 flex-1 truncate text-[13px] font-medium text-[#1C1C1C]">
+      <span className="mt-[4px] min-w-0 flex-1  text-[14px] font-semibold text-[#1C1C1C]">
         {stop.address}
       </span>
 
@@ -956,9 +1018,9 @@ function DropoffRow({
   onDragEnd: () => void;
   isDragging: boolean;
 }) {
-  const isFirst = index === 0;
-  const grip = isFirst ? reorderTop : reorderMiddle;
-
+   const isFirst = index === 0;
+  const isLast = index === total - 1;
+  const grip = isFirst ? reorderTop : isLast ? reorderBottom : reorderMiddle;
   return (
     <div
       draggable
@@ -980,13 +1042,13 @@ function DropoffRow({
         )}
       </div>
 
-      <span className="mt-[3px] w-[80px] shrink-0 text-[10px] text-[#6B6B6B]">
+      <span className="mt-[3px] w-[70px] shrink-0 text-[10px] text-[#6B6B6B]">
         {stopLabel(total, index, 'dropoff')}
       </span>
 
       <span className="my-[3px] w-px shrink-0 self-stretch bg-[#8e8e8e]" />
 
-      <span className="mt-[4px] min-w-0 flex-1 truncate text-[13px] font-medium text-[#1C1C1C]">
+      <span className="mt-[4px] min-w-0 flex-1  text-[14px] font-semibold text-[#1C1C1C]">
         {stop.address}
       </span>
 
@@ -997,4 +1059,33 @@ function DropoffRow({
       </div>
     </div>
   );
+}
+
+function Chevron() {
+  return (
+    <svg
+      width="10"
+      height="6"
+      viewBox="0 0 10 6"
+      fill="none"
+      className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2"
+    >
+      <path
+        d="M1 1L5 5L9 1"
+        stroke="#6B6B6B"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function buildPickupOptions(currentIso: string | undefined) {
+  if (!currentIso) return [];
+  const base = new Date(currentIso).getTime();
+  return [0, 15, 30, 45, 60].map((offset) => {
+    const iso = new Date(base + offset * 60_000).toISOString();
+    return { value: iso, label: formatInstant(iso) ?? iso };
+  });
 }

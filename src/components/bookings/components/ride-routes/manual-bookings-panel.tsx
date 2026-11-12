@@ -275,6 +275,17 @@ import redLocation from '@/assets/icons/red_location.svg';
 import locationBlack from '@/assets/icons/locationBlack.svg';
 import userBg from '@/assets/icons/user_neon_bg-black.svg';
 
+function formatRiderId(id: number | string | null | undefined): string {
+  if (id == null || id === '') return '--';
+  const str = String(id).trim();
+  
+  if (/[a-zA-Z]/.test(str)) return str;
+  
+  const paddedId = str.padStart(4, '0');
+  
+  return `MIEDR${paddedId}`; 
+}
+
 const BOOKING_BADGE_STYLES: Record<string, string> = {
   'Sharing Assured': 'bg-[#EFFF9F] text-[#1C1C1C]',
   'Sharing Saver': 'bg-[#FFF1CF] text-[#FFB500]',
@@ -428,7 +439,7 @@ function mapStopsToBookings(route: Route): RouteBooking[] {
         rider: {
           id: pickup?.rider_id ?? dropoff?.rider_id ?? 0,
           name: pickup?.rider_name ?? dropoff?.rider_name ?? '--',
-          unique_id: String(pickup?.rider_id ?? dropoff?.rider_id ?? '--'),
+          unique_id: formatRiderId(pickup?.rider_id ?? dropoff?.rider_id),
           image: null,
         },
         ride_type: route.ride_type ?? '--',
@@ -452,7 +463,7 @@ function mapStopsToBookings(route: Route): RouteBooking[] {
           rider: {
             id: stop.rider_id ?? 0,
             name: stop.rider_name ?? '--',
-            unique_id: String(stop.rider_id ?? '--'),
+               unique_id: formatRiderId(stop.rider_id),
             image: null,
           },
           ride_type: route.ride_type ?? '--',

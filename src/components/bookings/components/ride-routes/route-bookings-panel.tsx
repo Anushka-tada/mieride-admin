@@ -395,7 +395,7 @@ import Call from '@/assets/icons/call.svg';
 import CallWhite from '@/assets/icons/callWhite.svg';
 import messageIcon from '@/assets/icons/messages.svg';
 import remind from '@/assets/icons/remind.svg';
-import userBg from '@/assets/icons/user-bg.png';
+import userBg from '@/assets/icons/user_neon_bg-black.svg';
 import location from '@/assets/icons/green_location.svg';
 import redLocation from '@/assets/icons/red_location.svg';
 import locationBlack from '@/assets/icons/locationBlack.svg';
@@ -408,6 +408,16 @@ import { toast } from 'sonner';
 
 import { useCallStore } from '@/call';
 import { toE164 } from '@/utils/phone';
+
+
+function formatRiderId(id: number | string | null | undefined): string {
+  if (id == null || id === '') return '--';
+  const str = String(id).trim();
+  
+  if (/[a-zA-Z]/.test(str)) return str;
+  
+  return `MIEDR${str.padStart(4, '0')}`; 
+}
 
 const BOOKING_BADGE_STYLES: Record<string, string> = {
   'Sharing Assured': 'bg-[#EFFF9F] text-[#1C1C1C]',
@@ -430,7 +440,7 @@ export function RouteBookingsPanel({ route }: { route: Route }) {
     booking_code: `BID${String(stop.booking_id).padStart(5, '0')}`,
     rider: {
       id: stop.rider_id || 0,
-      unique_id: String(stop.rider_id), 
+      unique_id: formatRiderId(stop.rider_id),
       name: stop.rider_name || 'Unknown Rider',
       image: null,
     },

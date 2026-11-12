@@ -23,6 +23,12 @@ import { ReceiptDialog } from '../../receipt-dialog';
 import { RegionSelect } from '../../region-select';
 import { RouteTable, type RouteAction } from './route-table';
 import { TableSkeleton } from '../../route-cells';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from '@/components/common/ui/dialog';
 
 
 import { ListFilter } from 'lucide-react';
@@ -65,6 +71,7 @@ export function RoutePanel({ state }: RoutePanelProps) {
   const [editing, setEditing] = useState<Route | null>(null);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+    const [confirmAction, setConfirmAction] = useState<{ type: RouteAction; route: Route } | null>(null);
 
   const routes = useQuery(routesQuery(state, filters));
   const rows = routes.data?.items ?? [];
@@ -88,6 +95,12 @@ export function RoutePanel({ state }: RoutePanelProps) {
     }
     if (action === 'payment') return setReceiptId(route.id);
     if (action === 'edit') return setEditing(route);
+
+    if (action === 'confirm' || action === 'reassign') {
+      setConfirmAction({ type: action, route });
+      return;
+    }
+
     act.mutate({ action, id: route.id });
   }
 
@@ -190,6 +203,49 @@ export function RoutePanel({ state }: RoutePanelProps) {
         open={editing !== null}
         onOpenChange={(open) => !open && setEditing(null)}
       />
+     
+      <Dialog open={confirmAction !== null} onOpenChange={(open) => !open && setConfirmAction(null)}>
+        <DialogContent className="sm:max-w-[400px] p-8 border-none rounded-[16px] gap-8 flex flex-col items-center justify-center">
+          <div className="flex flex-col items-center text-center space-y-2">
+            <DialogTitle className="text-[20px] font-bold text-[#1C1C1C]">
+              {confirmAction?.type === 'confirm' ? 'Confirm Booking?' : 'Re-assign Booking?'}
+            </DialogTitle>
+            <DialogDescription className="text-[14px] font-medium text-[#6B6B6B]">
+              {confirmAction?.type === 'confirm'
+                ? 'Are you sure you want to confirm this booking?'
+                : 'Are you sure you want to re-assign this booking?'}
+            </DialogDescription>
+          </div>
+
+          <div className="flex w-full items-center justify-center gap-4">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setConfirmAction(null)}
+              className="h-[45px] w-full max-w-[160px] rounded-[8px] border border-[#E5E5E5] text-[14px] font-medium text-[#1C1C1C] hover:bg-gray-50"
+              disabled={act.isPending}
+            >
+              Close
+            </Button>
+            
+            <Button
+              type="button"
+              onClick={() => {
+                if (confirmAction) {
+                  act.mutate(
+                    { action: confirmAction.type, id: confirmAction.route.id },
+                    { onSettled: () => setConfirmAction(null) } 
+                  );
+                }
+              }}
+              className="h-[45px] w-full max-w-[160px] rounded-[8px] bg-[#1C1C1C] text-[14px] font-medium text-[#FFFFFF] hover:bg-[#1C1C1C]"
+              disabled={act.isPending}
+            >
+              {act.isPending ? 'Processing...' : 'Confirm'}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

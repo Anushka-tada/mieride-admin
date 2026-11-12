@@ -1106,7 +1106,7 @@ export function EditRouteDialog({ routeId, open, onOpenChange }: Props) {
               </div>
 
               {/* 3-field row */}
-              <div className="mt-4 grid h-[80px] grid-cols-[43%_33%_24%] overflow-hidden rounded-[10px] border border-[0.5px] border-[#E5E5E5] bg-[#F7F7F7]">
+              <div className="mt-4 grid h-[80px] grid-cols-[45%_29%_26%] overflow-hidden rounded-[10px] border border-[0.5px] border-[#E5E5E5] bg-[#F7F7F7]">
                 <div className="relative flex h-full flex-col items-center justify-center gap-1.5 px-3">
                   <label htmlFor="first-pickup" className="text-[12px] text-[#1C1C1C]">
                     First Pickup Time
@@ -1264,7 +1264,7 @@ export function EditRouteDialog({ routeId, open, onOpenChange }: Props) {
                   </svg>
                 )}
               </span>
-              <span className="text-[14px] text-[#000000]">
+              <span className="text-[14px] text-[#000000] font-semibold">
                 Notify driver about route changes
               </span>
             </label>
@@ -1441,7 +1441,7 @@ function PickupStopRow({
       ) : (
         /* ── Normal state: address + drag + remove ── */
         <>
-          <span className="mt-[2px] min-w-0 flex-1 truncate text-[14px] font-semibold text-[#1C1C1C]">
+          <span className="mt-[2px] min-w-0 flex-1 text-[14px] font-semibold text-[#1C1C1C]">
             {address}
           </span>
           <div className="flex shrink-0 items-center gap-2 self-center">
@@ -1511,13 +1511,13 @@ function DropStopRow({
         )}
       </div>
 
-      <span className="mt-[2px] w-[80px] shrink-0 text-[10px] text-[#6B6B6B]">
+      <span className="mt-[2px] w-[70px] shrink-0 text-[10px] text-[#6B6B6B]">
         {stopLabel(total, index, 'dropoff')}
       </span>
 
       <span className="my-[3px] w-px shrink-0 self-stretch bg-[#8e8e8e]" />
 
-      <span className="mt-[2px] min-w-0 flex-1 truncate text-[12px] font-medium text-[#1C1C1C]">
+      <span className="mt-[2px] min-w-0 flex-1  text-[14px] font-semibold text-[#1C1C1C]">
         {stop.address}
       </span>
 

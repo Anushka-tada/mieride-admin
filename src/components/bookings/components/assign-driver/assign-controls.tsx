@@ -20,8 +20,8 @@ export function AssignSearch({ value, onChange, placeholder = 'Search...' }: Ass
   return (
     <div className="relative">
       <Search
-        className="pointer-events-none absolute left-2 top-1/2 size-[22px] -translate-y-1/2 text-[#6B6B6B]"
-        strokeWidth={2}
+        className="pointer-events-none absolute left-2 top-1/2 size-[24px] -translate-y-1/2 text-[#1C1C1C]"
+        strokeWidth={1}
       />
       <input
         value={value}

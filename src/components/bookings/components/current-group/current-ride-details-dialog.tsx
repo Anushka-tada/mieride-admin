@@ -498,7 +498,24 @@ import mail from '@/assets/icons/mail.svg';
 
 import { bookingDetailQuery } from '../../apis/ride-routes.api';
 import { toast } from 'sonner';
+import nextArrow from "@/assets/icons/nextArrow.svg";
 
+function formatPhoneNumber(phone: string | number | null | undefined): string {
+  if (!phone) return '--';
+  const cleaned = String(phone).replace(/\D/g, ''); 
+
+  if (cleaned.length === 10) {
+    return `+1 (${cleaned.slice(0, 3)}) ${cleaned.slice(3, 6)}-${cleaned.slice(6)}`;
+  }
+  if (cleaned.length === 11 && cleaned.startsWith('1')) {
+    return `+1 (${cleaned.slice(1, 4)}) ${cleaned.slice(4, 7)}-${cleaned.slice(7)}`;
+  }
+ if (cleaned.length === 12 && cleaned.startsWith('91')) {
+    return `+91 ${cleaned.slice(2, 7)} ${cleaned.slice(7)}`;
+  }
+
+   return String(phone); 
+}
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -508,6 +525,7 @@ interface Props {
 const SCROLL_HIDDEN =
   '[scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden';
 const BODY_BORDER = 'border-r border-[#6B6B6B] border-t border-t-[#6B6B6B]';
+
 
 export function CurrentRideDetailsDialog({ open, onOpenChange, booking }: Props) {
  
@@ -589,7 +607,7 @@ function RideDetailsColumn({
   const { ride, ai_confidence } = data;
 
   const schedule = formatSchedule(ride.depart_date, ride.depart_time);
-  const scheduleLabel = ride.time_choice === 'dropoff_by' ? 'Drop-off at' : 'Pickup at';
+  const scheduleLabel = ride.time_choice === 'dropoff_by' ? 'Drop-off' : 'Pickup at';
 
   const rows: { label: string; value: string }[] = [
     { label: 'Pickup Address', value: ride.pickup_address || '--' },
@@ -714,7 +732,7 @@ function ProfileColumn({
                 <div className="flex items-center gap-2.5">
                   <img src={call} alt="" />
                   <span className="text-[14px] font-semibold text-[#1C1C1C]">
-                    {rider.phone ?? '--'}
+                    { formatPhoneNumber(rider.phone) ?? '--'}
                   </span>
                   {rider.phone && (
                     <button
@@ -894,7 +912,8 @@ function RideHistoryCard({ item }: { item: RiderHistoryItem }) {
             {item.source || '--'}
           </p>
         </div>
-        <ArrowRight className="mt-[3px] size-[18px] shrink-0 text-[#1C1C1C]" strokeWidth={1.5} />
+        {/* <ArrowRight className="mt-[3px] size-[18px] shrink-0 text-[#1C1C1C]" strokeWidth={1.5} /> */}
+        <img src={nextArrow} className="mt-[8px]"/>
         <div className="min-w-0 flex-1 text-right">
           <p className="text-[14px] leading-[18px] font-semibold text-[#1C1C1C]">
             {item.to_city || '--'}

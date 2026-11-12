@@ -222,7 +222,7 @@ const BLOCKING_REASON: Record<string, string> = {
   suspended: 'Blocked from dispatch',
 };
 
-const TH = 'bg-[#E5E5E5] px-3 py-[9px] text-[12px] font-semibold text-[#1C1C1C] whitespace-nowrap';
+const TH = 'bg-[#E5E5E5] px-1 py-[9px] text-[12px] font-semibold text-[#1C1C1C] whitespace-nowrap';
 const TD = 'px-3 py-2 align-middle text-[12px] text-[#1C1C1C] font-medium border-b border-b-[#E5E5E5]';
 
 interface CandidateDriver {
@@ -232,11 +232,18 @@ interface CandidateDriver {
   vehicle_no?: string | null;
   vehicle_size?: string | null;
   total_rides?: number | null;
-  city?: string | null;
-  ride_preferences?: string | null;
+ start_city?: string | null;
+   max_distance_km?: number | null; 
+   ride_preferences?: { 
+    name: string;
+    is_shared: boolean;
+    is_asap: boolean;
+    is_premium: boolean;
+  }[];
   distance_range?: string | null;
   pickup_proximity?: string | null;
-  seats?:  number | string  | null
+  seats?:  number | string  | null;
+   deadhead_km?: number | null; 
   /**
    * Why this driver is not a clean choice, on the All Drivers tab only.
    *
@@ -368,7 +375,7 @@ export function DriverPicker({
           onRetry={() => void candidates.refetch()}
         />
       ) : rows.length === 0 ? (
-        <p className="py-10 text-center text-xs text-[#6B6B6B]">No approved driver matches.</p>
+        <p className="py-10 text-center text-xs text-[#000000]">No approved driver matches.</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[700px] table-fixed border-separate border-spacing-0 text-left">
@@ -391,12 +398,12 @@ export function DriverPicker({
                     <th className={cn(TH, 'text-center')}>Total Rides</th>
                     <th className={cn(TH, 'rounded-r-[10px]')}>
                       <div className="flex items-center justify-center gap-2">
-                        <input
-                          type="checkbox"
-                          checked={allSelected}
-                          onChange={toggleAll}
-                          className="size-[15px] accent-[#000000] rounded-0"
-                        />
+                       <input
+  type="checkbox"
+  checked={allSelected}
+  onChange={toggleAll}
+  className="size-[15px] cursor-pointer appearance-none rounded-[2px] border border-[#000000] bg-white checked:border-[#1C1C1C] checked:bg-[#1C1C1C] relative checked:after:content-[''] checked:after:absolute checked:after:left-[4.5px] checked:after:top-[1.5px] checked:after:h-[8px] checked:after:w-[4px] checked:after:rotate-45 checked:after:border-b-2 checked:after:border-r-2 checked:after:border-white"
+/>
                         <span className="inline-flex h-[20px] min-w-[25px] p-0 items-center justify-center rounded-[5px] bg-[#1C1C1C] text-[12px] font-semibold tabular-nums text-[#D0FF13]">
                           {String(selected.size).padStart(2, '0')}
                         </span>
@@ -413,23 +420,36 @@ export function DriverPicker({
                             <AvatarImage src={storageUrl(driver.image)} alt="" />
                           </Avatar>
                           <div className="min-w-0 flex-1">
-                            <p className="text-[12px] font-medium text-[#1C1C1C] leading-tight break-words">
+                            <p className="text-[12px] font-medium text-[#000000] leading-tight break-words">
                               {driver.name}
                             </p>
                           </div>
                         </div>
                       </td>
-                      <td className={cn(TD, 'text-center')}>{driver.city || '--'}</td>
-                      <td className={cn(TD, 'text-center ')}><RidePreferenceBadge type={driver.ride_preferences || ''} /></td>
-                      <td className={cn(TD, 'text-center font-medium text-[10px] text-[#1C1C1E]')}>{driver.distance_range || '--'}</td>
+                 <td className={cn(TD, 'text-center')}>{driver.start_city || '--'}</td>
+                 
+                    <td className={cn(TD, 'text-center')}>
+  <div className="flex flex-col items-center justify-center gap-1">
+    {driver.ride_preferences && driver.ride_preferences.length > 0 ? (
+      driver.ride_preferences.map((pref, idx) => (
+        <RidePreferenceBadge key={idx} pref={pref} />
+      ))
+    ) : (
+      <span className="text-[#6B6B6B]">--</span>
+    )}
+  </div>
+</td>
+  <td className={cn(TD, 'text-center font-medium text-[10px] text-[#1C1C1E]')}>
+        {driver.max_distance_km != null ? `${driver.max_distance_km} Km` : '--'}
+      </td>
                       <td className={cn(TD, 'text-center tabular-nums font-medium text-[10px] text-[#1C1C1E]')}>{driver.total_rides ?? '--'}</td>
                       <td className={cn(TD, 'text-center')}>
-                        <input
-                          type="checkbox"
-                          checked={selected.has(driver.driver_id)}
-                          onChange={() => onToggle(driver.driver_id)}
-                          className="size-[15px] accent-[#000000]"
-                        />
+                       <input
+  type="checkbox"
+  checked={selected.has(driver.driver_id)}
+  onChange={() => onToggle(driver.driver_id)}
+  className="size-[15px] cursor-pointer appearance-none rounded-[2px] border border-[#000000] bg-white checked:border-[#1C1C1C] checked:bg-[#1C1C1C] relative checked:after:content-[''] checked:after:absolute checked:after:left-[4.5px] checked:after:top-[1.5px] checked:after:h-[8px] checked:after:w-[4px] checked:after:rotate-45 checked:after:border-b-2 checked:after:border-r-2 checked:after:border-white"
+/>
                       </td>
                     </tr>
                   ))}
@@ -452,12 +472,12 @@ export function DriverPicker({
                     <th className={cn(TH, 'text-center')}>Total Rides</th>
                     <th className={cn(TH, 'rounded-r-[10px]')}>
                       <div className="flex items-center justify-center gap-2">
-                        <input
-                          type="checkbox"
-                          checked={allSelected}
-                          onChange={toggleAll}
-                          className="size-[15px] accent-[#000000]  rounded-0"
-                        />
+                     <input
+  type="checkbox"
+  checked={allSelected}
+  onChange={toggleAll}
+  className="size-[15px] cursor-pointer appearance-none rounded-[2px] border border-[#000000] bg-white checked:border-[#1C1C1C] checked:bg-[#1C1C1C] relative checked:after:content-[''] checked:after:absolute checked:after:left-[4.5px] checked:after:top-[1.5px] checked:after:h-[8px] checked:after:w-[4px] checked:after:rotate-45 checked:after:border-b-2 checked:after:border-r-2 checked:after:border-white"
+/>
                         <span className="inline-flex h-[20px] min-w-[25px] p-0 items-center justify-center rounded-[5px] bg-[#1C1C1C]  text-[12px] font-semibold tabular-nums text-[#D0FF13]">
                           {String(selected.size).padStart(2, '0')}
                         </span>
@@ -491,18 +511,20 @@ export function DriverPicker({
                         )}
                       </td>
                       <td className={cn(TD, 'text-center tabular-nums font-semibold text-[12px] text-[#1C1C1E]')}>
-                        {driver.pickup_proximity || '--'}
+                        {driver.deadhead_km != null 
+    ? `${Number(driver.deadhead_km).toFixed(2)} Km` 
+    : '--'}
                       </td>
                       <td className={cn(TD, 'text-center tabular-nums font-medium text-[10px] text-[#1C1C1E] ')}>
                         {driver.total_rides ?? '--'}
                       </td>
                       <td className={cn(TD, 'text-center')}>
-                        <input
-                          type="checkbox"
-                          checked={selected.has(driver.driver_id)}
-                          onChange={() => onToggle(driver.driver_id)}
-                          className="size-[15px] accent-[#000000]"
-                        />
+                      <input
+  type="checkbox"
+  checked={selected.has(driver.driver_id)}
+  onChange={() => onToggle(driver.driver_id)}
+  className="size-[15px] cursor-pointer appearance-none rounded-[2px] border border-[#000000] bg-white checked:border-[#1C1C1C] checked:bg-[#1C1C1C] relative checked:after:content-[''] checked:after:absolute checked:after:left-[4.5px] checked:after:top-[1.5px] checked:after:h-[8px] checked:after:w-[4px] checked:after:rotate-45 checked:after:border-b-2 checked:after:border-r-2 checked:after:border-white"
+/>
                       </td>
                     </tr>
                   ))}
@@ -525,12 +547,12 @@ export function DriverPicker({
                     <th className={cn(TH, 'text-center')}>Total Rides</th>
                     <th className={cn(TH, 'rounded-r-[10px]')}>
                       <div className="flex items-center justify-center gap-2">
-                        <input
-                          type="checkbox"
-                          checked={allSelected}
-                          onChange={toggleAll}
-                          className="size-[15px] accent-[#000000]  rounded-0"
-                        />
+                     <input
+  type="checkbox"
+  checked={allSelected}
+  onChange={toggleAll}
+  className="size-[15px] cursor-pointer appearance-none rounded-[2px] border border-[#000000] bg-white checked:border-[#1C1C1C] checked:bg-[#1C1C1C] relative checked:after:content-[''] checked:after:absolute checked:after:left-[4.5px] checked:after:top-[1.5px] checked:after:h-[8px] checked:after:w-[4px] checked:after:rotate-45 checked:after:border-b-2 checked:after:border-r-2 checked:after:border-white"
+/>
                         <span className="inline-flex h-[20px] min-w-[25px] p-0 items-center justify-center rounded-[5px] bg-[#1C1C1C]  text-[12px] font-semibold tabular-nums text-[#D0FF13]">
                           {String(selected.size).padStart(2, '0')}
                         </span>
@@ -575,12 +597,12 @@ export function DriverPicker({
                         {driver.total_rides ?? '--'}
                       </td>
                       <td className={cn(TD, 'text-center')}>
-                        <input
-                          type="checkbox"
-                          checked={selected.has(driver.driver_id)}
-                          onChange={() => onToggle(driver.driver_id)}
-                          className="size-[15px] accent-[#000000]"
-                        />
+                      <input
+  type="checkbox"
+  checked={selected.has(driver.driver_id)}
+  onChange={() => onToggle(driver.driver_id)}
+  className="size-[15px] cursor-pointer appearance-none rounded-[2px] border border-[#000000] bg-white checked:border-[#1C1C1C] checked:bg-[#1C1C1C] relative checked:after:content-[''] checked:after:absolute checked:after:left-[4.5px] checked:after:top-[1.5px] checked:after:h-[8px] checked:after:w-[4px] checked:after:rotate-45 checked:after:border-b-2 checked:after:border-r-2 checked:after:border-white"
+/>
                       </td>
                     </tr>
                   ))}
@@ -594,17 +616,26 @@ export function DriverPicker({
   );
 }
 
-function RidePreferenceBadge({ type }: { type: string }) {
-  const config = {
-    Shared: { icon: <img src={sharedRide} alt="shared Ride" className="size-[12px] mr-1" />, text: 'Shared Ride', classes: 'bg-[#D0FF13] text-[#1C1C1C]' },
-    Private: { icon: <img src={privateRide} alt="Private Ride" className="size-[12px] mr-1" />, text: 'Private Ride', classes: 'bg-[#D0FF13] text-[#1C1C1C]' },
-    Premium: { icon: <img src={Crown} alt="Premium" className="size-[12px] mr-1" />, text: 'Premium Ride', classes: 'bg-[#D0FF13] text-[#1C1C1C]' },
-  }[type] || { icon: null, text: type, classes: 'bg-[#F7F7F7] text-[#1C1C1C]' };
+function RidePreferenceBadge({ 
+  pref 
+}: { 
+  pref: NonNullable<CandidateDriver['ride_preferences']>[number] 
+}) {
+  let icon = privateRide;
+  let text = 'Private Ride';
+
+  if (pref.is_premium) {
+    icon = Crown;
+    text = 'Premium Ride';
+  } else if (pref.is_shared) {
+    icon = sharedRide;
+    text = 'Shared Ride';
+  }
 
   return (
-    <span className={cn('inline-flex items-center  justify-center w-[110px] h-[24px] rounded-[5px] px-2 py-[5px] text-[12px] font-medium leading-none', config.classes)}>
-      {config.icon}
-      {config.text}
+    <span className="inline-flex w-[110px] items-center justify-center gap-1.5 rounded-[5px] bg-[#D0FF13] px-2 py-[5px] text-[10px] font-semibold leading-none text-[#1C1C1C]">
+      <img src={icon} alt="" className="size-3.5" />
+      {text}
     </span>
   );
 }

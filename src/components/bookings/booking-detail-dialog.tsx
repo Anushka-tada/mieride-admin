@@ -361,7 +361,7 @@ function RideDetailsColumn({ data }: { data: BookingDetail }) {
   const { ride, ai_confidence, payment_status } = data;
 
   const schedule = formatSchedule(ride.depart_date, ride.depart_time);
-  const scheduleLabel = ride.time_choice === 'dropoff_by' ? 'Arrive by' : 'Pickup at';
+  const scheduleLabel = ride.time_choice === 'dropoff_by' ? 'Drop-off' : 'Pickup at';
 
   const rows: { label: string; value: string }[] = [
     { label: 'Pickup Address', value: ride.pickup_address || '--' },

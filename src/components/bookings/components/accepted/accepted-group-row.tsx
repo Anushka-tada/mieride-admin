@@ -1,7 +1,7 @@
 
 // src/components/bookings/accepted/components/accepted-group-row.tsx
 
-import userBg from '@/assets/icons/user-bg.png';
+import userBg from '@/assets/icons/user_neon_bg-black.svg';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/common/ui/avatar';
 import { Badge } from '@/components/common/ui/badge';
 import { Button } from '@/components/common/ui/button';
@@ -17,6 +17,15 @@ import type {
   AcceptedGroup,
   RideTypeBadgeVariant,
 } from '@/types/accepted.types';
+
+function formatRiderId(id: number | string | null | undefined): string {
+  if (id == null || id === '') return '--';
+  const str = String(id).trim();
+  
+  if (/[a-zA-Z]/.test(str)) return str;
+  
+  return `MIEDR${str.padStart(4, '0')}`; 
+}
 
 // function AcceptedTimeCell({ value }: { value: string | null | undefined }) {
 //   if (!value) return <span className="text-[#6B6B6B]">--</span>;
@@ -84,10 +93,18 @@ const CELL =
 
 const BOOKING_BADGE_STYLES: Record<string, string> = {
   'Sharing Assured': 'bg-[#EFFF9F] text-[#1C1C1C]',
+  'Mie Sharing Assured': 'bg-[#EFFF9F] text-[#1C1C1C]', 
+  
   'Sharing Saver': 'bg-[#FFF1CF] text-[#FFB500]',
+  'Mie Sharing Saver': 'bg-[#FFF1CF] text-[#FFB500]',  
+  
   Premium: 'bg-[#F4EAFF] text-[#8B57ED]',
+  
   'Personal Express': 'bg-[#E8F1FF] text-[#3B82F6]',
+  'Mie Personal Express': 'bg-[#E8F1FF] text-[#3B82F6]', 
+  
   'Personal Saver': 'bg-[#E2FFEB] text-[#00A431]',
+  'Mie Personal Saver': 'bg-[#E2FFEB] text-[#00A431]',  
 };
 const bookingBadgeClass = (ride_type: string) =>
   BOOKING_BADGE_STYLES[ride_type] ?? 'bg-[#F7F7F7] text-[#1C1C1C]';
@@ -190,7 +207,7 @@ export function AcceptedGroupRow({
     <Button
       type="button"
       variant="outline"
-      disabled={busy}
+      disabled
       onClick={() => onPayment(group.id)}
       className="h-[30px] w-[70px] rounded-[7px] border border-[#1C1C1E] bg-white px-3 text-[12px] font-medium text-[#1C1C1E] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] hover:bg-white"
     >
@@ -323,8 +340,8 @@ function RegularBookingRow({ booking }: { booking: AcceptedBooking }) {
       </Avatar>
 
       <div className="w-[86px] shrink-0">
-        <p className="truncate text-[10px] font-medium text-[#6B6B6B]">
-          {booking.rider.unique_id}
+         <p className="truncate text-[10px] font-medium text-[#6B6B6B]">
+          {formatRiderId(booking.rider.unique_id || booking.rider.id)} {/* 👈 Yahan fix kiya */}
         </p>
         <p className="truncate text-[12px] font-semibold text-[#1C1C1C]">{booking.rider.name}</p>
       </div>

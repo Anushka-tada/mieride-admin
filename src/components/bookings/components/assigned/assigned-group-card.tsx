@@ -2,7 +2,7 @@
 // src/components/bookings/assigned/components/assigned-group-card.tsx
 
 import CarFill from '@/assets/icons/carFill.svg';
-import userBg from '@/assets/icons/user-bg.png';
+import userBg from '@/assets/icons/user_neon_bg-black.svg';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/common/ui/avatar';
 import { Badge } from '@/components/common/ui/badge';
 import { Button } from '@/components/common/ui/button';
@@ -22,6 +22,17 @@ import Timer from '@/assets/icons/timer.svg';
 import { useEffect, useState } from 'react';
 import { formatCountdown, secondsUntil } from '@/utils/date-time';
 import { ReviewClaimsDialog } from './review-claims-dialog';
+
+function formatRiderId(id: number | string | null | undefined): string {
+  if (id == null || id === '') return '--';
+  const str = String(id).trim();
+  
+  if (/[a-zA-Z]/.test(str)) return str;
+  
+  const paddedId = str.padStart(4, '0');
+  
+  return `MIEDR${paddedId}`; 
+}
 
 function AssignedTimeCell({ value }: { value: string | null | undefined }) {
   if (!value) return <span className="text-[#6B6B6B]">--</span>;
@@ -73,6 +84,9 @@ const BOOKING_BADGE_STYLES: Record<string, string> = {
   Premium: 'bg-[#F4EAFF] text-[#8B57ED]',
   'Personal Express': 'bg-[#E8F1FF] text-[#3B82F6]',
   'Personal Saver': 'bg-[#E2FFEB] text-[#00A431]',
+  'Mie Sharing Assured': 'bg-[#EFFF9F] text-[#1C1C1C]',
+  'Mie Sharing Saver': 'bg-[#FFF1CF] text-[#FFB500]',
+  'Mie Personal Express': 'bg-[#E8F1FF] text-[#3B82F6]',
 };
 const bookingBadgeClass = (ride_type: string) =>
   BOOKING_BADGE_STYLES[ride_type] ?? 'bg-[#F7F7F7] text-[#1C1C1C]';
@@ -434,7 +448,7 @@ function RegularBookingRow({ booking }: { booking: AssignedBooking }) {
       </Avatar>
 
       <div className="w-[86px] shrink-0">
-        <p className="truncate font-medium text-[10px] text-[#6B6B6B]">{booking.rider.unique_id}</p>
+       <p className="truncate font-medium text-[10px] text-[#6B6B6B]">{formatRiderId(booking.rider.id)}</p>
         <p className="truncate font-medium text-[12px] font-semibold text-[#1C1C1C]">
           {booking.rider.name}
         </p>

@@ -380,7 +380,7 @@ export function QueueTable({
                     ) : (
                       <>
                         <p className="text-[12px] font-medium text-[#1C1C1C]">
-                          {row.time_choice === 'dropoff_by' ? 'Arrive by' : 'Pickup at'}
+                          {row.time_choice === 'dropoff_by' ? 'Drop-off' : 'Pickup at'}
                         </p>
                       <p className="text-[12px] font-medium text-[#1C1C1C]">
   {formatApiTime(row.depart_at)}
