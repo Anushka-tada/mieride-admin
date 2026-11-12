@@ -105,11 +105,11 @@ const pages = (): RouteObject[] => [
     path: paths.paymentsUser,
     lazy: { Component: async () => (await import('@/pages/payments')).PaymentsPage },
   },
-  {
-    path: paths.paymentsDriver,
-    lazy: { Component: async () => (await import('@/pages/payments')).PaymentsPage },
-  },
- // comingSoon(paths.paymentsDriver, 'Driver payouts'),
+  // {
+  //   path: paths.paymentsDriver,
+  //   lazy: { Component: async () => (await import('@/pages/payments')).PaymentsPage },
+  // },
+  comingSoon(paths.paymentsDriver, 'Driver payouts'),
 
   //  {
   //   path: paths.directoryUserAnalytics,

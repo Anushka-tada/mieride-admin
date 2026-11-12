@@ -342,7 +342,6 @@ import { Skeleton } from '@/components/common/ui/skeleton';
 import { queryKeys } from '@/config/query-keys';
 import type { Cancellation, RefundOutcome } from '@/types/ride-routes.types';
 import { cn } from '@/utils/cn';
-import { formatInstant, formatWallClock } from '@/utils/date-time';
 
 import { bookingDetailQuery, refundCancellation, restoreBooking } from '../../apis/ride-routes.api';
 import { ReceiptDialog } from '../../receipt-dialog';
@@ -422,6 +421,30 @@ const STAGE: Record<string, string> = {
 // type CancellationExtra = {
 //   refunded_at?: string | null;
 // };
+
+function formatRawDateTime(isoStr: string | null | undefined): string {
+  if (!isoStr) return '--';
+  
+  const [datePart, timePart] = isoStr.split('T');
+  if (!datePart) return isoStr;
+  
+  const [year, month, day] = datePart.split('-');
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const formattedDate = `${day} ${months[Number(month) - 1]} ${year}`;
+  
+  if (!timePart) return formattedDate;
+  
+
+  const cleanTime = timePart.substring(0, 5); 
+  const [hourStr, minuteStr] = cleanTime.split(':');
+  
+  let hours = Number(hourStr);
+  const ampm = hours >= 12 ? 'PM' : 'AM';
+  hours = hours % 12 || 12;
+  
+  return `${formattedDate}, ${hours}:${minuteStr} ${ampm}`;
+}
+
 
 interface Props {
   cancellation: Cancellation | null;
@@ -522,20 +545,17 @@ export function CancellationDetailDialog({ cancellation, open, onOpenChange }: P
                       <Row label="Destination" value={ride?.dropoff_address ?? '--'} />
                       <Row label="Ride Category" value={ride?.category ?? '--'} />
                       <Row label="Ride Type" value={cancellation.ride_type} />
-                      <Row label="Ride Booked At" value={formatInstant(ride?.created_at) ?? '--'} />
-                      <Row
-                        label="Ride Scheduled For"
-                        value={
-                          ride?.is_asap
-                            ? 'ASAP'
-                            : `${ride?.time_choice === 'dropoff_by' ? 'Arrive by' : 'Pickup at'} ${
-                                formatWallClock(
-                                  ride?.depart_date ?? null,
-                                  ride?.depart_time ?? null,
-                                ) ?? '--'
-                              }`
-                        }
-                      />
+                     <Row label="Ride Booked At" value={formatRawDateTime(ride?.created_at)} />
+                     <Row
+  label="Ride Scheduled For"
+  value={
+    ride?.is_asap
+      ? 'ASAP'
+      : `${ride?.time_choice === 'dropoff_by' ? 'Arrive by' : 'Pickup at'} ${
+          ride?.depart_date ? formatRawDateTime(`${ride.depart_date}T${ride.depart_time}`) : '--'
+        }`
+  }
+/>
                       <Row label="Paid Via" value={ride?.payment_method ?? '--'} />
                       <Row label="Passenger" value={twoDigits(cancellation.passengers)} />
                     </div>
@@ -555,7 +575,7 @@ export function CancellationDetailDialog({ cancellation, open, onOpenChange }: P
                           <span className="capitalize">{cancellation.cancelled_by}</span>,
                         ],
                         ['Cancellation Reason', cancellation.reason ?? 'Not given'],
-                        ['Cancelled On', formatInstant(cancellation.cancelled_at) ?? '--'],
+                       ['Cancelled On', formatRawDateTime(cancellation.cancelled_at)],
                         [
                           'Cancellation Stage',
                           STAGE[cancellation.cancellation_stage] ?? cancellation.cancellation_stage,
@@ -619,10 +639,10 @@ export function CancellationDetailDialog({ cancellation, open, onOpenChange }: P
                           </span>,
                         ],
                          ['Refunded To', cancellation.refunded_to ?? 'Not Applicable'],
-                        [
-                          'Refunded On',
-                       formatInstant(cancellation.cancelled_at) ?? 'Not Applicable',
-                        ],
+                       [
+  'Refunded On',
+  formatRawDateTime(cancellation.cancelled_at),
+],
                       ]}
                     />
                     {status && (

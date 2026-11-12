@@ -49,23 +49,27 @@ import type {
 function AcceptedTimeCell({ value }: { value: string | null | undefined }) {
   if (!value) return <span className="text-[#6B6B6B]">--</span>;
 
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return <span className="text-[10px] text-[#6B6B6B]">{value}</span>;
+   const [datePart = '', timePart = ''] = value.split('T');
+  if (!datePart || !timePart) return <span className="text-[10px] text-[#6B6B6B]">{value}</span>;
 
-  // timeZone: 'UTC' add karne se browser ka local time isko change nahi karega
-  const time = d.toLocaleTimeString('en-GB', {
-    timeZone: 'UTC',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: true,
-  });
+  const [year = '', month = '', day = ''] = datePart.split('-');
+  const [hourStr = '00', minute = '00'] = timePart.split(':');
 
-  const date = d.toLocaleDateString('en-GB', {
-    timeZone: 'UTC',
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  });
+  const hours = Number(hourStr);
+  if (!year || !month || !day || !Number.isFinite(hours)) {
+    return <span className="text-[10px] text-[#6B6B6B]">{value}</span>;
+  }
+
+  const months = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  ];
+
+  const displayHour = hours % 12 || 12;
+  const period = hours >= 12 ? 'pm' : 'am';
+
+  const time = `${String(displayHour).padStart(2, '0')}:${minute} ${period}`;
+  const date = `${day} ${months[Number(month) - 1]} ${year}`;
 
   return (
     <div className="flex flex-col items-center justify-center leading-tight">

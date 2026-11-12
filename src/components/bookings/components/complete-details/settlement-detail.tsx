@@ -1466,7 +1466,7 @@ import { paths } from '@/config/paths';
 import { queryKeys } from '@/config/query-keys';
 import type { Route, Settlement } from '@/types/ride-routes.types';
 import { cn } from '@/utils/cn';
-import { formatInstant, formatInstantTime } from '@/utils/date-time';
+import {  formatInstantTime } from '@/utils/date-time';
 import { storageUrl } from '@/utils/storage-url';
 
 import { TripChatDialog } from './trip-chat-dialog'; 
@@ -1497,6 +1497,28 @@ import {
 } from '../../apis/ride-routes.api';
 import { ReceiptDialog } from '../../receipt-dialog';
 import { bookingLabel, twoDigits } from '../../utils/route-labels';
+
+
+function parseRawDateTime(isoStr: string | null | undefined) {
+  if (!isoStr) return { date: '--', time: '--' };
+  const [datePart, timePart] = isoStr.split('T');
+  if (!datePart || !timePart) return { date: isoStr, time: '--' };
+  
+  const [year, month, day] = datePart.split('-');
+  const [hourStr, minuteStr] = timePart.split(':');
+  
+  let hours = Number(hourStr);
+  const ampm = hours >= 12 ? 'PM' : 'AM';
+  hours = hours % 12 || 12;
+  
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const monthName = months[Number(month) - 1];
+  
+  return {
+    date: `${day} ${monthName} ${year}`,
+    time: `${hours}:${minuteStr} ${ampm}`
+  };
+}
 
 /** "25.50" → 2550, so column totals cannot drift. */
 const cents = (amount: string): number => Math.round(Number(amount) * 100);
@@ -1677,8 +1699,8 @@ function SettlementView({ id, data }: { id: number; data: Settlement }) {
                   <td className={cn(TABLE_CELL, 'text-center font-semibold')}>${booking.hst}</td>
                   <td className={cn(TABLE_CELL, 'text-center font-semibold')}>${booking.total}</td>
                   <td className={cn(TABLE_CELL, 'text-center')}>
-                    {formatInstantTime(booking.dropoff_time) ?? '--'}
-                  </td>
+  {booking.dropoff_time ? parseRawDateTime(booking.dropoff_time).time : '--'}
+</td>
                   <td className={cn(TABLE_CELL, 'text-center')}>{booking.paid_via ?? '--'}</td>
                 </tr>
               ))}
@@ -1729,25 +1751,23 @@ function SettlementView({ id, data }: { id: number; data: Settlement }) {
             icon={<img src={adjustment} alt="" />}
             tone="amber"
           />
-          <StatCard
-            value={formatInstant(route.first_pickup_at) ?? '--'}
-            label="Scheduled Pickup"
+         <StatCard
+  value={`${parseRawDateTime(route.first_pickup_at).date}, ${parseRawDateTime(route.first_pickup_at).time}`}
+  label="Scheduled Pickup"
             icon={<img src={schedulePickup} alt="" />}
             tone="skyblue"
           />
-          <StatCard
-            value={
-              formatInstant(
-                data.bookings.reduce<string | null>(
-                  (latest, b) =>
-                    b.dropoff_time && (latest === null || b.dropoff_time > latest)
-                      ? b.dropoff_time
-                      : latest,
-                  null,
-                ),
-              ) ?? '--'
-            }
-            label="Actual Completion"
+        <StatCard
+  value={(() => {
+    const latest = data.bookings.reduce<string | null>(
+      (latest, b) => b.dropoff_time && (latest === null || b.dropoff_time > latest) ? b.dropoff_time : latest,
+      null,
+    );
+    if (!latest) return '--';
+    const parsed = parseRawDateTime(latest);
+    return `${parsed.date}, ${parsed.time}`;
+  })()}
+  label="Actual Completion"
             icon={<img src={actualCompletion} alt="" />}
             tone="red"
           />
