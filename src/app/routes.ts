@@ -49,11 +49,11 @@ const pages = (): RouteObject[] => [
       Component: async () => (await import('@/pages/bookings/route-settlement')).RouteSettlementPage,
     },
   },
-  // comingSoon(paths.driverAvailability, 'Driver Availability'),
-    {
-    path: paths.driverAvailability,
-    lazy: { Component: async () => (await import('@/pages/driver-availability')).DriverAvailabilityPage },
-  },
+   comingSoon(paths.driverAvailability, 'Driver Availability'),
+  //   {
+  //   path: paths.driverAvailability,
+  //   lazy: { Component: async () => (await import('@/pages/driver-availability')).DriverAvailabilityPage },
+  // },
    comingSoon(paths.outOfArea, 'Out of Area'),
   //   {
   //   path: paths.outOfArea,

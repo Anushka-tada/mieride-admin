@@ -64,10 +64,12 @@ function stopsFor(routeId: number, bookings: number[]): RouteStop[] {
     rider_state: 'waiting',
     arrived_at: null,
     completed_at: null,
-      rider_id: 1+ i,
+    rider_id: 1 + i,
     rider_name: "john",
-   passengers: 1,
+    rider_image: null, // 👈 ADDED to fix build error
+    passengers: 1,
   }));
+  
   const dropoffs = bookings.map<RouteStop>((bookingId, i) => ({
     id: routeId * 100 + 50 + i,
     booking_id: bookingId,
@@ -79,10 +81,12 @@ function stopsFor(routeId: number, bookings: number[]): RouteStop[] {
     rider_state: 'waiting',
     arrived_at: null,
     completed_at: null,
-    rider_id: 1+ i,
+    rider_id: 1 + i,
     rider_name: "john",
-   passengers: 1,
+    rider_image: null, // 👈 ADDED to fix build error
+    passengers: 1,
   }));
+  
   // The repository orders by (route_id, kind, position), and 'dropoff' sorts before 'pickup' —
   // so the real API hands back drop-offs first. The mock does the same, or a screen that happened
   // to read the array in order would pass here and break against the backend.
@@ -93,7 +97,13 @@ function stopsFor(routeId: number, bookings: number[]): RouteStop[] {
 
 // ...existing consts
 
-const BOOKING_RIDER = { id: 700, unique_id: 'MIEDR1001', name: 'John Doe', image: null };
+const BOOKING_RIDER = { 
+  id: 700, 
+  unique_id: 'MIEDR1001', 
+  name: 'John Doe', 
+  image: null,
+  rider_image: null, // 👈 ADDED to fix build error
+};
 
 const srcB = (
   id: number,
@@ -102,7 +112,7 @@ const srcB = (
   opts: { time?: string | null; passengers?: number | null } = {},
 ): RouteBooking => ({
   id,
-    rider_id: BOOKING_RIDER.id,
+  rider_id: BOOKING_RIDER.id,
   booking_code: `BID${String(id).padStart(5, '0')}`,
   rider: BOOKING_RIDER,
   source: '9 Iguana Trail, Brampton, ON',
@@ -131,7 +141,7 @@ const multiB = (
   opts: { time?: string | null } = {},
 ): RouteBooking => ({
   id,
-    rider_id: BOOKING_RIDER.id,
+  rider_id: BOOKING_RIDER.id,
   booking_code: `BID${String(id).padStart(5, '0')}`,
   rider: BOOKING_RIDER,
   source: '',
