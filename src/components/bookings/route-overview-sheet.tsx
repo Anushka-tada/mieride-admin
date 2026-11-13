@@ -326,7 +326,7 @@ export function StopTimeline({ stops }: { stops: RouteStop[] }) {
             <div className="relative flex w-[20px] shrink-0 flex-col items-center self-stretch">
               <img src={icon} alt="" className="z-10 size-[18px] shrink-0" />
               {!isLast && !isLastOfKind && (
-                <span className="absolute top-[22px] bottom-[-8px] left-1/2 -translate-x-1/2 border-l border-dashed border-[#BDBDBD]" />
+                <span className="absolute top-[22px] bottom-[-8px] left-1/2 -translate-x-1/2 border-l border-dashed border-[#6B6B6B]" />
               )}
             </div>
 

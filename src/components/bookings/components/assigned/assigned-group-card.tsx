@@ -22,6 +22,9 @@ import Timer from '@/assets/icons/timer.svg';
 import { useEffect, useState } from 'react';
 import { formatCountdown, secondsUntil } from '@/utils/date-time';
 import { ReviewClaimsDialog } from './review-claims-dialog';
+import { CopyTooltip } from '@/components/common/ui/copy-tooltip'; 
+
+
 
 function formatRiderId(id: number | string | null | undefined): string {
   if (id == null || id === '') return '--';
@@ -119,10 +122,11 @@ const [claimsOpen, setClaimsOpen] = useState(false);
       <tr className="cursor-pointer transition-colors hover:bg-[#FAFAFA]" onClick={onToggle}>
         {/* Group ID */}
         <td className={cn(CELL, 'text-center w-[100px]')}>
-          <Badge className="w-[80px] rounded-[5px] bg-[#E5E5E5] h-[24px] text-center text-[10px] font-medium text-[#1C1C1C]">
-            {group.group_id ?? '--'}
-             {/* {group.ride_group_id ?? '--'} */}
-          </Badge>
+           <CopyTooltip value={String(group.group_id ?? '')}>
+            <Badge className="w-[80px] rounded-[5px] bg-[#E5E5E5] hover:bg-[#d4d4d4] transition-colors h-[24px] text-center text-[10px] font-medium text-[#1C1C1C] cursor-pointer">
+              {group.group_id ?? '--'}
+            </Badge>
+          </CopyTooltip>
         </td>
 
         {/* Source */}
@@ -439,8 +443,13 @@ function RegularBookingRow({ booking }: { booking: AssignedBooking }) {
 
   return (
     <div className="flex items-center gap-4 px-4 py-[7px] border-b border-[#F2F2F2] last:border-b-0">
-      <span className="w-[100px] shrink-0 text-[10px] font-medium text-[#1C1C1C]">
-        {booking.booking_code}
+       
+      <span className=" w-[100px] shrink-0 text-[10px] font-medium text-[#1C1C1C]">
+         <CopyTooltip value={booking.booking_code ?? ''}>
+          <span className="cursor-pointer ">
+            {booking.booking_code}
+          </span>
+        </CopyTooltip>
       </span>
 
       <Avatar className="size-[35px] shrink-0 shadow-[0_1px_2px_0_rgba(0,0,0,0.08)]">
@@ -525,7 +534,11 @@ function MultiStopBookingRow({ booking }: { booking: AssignedBooking }) {
     <div className="flex items-center gap-3 px-4 py-3 border-b border-[#F2F2F2] last:border-b-0">
       {/* Booking code */}
       <span className="w-[100px] shrink-0 self-center text-[10px] font-medium text-[#1C1C1C]">
-        {booking.booking_code}
+         <CopyTooltip value={booking.booking_code ?? ''}>
+          <span className="cursor-pointer ">
+            {booking.booking_code}
+          </span>
+        </CopyTooltip>
       </span>
 
      

@@ -1,6 +1,4 @@
 
-
-// // src/components/bookings/components/ride-routes/route-bookings-panel.tsx
 // import { Copy, Eye, Mail } from 'lucide-react';
 
 // import CarFill from '@/assets/icons/carFill.svg';
@@ -8,7 +6,7 @@
 // import CallWhite from '@/assets/icons/callWhite.svg';
 // import messageIcon from '@/assets/icons/messages.svg';
 // import remind from '@/assets/icons/remind.svg';
-// import userBg from '@/assets/icons/user-bg.png';
+// import userBg from '@/assets/icons/user_neon_bg-black.svg';
 // import location from '@/assets/icons/green_location.svg';
 // import redLocation from '@/assets/icons/red_location.svg';
 // import locationBlack from '@/assets/icons/locationBlack.svg';
@@ -21,6 +19,33 @@
 
 // import { useCallStore } from '@/call';
 // import { toE164 } from '@/utils/phone';
+// import { CopyTooltip } from '@/components/common/ui/copy-tooltip';
+
+
+// function formatStopTime(value: string | null | undefined) {
+//   if (!value) return '--';
+//   const [datePart = '', timePart = ''] = value.split('T');
+//   if (!datePart || !timePart) return '--';
+  
+//   const [hour = '00', minute = '00'] = timePart.split(':');
+//   const hours = Number(hour);
+  
+//   if (!Number.isFinite(hours)) return '--';
+  
+//   const displayHour = hours % 12 || 12;
+//   const period = hours >= 12 ? 'PM' : 'AM';
+  
+//   return `${String(displayHour).padStart(2, '0')}:${minute} ${period}`;
+// }
+
+// function formatRiderId(id: number | string | null | undefined): string {
+//   if (id == null || id === '') return '--';
+//   const str = String(id).trim();
+  
+//   if (/[a-zA-Z]/.test(str)) return str;
+  
+//   return `MIEDR${str.padStart(4, '0')}`; 
+// }
 
 // const BOOKING_BADGE_STYLES: Record<string, string> = {
 //   'Sharing Assured': 'bg-[#EFFF9F] text-[#1C1C1C]',
@@ -28,6 +53,7 @@
 //   Premium: 'bg-[#F4EAFF] text-[#8B57ED]',
 //   'Personal Express': 'bg-[#E8F1FF] text-[#3B82F6]',
 //   'Personal Saver': 'bg-[#E2FFEB] text-[#00A431]',
+//   'Mie Personal Saver': 'bg-[#E2FFEB] text-[#00A431]', 
 //   'Mie Sharing Assured': 'bg-[#EFFF9F] text-[#1C1C1C]',
 //   'Mie Sharing Saver': 'bg-[#FFF1CF] text-[#FFB500]',
 //   'Mie Personal Express': 'bg-[#E8F1FF] text-[#3B82F6]',
@@ -43,9 +69,9 @@
 //     booking_code: `BID${String(stop.booking_id).padStart(5, '0')}`,
 //     rider: {
 //       id: stop.rider_id || 0,
-//       unique_id: String(stop.rider_id), 
+//       unique_id: formatRiderId(stop.rider_id),
 //       name: stop.rider_name || 'Unknown Rider',
-//       image: null,
+//       rider_image: stop.rider_image ?? null,
 //     },
 //     // Pickup stop me source, Dropoff stop me destination
 //     source: stop.kind === 'pickup' ? stop.address : '',
@@ -66,7 +92,8 @@
 //           {hasBookings && (
 //             <div className="bg-white">
 //               {bookings.map((b, index) => (
-//                 <BookingRow key={`${b.id}-${index}`} booking={b} />
+//                 // 👇 Yahan seats pass kiya hai
+//                 <BookingRow key={`${b.id}-${index}`} booking={b} seats={route.seats} />
 //               ))}
 //             </div>
 //           )}
@@ -95,16 +122,17 @@
 
 // /* ─────────────── Booking router ─────────────── */
 
-// function BookingRow({ booking }: { booking: RouteBooking }) {
+// // 👇 Props me seats add kiya
+// function BookingRow({ booking, seats }: { booking: RouteBooking; seats: number | null }) {
 //   if (booking.stops && booking.stops.length > 0) {
-//     return <MultiStopBookingRow booking={booking} />;
+//     return <MultiStopBookingRow booking={booking} seats={seats} />;
 //   }
-//   return <RegularBookingRow booking={booking} />;
+//   return <RegularBookingRow booking={booking} seats={seats} />;
 // }
 
 // /* ─────────────── Regular booking ─────────────── */
 
-// function RegularBookingRow({ booking }: { booking: RouteBooking }) {
+// function RegularBookingRow({ booking, seats }: { booking: RouteBooking; seats: number | null }) {
 //   const initials = booking.rider.name
 //     .split(/\s+/)
 //     .slice(0, 2)
@@ -116,17 +144,21 @@
 //   return (
 //     <div className="flex items-center gap-4 px-4 py-[7px] border-b border-[#F2F2F2] last:border-b-0">
 //       <span className="w-[100px] shrink-0 text-[10px] font-medium text-[#1C1C1C]">
-//         {booking.booking_code}
+//           <CopyTooltip value={String(booking.booking_code ?? '')}>
+//           <span className="cursor-pointer ">
+//             {booking.booking_code}
+//           </span>
+//         </CopyTooltip>
 //       </span>
 
 //       <Avatar className="size-[35px] shrink-0 shadow-[0_1px_2px_0_rgba(0,0,0,0.08)]">
-//         <AvatarImage src={storageUrl(booking.rider.image)} alt={booking.rider.name} />
+//         <AvatarImage src={storageUrl(booking.rider.rider_image)} alt={booking.rider.name} />
 //         <AvatarFallback className="text-[10px]">{initials}</AvatarFallback>
 //       </Avatar>
 
 //       <div className="w-[86px] shrink-0">
-//         <p className="truncate font-medium text-[10px] text-[#6B6B6B]">{booking.rider.unique_id || '--'}</p>
-//         <p className="truncate font-medium text-[12px] font-semibold text-[#1C1C1C]">
+//         <p className=" font-medium text-[10px] text-[#6B6B6B]">{booking.rider.unique_id || '--'}</p>
+//         <p className=" font-medium text-[12px] font-semibold text-[#1C1C1C]">
 //           {booking.rider.name}
 //         </p>
 //       </div>
@@ -136,21 +168,21 @@
 //         {hasSource ? (
 //           <>
 //             <img src={location} alt="" className="size-3 shrink-0" />
-//             <span className="text-[10px] font-medium leading-tight text-[#1C1C1C] max-w-[150px] truncate" title={booking.source}>
+//             <span className="text-[10px] font-medium leading-tight text-[#1C1C1C] max-w-[150px] " title={booking.source}>
 //               {booking.source}
 //             </span>
 //           </>
 //         ) : (
 //           <>
 //             <img src={redLocation} alt="" className="size-3 shrink-0" />
-//             <span className="text-[10px] font-medium leading-tight text-[#1C1C1C] max-w-[150px] truncate" title={booking.destination}>
+//             <span className="text-[10px] font-medium leading-tight text-[#1C1C1C] max-w-[150px] " title={booking.destination}>
 //               {booking.destination}
 //             </span>
 //           </>
 //         )}
 //       </div>
 
-//       {/* Ride type + sub */}
+//       {/* 👇 Ride type + seats condition yahan add ki hai */}
 //       <div className="w-[120px] shrink-0 text-center">
 //         <span
 //           className={cn(
@@ -160,12 +192,16 @@
 //         >
 //           {booking.ride_type}
 //         </span>
-//         <p className="mt-0.5 font-medium text-[10px] text-[#1C1C1E]">{booking.ride_sub_type}</p>
+//         {seats != null && (
+//           <p className="mt-0.5 font-medium text-[10px] text-[#1C1C1E]">
+//             {seats}-Seater
+//           </p>
+//         )}
 //       </div>
 
-//       <span className="w-[100px] shrink-0 text-center font-medium text-[10px] tabular-nums text-[#1C1C1C]">
-//         {booking.scheduled_time ? new Date(booking.scheduled_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '--'}
-//       </span>
+//      <span className="w-[100px] shrink-0 text-center font-medium text-[10px] tabular-nums text-[#1C1C1C]">
+//   {formatStopTime(booking.scheduled_time)}
+// </span>
 
 //       {booking.passengers !== null ? (
 //         <div className="w-[100px]">
@@ -185,7 +221,7 @@
 
 // /* ─────────────── Multi-stop booking ─────────────── */
 
-// function MultiStopBookingRow({ booking }: { booking: RouteBooking }) {
+// function MultiStopBookingRow({ booking, seats }: { booking: RouteBooking; seats: number | null }) {
 //   const initials = booking.rider.name
 //     .split(/\s+/)
 //     .slice(0, 2)
@@ -197,17 +233,21 @@
 //   return (
 //     <div className="flex items-center gap-3 px-4 py-3 border-b border-[#F2F2F2] last:border-b-0">
 //       <span className="w-[100px] shrink-0 self-center text-[10px] font-medium text-[#1C1C1C]">
-//         {booking.booking_code}
+//          <CopyTooltip value={String(booking.booking_code ?? '')}>
+//           <span className="cursor-pointer ">
+//             {booking.booking_code}
+//           </span>
+//         </CopyTooltip>
 //       </span>
 
 //       <Avatar className="size-[35px] shrink-0 shadow-[0_1px_2px_0_rgba(0,0,0,0.08)]">
-//         <AvatarImage src={storageUrl(booking.rider.image)} alt={booking.rider.name} />
+//         <AvatarImage src={storageUrl(booking.rider.rider_image)} alt={booking.rider.name} />
 //         <AvatarFallback className="text-[10px]">{initials}</AvatarFallback>
 //       </Avatar>
 
 //       <div className="w-[86px] shrink-0">
-//         <p className="truncate font-medium text-[10px] text-[#6B6B6B]">{booking.rider.unique_id || '--'}</p>
-//         <p className="truncate font-medium text-[12px] font-semibold text-[#1C1C1C]">
+//         <p className=" font-medium text-[10px] text-[#6B6B6B]">{booking.rider.unique_id || '--'}</p>
+//         <p className=" font-medium text-[12px] font-semibold text-[#1C1C1C]">
 //           {booking.rider.name}
 //         </p>
 //       </div>
@@ -232,6 +272,7 @@
 //         ))}
 //       </div>
 
+//       {/* 👇 Ride type + seats condition yahan add ki hai */}
 //       <div className="w-[120px] shrink-0 self-center text-center">
 //         <span
 //           className={cn(
@@ -241,11 +282,15 @@
 //         >
 //           {booking.ride_type}
 //         </span>
-//         <p className="mt-0.5 font-medium text-[10px] text-[#1C1C1E]">{booking.ride_sub_type}</p>
+//         {seats != null && (
+//           <p className="mt-0.5 font-medium text-[10px] text-[#1C1C1E]">
+//             {seats}-Seater
+//           </p>
+//         )}
 //       </div>
 
 //       <span className="w-[70px] shrink-0 self-center text-center font-medium text-[10px] tabular-nums text-[#1C1C1C]">
-//         {booking.scheduled_time ?? '--'}
+//        {formatStopTime(booking.scheduled_time)}
 //       </span>
 
 //       <span className="w-[44px] shrink-0 self-center text-center text-[11px] text-[#6B6B6B]">--</span>
@@ -331,7 +376,7 @@
 //         <div className="flex items-center gap-3 text-[12px] font-semibold text-[#1C1C1C] mt-[21px]">
 //           <div className="flex min-w-0 flex-1 items-center gap-2">
 //             <Mail className="size-[13px] shrink-0 text-[#1C1C1C]" strokeWidth={1.6} />
-//             <span className="truncate text-[12px] font-semibold">{driver.email}</span>
+//             <span className=" text-[12px] font-semibold">{driver.email}</span>
 //             <button
 //               type="button"
 //               aria-label="Copy email"
@@ -346,7 +391,7 @@
 
 //           <div className="flex min-w-0 flex-1 items-center gap-2">
 //             <img src={Call} className="w-[12px]" alt="" />
-//             <span className="truncate">{driver.phone}</span>
+//             <span className="">{driver.phone}</span>
 //             <button
 //               type="button"
 //               aria-label="Copy phone"
@@ -388,6 +433,7 @@
 //   );
 // }
 
+// src/components/bookings/components/ride-routes/route-bookings-panel.tsx
 import { Copy, Eye, Mail } from 'lucide-react';
 
 import CarFill from '@/assets/icons/carFill.svg';
@@ -408,7 +454,7 @@ import { toast } from 'sonner';
 
 import { useCallStore } from '@/call';
 import { toE164 } from '@/utils/phone';
-
+import { CopyTooltip } from '@/components/common/ui/copy-tooltip';
 
 function formatStopTime(value: string | null | undefined) {
   if (!value) return '--';
@@ -450,9 +496,17 @@ const bookingBadgeClass = (ride_type: string) =>
   BOOKING_BADGE_STYLES[ride_type] ?? 'bg-[#F7F7F7] text-[#1C1C1C]';
 
 export function RouteBookingsPanel({ route }: { route: Route }) {
-  // 1. Derive bookings 1:1 from stops (same as Assigned/Accepted)
-  const bookings: RouteBooking[] = (route.stops ?? []).map((stop) => ({
-    id: stop.booking_id,
+  // 1. Sort stops exactly like the Assigned tab (kind first, then position)
+  const sortedStops = [...(route.stops ?? [])].sort((a, b) => {
+    if (a.kind !== b.kind) {
+      return a.kind === 'pickup' ? -1 : 1;
+    }
+    return (a.position ?? 0) - (b.position ?? 0);
+  });
+
+  // 2. Map to RouteBooking objects 1:1
+  const bookings: RouteBooking[] = sortedStops.map((stop) => ({
+    id: stop.id, // Using stop.id to keep rows unique
     rider_id: stop.rider_id || null,
     booking_code: `BID${String(stop.booking_id).padStart(5, '0')}`,
     rider: {
@@ -461,7 +515,6 @@ export function RouteBookingsPanel({ route }: { route: Route }) {
       name: stop.rider_name || 'Unknown Rider',
       rider_image: stop.rider_image ?? null,
     },
-    // Pickup stop me source, Dropoff stop me destination
     source: stop.kind === 'pickup' ? stop.address : '',
     destination: stop.kind === 'dropoff' ? stop.address : '',
     ride_type: route.ride_type || '--',
@@ -473,14 +526,13 @@ export function RouteBookingsPanel({ route }: { route: Route }) {
   const hasBookings = bookings.length > 0;
 
   return (
-   <div className="px-4 py-[7px] border-b border-[#F2F2F2] last:border-b-0">
+    <div className="px-4 py-[7px] border-b border-[#F2F2F2] last:border-b-0">
       <div className="flex items-stretch gap-3">
         {/* ── Bookings (left) ── */}
         <div className="min-w-0 flex-1 space-y-2">
           {hasBookings && (
             <div className="bg-white">
               {bookings.map((b, index) => (
-                // 👇 Yahan seats pass kiya hai
                 <BookingRow key={`${b.id}-${index}`} booking={b} seats={route.seats} />
               ))}
             </div>
@@ -510,7 +562,6 @@ export function RouteBookingsPanel({ route }: { route: Route }) {
 
 /* ─────────────── Booking router ─────────────── */
 
-// 👇 Props me seats add kiya
 function BookingRow({ booking, seats }: { booking: RouteBooking; seats: number | null }) {
   if (booking.stops && booking.stops.length > 0) {
     return <MultiStopBookingRow booking={booking} seats={seats} />;
@@ -532,7 +583,11 @@ function RegularBookingRow({ booking, seats }: { booking: RouteBooking; seats: n
   return (
     <div className="flex items-center gap-4 px-4 py-[7px] border-b border-[#F2F2F2] last:border-b-0">
       <span className="w-[100px] shrink-0 text-[10px] font-medium text-[#1C1C1C]">
-        {booking.booking_code}
+        <CopyTooltip value={String(booking.booking_code ?? '')}>
+          <span className="cursor-pointer hover:text-blue-600 transition-colors">
+            {booking.booking_code}
+          </span>
+        </CopyTooltip>
       </span>
 
       <Avatar className="size-[35px] shrink-0 shadow-[0_1px_2px_0_rgba(0,0,0,0.08)]">
@@ -541,8 +596,8 @@ function RegularBookingRow({ booking, seats }: { booking: RouteBooking; seats: n
       </Avatar>
 
       <div className="w-[86px] shrink-0">
-        <p className=" font-medium text-[10px] text-[#6B6B6B]">{booking.rider.unique_id || '--'}</p>
-        <p className=" font-medium text-[12px] font-semibold text-[#1C1C1C]">
+        <p className="font-medium text-[10px] text-[#6B6B6B]">{booking.rider.unique_id || '--'}</p>
+        <p className="font-medium text-[12px] font-semibold text-[#1C1C1C]">
           {booking.rider.name}
         </p>
       </div>
@@ -552,21 +607,21 @@ function RegularBookingRow({ booking, seats }: { booking: RouteBooking; seats: n
         {hasSource ? (
           <>
             <img src={location} alt="" className="size-3 shrink-0" />
-            <span className="text-[10px] font-medium leading-tight text-[#1C1C1C] max-w-[150px] " title={booking.source}>
+            <span className="text-[10px] font-medium leading-tight text-[#1C1C1C] max-w-[150px]" title={booking.source}>
               {booking.source}
             </span>
           </>
         ) : (
           <>
             <img src={redLocation} alt="" className="size-3 shrink-0" />
-            <span className="text-[10px] font-medium leading-tight text-[#1C1C1C] max-w-[150px] " title={booking.destination}>
+            <span className="text-[10px] font-medium leading-tight text-[#1C1C1C] max-w-[150px]" title={booking.destination}>
               {booking.destination}
             </span>
           </>
         )}
       </div>
 
-      {/* 👇 Ride type + seats condition yahan add ki hai */}
+      {/* Ride type + seats */}
       <div className="w-[120px] shrink-0 text-center">
         <span
           className={cn(
@@ -583,9 +638,9 @@ function RegularBookingRow({ booking, seats }: { booking: RouteBooking; seats: n
         )}
       </div>
 
-     <span className="w-[100px] shrink-0 text-center font-medium text-[10px] tabular-nums text-[#1C1C1C]">
-  {formatStopTime(booking.scheduled_time)}
-</span>
+      <span className="w-[100px] shrink-0 text-center font-medium text-[10px] tabular-nums text-[#1C1C1C]">
+        {formatStopTime(booking.scheduled_time)}
+      </span>
 
       {booking.passengers !== null ? (
         <div className="w-[100px]">
@@ -617,7 +672,11 @@ function MultiStopBookingRow({ booking, seats }: { booking: RouteBooking; seats:
   return (
     <div className="flex items-center gap-3 px-4 py-3 border-b border-[#F2F2F2] last:border-b-0">
       <span className="w-[100px] shrink-0 self-center text-[10px] font-medium text-[#1C1C1C]">
-        {booking.booking_code}
+        <CopyTooltip value={String(booking.booking_code ?? '')}>
+          <span className="cursor-pointer hover:text-blue-600 transition-colors">
+            {booking.booking_code}
+          </span>
+        </CopyTooltip>
       </span>
 
       <Avatar className="size-[35px] shrink-0 shadow-[0_1px_2px_0_rgba(0,0,0,0.08)]">
@@ -626,8 +685,8 @@ function MultiStopBookingRow({ booking, seats }: { booking: RouteBooking; seats:
       </Avatar>
 
       <div className="w-[86px] shrink-0">
-        <p className=" font-medium text-[10px] text-[#6B6B6B]">{booking.rider.unique_id || '--'}</p>
-        <p className=" font-medium text-[12px] font-semibold text-[#1C1C1C]">
+        <p className="font-medium text-[10px] text-[#6B6B6B]">{booking.rider.unique_id || '--'}</p>
+        <p className="font-medium text-[12px] font-semibold text-[#1C1C1C]">
           {booking.rider.name}
         </p>
       </div>
@@ -652,7 +711,6 @@ function MultiStopBookingRow({ booking, seats }: { booking: RouteBooking; seats:
         ))}
       </div>
 
-      {/* 👇 Ride type + seats condition yahan add ki hai */}
       <div className="w-[120px] shrink-0 self-center text-center">
         <span
           className={cn(
@@ -756,7 +814,7 @@ function RouteDriverCard({ driver }: { driver: RouteDriver }) {
         <div className="flex items-center gap-3 text-[12px] font-semibold text-[#1C1C1C] mt-[21px]">
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <Mail className="size-[13px] shrink-0 text-[#1C1C1C]" strokeWidth={1.6} />
-            <span className=" text-[12px] font-semibold">{driver.email}</span>
+            <span className="text-[12px] font-semibold">{driver.email}</span>
             <button
               type="button"
               aria-label="Copy email"

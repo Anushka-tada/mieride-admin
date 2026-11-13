@@ -198,7 +198,7 @@ import { RegionSelect } from '../../region-select';
 import { TableSkeleton } from '../../route-cells';
 import { tripEstimate } from '../../utils/route-labels';
 import { ListFilter } from 'lucide-react';
-
+import { CopyTooltip } from '@/components/common/ui/copy-tooltip';
 
 
 /** Assigned/Manual chrome — muted header band, white card rows with a 10px background gap. */
@@ -346,9 +346,11 @@ export function EnroutePanel() {
 
                   {/* Group ID chip */}
                   <td className={cn(CELL, 'text-center')}>
-                    <span className="inline-flex h-[24px] min-w-[80px] items-center justify-center rounded-[5px] bg-[#E5E5E5] px-3 text-[12px] font-medium text-[#1C1C1C]">
-                      {route.group_id ?? '--'}
-                    </span>
+                    <CopyTooltip value={String(route.group_id ?? '')}>
+                      <span className="inline-flex h-[24px] min-w-[80px] items-center justify-center rounded-[5px] bg-[#E5E5E5] hover:bg-[#d4d4d4] transition-colors px-3 text-[12px] font-medium text-[#1C1C1C] cursor-pointer">
+                        {route.group_id ?? '--'}
+                      </span>
+                    </CopyTooltip>
                   </td>
 
                   {/* Route — pin, city, arrow, pin, city on one line */}

@@ -28,7 +28,6 @@ import { WithdrawConfirmDialog } from './withdraw-confirm-dialog';
 import { ListFilter } from 'lucide-react';
 
 
-
 const HEAD = 'bg-muted px-2 py-3 font-semibold whitespace-nowrap text-center text-[12px]';
 
 export function AssignedPanel() {

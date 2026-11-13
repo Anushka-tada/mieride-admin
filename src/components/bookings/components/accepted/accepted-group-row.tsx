@@ -17,6 +17,9 @@ import type {
   AcceptedGroup,
   RideTypeBadgeVariant,
 } from '@/types/accepted.types';
+import { CopyTooltip } from '@/components/common/ui/copy-tooltip';
+
+
 
 function formatRiderId(id: number | string | null | undefined): string {
   if (id == null || id === '') return '--';
@@ -135,9 +138,11 @@ export function AcceptedGroupRow({
       <tr className="cursor-pointer transition-colors hover:bg-[#FAFAFA]" onClick={onToggle}>
         {/* Group ID */}
         <td className={cn(CELL, 'w-[100px] text-center')}>
-          <Badge className="h-[24px] w-[80px] rounded-[5px] bg-[#E5E5E5] text-center text-[10px] font-semibold text-[#1C1C1C]">
-            {group.group_id ?? '--'}
-          </Badge>
+           <CopyTooltip value={String(group.group_id ?? '')}>
+            <Badge className="h-[24px] w-[80px] rounded-[5px] bg-[#E5E5E5] hover:bg-[#d4d4d4] transition-colors text-center text-[10px] font-semibold text-[#1C1C1C] cursor-pointer">
+              {group.group_id ?? '--'}
+            </Badge>
+          </CopyTooltip>
         </td>
 
         {/* Source */}
@@ -331,7 +336,11 @@ function RegularBookingRow({ booking }: { booking: AcceptedBooking }) {
   return (
     <div className="flex items-center gap-4 px-4 py-[7px] last:border-b-0">
       <span className="w-[100px] shrink-0 text-[10px] font-medium text-[#1C1C1C]">
-        {booking.booking_code}
+        <CopyTooltip value={String(booking.booking_code ?? '')}>
+          <span className="cursor-pointer ">
+            {booking.booking_code}
+          </span>
+        </CopyTooltip>
       </span>
 
       <Avatar className="size-[35px] shrink-0 shadow-[0_1px_2px_0_rgba(0,0,0,0.08)]">
@@ -410,7 +419,11 @@ function MultiStopBookingRow({ booking }: { booking: AcceptedBooking }) {
     <div className="flex items-center gap-4 px-4 py-[7px] last:border-b-0">
       {/* Booking code */}
       <span className="w-[100px] shrink-0 self-center text-[10px] font-medium text-[#1C1C1C]">
-        {booking.booking_code}
+        <CopyTooltip value={String(booking.booking_code ?? '')}>
+          <span className="cursor-pointer ">
+            {booking.booking_code}
+          </span>
+        </CopyTooltip>
       </span>
 
       {/* Spacer — smaller so stops get room */}

@@ -178,7 +178,8 @@ import location from '@/assets/icons/green_location.svg';
 import redLocation from '@/assets/icons/red_location.svg';
 import propertyView from '@/assets/icons/property-view.svg';
 import { Fragment } from 'react';
-// import neonLocation from '@/assets/icons/neon_location.svg'; // Agar "View Route" ke liye chahiye
+import { CopyTooltip } from '@/components/common/ui/copy-tooltip'; 
+// import neonLocation from '@/assets/icons/neon_location.svg'; 
 
 const HEAD = 'bg-muted px-2 font-semibold whitespace-nowrap text-center text-[12px]';
 const CELL = 'px-2 py-2 align-middle text-[12px] font-medium';
@@ -327,16 +328,22 @@ export function QueueTable({
                   {/* Group ID (Sirf pehli row par dikhega aur rowSpan lega) */}
                   {rIdx === 0 && (
                     <td rowSpan={group.length} className={cn(cell, 'bg-surface text-center align-middle')}>
-                      <Badge className="h-[22px] w-[50px] font-medium">
-                        {row.group_id ? row.group_id : '--'}
-                      </Badge>
+                     <CopyTooltip value={String(row.group_id ?? '')}>
+      <Badge className="h-[22px] w-[50px] font-medium cursor-pointer hover:bg-[#d4d4d4] transition-colors">
+        {row.group_id ? row.group_id : '--'}
+      </Badge>
+    </CopyTooltip>
                     </td>
                   )}
 
-                  {/* Booking ID */}
-                  <td className={cn(cell, 'bg-surface text-center font-medium whitespace-nowrap')}>
-                    {bookingLabel(row.booking_id)}
-                  </td>
+              
+<td className={cn(cell, 'bg-surface text-center font-medium whitespace-nowrap')}>
+  <CopyTooltip value={bookingLabel(row.booking_id)}>
+    <span className="cursor-pointer ">
+      {bookingLabel(row.booking_id)}
+    </span>
+  </CopyTooltip>
+</td>
                   
                   {/* Source */}
                   <td className={cn(cell, 'bg-surface')}>

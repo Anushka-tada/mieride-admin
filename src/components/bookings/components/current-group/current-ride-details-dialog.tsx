@@ -470,9 +470,9 @@
 
 // src/components/bookings/components/current-group/current-ride-details-dialog.tsx
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, Clock, Copy, X } from 'lucide-react';
+import { ArrowRight, Check, Clock, Copy, X } from 'lucide-react'; 
 import { useCallStore } from '@/call';
-
+import { useState } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/common/ui/avatar';
 import {
   Dialog,
@@ -696,10 +696,14 @@ function ProfileColumn({
     .map((w) => w[0]?.toUpperCase())
     .join('');
 
-  const handleCopy = (text: string) => {
-    void navigator.clipboard.writeText(text).catch(() => undefined);
-  };
+      const [copiedField, setCopiedField] = useState<'phone' | 'email' | null>(null);
 
+
+  const handleCopy = (text: string, field: 'phone' | 'email') => {
+    void navigator.clipboard.writeText(text).catch(() => undefined);
+    setCopiedField(field);
+    setTimeout(() => setCopiedField(null), 2000); 
+  };
   return (
     <section className="flex h-full min-h-0 flex-col">
       <h2 className="shrink-0 px-5 py-3 text-center text-[20px] font-semibold text-[#1C1C1C]">Profile</h2>
@@ -735,14 +739,18 @@ function ProfileColumn({
                     { formatPhoneNumber(rider.phone) ?? '--'}
                   </span>
                   {rider.phone && (
-                    <button
-                      type="button"
-                      aria-label="Copy phone"
-                      onClick={() => handleCopy(rider.phone!)}
-                      className="text-[#6B6B6B] hover:text-[#1C1C1C]"
-                    >
-                      <Copy className="size-4.5" strokeWidth={1.5} />
-                    </button>
+                  <button
+  type="button"
+  aria-label="Copy phone"
+  onClick={() => handleCopy(rider.phone!, 'phone')} 
+  className="text-[#6B6B6B] hover:text-[#1C1C1C] transition-colors"
+>
+  {copiedField === 'phone' ? (
+    <Check className="size-4.5 text-[#00A431]" strokeWidth={2.5} /> 
+  ) : (
+    <Copy className="size-4.5" strokeWidth={1.5} />
+  )}
+</button>
                   )}
                 </div>
                 {/* {callStatus === 'idle' ? ( */}
@@ -786,14 +794,18 @@ disabled={!rider?.phone}
                   {rider.email ?? '--'}
                 </span>
                 {rider.email && (
-                  <button
-                    type="button"
-                    aria-label="Copy email"
-                    onClick={() => handleCopy(rider.email!)}
-                    className="text-[#6B6B6B] hover:text-[#1C1C1C]"
-                  >
-                    <Copy className="size-4.5" strokeWidth={1.5} />
-                  </button>
+                <button
+  type="button"
+  aria-label="Copy email"
+  onClick={() => handleCopy(rider.email!, 'email')} 
+  className="text-[#6B6B6B] hover:text-[#1C1C1C] transition-colors"
+>
+  {copiedField === 'email' ? (
+    <Check className="size-4.5 text-[#00A431]" strokeWidth={2.5} /> 
+  ) : (
+    <Copy className="size-4.5" strokeWidth={1.5} />
+  )}
+</button>
                 )}
               </div>
 

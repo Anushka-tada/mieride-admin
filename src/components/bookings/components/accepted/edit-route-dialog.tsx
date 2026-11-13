@@ -1453,7 +1453,7 @@ function PickupStopRow({
       <div className="relative flex w-[14px] shrink-0 flex-col items-center self-stretch">
         <span className="z-10 mt-[3px] size-[20px] shrink-0 rounded-full bg-[#1C1C1C]" />
         {index !== total - 1 && (
-          <span className="absolute top-[25px] bottom-[-20px] left-1/2 -translate-x-1/2 border-l border-dashed border-[#BDBDBD]" />
+          <span className="absolute top-[25px] bottom-[-20px] left-1/2 -translate-x-1/2 border-l border-dashed border-[#6B6B6B]" />
         )}
       </div>
 

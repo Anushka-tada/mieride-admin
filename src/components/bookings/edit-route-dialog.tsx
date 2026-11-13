@@ -783,6 +783,7 @@ if (routeMinutes !== route.route_minutes) {
               stop={stop}
               index={i}
               total={pickups.length}
+                 isLast={i === pickups.length - 1 && pending.length === 0}
               canRemove={pickups.length > 1}
               onRemove={() => remove(stop.booking_id)}
               onDragStart={(e) => handleDragStart(e, stop.id)}
@@ -813,8 +814,12 @@ if (routeMinutes !== route.route_minutes) {
                   draggedPendingId === b.bookingId && "opacity-40"
                 )}
               >
-                <div className="relative flex w-[14px] shrink-0 flex-col items-center self-stretch">
+                              <div className="relative flex w-[14px] shrink-0 flex-col items-center self-stretch">
                   <span className="z-10 mt-[3px] size-[20px] shrink-0 rounded-full bg-[#1C1C1C]" />
+                  
+                  {!isLast && (
+                    <span className="absolute top-[23px] bottom-[-24px] left-1/2 w-px -translate-x-1/2 border-l border-dashed border-[#6B6B6B]" />
+                  )}
                 </div>
                 <span className="mt-[3px] w-[70px] shrink-0 text-[10px] text-[#6B6B6B]">
                   {bookingLabel(b.bookingId)}
@@ -984,6 +989,7 @@ function PickupRow({
   stop,
   index,
   total,
+   isLast, 
   canRemove,
   onRemove,
   onDragStart,
@@ -994,6 +1000,7 @@ function PickupRow({
   stop: RouteStop;
   index: number;
   total: number;
+   isLast: boolean;
   canRemove: boolean;
   onRemove: () => void;
   onDragStart: (e: React.DragEvent) => void;
@@ -1002,7 +1009,7 @@ function PickupRow({
   isDragging: boolean;
 }) {
   const isFirst = index === 0;
-  const isLast = index === total - 1;
+ // const isLast = index === total - 1;
   const grip = isFirst ? reorderTop : isLast ? reorderBottom : reorderMiddle;
 
   return (
@@ -1020,9 +1027,8 @@ function PickupRow({
       <div className="relative flex w-[14px] shrink-0 flex-col items-center self-stretch">
         <span className="z-10 mt-[3px] size-[20px] shrink-0 rounded-full bg-[#1C1C1C]" />
         
-        {/* FIXED: Added w-px and extended bottom so it bridges the gap to the next icon */}
-        {index !== total - 1 && (
-          <span className="absolute top-[23px] bottom-[-24px] left-1/2 w-px -translate-x-1/2 border-l border-dashed border-[#BDBDBD]" />
+         {!isLast && (
+          <span className="absolute top-[23px] bottom-[-24px] left-1/2 w-px -translate-x-1/2 border-l border-dashed border-[#6B6B6B]" />
         )}
       </div>
 

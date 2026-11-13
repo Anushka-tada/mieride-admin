@@ -368,8 +368,8 @@ import { RouteOverviewSheet } from '../../route-overview-sheet';
 import { DriverPicker } from './driver-picker';
 import backArrow from '@/assets/icons/back-arrow.svg'
 import crown from '@/assets/icons/crown.svg'
-// import privateRide from '@/assets/icons/privateRide.svg';
-// import sharedRide from '@/assets/icons/sharedRide.svg'
+import privateRide from '@/assets/icons/privateRide.svg';
+import sharedRide from '@/assets/icons/sharedRide.svg'
 
 const SUGGESTION_LABEL: Record<PaySuggestion['kind'], string> = {
   standard: 'Standard Pay',
@@ -419,6 +419,17 @@ function acceptanceTone(acceptance: string | null): string {
   if (a === 'high') return 'text-[#3B82F6]';
   return 'text-[#6B6B6B]';
 }
+
+const getRideTypeIcon = (rideType: string) => {
+  const type = (rideType || '').toLowerCase();
+  if (type.includes('share') || type.includes('sharing')) {
+    return sharedRide;
+  }
+  if (type.includes('private') || type.includes('personal')) {
+    return privateRide;
+  }
+  return crown;
+};
 
 export function AssignPanel() {
   const { routeId } = useParams();
@@ -579,8 +590,8 @@ export function AssignPanel() {
                 {route.from_city} → {route.to_city}
               </span>
               <span className=" h-[24px] inline-flex items-center gap-[5px] rounded-[5px] bg-[#D0FF13] px-2.5 py-[5px] text-[12px] font-medium text-[#1C1C1C]">
-                <img src={crown}/>
-                {route.ride_type}
+                 <img src={getRideTypeIcon(route.ride_type)} alt="" />
+  {route.ride_type}
               </span>
             </div>
           </div>

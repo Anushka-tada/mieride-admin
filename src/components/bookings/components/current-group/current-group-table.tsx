@@ -28,6 +28,7 @@ import {
 } from '@/components/common/ui/dialog';
 
 import { cancelRideBooking, confirmRideGroup } from './api/booking-groups.api';
+import { CopyTooltip } from '@/components/common/ui/copy-tooltip';
 export interface NumberedGroup {
   srNo: number;
   bookings: BookingGroup;
@@ -134,7 +135,8 @@ export function CurrentGroupTable({ groups, isStale = false }: CurrentGroupTable
           <col className="w-36" />
           <col className="w-20" />
           <col className="w-28" />
-          <col className="w-60" />
+          <col className="w-[160px]" /> 
+          <col className="w-[120px]" />
         </colgroup>
         <thead className="h-10 text-sm">
           <tr>
@@ -167,8 +169,11 @@ export function CurrentGroupTable({ groups, isStale = false }: CurrentGroupTable
             <th scope="col" className={HEAD}>
               AI Confidence
             </th>
-            <th scope="col" className={cn(HEAD, 'rounded-r-xl')}>
+            <th scope="col" className={cn(HEAD, '')}>
               Action
+            </th>
+              <th scope="col" className={cn(HEAD, 'rounded-r-xl')}>
+             
             </th>
           </tr>
         </thead>
@@ -322,9 +327,12 @@ function BookingRow({
           <td rowSpan={group.size} className={cn(cell, 'text-center font-medium')}>
             {group.srNo}.
           </td>
-          <td rowSpan={group.size} className={cn(cell, 'text-center')}>
-            <Badge className="h-[22px] w-[50px] font-medium">  {booking.group_id ?? '--'}
-</Badge>
+        <td rowSpan={group.size} className={cn(cell, 'text-center')}>
+         <CopyTooltip value={String(booking.group_id ?? '')}>
+    <Badge className="h-[22px] w-[50px] font-medium cursor-pointer hover:bg-[#d4d4d4] transition-colors">
+      {booking.group_id ?? '--'}
+    </Badge>
+  </CopyTooltip>
    {/* <Badge className="h-[22px] w-auto min-w-[50px] px-2 font-medium">
               {booking.ride_group_id ?? '--'}
             </Badge> */}
@@ -332,7 +340,11 @@ function BookingRow({
         </>
       )}
       <td className={cn(cell, 'text-center font-medium whitespace-nowrap')}>
-        {booking.custom_booking_id ?? `#${booking.id}`}
+        <CopyTooltip value={booking.custom_booking_id ?? `#${booking.id}`}>
+    <span className="cursor-pointer ">
+      {booking.custom_booking_id ?? `#${booking.id}`}
+    </span>
+  </CopyTooltip>
       </td>
       <td className={cell}>
         <div className="flex items-center gap-[5px]">
@@ -420,7 +432,7 @@ function BookingRow({
             Cancel
           </Button>
 
-         {group && (
+         {/* {group && (
             <Button
               type="button"
               className="h-7.5 shrink-0 rounded-md bg-[#1C1C1C] px-2.5 text-[10px] font-semibold text-[#d0ff13] hover:bg-[#333333]"
@@ -428,9 +440,21 @@ function BookingRow({
             >
               Confirm Group
             </Button>
-          )}
+          )} */}
         </div>
       </td>
+
+        {group && (
+        <td rowSpan={group.size} className={cn(cell, 'text-center align-middle')}>
+          <Button
+            type="button"
+            className="h-7.5 shrink-0 rounded-md bg-[#1C1C1C] px-4 text-[10px] font-semibold text-[#d0ff13] hover:bg-[#333333]"
+            onClick={() => onConfirmClick(booking)}
+          >
+            Confirm Group
+          </Button>
+        </td>
+      )}
     </tr>
   );
 }

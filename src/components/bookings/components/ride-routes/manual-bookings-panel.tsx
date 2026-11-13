@@ -268,12 +268,13 @@
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/common/ui/avatar';
 import { cn } from '@/utils/cn';
 import { storageUrl } from '@/utils/storage-url';
-import type { Route, RouteBooking, RouteStop } from '@/types/ride-routes.types';
+import type { Route, RouteBooking } from '@/types/ride-routes.types';
 
 import location from '@/assets/icons/green_location.svg';
 import redLocation from '@/assets/icons/red_location.svg';
 import locationBlack from '@/assets/icons/locationBlack.svg';
 import userBg from '@/assets/icons/user_neon_bg-black.svg';
+import { CopyTooltip } from '@/components/common/ui/copy-tooltip';
 
 function formatRiderId(id: number | string | null | undefined): string {
   if (id == null || id === '') return '--';
@@ -403,82 +404,31 @@ function ManualTimeCell({ value }: { value: string | null }) {
 // }
 
 function mapStopsToBookings(route: Route): RouteBooking[] {
-  const stops = [...(route.stops ?? [])].sort((a, b) => {
+  const sortedStops = [...(route.stops ?? [])].sort((a, b) => {
     if (a.kind !== b.kind) {
       return a.kind === 'pickup' ? -1 : 1;
     }
     return (a.position ?? 0) - (b.position ?? 0);
   });
-  
-  const grouped = new Map<number, RouteStop[]>();
 
-  // 1. Group stops by booking_id
-  stops.forEach((stop) => {
-    if (!grouped.has(stop.booking_id)) {
-      grouped.set(stop.booking_id, []);
-    }
-    grouped.get(stop.booking_id)!.push(stop);
-  });
 
-  const result: RouteBooking[] = [];
-
-  // 2. Convert groups into RouteBooking objects
-  grouped.forEach((bStops, bookingId) => {
-    const isMultiStop = bStops.length > 2;
-    const sortedStops = [...bStops].sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
-
-    if (isMultiStop) {
-      // Agar 2 se zyada stops hain, toh MultiStop row banayenge
-      const pickup = bStops.find((s) => s.kind === 'pickup');
-      const dropoff = bStops.find((s) => s.kind === 'dropoff');
-      
-      result.push({
-        id: bookingId,
-        booking_code: `BID${String(bookingId).padStart(5, '0')}`,
-        source: pickup?.address ?? '',
-        destination: dropoff?.address ?? '',
-        rider: {
-          id: pickup?.rider_id ?? dropoff?.rider_id ?? 0,
-          name: pickup?.rider_name ?? dropoff?.rider_name ?? '--',
-          unique_id: formatRiderId(pickup?.rider_id ?? dropoff?.rider_id),
-          rider_image: pickup?.rider_image ?? dropoff?.rider_image ?? null,
-        },
-        ride_type: route.ride_type ?? '--',
-        ride_sub_type: '',
-        scheduled_time: pickup?.scheduled_at ?? dropoff?.scheduled_at ?? null,
-        passengers: pickup?.passengers ?? dropoff?.passengers ?? null,
-        stops: sortedStops.map((s, i) => ({
-          order: i,
-          address: s.address,
-        })),
-      } as RouteBooking);
-    } else {
-      // Agar sirf 1 pickup aur 1 dropoff hai, toh dono ki alag-alag row banayenge
-      bStops.forEach((stop) => {
-        const isPickup = stop.kind === 'pickup';
-        result.push({
-          id: stop.id, // Har row ka unique id stop.id hoga
-          booking_code: `BID${String(bookingId).padStart(5, '0')}`,
-          source: isPickup ? stop.address : '',
-          destination: !isPickup ? stop.address : '',
-          rider: {
-            id: stop.rider_id ?? 0,
-            name: stop.rider_name ?? '--',
-               unique_id: formatRiderId(stop.rider_id),
-           rider_image: stop.rider_image ?? null, 
-          },
-          ride_type: route.ride_type ?? '--',
-          ride_sub_type: '',
-          scheduled_time: stop.scheduled_at ?? null,
-          passengers: stop.passengers ?? null,
-          stops: undefined,
-          
-        } as RouteBooking);
-      });
-    }
-  });
-
-  return result;
+  return sortedStops.map((stop) => ({
+    id: stop.id, 
+    booking_code: `BID${String(stop.booking_id).padStart(5, '0')}`,
+    rider: {
+      id: stop.rider_id ?? 0,
+      name: stop.rider_name ?? '--',
+      unique_id: formatRiderId(stop.rider_id),
+      rider_image: stop.rider_image ?? null,
+    },
+    source: stop.kind === 'pickup' ? stop.address : '',
+    destination: stop.kind === 'dropoff' ? stop.address : '',
+    ride_type: route.ride_type ?? '--',
+    ride_sub_type: '',
+    scheduled_time: stop.scheduled_at ?? null,
+    passengers: stop.passengers ?? null,
+    stops: undefined, 
+  } as RouteBooking));
 }
 
 export function ManualBookingsPanel({ route }: { route: Route }) {
@@ -551,7 +501,11 @@ function ManualRegularRow({ booking, seats }: { booking: RouteBooking; seats: nu
     <div className="grid grid-cols-6 items-center gap-4 px-4 py-[7px] last:border-b-0">
       {/* 1. Booking code — fixed 100px */}
       <span className="min-w-0  text-[10px] font-medium text-[#1C1C1C] text-center">
-        {booking.booking_code}
+        <CopyTooltip value={String(booking.booking_code ?? '')}>
+          <span className="cursor-pointer ">
+            {booking.booking_code}
+          </span>
+        </CopyTooltip>
       </span>
 
       {/* 2. Avatar + name — fixed 170px, single grouped column */}
@@ -651,7 +605,11 @@ function ManualMultiStopRow({ booking , seats }: { booking: RouteBooking; seats:
     <div className="flex items-start gap-4  px-4 py-3 last:border-b-0">
       {/* 1. Booking code — fixed 100px, aligned top */}
      <span className="min-w-0 flex-1 pt-[6px] text-center text-[10px] font-medium text-[#1C1C1C]">
-        {booking.booking_code}
+       <CopyTooltip value={String(booking.booking_code ?? '')}>
+          <span className="cursor-pointer">
+            {booking.booking_code}
+          </span>
+        </CopyTooltip>
       </span>
 
       {/* 2. Avatar + name — SAME 170px column, SAME structure as regular row */}

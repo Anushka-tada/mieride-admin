@@ -175,6 +175,7 @@ import { useRouteFilters } from '../../hooks/use-route-filters';
 import { RegionSelect } from '../../region-select';
 import { TableSkeleton } from '../../route-cells';
 import { ListFilter } from 'lucide-react';
+import { CopyTooltip } from '@/components/common/ui/copy-tooltip';
 
 
 /** Assigned/Manual chrome — muted header band, white card rows with a 10px background gap. */
@@ -317,14 +318,19 @@ export function CompletedPanel() {
                     <td className={cn(CELL, 'text-center tabular-nums')}>{offset + i + 1}.</td>
 
                     {/* Group ID chip */}
+
 <td className={cn(CELL, 'text-start')}>
   <div className="flex flex-col items-start justify-center leading-tight">
     <span className="text-[10px] font-medium text-[#1C1C1C]">
       {String(route.group_id).startsWith('BID') ? 'Booking ID' : 'Group ID'}
     </span>
-    <span className="mt-0.5 text-[10px] font-medium text-[#1C1C1C]">
-      {route.group_id ?? '--'}
-    </span>
+
+    <CopyTooltip value={String(route.group_id ?? '')}>
+      <span className="mt-0.5 text-[10px] font-medium text-[#1C1C1C] cursor-pointer ">
+        {route.group_id ?? '--'}
+      </span>
+    </CopyTooltip>
+    
   </div>
 </td>
 

@@ -182,6 +182,7 @@ import { bookingLabel, twoDigits } from '../../utils/route-labels';
 import { ListFilter } from 'lucide-react';
 import { Button } from '@/components/common/ui/button';
 import { storageUrl } from '@/utils/storage-url';
+import { CopyTooltip } from '@/components/common/ui/copy-tooltip';
 
 
 /** Assigned/Manual chrome — muted header band, white card rows with a 10px background gap. */
@@ -375,9 +376,11 @@ export function CancelledPanel() {
 
                     {/* Booking ID chip */}
                     <td className={cn(CELL, 'text-center')}>
-                      <span className="inline-flex h-[20px] items-center justify-center rounded-[5px] bg-[#F0F0F0] px-3 text-[12px] font-medium text-[#1C1C1C]">
-                        {bookingLabel(row.booking_id)}
-                      </span>
+                      <CopyTooltip value={bookingLabel(row.booking_id)}>
+                        <span className="inline-flex h-[20px] items-center justify-center rounded-[5px] bg-[#F0F0F0] hover:bg-[#d4d4d4] transition-colors px-3 text-[12px] font-medium text-[#1C1C1C] cursor-pointer">
+                          {bookingLabel(row.booking_id)}
+                        </span>
+                      </CopyTooltip>
                     </td>
 
                     {/* Username — avatar + unique id + name */}
