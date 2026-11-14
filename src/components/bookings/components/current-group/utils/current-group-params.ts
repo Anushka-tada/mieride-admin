@@ -17,6 +17,8 @@ export function filtersFromParams(params: URLSearchParams): CurrentGroupFilters 
     perPage: CURRENT_GROUP_PAGE_SIZE,
     date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : '',
  region: region ?? '',
+  category: params.get('category') || '',    
+    ride_type: params.get('ride_type') || '',   
     q,
   };
 }
@@ -39,6 +41,6 @@ export function paramsWithChange(
   return next;
 }
 
-export function hasActiveFilters({ date, region, q }: CurrentGroupFilters): boolean {
-  return date !== '' || region !== '' || q !== ''; 
+export function hasActiveFilters({ date, region, q, category, ride_type }: CurrentGroupFilters): boolean {
+  return date !== '' || region !== '' || q !== '' || category !== '' || ride_type !== '';
 }

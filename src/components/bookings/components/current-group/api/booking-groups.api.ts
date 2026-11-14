@@ -179,6 +179,8 @@ function filterParams(filters: CurrentGroupFilters): Record<string, string | num
     page: filters.page,
     ...(filters.date ? { date: filters.date } : {}),
     ...(filters.region ? { region: filters.region } : {}),
+     ...(filters.category ? { category: filters.category } : {}),  
+    ...(filters.ride_type ? { ride_type: filters.ride_type } : {}),
     ...(filters.q ? { q: filters.q } : {}),
   };
 }

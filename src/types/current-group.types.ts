@@ -47,6 +47,8 @@ export interface CurrentGroupFilters {
   perPage: number;
   date: string;
 region: string;
+category: string;  
+  ride_type: string;
   q: string;
 }
 

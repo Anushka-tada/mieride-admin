@@ -9,6 +9,8 @@ export interface CurrentGroupFilters {
   /** "YYYY-MM-DD", or '' for every date. */
   date: string;
    region: string;
+   category: string;  
+  ride_type: string; 
    q: string;
 }
 
