@@ -1,5 +1,5 @@
 import { http } from '@/apis/client';
-import type { DriverAvailability, DriverAvailabilityFilters } from '@/types/driver-availability.types';
+import type { DriverAvailability, DriverAvailabilityFilters, Shift } from '@/types/driver-availability.types';
 import { DRIVER_AVAILABILITY_PAGE_SIZE } from '../config/driver-availability.config';
 
 interface AvailabilityListResponse {
@@ -12,7 +12,7 @@ export async function getDriverAvailabilities(filters: DriverAvailabilityFilters
     page: String(filters.page),
     per_page: String(DRIVER_AVAILABILITY_PAGE_SIZE),
   });
-  if (filters.timeSlot !== 'all') params.set('time_slot', filters.timeSlot);
+  if (filters.shift_id) params.set('shift_id', String(filters.shift_id));
 
   const { data: body } = await http.get<AvailabilityListResponse>(
     `/admin/driver-availabilities?${params.toString()}`,
@@ -28,6 +28,11 @@ export async function getDriverAvailabilities(filters: DriverAvailabilityFilters
   };
 }
 
-export async function deleteDriverAvailability(id: string, signal?: AbortSignal) {
-  await http.delete(`/admin/driver-availabilities/${id}`, { signal });
+export async function deleteDriverAvailability(driverId: number, onDate: string, signal?: AbortSignal) {
+  await http.delete(`/admin/driver-availabilities/${driverId}/${onDate}`, { signal });
+}
+
+export async function getShifts(signal?: AbortSignal) {
+  const { data: body } = await http.get<{ data: Shift[] }>('/admin/driver-availabilities/shifts', { signal });
+  return body.data;
 }

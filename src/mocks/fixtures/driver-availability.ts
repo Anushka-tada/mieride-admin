@@ -1,29 +1,57 @@
-// src/mocks/fixtures/driver-availability.ts
-import type { DriverAvailability } from '@/types/driver-availability.types';
+import type { DriverAvailability, Preference, Shift } from '@/types/driver-availability.types';
 
-// Reusable data (Figma ke hisaab se)
-const DEFAULT_AVAILABILITY = [
-  { id: '1', label: 'Mid-Night', startTime: '12:00AM', endTime: '04:00AM' },
-  { id: '2', label: 'Morning', startTime: '08:00AM', endTime: '12:00PM' },
-  { id: '3', label: 'Evening', startTime: '04:00PM', endTime: '08:00PM' },
-  { id: '4', label: 'Night', startTime: '08:00PM', endTime: '12:00AM' },
+const DEFAULT_AVAILABILITY: Shift[] = [
+  { id: 6, name: 'Night Shift - 4:00 PM to 8:00 PM', start_time: '00:00', end_time: '04:00' },
+  { id: 1, name: 'Early Birds Shift - 4:00 AM to 8:00 AM', start_time: '04:00', end_time: '08:00' },
+  { id: 2, name: 'Morning Shift - 8:00 AM to 12:00 PM', start_time: '08:00', end_time: '12:00' },
+  { id: 3, name: 'Evening Shift - 12:00 PM to 4:00 PM', start_time: '12:00', end_time: '16:00' },
 ];
 
-const DEFAULT_PREFERENCES = [
-  { id: '1', title: 'Shared Ride-Instant', description: 'More ride requests, more earning opportunities', type: 'shared-instant' },
-  { id: '2', title: 'Shared Ride-Schedule', description: 'More ride requests, more earning opportunities', type: 'shared-schedule' },
-  { id: '3', title: 'Private Ride', description: 'Ride requests based on nearby demand', type: 'private' },
-  { id: '4', title: 'Premium', description: 'Premium requests when available', type: 'premium' },
-] as const;
+const DEFAULT_PREFERENCES: Preference[] = [
+  {
+    id: 1,
+    name: 'Shared Ride - Instant',
+    description: 'More ride requests, more earning opportunities',
+    icon: null,
+    accent: '#f59e0b',
+    badge: 'Highest Demand',
+    is_shared: true,
+    is_asap: true,
+    is_premium: false,
+  },
+  {
+    id: 4,
+    name: 'Shared Ride - Schedule',
+    description: 'More ride requests, more earning opportunities',
+    icon: null,
+    accent: '#f59e0b',
+    badge: 'Highest Demand',
+    is_shared: true,
+    is_asap: false,
+    is_premium: false,
+  },
+  {
+    id: 2,
+    name: 'Private Ride',
+    description: 'Ride requests based on nearby demand',
+    icon: null,
+    accent: '#f59e0b',
+    badge: 'Regular Demand',
+    is_shared: false,
+    is_asap: true,
+    is_premium: false,
+  },
+];
 
-// 12 items generate kar rahe hain pagination test ke liye
 export const DRIVER_AVAILABILITY_FIXTURE: DriverAvailability[] = Array.from({ length: 12 }).map((_, i) => ({
-  id: String(i + 1),
-  driverName: 'John Doe',
-  vehicleNumber: 'MH 01 M37',
-  startCity: 'Brampton',
-  date: '09 Nov 2026',
-  distanceRange: '50 KM',
-  availability: DEFAULT_AVAILABILITY,
+  driver_id: i + 1,
+  on_date: '2026-11-14',
+  driver_name: 'John Doe',
+  vehicle_no: 'MH 01 M37',
+  start_city_id: 4,
+  start_city: 'Brampton',
+  max_distance_km: 50,
+  preferences_saved: true,
+  availability: [...DEFAULT_AVAILABILITY],
   preferences: [...DEFAULT_PREFERENCES],
 }));

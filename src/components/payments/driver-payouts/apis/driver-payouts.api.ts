@@ -14,7 +14,6 @@ export async function getWeeklyPayouts(
   
   if (filters.search) params.set('q', filters.search);
 
-  // Apna actual endpoint yahan dalein
   const { data: body } = await http.get<WeeklyPayoutResponse>(
     `/admin/driver-payouts/weekly?${params.toString()}`,
     { signal },

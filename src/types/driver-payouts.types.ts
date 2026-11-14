@@ -1,24 +1,28 @@
-// src/types/driver-payouts.types.ts
-
 export interface WeeklyPayout {
-  id: string;
-  driverId: string;
-  driverName: string;
-  date: string;
-  time: string;
+  id: number;
+  driver_id: number;
+  driver_unique_id: string | null;
+  driver_name: string;
+  country_code: string;
   contact: string;
-  countryCode: string;
-  walletBalance: string;
-  payableAmount: string;
+  payable_amount: string;
+  wallet_balance: string;
+  period_start: string;
+  period_end: string;
+  period: string;
+  captured_at: string;
+  has_bank_account: boolean;
+  bank_last4: string | null;
 }
 
 export interface WeeklyPayoutResponse {
   data: WeeklyPayout[];
-  total_payout_amount: string;
   meta: {
     page: number;
-    per_page: number;
+    perPage: number;
     total: number;
-    last_page: number;
+    summary: {
+      total_payout_amount: string;
+    };
   };
 }
