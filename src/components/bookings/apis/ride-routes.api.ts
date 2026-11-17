@@ -218,7 +218,11 @@ export interface AddToRouteBody {
 export async function previewAddition(id: number, body: AddToRouteBody): Promise<AddToRoutePreview> {
   const { data } = await http.post<ApiEnvelope<AddToRoutePreview>>(
     `/admin/ride-routes/${id}/stops/preview`,
-    body,
+     body,
+    {
+      skipSuccessToast: true,
+      // skipErrorToast: true,
+    }
   );
   return data.data;
 }
