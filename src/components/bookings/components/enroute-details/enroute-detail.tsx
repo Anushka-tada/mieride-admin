@@ -330,7 +330,7 @@ import {
   routeQuery,
   withdrawRoute,
 } from '../../apis/ride-routes.api';
-import { ReceiptDialog } from '../../receipt-dialog';
+import { PaymentDialog } from '../../payment-details-common';
 import {  twoDigits } from '../../utils/route-labels';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/common/ui/avatar';
 
@@ -416,7 +416,7 @@ export function EnrouteDetail() {
   const id = Number(routeId);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
- const [receiptOpen, setReceiptOpen] = useState(false);
+ const [receiptId, setReceiptId] = useState<number | null>(null);
 const [chatBookingId, setChatBookingId] = useState<number | null>(null);
 const [withdrawOpen, setWithdrawOpen] = useState(false); 
 
@@ -491,7 +491,7 @@ const [withdrawOpen, setWithdrawOpen] = useState(false);
     </Button>
    <Button
   variant="outline"
-  disabled={true} 
+  onClick={() => setReceiptId(id)}
   className="h-[40px] w-[120px] rounded-[8px] border border-[#1C1C1C] bg-white text-[15px] font-semibold text-[#1C1C1C] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] hover:bg-[#F7F7F7] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white"
 >
   Payment
@@ -621,7 +621,7 @@ const [withdrawOpen, setWithdrawOpen] = useState(false);
                     {formatRiderId(stop.rider_id)}
                   </p>
                   {/* Rider Name */}
-                  <p className="truncate text-[12px] font-semibold text-[#1C1C1E]">
+                  <p className=" text-[12px] font-semibold text-[#1C1C1E]">
                     {stop.rider_name ?? '--'}
                   </p>
                 </div>
@@ -760,7 +760,11 @@ const [withdrawOpen, setWithdrawOpen] = useState(false);
         </div>
       )}
 
-      <ReceiptDialog scope="route" id={id} open={receiptOpen} onOpenChange={setReceiptOpen} />
+      <PaymentDialog
+  routeId={receiptId}
+  open={receiptId !== null}
+  onOpenChange={(open) => !open && setReceiptId(null)}
+/>
 
       <TripChatDialog
   open={chatBookingId !== null}

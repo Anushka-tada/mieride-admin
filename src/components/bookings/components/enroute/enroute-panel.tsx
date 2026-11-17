@@ -193,7 +193,7 @@ import redLocation from '@/assets/icons/red_location.svg';
 
 import { routesQuery } from '../../apis/ride-routes.api';
 import { useRouteFilters } from '../../hooks/use-route-filters';
-import { ReceiptDialog } from '../../receipt-dialog';
+import { PaymentDialog } from '../../payment-details-common';
 import { RegionSelect } from '../../region-select';
 import { TableSkeleton } from '../../route-cells';
 import { tripEstimate } from '../../utils/route-labels';
@@ -451,9 +451,8 @@ export function EnroutePanel() {
         </div>
       )}
 
-      <ReceiptDialog
-        scope="route"
-        id={receiptId}
+           <PaymentDialog
+        routeId={receiptId}
         open={receiptId !== null}
         onOpenChange={(open) => !open && setReceiptId(null)}
       />

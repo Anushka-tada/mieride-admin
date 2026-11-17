@@ -212,8 +212,11 @@ export function AcceptedGroupRow({
     <Button
       type="button"
       variant="outline"
-      disabled
-      onClick={() => onPayment(group.id)}
+     
+      onClick={(e) => {
+    e.stopPropagation();
+    onPayment(group.id);
+  }}
       className="h-[30px] w-[70px] rounded-[7px] border border-[#1C1C1E] bg-white px-3 text-[12px] font-medium text-[#1C1C1E] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] hover:bg-white"
     >
       Payment
