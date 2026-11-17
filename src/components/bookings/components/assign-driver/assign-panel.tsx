@@ -447,9 +447,16 @@ export function AssignPanel() {
 
   const panel = useQuery({ ...assignmentPanelQuery(id), enabled: Number.isInteger(id) && id > 0 });
 
-  const standard = panel.data?.suggestions.find((s) => s.kind === 'standard');
-  const pay = typedPay ?? standard?.amount ?? '';
-  const picked = typedPay === null ? standard?.kind : chosen;
+  // const standard = panel.data?.suggestions.find((s) => s.kind === 'standard');
+  // const pay = typedPay ?? standard?.amount ?? '';
+  // const picked = typedPay === null ? standard?.kind : chosen;
+
+   
+  const apiDriverPay = panel.data?.route?.driver_pay;
+  const defaultPay = apiDriverPay !== null && apiDriverPay !== undefined ? apiDriverPay : '';
+  
+  const pay = typedPay ?? defaultPay;
+  const picked = chosen;
 
   function setPay(amount: string, suggestion?: string) {
     setTypedPay(amount);
