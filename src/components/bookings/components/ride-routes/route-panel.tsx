@@ -19,7 +19,6 @@ import type { Route, RouteState } from '@/types/ride-routes.types';
 import { confirmMissed, reassignRoute, routesQuery, withdrawRoute } from '../../apis/ride-routes.api';
 import { EditRouteDialog } from '../../edit-route-dialog';
 import { useRouteFilters } from '../../hooks/use-route-filters';
-import { ReceiptDialog } from '../../receipt-dialog';
 import { RegionSelect } from '../../region-select';
 import { RouteTable, type RouteAction } from './route-table';
 import { TableSkeleton } from '../../route-cells';
@@ -29,8 +28,9 @@ import {
   DialogDescription,
   DialogTitle,
 } from '@/components/common/ui/dialog';
+import { PaymentDialog as OldPaymentDialog } from '../assigned/payment-dialog'; 
 
-
+import { PaymentDialog as NewPaymentDialog } from '../../payment-details-common';
 import { ListFilter } from 'lucide-react';
 
 const EMPTY: Record<string, { title: string; description: string }> = {
@@ -192,12 +192,19 @@ export function RoutePanel({ state }: RoutePanelProps) {
         />
       )}
 
-      <ReceiptDialog
-        scope="route"
-        id={receiptId}
-        open={receiptId !== null}
-        onOpenChange={(open) => !open && setReceiptId(null)}
-      />
+      {state === 'missed' ? (
+        <NewPaymentDialog
+          routeId={receiptId}
+          open={receiptId !== null}
+          onOpenChange={(open) => !open && setReceiptId(null)}
+        />
+      ) : (
+        <OldPaymentDialog
+          routeId={receiptId}
+          open={receiptId !== null}
+          onOpenChange={(open) => !open && setReceiptId(null)}
+        />
+      )}
       <EditRouteDialog
         route={editing}
         open={editing !== null}

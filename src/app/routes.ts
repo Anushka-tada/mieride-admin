@@ -49,16 +49,16 @@ const pages = (): RouteObject[] => [
       Component: async () => (await import('@/pages/bookings/route-settlement')).RouteSettlementPage,
     },
   },
-   comingSoon(paths.driverAvailability, 'Driver Availability'),
-  //   {
-  //   path: paths.driverAvailability,
-  //   lazy: { Component: async () => (await import('@/pages/driver-availability')).DriverAvailabilityPage },
-  // },
-   comingSoon(paths.outOfArea, 'Out of Area'),
-  //   {
-  //   path: paths.outOfArea,
-  //   lazy: { Component: async () => (await import('@/pages/out-of-area')).OutOfAreaPage },
-  // },
+ //  comingSoon(paths.driverAvailability, 'Driver Availability'),
+    {
+    path: paths.driverAvailability,
+    lazy: { Component: async () => (await import('@/pages/driver-availability')).DriverAvailabilityPage },
+  },
+  // comingSoon(paths.outOfArea, 'Out of Area'),
+    {
+    path: paths.outOfArea,
+    lazy: { Component: async () => (await import('@/pages/out-of-area')).OutOfAreaPage },
+  },
   comingSoon(paths.dashboard, 'Dashboard'),
   { path: paths.helpdesk, loader: () => redirect(paths.helpdeskInbox) },
   { path: paths.helpdeskSettings, loader: () => redirect(paths.helpdeskCategories) },

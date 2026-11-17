@@ -176,7 +176,7 @@ export function RouteTable({
 function RouteRows({
   route,
   open,
-  busy,
+  // busy,
   actions,
   showSchedule,
   onToggle,
@@ -272,7 +272,7 @@ function RouteRows({
                 key={action}
                 action={action}
                  state={state}
-                disabled={busy || ( action === 'payment')}
+                // disabled={busy || ( action === 'payment')}
                 onClick={() => onAction(action, route)}
               />
             ))}
@@ -312,12 +312,12 @@ function RouteRows({
 
 function RouteActionButton({
   action,
-  disabled,
+  // disabled,
   onClick,
    state,
 }: {
   action: RouteAction;
-  disabled: boolean;
+  // disabled: boolean;
   onClick: () => void;
     state: RouteState;   
 }) {
@@ -336,7 +336,7 @@ function RouteActionButton({
   return (
     <button
       type="button"
-      disabled={disabled}
+      // disabled={disabled}
       onClick={onClick}
       className={cn(
         'h-[30px]  rounded-[7px]  text-[12px] font-medium shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] transition-colors disabled:cursor-not-allowed disabled:opacity-50',

@@ -23,6 +23,7 @@ import { withdrawRoute } from '../../apis/ride-routes.api';
 import { EditRouteDialog } from './edit-route-dialog';
 // import { ReceiptDialog } from '../../components/receipt-dialog';
 import { RegionSelect } from '../../region-select';
+import { PaymentDialog } from '../../payment-details-common';
 
 
 
@@ -37,7 +38,7 @@ export function AcceptedPanel() {
     const { filters, setFilters, resetFilters, hasActiveFilters } = useAcceptedFilters();
  
   const [expandedIds, setExpandedIds] = useState<Set<number>>(new Set());
-  // const [receiptId, setReceiptId] = useState<number | null>(null);
+   const [receiptId, setReceiptId] = useState<number | null>(null);
 const [editRouteId, setEditRouteId] = useState<number | null>(null);
 const [withdrawId, setWithdrawId] = useState<number | null>(null);  
 
@@ -53,10 +54,9 @@ const [withdrawId, setWithdrawId] = useState<number | null>(null);
   },
 });
 
-    function onPayment(id: number) { 
-      // setReceiptId(id);
-      console.log(id)
-     }
+   function onPayment(id: number) { 
+    setReceiptId(id); 
+  }
 function onEdit(id: number) { setEditRouteId(id); }
 
 function onWithdraw(id: number) { setWithdrawId(id); }
@@ -138,12 +138,11 @@ function confirmWithdraw() {
           resetFilters();
         }}
       />
-            {/* <ReceiptDialog
-        scope="route"
-        id={receiptId}
+           <PaymentDialog
+        routeId={receiptId}
         open={receiptId !== null}
         onOpenChange={(open) => !open && setReceiptId(null)}
-      /> */}
+      />
 
     <EditRouteDialog
   routeId={editRouteId}

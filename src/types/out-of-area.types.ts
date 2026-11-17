@@ -1,23 +1,41 @@
-// src/types/out-of-area.types.ts
-
 export interface OutOfAreaSummary {
-  route: string;
+  from_city: string;
+  to_city: string;
+  from_city_id: number | null;
+  to_city_id: number | null;
   count: number;
 }
 
+export interface OutOfAreaRider {
+  id: number;
+  unique_id: string;
+  first_name: string;
+  last_name: string;
+  country_code: string;
+  contact: string;
+}
+
 export interface OutOfAreaRecord {
-  id: string;
-  userId: string;
-  userName: string;
+  id: number;
+  rider_id: number;
+  rider: OutOfAreaRider | null;
   source: string;
   destination: string;
-  phone: string;
-  requestedRoute: string | null;
-  travelPreferences: string | null;
-  rideOption: string | null;
+  from_city: string | null;
+  to_city: string | null;
+  from_city_id: number | null;
+  to_city_id: number | null;
+  travel_days: number[];
+  ride_id: number | null;
+  ride_name: string | null;
+  attempts: number;
+  on_date: string;
+  requested_at: string | null;
+  created_at: string;
 }
 
 export interface OutOfAreaFilters {
   page: number;
-  route?: string;
+  from_city?: string;
+  to_city?: string;
 }

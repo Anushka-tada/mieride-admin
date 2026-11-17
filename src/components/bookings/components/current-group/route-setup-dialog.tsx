@@ -1,10 +1,17 @@
+
+
+// // logic changed of route add
+
 // /* eslint-disable react-hooks/set-state-in-effect */
 
+// // src/components/bookings/components/current-group/route-setup-dialog.tsx
+// /* eslint-disable react-hooks/set-state-in-effect */
 
 // // src/components/bookings/components/current-group/route-setup-dialog.tsx
-// import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+// import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 // import { RefreshCw, X } from 'lucide-react';
 // import { useEffect, useState } from 'react';
+// import { toast } from 'sonner';
 
 // import { getErrorMessage } from '@/apis/client';
 // import {
@@ -24,7 +31,16 @@
 // import reorderMiddle from '@/assets/icons/cityMedium.svg';
 // import reorderBottom from '@/assets/icons/citybottom.svg';
 
-// import { addToRoute, editRoute, previewAddition, routeQuery } from '../../apis/ride-routes.api';
+
+// import { 
+//   addToRoute, 
+//   findRouteByGroupId,
+//   previewAddition, 
+//   requestAddToRoute, 
+//   fetchAddRequest,
+//   withdrawAddRequest,
+//   type RouteAddRequest 
+// } from '../../apis/ride-routes.api';
 
 // interface Props {
 //   open: boolean;
@@ -35,17 +51,6 @@
 // const SCROLL_HIDDEN =
 //   '[scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden';
 
-// function parseRouteId(input: string): number | null {
-//   const match = input.trim().match(/^(?:GRP)?-?0*(\d+)$/i);
-//   if (!match) return null;
-//   const n = Number(match[1]);
-//   return Number.isFinite(n) && n > 0 ? n : null;
-// }
-
-// /**
-//  * Accepts either an ISO string or the formatted display string
-//  * ("29 Sep, 02:45 AM") and returns an ISO string.
-//  */
 // function toISO(input: string | null | undefined): string | undefined {
 //   if (!input) return undefined;
 //   const trimmed = input.trim();
@@ -78,7 +83,6 @@
 //   return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
 // }
 
-// /** Safely formats a string to a two-place decimal string (e.g., "35.00" or "15.50"). */
 // function formatDecimal(val: string | null | undefined): string | null {
 //   if (!val || !val.trim()) return null;
 //   const num = Number(val);
@@ -88,11 +92,38 @@
 // export function RouteSetupDialog({ open, onOpenChange, booking }: Props) {
 //   const [routeInput, setRouteInput] = useState('');
 //   const [submittedRouteId, setSubmittedRouteId] = useState<number | null>(null);
+//   // The Group ID box resolves what the operator typed to a route BEFORE anything is fetched by id.
+//   // These two carry that step's own state: it can fail on its own, with its own message.
+//   const [isResolving, setIsResolving] = useState(false);
+//   const [lookupError, setLookupError] = useState<Error | null>(null);
 
 //   const [firstPickupAt, setFirstPickupAt] = useState<string | undefined>();
 //   const [routeMinutes, setRouteMinutes] = useState<string>('');
 //   const [distanceKm, setDistanceKm] = useState<string>('');
 //   const [driverPay, setDriverPay] = useState<string>('');
+//   const [notifyDriver, setNotifyDriver] = useState(true); // 👈 New state for toggle
+
+//   // ============================================================================================
+//   // WHICH FIGURES THE OPERATOR ACTUALLY TYPED — NOT WHICH ONES THIS PANEL IS SHOWING
+//   // ============================================================================================
+//   //
+//   // The three boxes are PREFILLED from the preview, which answers with the route as it stands
+//   // WITHOUT the joiner, so sending them back claims the desk set figures it never touched.
+//   //
+//   // THE RE-PLAN REPLACES ALL THREE EITHER WAY — the provider's answer is the route — so this is
+//   // not what makes the numbers correct. It matters when the provider CANNOT be reached: the add
+//   // still lands, and a blank box that went as `null` would have cleared the route's distance on
+//   // the way past, leaving it emptier than before the booking joined. A field nobody edited is
+//   // not sent, so nothing of the route's is written over on a call that could not measure it.
+//   const [edited, setEdited] = useState<Set<'firstPickupAt' | 'routeMinutes' | 'distanceKm'>>(new Set());
+//   const markEdited = (field: 'firstPickupAt' | 'routeMinutes' | 'distanceKm') =>
+//     setEdited((was) => (was.has(field) ? was : new Set(was).add(field)));
+
+//   /** `undefined` is "not sent", which is the only way to ask the server to work a figure out. */
+//   const sentFirstPickupAt = () => (edited.has('firstPickupAt') ? toISO(firstPickupAt) : undefined);
+//   const sentRouteMinutes = () =>
+//     edited.has('routeMinutes') ? (routeMinutes ? Number(routeMinutes) : null) : undefined;
+//   const sentDistanceKm = () => (edited.has('distanceKm') ? formatDecimal(distanceKm) : undefined);
 
 //   const [pickupStops, setPickupStops] = useState<RouteStop[]>([]);
 //   const [dropStops, setDropStops] = useState<RouteStop[]>([]);
@@ -103,12 +134,16 @@
 //     if (!open) {
 //       setRouteInput('');
 //       setSubmittedRouteId(null);
+//       setLookupError(null);
+//       setIsResolving(false);
 //       setFirstPickupAt(undefined);
 //       setRouteMinutes('');
 //       setDistanceKm('');
 //       setDriverPay('');
+//       setEdited(new Set());
 //       setPickupStops([]);
 //       setDropStops([]);
+//       setNotifyDriver(true);
 //     }
 //   }, [open]);
 
@@ -125,12 +160,104 @@
 //     queryFn: () =>
 //       previewAddition(submittedRouteId!, {
 //         booking_ids: [booking!.id],
-//         first_pickup_at: toISO(firstPickupAt),
-//         route_minutes: routeMinutes ? Number(routeMinutes) : null,
-//         distance_km: formatDecimal(distanceKm), // <-- FIX
-//         driver_pay: formatDecimal(driverPay),   // <-- FIX
+//         first_pickup_at: sentFirstPickupAt(),
+//         route_minutes: sentRouteMinutes(),
+//         distance_km: sentDistanceKm(),
+//         driver_pay: formatDecimal(driverPay),
 //       }),
 //     enabled: submittedRouteId !== null && !!booking && open,
+//      placeholderData: keepPreviousData, 
+//   });
+
+//   // 👇 New Query to check for a live pending request
+//   const liveRequestQuery = useQuery({
+//     queryKey: ['add-request', submittedRouteId],
+//     queryFn: ({ signal }) => fetchAddRequest(submittedRouteId!, signal),
+//     enabled: submittedRouteId !== null && open,
+//   });
+
+//   const pendingRequest = liveRequestQuery.data?.find((r) => r.status === 'pending');
+
+//   const routeState = preview.data?.route?.state;
+//   const isRequestNeeded = routeState === 'accepted' || routeState === 'enroute';
+//   const isActionDisabled = routeState === 'completed' || routeState === 'cancelled';
+
+//   // 👇 Withdraw Mutation
+//   const withdrawMutation = useMutation({
+//     mutationFn: () => withdrawAddRequest(submittedRouteId!, pendingRequest!.id),
+//     onSuccess: () => {
+//       toast.success('Request withdrawn');
+//       void liveRequestQuery.refetch();
+//     },
+//     onError: (err) => toast.error(getErrorMessage(err)),
+//   });
+
+//   // 👇 Single Merged Add Mutation
+//   const addMutation = useMutation({
+//     mutationFn: async () => {
+//       const plan = [
+//         ...pickupStops.map((s, i) => ({
+//           kind: 'pickup' as const,
+//           position: i + 1,
+//           stop_id: s.id || null,
+//           booking_id: s.booking_id,
+//         })),
+//         ...dropStops.map((s, i) => ({
+//           kind: 'dropoff' as const,
+//           position: i + 1,
+//           stop_id: s.id || null,
+//           booking_id: s.booking_id,
+//         })),
+//       ];
+
+//       if (isRequestNeeded) {
+//         await requestAddToRoute(submittedRouteId!, {
+//           booking_ids: [booking!.id],
+//           plan,
+//           first_pickup_at: sentFirstPickupAt(),
+//           route_minutes: sentRouteMinutes(),
+//           distance_km: sentDistanceKm(),
+//           driver_pay: formatDecimal(driverPay),
+//           notify_driver: notifyDriver, // 👈 Pass toggle state
+//         });
+//         return { type: 'request' };
+//       } else {
+//         await addToRoute(submittedRouteId!, {
+//           booking_ids: [booking!.id],
+//           first_pickup_at: sentFirstPickupAt(),
+//           route_minutes: sentRouteMinutes(),
+//           distance_km: sentDistanceKm(),
+//           driver_pay: formatDecimal(driverPay),
+//         });
+
+//         // ====================================================================================
+//         // NO FOLLOW-UP EDIT. `POST :id/stops` HAS ALREADY PLANNED THE ROUTE
+//         // ====================================================================================
+//         //
+//         // This used to PATCH the stop list afterwards to impose the panel's arrangement. It no
+//         // longer can mean anything: a re-plan takes the order from the provider, so a sequence
+//         // sent here would be replaced by the same answer a second provider call away.
+//         //
+//         // AND IT WAS THE DANGEROUS CALL ON THIS SCREEN. `PATCH :id` reads `stops` as THE WHOLE
+//         // LIST — a stop left out is deleted and a booking that loses both is detached — while
+//         // `orderProblem` only checks the positions it is GIVEN, so a short list was accepted in
+//         // silence. That is how an add could appear to have never happened.
+//         return { type: 'write' };
+//       }
+//     },
+//     onSuccess: async (data) => {
+//       await queryClient.invalidateQueries({ queryKey: queryKeys.dispatch.all });
+      
+//       if (data.type === 'write') {
+//         toast.success('Booking added successfully!');
+//         onOpenChange(false);
+//       } else {
+//         toast.success('Request sent to driver!');
+//         // 👈 Do NOT close the panel for a request. Just refetch to show pending state.
+//         void liveRequestQuery.refetch(); 
+//       }
+//     },
+//     onError: (err) => toast.error(getErrorMessage(err)),
 //   });
 
 //   useEffect(() => {
@@ -154,48 +281,37 @@
 //     setDropStops(drops);
 //   }, [preview.data]);
 
-//   const addMutation = useMutation({
-//     mutationFn: async () => {
-//       await addToRoute(submittedRouteId!, {
-//         booking_ids: [booking!.id],
-//         first_pickup_at: toISO(firstPickupAt),
-//         route_minutes: routeMinutes ? Number(routeMinutes) : null,
-//         distance_km: formatDecimal(distanceKm), // <-- FIX
-//         driver_pay: formatDecimal(driverPay),   // <-- FIX
-//       });
-
-//       const updated = await queryClient.fetchQuery(routeQuery(submittedRouteId!));
-
-//       const orderedStops: { id: number; kind: 'pickup' | 'dropoff'; position: number }[] = [];
-
-//       pickupStops.forEach((s, i) => {
-//         const match = updated.stops.find(
-//           (u) => u.booking_id === s.booking_id && u.kind === 'pickup',
-//         );
-//         if (match) orderedStops.push({ id: match.id, kind: 'pickup', position: i + 1 });
-//       });
-
-//       dropStops.forEach((s, i) => {
-//         const match = updated.stops.find(
-//           (u) => u.booking_id === s.booking_id && u.kind === 'dropoff',
-//         );
-//         if (match) orderedStops.push({ id: match.id, kind: 'dropoff', position: i + 1 });
-//       });
-
-//       if (orderedStops.length > 0) {
-//         await editRoute(submittedRouteId!, { stops: orderedStops });
+//   // ============================================================================================
+//   // THE TYPED TEXT IS SEARCHED FOR, NOT TREATED AS A ROUTE ID
+//   // ============================================================================================
+//   //
+//   // This used to strip `GRP` and the padding and put the bare number straight into the URL. That
+//   // is right only when the operator copied the id off a route tab. Current Group's own Group ID
+//   // column prints the rider-side POOL id, so an operator moving a booking onto that group typed
+//   // `21` and the panel answered "route id 21 doesn't exist" — an id they had never typed, about a
+//   // resource they had not named.
+//   //
+//   // So the box asks the server to find it. `findRouteByGroupId` sends no `state`, which is what
+//   // lets one box find a group whatever tab its route is on.
+//   const handleFetch = async () => {
+//     const q = routeInput.trim();
+//     if (q === '') return;
+//     setIsResolving(true);
+//     setLookupError(null);
+//     try {
+//       const found = await findRouteByGroupId(q);
+//       if (found === null) {
+//         setSubmittedRouteId(null);
+//         setLookupError(new Error(`No route found for ${q}. Check the Group ID, or build the route first.`));
+//         return;
 //       }
-//     },
-//     onSuccess: async () => {
-//       await queryClient.invalidateQueries({ queryKey: queryKeys.dispatch.all });
-//       onOpenChange(false);
-//     },
-//   });
-
-//   const handleFetch = () => {
-//     const id = parseRouteId(routeInput);
-//     if (id === null) return;
-//     setSubmittedRouteId(id);
+//       setSubmittedRouteId(found.id);
+//     } catch (err) {
+//       setSubmittedRouteId(null);
+//       setLookupError(err instanceof Error ? err : new Error('Could not look up that Group ID.'));
+//     } finally {
+//       setIsResolving(false);
+//     }
 //   };
 
 //   return (
@@ -244,17 +360,27 @@
 //           <RouteSetupColumn
 //             routeInput={routeInput}
 //             onRouteInputChange={setRouteInput}
-//             onFetch={handleFetch}
-//             isLoading={preview.isLoading}
-//             canFetch={parseRouteId(routeInput) !== null}
+//             onFetch={() => void handleFetch()}
+//             isLoading={isResolving || preview.isLoading}
+//             // ANY non-blank text, because the server resolves three forms of it and `21` is one.
+//             canFetch={routeInput.trim() !== ''}
 //             preview={preview.data}
-//             error={preview.error}
+//             error={lookupError ?? preview.error}
 //             firstPickupAt={firstPickupAt ?? ''}
-//             onFirstPickupAtChange={setFirstPickupAt}
+//             onFirstPickupAtChange={(v) => {
+//               markEdited('firstPickupAt');
+//               setFirstPickupAt(v);
+//             }}
 //             routeMinutes={routeMinutes}
-//             onRouteMinutesChange={setRouteMinutes}
+//             onRouteMinutesChange={(v) => {
+//               markEdited('routeMinutes');
+//               setRouteMinutes(v);
+//             }}
 //             distanceKm={distanceKm}
-//             onDistanceKmChange={setDistanceKm}
+//             onDistanceKmChange={(v) => {
+//               markEdited('distanceKm');
+//               setDistanceKm(v);
+//             }}
 //             driverPay={driverPay}
 //             onDriverPayChange={setDriverPay}
 //             pickupStops={pickupStops}
@@ -269,6 +395,14 @@
 //             onSubmit={() => addMutation.mutate()}
 //             isSubmitting={addMutation.isPending}
 //             submitError={addMutation.error}
+//             isRequestNeeded={isRequestNeeded}
+//             isActionDisabled={isActionDisabled}
+//             // 👇 New Props passed down
+//             pendingRequest={pendingRequest}
+//             onWithdraw={() => withdrawMutation.mutate()}
+//             isWithdrawing={withdrawMutation.isPending}
+//             notifyDriver={notifyDriver}
+//             setNotifyDriver={setNotifyDriver}
 //           />
 //         </div>
 //       </DialogContent>
@@ -302,25 +436,10 @@
 
 // function RouteSetupColumn(props: SetupProps) {
 //   const {
-//     routeInput,
-//     onRouteInputChange,
-//     onFetch,
-//     isLoading,
-//     canFetch,
-//     preview,
-//     error,
-//     firstPickupAt,
-//     onFirstPickupAtChange,
-//     routeMinutes,
-//     onRouteMinutesChange,
-//     distanceKm,
-//     onDistanceKmChange,
-//     driverPay,
-//     onDriverPayChange,
-//     pickupStops,
-//     setPickupStops,
-//     dropStops,
-//     setDropStops,
+//     routeInput, onRouteInputChange, onFetch, isLoading, canFetch, preview, error,
+//     firstPickupAt, onFirstPickupAtChange, routeMinutes, onRouteMinutesChange,
+//     distanceKm, onDistanceKmChange, driverPay, onDriverPayChange,
+//     pickupStops, setPickupStops, dropStops, setDropStops,
 //   } = props;
 
 //   return (
@@ -417,19 +536,9 @@
 // }
 
 // function RouteSetupBody({
-//   preview,
-//   firstPickupAt,
-//   onFirstPickupAtChange,
-//   routeMinutes,
-//   onRouteMinutesChange,
-//   distanceKm,
-//   onDistanceKmChange,
-//   driverPay,
-//   onDriverPayChange,
-//   pickupStops,
-//   setPickupStops,
-//   dropStops,
-//   setDropStops,
+//   preview, firstPickupAt, onFirstPickupAtChange, routeMinutes, onRouteMinutesChange,
+//   distanceKm, onDistanceKmChange, driverPay, onDriverPayChange,
+//   pickupStops, setPickupStops, dropStops, setDropStops,
 // }: BodyProps) {
 //   const { route, added } = preview;
 
@@ -438,7 +547,6 @@
 
 //   return (
 //     <div className="mt-5 space-y-5">
-//       {/* Summary strip */}
 //       <div className="grid grid-cols-6 items-center gap-1 rounded-[10px] bg-[#333333] px-4 py-[11px] text-white">
 //         <SummaryCell label="Group ID" value={route.group_id} />
 //         <SummaryCell label="Status">
@@ -452,14 +560,14 @@
 //         <SummaryCell label="Trip Estimate" value={`${route.route_minutes ?? '--'} min | ${route.distance_km ?? '--'} Km`} />
 //       </div>
 
-//       {/* Editable inputs */}
 //       <div className="mb-8 grid grid-cols-[38.6%_21.2%_21.2%_15.8%] overflow-hidden rounded-[15px] border border-[#E5E5E5] bg-[#F7F7F7] py-3">
 //         <div className="border-r border-[#E5E5E5] px-3">
 //           <FieldBox label="First Pickup Time">
 //             <div className="flex h-[40px] items-center justify-between rounded-[10px] border border-[#6B6B6B] bg-[#FFFFFF] px-2.5">
 //               <input
 //                 type="text"
-//                 value={formatSchedule(firstPickupAt)}
+//                 // value={formatSchedule(firstPickupAt)}
+//                  value={firstPickupAt ?? ''}
 //                 onChange={(e) => onFirstPickupAtChange(e.target.value)}
 //                 className="w-full bg-transparent text-[13px] text-[#1C1C1C] outline-none"
 //               />
@@ -489,7 +597,7 @@
 //               <div className="flex h-[40px] flex-1 items-center rounded-[10px] border border-[#6B6B6B] bg-[#FFFFFF] px-2.5">
 //                 <input
 //                   type="number"
-//                   step="0.01" // <-- Added to allow decimals natively
+//                   step="0.01"
 //                   value={distanceKm}
 //                   onChange={(e) => onDistanceKmChange(e.target.value)}
 //                   className="w-full bg-transparent text-[13px] outline-none"
@@ -506,7 +614,7 @@
 //               <span className="text-[13px] text-[#6B6B6B]">$</span>
 //               <input
 //                 type="number"
-//                 step="0.01" // <-- Added to allow decimals natively
+//                 step="0.01"
 //                 value={driverPay}
 //                 onChange={(e) => onDriverPayChange(e.target.value)}
 //                 className="w-full bg-transparent pl-1 text-[13px] outline-none"
@@ -517,33 +625,15 @@
 //       </div>
 
 //       <div className="space-y-[15px]">
-//         <RouteStopGroup
-//           kind="pickup"
-//           stops={pickupStops}
-//           setStops={setPickupStops}
-//           isNewStop={isNewStop}
-//         />
+//         <RouteStopGroup kind="pickup" stops={pickupStops} setStops={setPickupStops} isNewStop={isNewStop} />
 //         <hr className="h-px w-full border-0 bg-[#E5E5E5]" />
-//         <RouteStopGroup
-//           kind="drop"
-//           stops={dropStops}
-//           setStops={setDropStops}
-//           isNewStop={isNewStop}
-//         />
+//         <RouteStopGroup kind="drop" stops={dropStops} setStops={setDropStops} isNewStop={isNewStop} />
 //       </div>
 //     </div>
 //   );
 // }
 
-// function SummaryCell({
-//   label,
-//   value,
-//   children,
-// }: {
-//   label: string;
-//   value?: string;
-//   children?: React.ReactNode;
-// }) {
+// function SummaryCell({ label, value, children }: { label: string; value?: string; children?: React.ReactNode }) {
 //   return (
 //     <div className="min-w-0 text-center">
 //       <p className="truncate text-[12px] font-regular text-[#FFFFFF]">{label}</p>
@@ -562,10 +652,7 @@
 // }
 
 // function RouteStopGroup({
-//   kind,
-//   stops,
-//   setStops,
-//   isNewStop,
+//   kind, stops, setStops, isNewStop,
 // }: {
 //   kind: 'pickup' | 'drop';
 //   stops: RouteStop[];
@@ -588,17 +675,28 @@
 //       const newIndex = prev.findIndex((s) => s.id === id);
 //       if (oldIndex === -1 || newIndex === -1) return prev;
 
+//       const draggedItem = prev[oldIndex];
+//       const targetItem = prev[newIndex];
+
+//       // 👇 RULE: A New row cannot be dragged above a completed one (PDF Section 3.3)
+//       if (draggedItem && targetItem && oldIndex > newIndex) {
+//         const isDraggedNew = isNewStop(draggedItem);
+//         const isTargetCompleted = !!targetItem.completed_at;
+        
+//         if (isDraggedNew && isTargetCompleted) {
+//           return prev; // Block the drop
+//         }
+//       }
+
 //       const newStops = [...prev];
-//       const [draggedItem] = newStops.splice(oldIndex, 1);
-//       if (!draggedItem) return prev;
-//       newStops.splice(newIndex, 0, draggedItem);
+//       const [draggedItemSpliced] = newStops.splice(oldIndex, 1);
+//       if (!draggedItemSpliced) return prev;
+//       newStops.splice(newIndex, 0, draggedItemSpliced);
 //       return newStops;
 //     });
 //   };
 
-//   const handleDragEnd = () => {
-//     setDraggedId(null);
-//   };
+//   const handleDragEnd = () => setDraggedId(null);
 
 //   return (
 //     <div className="space-y-2.5">
@@ -622,16 +720,7 @@
 // }
 
 // function RouteStopRow({
-//   kind,
-//   stop,
-//   number,
-//   isFirst,
-//   isLast,
-//   isNew,
-//   onDragStart,
-//   onDragEnter,
-//   onDragEnd,
-//   isDragging,
+//   kind, stop, number, isFirst, isLast, isNew, onDragStart, onDragEnter, onDragEnd, isDragging,
 // }: {
 //   kind: 'pickup' | 'drop';
 //   stop: RouteStop;
@@ -648,19 +737,27 @@
 //   const handleIcon = isFirst ? reorderTop : isLast ? reorderBottom : reorderMiddle;
 //   const label = isPickup ? 'Pickup' : isLast ? 'Final Drop-off' : 'Drop-off';
 
+//   const isCompleted = !!stop.completed_at;
+
 //   return (
 //     <div
-//       draggable
-//       onDragStart={onDragStart}
-//       onDragEnter={onDragEnter}
-//       onDragEnd={onDragEnd}
+//       draggable={!isCompleted}
+//       onDragStart={(e) => !isCompleted && onDragStart(e)}
+//       onDragEnter={() => !isCompleted && onDragEnter()}
+//       onDragEnd={() => !isCompleted && onDragEnd()}
 //       onDragOver={(e) => e.preventDefault()}
 //       className={cn(
 //         'flex h-[30px] items-center gap-2.5 transition-opacity',
 //         isDragging && 'opacity-40',
+//         isCompleted && 'opacity-50 cursor-not-allowed',
 //       )}
 //     >
-//       <span className="flex w-[24px] shrink-0 cursor-grab items-center justify-center active:cursor-grabbing">
+//       <span
+//         className={cn(
+//           'flex w-[24px] shrink-0 items-center justify-center',
+//           isCompleted ? 'cursor-not-allowed opacity-30' : 'cursor-grab active:cursor-grabbing'
+//         )}
+//       >
 //         <img src={handleIcon} alt="" className="size-[18px]" />
 //       </span>
 
@@ -679,10 +776,8 @@
 //       </div>
 
 //       <span className="w-[110px] shrink-0 text-[12px] font-medium text-[#1C1C1C]">{label}</span>
-
 //       <span className="shrink-0 text-[12px] text-[#1C1C1C]">Booking ID: {stop.booking_id}</span>
-
-//       <span className="min-w-0 flex-1 truncate text-center text-[12px] font-medium text-[#1C1C1C]">
+//       <span className="max-w-[350px] min-w-[200px] flex-1  text-center text-[12px] font-medium text-[#1C1C1C]">
 //         {stop.address}
 //       </span>
 
@@ -705,17 +800,21 @@
 // /* ──────────────────── Right: Route Preview ──────────────────── */
 
 // function RoutePreviewColumn({
-//   preview,
-//   isFetching,
-//   onSubmit,
-//   isSubmitting,
-//   submitError,
+//   preview, isFetching, onSubmit, isSubmitting, submitError, isRequestNeeded, isActionDisabled,
+//   pendingRequest, onWithdraw, isWithdrawing, notifyDriver, setNotifyDriver
 // }: {
 //   preview?: AddToRoutePreview;
 //   isFetching: boolean;
 //   onSubmit: () => void;
 //   isSubmitting: boolean;
 //   submitError: unknown;
+//   isRequestNeeded: boolean;
+//   isActionDisabled: boolean;
+//   pendingRequest?: RouteAddRequest | null;
+//   onWithdraw: () => void;
+//   isWithdrawing: boolean;
+//   notifyDriver: boolean;
+//   setNotifyDriver: (v: boolean) => void;
 // }) {
 //   return (
 //     <section className="flex h-full min-h-0 flex-col">
@@ -738,35 +837,58 @@
 //             </p>
 //           )}
 
-//           {/* Notify driver is NOT BUILT per PDF §9 — disabled with a tooltip */}
-//           <label
-//             className="flex cursor-not-allowed items-center gap-2.5 opacity-60"
-//             title="Coming soon — the ROUTE_CHANGED notification is not built yet"
-//           >
-//             <span className="flex size-[16px] items-center justify-center rounded-[3px] border border-[#1C1C1C] bg-[#1C1C1C]">
-//               <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
-//                 <path
-//                   d="M1 4L3.5 6.5L9 1"
-//                   stroke="white"
-//                   strokeWidth="1.6"
-//                   strokeLinecap="round"
-//                   strokeLinejoin="round"
-//                 />
-//               </svg>
-//             </span>
-//             <span className="text-[14px] font-semibold text-[#1C1C1C]">
-//               Notify driver about route changes
-//             </span>
-//           </label>
+//           {/* 👇 Pending Request Banner or Action Button */}
+//           {pendingRequest ? (
+//             <div className="rounded-[10px] border border-[#E5E5E5] bg-[#F7F7F7] p-4 text-center">
+//               <p className="text-[14px] font-semibold text-[#1C1C1C]">
+//                 Request Pending
+//               </p>
+//               <p className="mb-3 text-[12px] text-[#6B6B6B]">
+//                 Waiting for the driver to accept this route change.
+//               </p>
+//               <button
+//                 onClick={onWithdraw}
+//                 disabled={isWithdrawing}
+//                 className="flex h-[30px] w-full items-center justify-center rounded-[7px] border border-[#DD4132] bg-white text-[12px] font-medium text-[#DD4132] hover:bg-[#FFECEB] disabled:opacity-50"
+//               >
+//                 {isWithdrawing ? 'Withdrawing…' : 'Withdraw Request'}
+//               </button>
+//             </div>
+//           ) : (
+//             <>
+//               <label
+//                 className={cn(
+//                   "flex items-center gap-2.5", 
+//                   isActionDisabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"
+//                 )}
+//                 title={isRequestNeeded ? "Send push notification to driver" : "Coming soon — the ROUTE_CHANGED notification is not built yet"}
+//                 onClick={() => !isActionDisabled && setNotifyDriver(!notifyDriver)}
+//               >
+//                 <span className={cn(
+//                   "flex size-[16px] items-center justify-center rounded-[3px] border border-[#1C1C1C] transition-colors", 
+//                   notifyDriver ? "bg-[#1C1C1C]" : "bg-transparent"
+//                 )}>
+//                   {notifyDriver && (
+//                     <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+//                       <path d="M1 4L3.5 6.5L9 1" stroke="white" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+//                     </svg>
+//                   )}
+//                 </span>
+//                 <span className="text-[14px] font-semibold text-[#1C1C1C]">
+//                   Notify driver about route changes
+//                 </span>
+//               </label>
 
-//           <button
-//             type="button"
-//             onClick={onSubmit}
-//             disabled={isFetching || isSubmitting}
-//             className="flex h-[40px] w-full items-center justify-center rounded-[20px] bg-[#D0FF13] text-[16px] font-semibold text-[#1C1C1C] shadow-[2px_2px_4px_0px_rgba(0,0,0,0.25)] disabled:opacity-60"
-//           >
-//             {isSubmitting ? 'Sending…' : 'Send Request'}
-//           </button>
+//               <button
+//                 type="button"
+//                 onClick={onSubmit}
+//                 disabled={isFetching || isSubmitting || isActionDisabled}
+//                 className="flex h-[40px] w-full items-center justify-center rounded-[20px] bg-[#D0FF13] text-[16px] font-semibold text-[#1C1C1C] shadow-[2px_2px_4px_0px_rgba(0,0,0,0.25)] disabled:opacity-60"
+//               >
+//                 {isSubmitting ? 'Sending…' : isRequestNeeded ? 'Send Request' : 'Add to Route'}
+//               </button>
+//             </>
+//           )}
 //         </div>
 //       )}
 //     </section>
@@ -786,20 +908,13 @@
 
 //   const tiles = [
 //     { label: 'New Pickup Time', value: formatSchedule(route.first_pickup_at) },
-//     {
-//       label: 'New Trip Estimate',
-//       value: `${route.route_minutes ?? '--'} min | ${route.distance_km ?? '--'} Km`,
-//     },
+//     { label: 'New Trip Estimate', value: `${route.route_minutes ?? '--'} min | ${route.distance_km ?? '--'} Km` },
 //     { label: 'Passenger', value: String(route.passengers ?? '--').padStart(2, '0') },
 //     { label: 'Driver Payout', value: route.driver_pay ? `$${route.driver_pay}` : '--' },
 //   ];
 
-//   const pickupStops = route.stops
-//     .filter((s) => s.kind === 'pickup')
-//     .sort((a, b) => a.position - b.position);
-//   const dropStops = route.stops
-//     .filter((s) => s.kind === 'dropoff')
-//     .sort((a, b) => a.position - b.position);
+//   const pickupStops = route.stops.filter((s) => s.kind === 'pickup').sort((a, b) => a.position - b.position);
+//   const dropStops = route.stops.filter((s) => s.kind === 'dropoff').sort((a, b) => a.position - b.position);
 
 //   return (
 //     <div className="space-y-5">
@@ -826,38 +941,20 @@
 
 //       <div className="space-y-1">
 //         {pickupStops.map((stop, i) => (
-//           <PreviewStopRow
-//             key={stop.id}
-//             label={`Pickup-${i + 1}`}
-//             address={stop.address}
-//             variant="pickup"
-//             isLast={i === pickupStops.length - 1}
-//           />
+//           <PreviewStopRow key={stop.id} label={`Pickup-${i + 1}`} address={stop.address} variant="pickup" isLast={i === pickupStops.length - 1} />
 //         ))}
 //       </div>
 
 //       <div>
 //         {dropStops.map((stop, i) => (
-//           <PreviewStopRow
-//             key={stop.id}
-//             label={i === dropStops.length - 1 ? 'Final Drop-off' : `Drop-off-${i + 1}`}
-//             address={stop.address}
-//             variant="drop"
-//             isLast={i === dropStops.length - 1}
-//           />
+//           <PreviewStopRow key={stop.id} label={i === dropStops.length - 1 ? 'Final Drop-off' : `Drop-off-${i + 1}`} address={stop.address} variant="drop" isLast={i === dropStops.length - 1} />
 //         ))}
 //       </div>
 
 //       {added.length > 0 && (
 //         <div className="space-y-1">
 //           {added.map((a) => (
-//             <PreviewStopRow
-//               key={a.booking_id}
-//               label={`Added · ${a.booking_id}`}
-//               address={`${a.pickup_address} → ${a.dropoff_address}`}
-//               variant="pickup"
-//               isLast
-//             />
+//             <PreviewStopRow key={a.booking_id} label={`Added · ${a.booking_id}`} address={`${a.pickup_address} → ${a.dropoff_address}`} variant="pickup" isLast />
 //           ))}
 //         </div>
 //       )}
@@ -865,39 +962,17 @@
 //   );
 // }
 
-// function PreviewStopRow({
-//   label,
-//   address,
-//   variant,
-//   isLast,
-// }: {
-//   label: string;
-//   address: string;
-//   variant: 'pickup' | 'drop';
-//   isLast: boolean;
-// }) {
+// function PreviewStopRow({ label, address, variant, isLast }: { label: string; address: string; variant: 'pickup' | 'drop'; isLast: boolean }) {
 //   return (
 //     <div className="flex gap-3">
 //       <div className="relative flex w-[12px] shrink-0 flex-col items-center">
-//         <span
-//           className={cn(
-//             'z-10 size-[20px] shrink-0 bg-[#1C1C1C]',
-//             variant === 'pickup' ? 'rounded-full' : 'rounded-[3px]',
-//           )}
-//         />
-//         {!isLast && (
-//           <span
-//             className="w-px flex-1 border-l border-dashed border-[#1C1C1C]"
-//             style={{ minHeight: '15px' }}
-//           />
-//         )}
+//         <span className={cn('z-10 size-[20px] shrink-0 bg-[#1C1C1C]', variant === 'pickup' ? 'rounded-full' : 'rounded-[3px]')} />
+//         {!isLast && <span className="w-px flex-1 border-l border-dashed border-[#1C1C1C]" style={{ minHeight: '15px' }} />}
 //       </div>
 
 //       <p className="w-[80px] shrink-0 pt-1 text-[10px] text-[#6B6B6B]">{label}</p>
-
 //       <span className="mt-[5px] h-[13px] w-px shrink-0 self-stretch bg-[#1C1C1C]" />
-
-//       <p className="min-w-0 flex-1 truncate text-[14px] font-semibold text-[#1C1C1C]">{address}</p>
+//       <p className="min-w-0 flex-1  text-[14px] font-semibold text-[#1C1C1C]">{address}</p>
 //     </div>
 //   );
 // }
@@ -918,24 +993,15 @@
 //   const d = new Date(iso);
 //   if (Number.isNaN(d.getTime())) return iso;
 //   return d.toLocaleString('en-US', {
-//     day: '2-digit',
-//     month: 'short',
-//     hour: '2-digit',
-//     minute: '2-digit',
-//     hour12: true,
+//     day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true,
 //   });
 // }
 
 // function formatTimeOnly(iso: string): string {
 //   const d = new Date(iso);
 //   if (Number.isNaN(d.getTime())) return '--';
-//   return d.toLocaleString('en-US', {
-//     hour: '2-digit',
-//     minute: '2-digit',
-//     hour12: true,
-//   });
+//   return d.toLocaleString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
 // }
-
 
 // logic changed of route add
 
@@ -943,9 +1009,10 @@
 
 // src/components/bookings/components/current-group/route-setup-dialog.tsx
 /* eslint-disable react-hooks/set-state-in-effect */
+/* eslint-disable react-hooks/set-state-in-effect */
 
 // src/components/bookings/components/current-group/route-setup-dialog.tsx
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { RefreshCw, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
@@ -968,7 +1035,6 @@ import reorderTop from '@/assets/icons/citytop.svg';
 import reorderMiddle from '@/assets/icons/cityMedium.svg';
 import reorderBottom from '@/assets/icons/citybottom.svg';
 
-
 import { 
   addToRoute, 
   findRouteByGroupId,
@@ -988,36 +1054,59 @@ interface Props {
 const SCROLL_HIDDEN =
   '[scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden';
 
-function toISO(input: string | null | undefined): string | undefined {
+function toISO(input: string | null | undefined, defaultYear?: number): string | undefined {
   if (!input) return undefined;
   const trimmed = input.trim();
+  if (trimmed === '--') return undefined;
 
-  const direct = new Date(trimmed);
-  if (!Number.isNaN(direct.getTime()) && /^\d{4}-\d{2}-\d{2}/.test(trimmed)) {
-    return direct.toISOString();
+  if (/^\d{4}-\d{2}-\d{2}/.test(trimmed)) {
+    const parsed = new Date(trimmed);
+    return Number.isNaN(parsed.getTime()) ? undefined : parsed.toISOString();
   }
 
-  const match = trimmed.match(/^(\d{1,2})\s+(\w+),\s+(\d{1,2}):(\d{2})\s+(AM|PM)$/i);
-  if (!match) return undefined;
+  const yearToUse = defaultYear ?? new Date().getFullYear();
 
-  const day = match[1];
-  const monthStr = match[2];
-  const hourStr = match[3];
-  const minuteStr = match[4];
-  const period = match[5];
+  const match1 = trimmed.match(/^(\w+)\s+(\d{1,2}),\s+(\d{1,2}):(\d{2})\s+(AM|PM)$/i);
+  if (match1) {
+    const monthStr = match1[1] ?? '';
+    const day = match1[2] ?? '';
+    const hourStr = match1[3] ?? '';
+    const minuteStr = match1[4] ?? '';
+    const period = match1[5] ?? '';
 
-  if (!day || !monthStr || !hourStr || !minuteStr || !period) return undefined;
+    const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+    const month = months.indexOf(monthStr.toLowerCase());
+    if (month === -1) return undefined;
 
-  const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
-  const month = months.indexOf(monthStr.toLowerCase());
-  if (month === -1) return undefined;
-  
-  let hour = Number(hourStr);
-  if (period.toUpperCase() === 'PM' && hour !== 12) hour += 12;
-  if (period.toUpperCase() === 'AM' && hour === 12) hour = 0;
-  const now = new Date();
-  const d = new Date(now.getFullYear(), month, Number(day), hour, Number(minuteStr));
-  return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
+    let hour = Number(hourStr);
+    if (period.toUpperCase() === 'PM' && hour !== 12) hour += 12;
+    if (period.toUpperCase() === 'AM' && hour === 12) hour = 0;
+
+    const d = new Date(yearToUse, month, Number(day), hour, Number(minuteStr));
+    return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
+  }
+
+  const match2 = trimmed.match(/^(\d{1,2})\s+(\w+),\s+(\d{1,2}):(\d{2})\s+(AM|PM)$/i);
+  if (match2) {
+    const day = match2[1] ?? '';
+    const monthStr = match2[2] ?? '';
+    const hourStr = match2[3] ?? '';
+    const minuteStr = match2[4] ?? '';
+    const period = match2[5] ?? '';
+
+    const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+    const month = months.indexOf(monthStr.toLowerCase());
+    if (month === -1) return undefined;
+
+    let hour = Number(hourStr);
+    if (period.toUpperCase() === 'PM' && hour !== 12) hour += 12;
+    if (period.toUpperCase() === 'AM' && hour === 12) hour = 0;
+
+    const d = new Date(yearToUse, month, Number(day), hour, Number(minuteStr));
+    return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
+  }
+
+  return undefined;
 }
 
 function formatDecimal(val: string | null | undefined): string | null {
@@ -1029,8 +1118,6 @@ function formatDecimal(val: string | null | undefined): string | null {
 export function RouteSetupDialog({ open, onOpenChange, booking }: Props) {
   const [routeInput, setRouteInput] = useState('');
   const [submittedRouteId, setSubmittedRouteId] = useState<number | null>(null);
-  // The Group ID box resolves what the operator typed to a route BEFORE anything is fetched by id.
-  // These two carry that step's own state: it can fail on its own, with its own message.
   const [isResolving, setIsResolving] = useState(false);
   const [lookupError, setLookupError] = useState<Error | null>(null);
 
@@ -1038,26 +1125,22 @@ export function RouteSetupDialog({ open, onOpenChange, booking }: Props) {
   const [routeMinutes, setRouteMinutes] = useState<string>('');
   const [distanceKm, setDistanceKm] = useState<string>('');
   const [driverPay, setDriverPay] = useState<string>('');
-  const [notifyDriver, setNotifyDriver] = useState(true); // 👈 New state for toggle
+  const [notifyDriver, setNotifyDriver] = useState(true);
 
-  // ============================================================================================
-  // WHICH FIGURES THE OPERATOR ACTUALLY TYPED — NOT WHICH ONES THIS PANEL IS SHOWING
-  // ============================================================================================
-  //
-  // The three boxes are PREFILLED from the preview, which answers with the route as it stands
-  // WITHOUT the joiner, so sending them back claims the desk set figures it never touched.
-  //
-  // THE RE-PLAN REPLACES ALL THREE EITHER WAY — the provider's answer is the route — so this is
-  // not what makes the numbers correct. It matters when the provider CANNOT be reached: the add
-  // still lands, and a blank box that went as `null` would have cleared the route's distance on
-  // the way past, leaving it emptier than before the booking joined. A field nobody edited is
-  // not sent, so nothing of the route's is written over on a call that could not measure it.
-  const [edited, setEdited] = useState<Set<'firstPickupAt' | 'routeMinutes' | 'distanceKm'>>(new Set());
-  const markEdited = (field: 'firstPickupAt' | 'routeMinutes' | 'distanceKm') =>
+  const [edited, setEdited] = useState<Set<'firstPickupAt' | 'routeMinutes' | 'distanceKm' | 'driverPay'>>(new Set());
+  const markEdited = (field: 'firstPickupAt' | 'routeMinutes' | 'distanceKm' | 'driverPay') =>
     setEdited((was) => (was.has(field) ? was : new Set(was).add(field)));
 
-  /** `undefined` is "not sent", which is the only way to ask the server to work a figure out. */
-  const sentFirstPickupAt = () => (edited.has('firstPickupAt') ? toISO(firstPickupAt) : undefined);
+  const sentFirstPickupAt = () => {
+    if (!edited.has('firstPickupAt')) return undefined;
+    const original = preview.data?.route?.first_pickup_at;
+    let yearToUse = new Date().getFullYear();
+    if (original) {
+      const d = new Date(original);
+      if (!Number.isNaN(d.getTime())) yearToUse = d.getFullYear();
+    }
+    return toISO(firstPickupAt, yearToUse);
+  };
   const sentRouteMinutes = () =>
     edited.has('routeMinutes') ? (routeMinutes ? Number(routeMinutes) : null) : undefined;
   const sentDistanceKm = () => (edited.has('distanceKm') ? formatDecimal(distanceKm) : undefined);
@@ -1103,9 +1186,9 @@ export function RouteSetupDialog({ open, onOpenChange, booking }: Props) {
         driver_pay: formatDecimal(driverPay),
       }),
     enabled: submittedRouteId !== null && !!booking && open,
+    placeholderData: keepPreviousData, 
   });
 
-  // 👇 New Query to check for a live pending request
   const liveRequestQuery = useQuery({
     queryKey: ['add-request', submittedRouteId],
     queryFn: ({ signal }) => fetchAddRequest(submittedRouteId!, signal),
@@ -1118,7 +1201,6 @@ export function RouteSetupDialog({ open, onOpenChange, booking }: Props) {
   const isRequestNeeded = routeState === 'accepted' || routeState === 'enroute';
   const isActionDisabled = routeState === 'completed' || routeState === 'cancelled';
 
-  // 👇 Withdraw Mutation
   const withdrawMutation = useMutation({
     mutationFn: () => withdrawAddRequest(submittedRouteId!, pendingRequest!.id),
     onSuccess: () => {
@@ -1128,7 +1210,6 @@ export function RouteSetupDialog({ open, onOpenChange, booking }: Props) {
     onError: (err) => toast.error(getErrorMessage(err)),
   });
 
-  // 👇 Single Merged Add Mutation
   const addMutation = useMutation({
     mutationFn: async () => {
       const plan = [
@@ -1154,7 +1235,7 @@ export function RouteSetupDialog({ open, onOpenChange, booking }: Props) {
           route_minutes: sentRouteMinutes(),
           distance_km: sentDistanceKm(),
           driver_pay: formatDecimal(driverPay),
-          notify_driver: notifyDriver, // 👈 Pass toggle state
+          notify_driver: notifyDriver,
         });
         return { type: 'request' };
       } else {
@@ -1166,18 +1247,6 @@ export function RouteSetupDialog({ open, onOpenChange, booking }: Props) {
           driver_pay: formatDecimal(driverPay),
         });
 
-        // ====================================================================================
-        // NO FOLLOW-UP EDIT. `POST :id/stops` HAS ALREADY PLANNED THE ROUTE
-        // ====================================================================================
-        //
-        // This used to PATCH the stop list afterwards to impose the panel's arrangement. It no
-        // longer can mean anything: a re-plan takes the order from the provider, so a sequence
-        // sent here would be replaced by the same answer a second provider call away.
-        //
-        // AND IT WAS THE DANGEROUS CALL ON THIS SCREEN. `PATCH :id` reads `stops` as THE WHOLE
-        // LIST — a stop left out is deleted and a booking that loses both is detached — while
-        // `orderProblem` only checks the positions it is GIVEN, so a short list was accepted in
-        // silence. That is how an add could appear to have never happened.
         return { type: 'write' };
       }
     },
@@ -1189,7 +1258,6 @@ export function RouteSetupDialog({ open, onOpenChange, booking }: Props) {
         onOpenChange(false);
       } else {
         toast.success('Request sent to driver!');
-        // 👈 Do NOT close the panel for a request. Just refetch to show pending state.
         void liveRequestQuery.refetch(); 
       }
     },
@@ -1197,16 +1265,19 @@ export function RouteSetupDialog({ open, onOpenChange, booking }: Props) {
   });
 
   useEffect(() => {
-    if (!preview.data) return;
+    if (!preview.data || !open) return;
     const r = preview.data.route;
-    if (firstPickupAt === undefined && r.first_pickup_at) setFirstPickupAt(r.first_pickup_at);
-    if (routeMinutes === '' && r.route_minutes !== null) setRouteMinutes(String(r.route_minutes));
-    if (distanceKm === '' && r.distance_km) setDistanceKm(r.distance_km);
-    if (driverPay === '' && r.driver_pay) setDriverPay(r.driver_pay);
-  }, [preview.data, firstPickupAt, routeMinutes, distanceKm, driverPay]);
+    
+    if (!edited.has('firstPickupAt') && firstPickupAt === undefined && r.first_pickup_at) {
+      setFirstPickupAt(formatSchedule(r.first_pickup_at));
+    }
+    if (!edited.has('routeMinutes') && routeMinutes === '' && r.route_minutes !== null) setRouteMinutes(String(r.route_minutes));
+    if (!edited.has('distanceKm') && distanceKm === '' && r.distance_km) setDistanceKm(r.distance_km);
+    if (!edited.has('driverPay') && driverPay === '' && r.driver_pay) setDriverPay(r.driver_pay);
+  }, [open, preview.data, firstPickupAt, routeMinutes, distanceKm, driverPay, edited]);
 
   useEffect(() => {
-    if (!preview.data) return;
+    if (!preview.data || !open) return;
     const pickups = preview.data.route.stops
       .filter((s) => s.kind === 'pickup')
       .sort((a, b) => a.position - b.position);
@@ -1215,20 +1286,8 @@ export function RouteSetupDialog({ open, onOpenChange, booking }: Props) {
       .sort((a, b) => a.position - b.position);
     setPickupStops(pickups);
     setDropStops(drops);
-  }, [preview.data]);
+  }, [open, preview.data]);
 
-  // ============================================================================================
-  // THE TYPED TEXT IS SEARCHED FOR, NOT TREATED AS A ROUTE ID
-  // ============================================================================================
-  //
-  // This used to strip `GRP` and the padding and put the bare number straight into the URL. That
-  // is right only when the operator copied the id off a route tab. Current Group's own Group ID
-  // column prints the rider-side POOL id, so an operator moving a booking onto that group typed
-  // `21` and the panel answered "route id 21 doesn't exist" — an id they had never typed, about a
-  // resource they had not named.
-  //
-  // So the box asks the server to find it. `findRouteByGroupId` sends no `state`, which is what
-  // lets one box find a group whatever tab its route is on.
   const handleFetch = async () => {
     const q = routeInput.trim();
     if (q === '') return;
@@ -1298,9 +1357,8 @@ export function RouteSetupDialog({ open, onOpenChange, booking }: Props) {
             onRouteInputChange={setRouteInput}
             onFetch={() => void handleFetch()}
             isLoading={isResolving || preview.isLoading}
-            // ANY non-blank text, because the server resolves three forms of it and `21` is one.
             canFetch={routeInput.trim() !== ''}
-            preview={preview.data}
+            preview={submittedRouteId ? preview.data : undefined}
             error={lookupError ?? preview.error}
             firstPickupAt={firstPickupAt ?? ''}
             onFirstPickupAtChange={(v) => {
@@ -1318,7 +1376,10 @@ export function RouteSetupDialog({ open, onOpenChange, booking }: Props) {
               setDistanceKm(v);
             }}
             driverPay={driverPay}
-            onDriverPayChange={setDriverPay}
+            onDriverPayChange={(v) => {
+              markEdited('driverPay');
+              setDriverPay(v);
+            }}
             pickupStops={pickupStops}
             setPickupStops={setPickupStops}
             dropStops={dropStops}
@@ -1326,14 +1387,13 @@ export function RouteSetupDialog({ open, onOpenChange, booking }: Props) {
           />
 
           <RoutePreviewColumn
-            preview={preview.data}
+            preview={submittedRouteId ? preview.data : undefined}
             isFetching={preview.isFetching}
             onSubmit={() => addMutation.mutate()}
             isSubmitting={addMutation.isPending}
             submitError={addMutation.error}
             isRequestNeeded={isRequestNeeded}
             isActionDisabled={isActionDisabled}
-            // 👇 New Props passed down
             pendingRequest={pendingRequest}
             onWithdraw={() => withdrawMutation.mutate()}
             isWithdrawing={withdrawMutation.isPending}
@@ -1345,8 +1405,6 @@ export function RouteSetupDialog({ open, onOpenChange, booking }: Props) {
     </Dialog>
   );
 }
-
-/* ──────────────────── Left: Route Setup ──────────────────── */
 
 interface SetupProps {
   routeInput: string;
@@ -1502,7 +1560,7 @@ function RouteSetupBody({
             <div className="flex h-[40px] items-center justify-between rounded-[10px] border border-[#6B6B6B] bg-[#FFFFFF] px-2.5">
               <input
                 type="text"
-                value={formatSchedule(firstPickupAt)}
+                value={firstPickupAt ?? ''}
                 onChange={(e) => onFirstPickupAtChange(e.target.value)}
                 className="w-full bg-transparent text-[13px] text-[#1C1C1C] outline-none"
               />
@@ -1613,13 +1671,12 @@ function RouteStopGroup({
       const draggedItem = prev[oldIndex];
       const targetItem = prev[newIndex];
 
-      // 👇 RULE: A New row cannot be dragged above a completed one (PDF Section 3.3)
       if (draggedItem && targetItem && oldIndex > newIndex) {
         const isDraggedNew = isNewStop(draggedItem);
         const isTargetCompleted = !!targetItem.completed_at;
         
         if (isDraggedNew && isTargetCompleted) {
-          return prev; // Block the drop
+          return prev;
         }
       }
 
@@ -1712,7 +1769,7 @@ function RouteStopRow({
 
       <span className="w-[110px] shrink-0 text-[12px] font-medium text-[#1C1C1C]">{label}</span>
       <span className="shrink-0 text-[12px] text-[#1C1C1C]">Booking ID: {stop.booking_id}</span>
-      <span className="min-w-0 flex-1 truncate text-center text-[12px] font-medium text-[#1C1C1C]">
+      <span className="max-w-[350px] min-w-[200px] flex-1  text-center text-[12px] font-medium text-[#1C1C1C]">
         {stop.address}
       </span>
 
@@ -1731,8 +1788,6 @@ function RouteStopRow({
     </div>
   );
 }
-
-/* ──────────────────── Right: Route Preview ──────────────────── */
 
 function RoutePreviewColumn({
   preview, isFetching, onSubmit, isSubmitting, submitError, isRequestNeeded, isActionDisabled,
@@ -1772,7 +1827,6 @@ function RoutePreviewColumn({
             </p>
           )}
 
-          {/* 👇 Pending Request Banner or Action Button */}
           {pendingRequest ? (
             <div className="rounded-[10px] border border-[#E5E5E5] bg-[#F7F7F7] p-4 text-center">
               <p className="text-[14px] font-semibold text-[#1C1C1C]">
@@ -1907,7 +1961,7 @@ function PreviewStopRow({ label, address, variant, isLast }: { label: string; ad
 
       <p className="w-[80px] shrink-0 pt-1 text-[10px] text-[#6B6B6B]">{label}</p>
       <span className="mt-[5px] h-[13px] w-px shrink-0 self-stretch bg-[#1C1C1C]" />
-      <p className="min-w-0 flex-1 truncate text-[14px] font-semibold text-[#1C1C1C]">{address}</p>
+      <p className="min-w-0 flex-1  text-[14px] font-semibold text-[#1C1C1C]">{address}</p>
     </div>
   );
 }
@@ -1920,8 +1974,6 @@ function ImpactCell({ label, value }: { label: string; value: string }) {
     </div>
   );
 }
-
-/* ──────────────────── helpers ──────────────────── */
 
 function formatSchedule(iso: string | null | undefined): string {
   if (!iso) return '--';
