@@ -187,6 +187,8 @@ export async function searchAcceptedGroups(
       page: filters.page,
       ...(filters.region ? { region: filters.region } : {}),
        ...(filters.q ? { q: filters.q } : {}),   
+        ...(filters.category ? { category: filters.category } : {}), 
+    ...(filters.ride_type ? { ride_type: filters.ride_type } : {}),  
     },
     signal,
   } , );

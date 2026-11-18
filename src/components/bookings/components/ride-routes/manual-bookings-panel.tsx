@@ -587,7 +587,7 @@ export function ManualBookingsPanel({ route }: { route: Route }) {
     <div className="py-2 border-b border-[#F2F2F2] last:border-b-0">
       <div className="space-y-2">
         {sourceBookings.length > 0 && (
-          <div className="bg-white">
+          <div className="bg-white ">
             {sourceBookings.map((b) => (
               <ManualBookingRow key={b.id} booking={b} seats={route.seats} onCancelClick={handleCancelClick}/>
             ))}
@@ -676,8 +676,9 @@ function ManualRegularRow({ booking, seats, onCancelClick }: { booking: ManualRo
   return (
     <div className="grid grid-cols-6 items-center gap-4 px-4 py-[7px] last:border-b-0">
       {/* 1. Booking code — fixed 100px */}
-      <span className="min-w-0  text-[10px] font-medium text-[#1C1C1C] text-center">
-        <CopyTooltip value={String(booking.booking_code ?? '')}>
+     <span className=" flex flex-col items-center w-[100px] shrink-0 text-[12px] font-medium text-[#1C1C1C]">
+        Booking ID
+         <CopyTooltip value={booking.booking_code ?? ''}>
           <span className="cursor-pointer ">
             {booking.booking_code}
           </span>
@@ -698,7 +699,7 @@ function ManualRegularRow({ booking, seats, onCancelClick }: { booking: ManualRo
           <p className="truncate text-[10px] font-medium text-[#6B6B6B]">
             {booking.rider.unique_id}
           </p>
-          <p className="truncate text-[12px] font-semibold text-[#1C1C1C]">
+          <p className=" text-[12px] font-semibold text-[#1C1C1C]">
             {booking.rider.name}
           </p>
         </div>
@@ -709,14 +710,14 @@ function ManualRegularRow({ booking, seats, onCancelClick }: { booking: ManualRo
         {hasSource ? (
           <>
             <img src={location} alt="" className="mt-[3px] size-3 shrink-0" />
-            <span className="text-[10px] font-medium leading-snug text-[#1C1C1C]">
+            <span className="text-[12px] font-medium leading-snug text-[#1C1C1C]">
               {booking.source}
             </span>
           </>
         ) : (
           <>
             <img src={redLocation} alt="" className="mt-[3px] size-3 shrink-0" />
-            <span className="text-[10px] font-medium leading-snug text-[#1C1C1C]">
+            <span className="text-[12px] font-medium leading-snug text-[#1C1C1C]">
               {booking.destination}
             </span>
           </>
@@ -727,21 +728,21 @@ function ManualRegularRow({ booking, seats, onCancelClick }: { booking: ManualRo
       <div className="min-w-0 text-center">
         <span
           className={cn(
-            'inline-block h-[20px] min-w-[100px] rounded-[5px] px-2.5 py-1 text-[10px] font-medium leading-[13px]',
+            'inline-block h-[20px] min-w-[100px] rounded-[5px] px-2.5 py-1 text-[12px] font-medium leading-[13px]',
             bookingBadgeClass(booking.ride_type),
           )}
         >
           {booking.ride_type}
         </span>
         {seats != null && (
-          <p className="mt-0.5 text-[10px] font-medium text-[#1C1C1E]">
-            {seats}-Seater
+          <p className="mt-0.5 text-[12px] font-medium text-[#1C1C1E]">
+            {/* {booking.category} */}
           </p>
         )}
       </div>
 
       {/* 5. Time — fixed 80px */}
-      <span className="min-w-0 not-first:text-center text-[10px] font-medium tabular-nums text-[#1C1C1C]">
+      <span className="min-w-0 not-first:text-center text-[12px] font-medium tabular-nums text-[#1C1C1C]">
         <ManualTimeCell value={booking.scheduled_time} />
       </span>
 
@@ -758,7 +759,7 @@ function ManualRegularRow({ booking, seats, onCancelClick }: { booking: ManualRo
         {hasSource && (
           <button
             type="button"
-            className="h-6 shrink-0 rounded-md bg-white border border-[#1C1C1C] px-2.5 text-[10px] font-semibold text-[#1C1C1C] hover:bg-[#FFFFFF]"
+            className="h-6 shrink-0 rounded-md bg-white border border-[#1C1C1C] px-2.5 text-[12px] font-semibold text-[#1C1C1C] hover:bg-[#FFFFFF]"
             onClick={() => onCancelClick(booking)}  
           >
             Cancel
@@ -784,9 +785,10 @@ function ManualMultiStopRow({ booking , seats, onCancelClick }: { booking: Manua
   return (
     <div className="flex items-start gap-4  px-4 py-3 last:border-b-0">
       {/* 1. Booking code — fixed 100px, aligned top */}
-     <span className="min-w-0 flex-1 pt-[6px] text-center text-[10px] font-medium text-[#1C1C1C]">
-       <CopyTooltip value={String(booking.booking_code ?? '')}>
-          <span className="cursor-pointer">
+     <span className="flex flex-col items-center w-[100px] shrink-0 self-center text-[12px] font-medium text-[#1C1C1C]">
+        Booking ID
+         <CopyTooltip value={booking.booking_code ?? ''}>
+          <span className="cursor-pointer ">
             {booking.booking_code}
           </span>
         </CopyTooltip>
@@ -819,7 +821,7 @@ function ManualMultiStopRow({ booking , seats, onCancelClick }: { booking: Manua
                 {stop.order}
               </span>
             )}
-            <span className="text-[10px] font-medium leading-tight text-[#1C1C1C]">
+            <span className="text-[12px] font-medium leading-tight text-[#1C1C1C]">
               {stop.address}
             </span>
           </div>
@@ -832,28 +834,28 @@ function ManualMultiStopRow({ booking , seats, onCancelClick }: { booking: Manua
      <div className="min-w-0 flex-1 self-center text-center">
         <span
           className={cn(
-            'inline-block h-[20px] w-[100px] rounded-[5px] px-2.5 py-1 text-[10px] font-medium leading-[13px]',
+            'inline-block h-[20px] w-[100px] rounded-[5px] px-2.5 py-1 text-[12px] font-medium leading-[13px]',
             bookingBadgeClass(booking.ride_type),
           )}
         >
           {booking.ride_type}
         </span>
          {seats != null && (
-          <p className="mt-0.5 text-[10px] font-medium text-[#1C1C1E]">
+          <p className="mt-0.5 text-[12px] font-medium text-[#1C1C1E]">
             {seats}-Seater
           </p>
         )}
       </div>
 
       {/* 5. Time — SAME 80px column */}
-    <span className="min-w-0 flex-1 self-center text-center text-[10px] font-medium tabular-nums text-[#1C1C1C]">
+    <span className="min-w-0 flex-1 self-center text-center text-[12px] font-medium tabular-nums text-[#1C1C1C]">
       <ManualTimeCell value={booking.scheduled_time} />
     </span>
 
     {/* 6. Cancel button */}
     <button
       type="button"
-      className="ml-2 h-6 shrink-0 self-center rounded-md bg-white border border-[#1C1C1C] px-2.5 text-[10px] font-semibold text-[#1C1C1C] hover:bg-[#FFFFFF]"
+      className="ml-2 h-6 shrink-0 self-center rounded-md bg-white border border-[#1C1C1C] px-2.5 text-[12px] font-semibold text-[#1C1C1C] hover:bg-[#FFFFFF]"
       onClick={() => onCancelClick(booking)}
     >
       Cancel

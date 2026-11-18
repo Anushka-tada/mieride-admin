@@ -26,9 +26,9 @@ import { RegionSelect } from '../../region-select';
 import { PaymentDialog } from '../../payment-details-common';
 
 
-
+import { CategorySelect } from '../../category-select';
+import { RideTypeSelect } from '../../ridetype-select';
 import { WithdrawConfirmDialog } from '../assigned/withdraw-confirm-dialog';
-import { ListFilter } from 'lucide-react';
 
 
 
@@ -93,15 +93,19 @@ function confirmWithdraw() {
     <div className="space-y-4 pt-4">
       <div className="flex flex-wrap items-center gap-3">
        <BookingsSearch value={filters.q} onChange={(q) => setFilters({ q })} />
-          <Button
-          size="icon"
-          className="relative size-[35px] bg-chrome hover:bg-chrome/85"
-        >
-          <ListFilter aria-hidden />
-          
-        </Button>
+        
      
        <RegionSelect value={filters.region} onChange={(region) => setFilters({ region })} />
+
+        <CategorySelect
+  value={filters.category || ''}
+  onChange={(category) => setFilters({ category })}
+/>
+
+<RideTypeSelect
+  value={filters.ride_type || ''}
+  onChange={(rideType) => setFilters({ ride_type: rideType })}
+/>
 
         {groupsQuery.data && (
           <div className="ml-auto flex items-center gap-3">
@@ -228,14 +232,14 @@ function AcceptedList({
               Group ID
             </th>
             <th scope="col" colSpan={2} className={HEAD}>
-              <span className="inline-flex items-center justify-center gap-2">
+              <span className="inline-flex items-center justify-center gap-2.5">
                 Source <MoveRight aria-label="to" className="size-4" /> Destination
               </span>
             </th>
             <th scope="col" className={HEAD}>Category</th>
             <th scope="col" className={HEAD}>Ride Type</th>
             <th scope="col" className={HEAD}>First Pickup Time</th>
-            <th scope="col" className={HEAD}>Passengers</th>
+            <th scope="col" className={HEAD}>Capacity</th>
             <th scope="col" className={HEAD}>Total Route Time</th>
             <th scope="col" className={cn(HEAD, 'rounded-r-xl')}>Action</th>
           </tr>

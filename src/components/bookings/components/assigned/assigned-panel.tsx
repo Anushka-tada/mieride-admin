@@ -21,14 +21,15 @@ import { useAssignedFilters } from './hooks/use-assigned-filters';
 import { AssignedGroupRow } from './assigned-group-card';
 import { BookingsSearch } from '../../bookings-search';
 import { RegionSelect } from '../../region-select'; 
+import { CategorySelect } from '../../category-select';
+import { RideTypeSelect } from '../../ridetype-select';
 
 import Expand from '@/assets/icons/expand.svg';
 import Collapse from '@/assets/icons/collapse.svg';
 import { WithdrawConfirmDialog } from './withdraw-confirm-dialog';
-import { ListFilter } from 'lucide-react';
 
 
-const HEAD = 'bg-muted px-2 py-3 font-semibold whitespace-nowrap text-center text-[12px]';
+const HEAD = 'bg-muted px-2 py-2.5 font-semibold whitespace-nowrap text-center text-[12px]';
 
 export function AssignedPanel() {
   const { filters, setFilters, resetFilters, hasActiveFilters } = useAssignedFilters();
@@ -88,14 +89,18 @@ export function AssignedPanel() {
       
         <BookingsSearch value={filters.q} onChange={(q) => setFilters({ q })} />
         
-        <Button
-          size="icon"
-          className="relative size-[35px] bg-chrome hover:bg-chrome/85"
-        >
-          <ListFilter aria-hidden />
-          
-        </Button>
+        
         <RegionSelect value={filters.region} onChange={(region) => setFilters({ region })} />
+
+            <CategorySelect
+          value={filters.category || ''}
+          onChange={(category) => setFilters({ category })}
+        />
+        
+        <RideTypeSelect
+          value={filters.ride_type || ''}
+          onChange={(rideType) => setFilters({ ride_type: rideType })}
+        />
 
         {groupsQuery.data && (
           <div className="ml-auto flex items-center gap-3">
@@ -218,7 +223,7 @@ function AssignedList({
         </colgroup>
         <thead>
           <tr className="h-[40px]">
-            <th scope="col" className={cn(HEAD, 'rounded-l-xl')}>Group ID</th>
+            <th scope="col" className={cn(HEAD, 'rounded-l-xl')}>Ride Reference</th>
             <th scope="col" colSpan={2} className={HEAD}>
               <span className="inline-flex items-center justify-center gap-2">
                 Source <MoveRight aria-label="to" className="size-5" /> Destination

@@ -894,6 +894,15 @@ function BookingRow({
   const cell = cn(CELL, 'bg-surface', group && 'border-t-[5px] border-background');
   const schedule = formatWallClock(booking.booking_date, booking.booking_time);
 
+   const rideTypeName = (booking.ride_type || '').toLowerCase();
+  const isPrivate = rideTypeName.includes('personal') || rideTypeName.includes('premium');
+
+  const displayId = isPrivate 
+    ? (booking.custom_booking_id ?? `${booking.id}`) 
+    : (booking.group_id ? String(booking.group_id) : '--');
+    
+  const labelText = isPrivate ? 'Booking ID' : 'Group ID';
+
   return (
     <tr>
       {group && (
@@ -905,21 +914,13 @@ function BookingRow({
       {/* Ride Reference Column */}
       {group && (
         <td rowSpan={group.size} className={cn(cell, 'text-center pl-6 align-middle')}>
-          <div className="flex flex-col items-center justify-center leading-tight">
+          <div className="flex flex-col items-center justify-center ">
             <span className="text-[12px] font-medium text-[#1C1C1C]">
-              {booking.group_id ? 'Group ID' : 'Booking ID'}
+              {labelText}
             </span>
-            <CopyTooltip 
-              value={
-                booking.group_id 
-                  ? `GRP-${String(booking.group_id).padStart(5, '0')}` 
-                  : (booking.custom_booking_id ?? `#${booking.id}`)
-              }
-            >
-              <span className="mt-0.5 text-[12px] font-medium text-[#1C1C1C] cursor-pointer hover:text-blue-600 transition-colors">
-                {booking.group_id 
-                  ? `${String(booking.group_id)}` 
-                  : (booking.custom_booking_id ?? `#${booking.id}`)}
+            <CopyTooltip value={displayId}>
+              <span className="mt-0.5 text-[12px] font-medium text-[#1C1C1C] cursor-pointer transition-colors">
+                {displayId}
               </span>
             </CopyTooltip>
           </div>
@@ -942,7 +943,7 @@ function BookingRow({
       
       <td className={cn(cell, 'text-center')}>
         <span
-          className="inline-flex flex-col items-center justify-center w-[100px] rounded-[5px] px-2.5 py-1 text-center text-[12px] font-medium leading-tight"
+          className="inline-flex flex-col items-center justify-center w-[100px] rounded-[5px] px-[5px] py-1 text-center text-[12px] font-medium leading-tight"
           style={{
             backgroundColor: booking.accent ?? '#F7F7F7',
             color: rideTypeTextColor(booking.ride_type),

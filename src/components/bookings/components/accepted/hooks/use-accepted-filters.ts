@@ -8,12 +8,18 @@ import { ACCEPTED_PAGE_SIZE } from '../config/accepted.config';
 function filtersFromParams(params: URLSearchParams): AcceptedFilters {
   const page = Number(params.get('page') ?? 1);
   const region = (params.get('region') ?? '') as AcceptedFilters['region'];
-   const q = params.get('q') ?? '';
+  const q = params.get('q') ?? '';
+
+  const category = params.get('category') ?? '';
+  const ride_type = params.get('ride_type') ?? '';
+
   return {
     page: Number.isFinite(page) && page > 0 ? page : 1,
     perPage: ACCEPTED_PAGE_SIZE,
     region,
-     q,
+    q,
+    category,
+    ride_type,
   };
 }
 
@@ -22,15 +28,34 @@ function paramsWithChange(
   change: AcceptedFilterChange,
 ): URLSearchParams {
   const next = new URLSearchParams(current);
-  if (change.page !== undefined) next.set('page', String(change.page));
+
+  if (change.page !== undefined) {
+    next.set('page', String(change.page));
+  }
+
   if (change.region !== undefined) {
     if (change.region) next.set('region', change.region);
     else next.delete('region');
     next.set('page', '1');
   }
-   if (change.q !== undefined) {
+
+  if (change.q !== undefined) {
     if (change.q) next.set('q', change.q);
     else next.delete('q');
+    next.set('page', '1');
+  }
+
+ 
+  if (change.category !== undefined) {
+    if (change.category) next.set('category', change.category);
+    else next.delete('category');
+    next.set('page', '1');
+  }
+
+  
+  if (change.ride_type !== undefined) {
+    if (change.ride_type) next.set('ride_type', change.ride_type);
+    else next.delete('ride_type');
     next.set('page', '1');
   }
 
@@ -49,12 +74,19 @@ export function useAcceptedFilters() {
     [setSearchParams],
   );
 
-  const resetFilters = useCallback(() => setSearchParams({}, { replace: true }), [setSearchParams]);
+  const resetFilters = useCallback(
+    () => setSearchParams({}, { replace: true }),
+    [setSearchParams],
+  );
 
   return {
     filters,
     setFilters,
     resetFilters,
-      hasActiveFilters: filters.region !== '' || filters.q !== '',
+    hasActiveFilters:
+      filters.region !== '' ||
+      filters.q !== '' ||
+      filters.category !== '' ||
+      filters.ride_type !== '',
   };
 }

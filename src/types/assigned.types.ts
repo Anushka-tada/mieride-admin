@@ -71,6 +71,8 @@ export interface AssignedFilters {
   perPage: number;
   q: string;      
   region: string;
+   category?: string;  
+  ride_type?: string; 
 }
 
 export interface RouteClaim {

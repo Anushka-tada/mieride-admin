@@ -58,6 +58,8 @@ export interface AcceptedFilters {
   perPage: number;
   q: string;      
   region: string;
+   category: string;    
+  ride_type: string;
 }
 
 export type AcceptedFilterChange = Partial<Omit<AcceptedFilters, 'perPage'>>;

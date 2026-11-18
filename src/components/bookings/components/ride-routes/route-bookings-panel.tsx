@@ -526,8 +526,8 @@ export function RouteBookingsPanel({ route }: { route: Route }) {
   const hasBookings = bookings.length > 0;
 
   return (
-    <div className="px-4 py-[7px] border-b border-[#F2F2F2] last:border-b-0">
-      <div className="flex items-stretch gap-3">
+    <div className="px-0 py-[10px] border-b border-[#F2F2F2] last:border-b-0">
+      <div className="flex items-stretch gap-5">
         {/* ── Bookings (left) ── */}
         <div className="min-w-0 flex-1 space-y-2">
           {hasBookings && (
@@ -581,7 +581,7 @@ function RegularBookingRow({ booking, seats }: { booking: RouteBooking; seats: n
   const hasSource = booking.source.length > 0;
 
   return (
-    <div className="flex items-center gap-4 px-4 py-[7px] border-b border-[#F2F2F2] last:border-b-0">
+    <div className="flex items-center gap-4 px-0 py-[7px] border-b border-[#F2F2F2] last:border-b-0">
       <span className="w-[100px] shrink-0 text-[10px] font-medium text-[#1C1C1C]">
         <CopyTooltip value={String(booking.booking_code ?? '')}>
           <span className="cursor-pointer hover:text-blue-600 transition-colors">
@@ -670,7 +670,7 @@ function MultiStopBookingRow({ booking, seats }: { booking: RouteBooking; seats:
   const stops = booking.stops ?? [];
 
   return (
-    <div className="flex items-center gap-3 px-4 py-3 border-b border-[#F2F2F2] last:border-b-0">
+    <div className="flex items-center gap-3 px-0 py-3 border-b border-[#F2F2F2] last:border-b-0">
       <span className="w-[100px] shrink-0 self-center text-[10px] font-medium text-[#1C1C1C]">
         <CopyTooltip value={String(booking.booking_code ?? '')}>
           <span className="cursor-pointer hover:text-blue-600 transition-colors">

@@ -31,7 +31,10 @@ import {
 import { PaymentDialog as OldPaymentDialog } from '../assigned/payment-dialog'; 
 
 import { PaymentDialog as NewPaymentDialog } from '../../payment-details-common';
-import { ListFilter } from 'lucide-react';
+
+import { CategorySelect } from '../../category-select'; 
+import { RideTypeSelect } from '../../ridetype-select';
+
 
 const EMPTY: Record<string, { title: string; description: string }> = {
   manual: {
@@ -121,14 +124,18 @@ export function RoutePanel({ state }: RoutePanelProps) {
           onChange={(q) => setFilters({ q })}
           placeholder="Search a city, a driver or a group id"
         />
-        <Button
-                           size="icon"
-                           className="relative size-[35px] bg-chrome hover:bg-chrome/85"
-                         >
-                           <ListFilter aria-hidden />
-                           
-                         </Button>
+      
         <RegionSelect value={filters.region} onChange={(region) => setFilters({ region })} />
+
+           <CategorySelect
+    value={filters.category || ''}
+    onChange={(category) => setFilters({ category })}
+  />
+  <RideTypeSelect
+    value={filters.ride_type || ''}
+    onChange={(rideType) => setFilters({ ride_type: rideType })}
+  />
+
         <div className="ml-auto flex items-center gap-3">
           {routes.data && (
             <Pagination

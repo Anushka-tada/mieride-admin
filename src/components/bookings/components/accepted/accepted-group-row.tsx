@@ -3,7 +3,6 @@
 
 import userBg from '@/assets/icons/user_neon_bg-black.svg';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/common/ui/avatar';
-import { Badge } from '@/components/common/ui/badge';
 import { Button } from '@/components/common/ui/button';
 import { cn } from '@/utils/cn';
 import { storageUrl } from '@/utils/storage-url';
@@ -85,14 +84,14 @@ function AcceptedTimeCell({ value }: { value: string | null | undefined }) {
 
   return (
     <div className="flex flex-col items-center justify-center leading-tight">
-      <span className="text-[10px] font-medium tabular-nums text-[#1C1C1C]">{time}</span>
-      <span className="text-[9px] font-medium text-[#6B6B6B] mt-0.5">{date}</span>
+      <span className="text-[12px] font-medium tabular-nums text-[#1C1C1C]">{time}</span>
+      <span className="text-[10px] font-medium text-[#6B6B6B] mt-0.5">{date}</span>
     </div>
   );
 }
 
 const CELL =
-  'px-2 h-[60px] align-middle text-[10px] font-medium bg-surface border-t-[10px] border-t-background border-b-[1px] border-b-[#E5E5E5]';
+  'px-2 h-[60px] align-middle text-[12px] font-medium bg-surface border-t-[10px] border-t-background border-b-[1px] border-b-[#E5E5E5]';
 
 const BOOKING_BADGE_STYLES: Record<string, string> = {
   'Sharing Assured': 'bg-[#EFFF9F] text-[#1C1C1C]',
@@ -132,24 +131,39 @@ export function AcceptedGroupRow({
   pendingId,
 }: Props) {
   const busy = pendingId === group.id;
+
+    const rideTypeName = (group.ride_type_badge || group.ride_types_label || '').toLowerCase();
+  const isPrivate = rideTypeName.includes('personal') || rideTypeName.includes('premium');
+
+  const displayId = isPrivate
+    ? (group.bookings?.[0]?.booking_code ?? '--')
+    : (group.group_id ?? '--');
+
+  const labelText = isPrivate ? 'Booking ID' : 'Group ID';
+
   
   return (
     <>
       <tr className="cursor-pointer transition-colors hover:bg-[#FAFAFA]" onClick={onToggle}>
         {/* Group ID */}
-        <td className={cn(CELL, 'w-[100px] text-center')}>
-           <CopyTooltip value={String(group.group_id ?? '')}>
-            <Badge className="h-[24px] w-[80px] rounded-[5px] bg-[#E5E5E5] hover:bg-[#d4d4d4] transition-colors text-center text-[10px] font-semibold text-[#1C1C1C] cursor-pointer">
-              {group.group_id ?? '--'}
-            </Badge>
-          </CopyTooltip>
+         <td className={cn(CELL, 'text-center w-[100px]')}>
+          <div className="flex flex-col items-center justify-center ">
+            <span className="text-[12px] font-medium text-[#1C1C1C]">
+              {labelText}
+            </span>
+            <CopyTooltip value={String(displayId)}>
+              <span className="mt-0.5 text-[12px] font-medium text-[#1C1C1C] cursor-pointer transition-colors">
+                {displayId}
+              </span>
+            </CopyTooltip>
+          </div>
         </td>
 
         {/* Source */}
         <td className={CELL}>
           <div className="flex items-center gap-1.5 pl-3">
             <img src={location} alt="" className="size-3.5 shrink-0" />
-            <span className="truncate text-[10px] font-medium text-[#1C1C1C]">{group.source_city}</span>
+            <span className=" text-[12px] font-medium text-[#1C1C1C]">{group.source_city}</span>
           </div>
         </td>
 
@@ -157,7 +171,7 @@ export function AcceptedGroupRow({
         <td className={CELL}>
           <div className="flex items-center gap-1.5">
             <img src={redLocation} alt="" className="size-3.5 shrink-0" />
-            <span className="truncate text-[10] font-medium text-[#1C1C1C]">{group.destination_city}</span>
+            <span className=" text-[12] font-medium text-[#1C1C1C]">{group.destination_city}</span>
           </div>
         </td>
 
@@ -168,25 +182,30 @@ export function AcceptedGroupRow({
 
         {/* Ride Type */}
         <td className={cn(CELL, 'text-center')}>
-          {group.ride_type_badge ? (
-            <RideTypeBadge
-              label={group.ride_type_badge}
-              sub={group.ride_type_badge_sub}
-              variant={group.ride_type_badge_variant ?? 'default'}
-            />
-          ) : (
-            <span className="inline-block rounded-[5px] bg-[#F7F7F7] px-2.5 py-1 text-[10px] leading-[14px] font-medium text-[#1C1C1C]">
-              {group.ride_types_label ?? '--'}
-            </span>
-          )}
-
-           {group.seats != null && (
-              <p className="mt-0.5 text-[10px] font-medium text-[#1C1C1E]">
-                {group.seats}-Seater
-              </p>
-            )}
-            
-        </td>
+  {group.ride_type_badge ? (
+    <RideTypeBadge
+      label={group.ride_type_badge}
+      sub={group.ride_type_badge_sub}
+      variant={group.ride_type_badge_variant ?? 'default'}
+    />
+  ) : (
+    <span className="inline-flex flex-col items-center justify-center w-[80px] min-h-[22px] rounded-[5px] px-[5px]  text-center text-[12px] font-medium leading-tight bg-[#F7F7F7] text-[#1C1C1C]">
+      {(() => {
+        if (!group.ride_types_label) return '--';
+        const words = group.ride_types_label.trim().split(/\s+/);
+        if (words.length >= 3 && !/^\d+$/.test(words[0] || '')) {
+          return (
+            <>
+              <span className="block">{words[0]}</span>
+              <span className="block">{words.slice(1).join(' ')}</span>
+            </>
+          );
+        }
+        return group.ride_types_label;
+      })()}
+    </span>
+  )}
+</td>
 
         {/* First Pickup Time */}
         <td className={cn(CELL, 'text-center')}>
@@ -196,19 +215,19 @@ export function AcceptedGroupRow({
 
         {/* Passengers */}
         <td className={cn(CELL, 'text-center')}>
-          <span className="text-[10px] font-medium tabular-nums text-[#1C1C1C]">
+          <span className="text-[12px] font-medium tabular-nums text-[#1C1C1C]">
             {group.passengers !== null ? String(group.passengers).padStart(2, '0') : '--'}
           </span>
         </td>
 
         {/* Total Route Time */}
         <td className={cn(CELL, 'text-center')}>
-          <span className="text-[10px] font-medium text-[#1C1C1C]">{group.total_route_time}</span>
+          <span className="text-[12px] font-medium text-[#1C1C1C]">{group.total_route_time}</span>
         </td>
 
         {/* Action */}
      <td className={cn(CELL, 'text-center')} onClick={(e) => e.stopPropagation()}>
-  <div className="flex items-center justify-center gap-2">
+  <div className="flex items-center justify-center gap-2.5">
     <Button
       type="button"
       variant="outline"
@@ -269,7 +288,7 @@ function ExpandedPanel({ group }: { group: AcceptedGroup }) {
   const hasBookings = group.bookings.length > 0;
 
   return (
-    <div className="border-b border-[#E5E5E5] bg-[#F7F7F7] px-3 py-3">
+    <div className="border border-[#E5E5E5] border-t-0 bg-[#F7F7F7] px-3 py-3">
       <div className="flex items-stretch gap-3">
         {/* Left — bookings */}
         <div className="min-w-0 flex-1 space-y-2">
@@ -338,8 +357,9 @@ function RegularBookingRow({ booking }: { booking: AcceptedBooking }) {
 
   return (
     <div className="flex items-center gap-4 px-4 py-[7px] last:border-b-0">
-      <span className="w-[100px] shrink-0 text-[10px] font-medium text-[#1C1C1C]">
-        <CopyTooltip value={String(booking.booking_code ?? '')}>
+       <span className=" flex flex-col items-center w-[100px] shrink-0 text-[12px] font-medium text-[#1C1C1C]">
+        Booking ID
+         <CopyTooltip value={booking.booking_code ?? ''}>
           <span className="cursor-pointer ">
             {booking.booking_code}
           </span>
@@ -362,14 +382,14 @@ function RegularBookingRow({ booking }: { booking: AcceptedBooking }) {
         {hasSource ? (
           <>
             <img src={location} alt="" className="size-3 shrink-0" />
-            <span className="max-w-[90px] text-[10px] font-medium leading-tight text-[#1C1C1C]">
+            <span className="max-w-[90px] text-[12px] font-medium leading-tight text-[#1C1C1C]">
               {booking.source}
             </span>
           </>
         ) : (
           <>
             <img src={redLocation} alt="" className="size-3 shrink-0" />
-            <span className="max-w-[90px] text-[10px] font-medium leading-tight text-[#1C1C1C]">
+            <span className="max-w-[90px] text-[12px] font-medium leading-tight text-[#1C1C1C]">
               {booking.destination}
             </span>
           </>
@@ -379,16 +399,16 @@ function RegularBookingRow({ booking }: { booking: AcceptedBooking }) {
       <div className="min-w-[120px] shrink-0 text-center">
         <span
           className={cn(
-            'inline-block h-[20px] min-w-[100px] rounded-[5px] px-2.5 py-1 text-[10px] leading-[13px] font-medium',
+            'inline-block h-[20px] min-w-[100px] rounded-[5px] px-2.5 py-1 text-[12px] leading-[13px] font-medium',
             bookingBadgeClass(booking.ride_type),
           )}
         >
           {booking.ride_type}
         </span>
-        <p className="mt-0.5 text-[10px] font-medium text-[#1C1C1E]">{booking.ride_sub_type}</p>
+        <p className="mt-0.5 text-[12px] font-medium text-[#1C1C1E]">{booking.ride_sub_type}</p>
       </div>
 
-      <span className="w-[100px] shrink-0 text-center text-[10px] font-medium tabular-nums text-[#1C1C1C]">
+      <span className="w-[100px] shrink-0 text-center text-[12px] font-medium tabular-nums text-[#1C1C1C]">
         {/* {booking.scheduled_time ?? '--'} */}
         <AcceptedTimeCell value={booking.scheduled_time} />
       </span>
@@ -421,8 +441,9 @@ function MultiStopBookingRow({ booking }: { booking: AcceptedBooking }) {
   return (
     <div className="flex items-center gap-4 px-4 py-[7px] last:border-b-0">
       {/* Booking code */}
-      <span className="w-[100px] shrink-0 self-center text-[10px] font-medium text-[#1C1C1C]">
-        <CopyTooltip value={String(booking.booking_code ?? '')}>
+     <span className="flex flex-col items-center w-[100px] shrink-0 self-center text-[12px] font-medium text-[#1C1C1C]">
+        Booking ID
+         <CopyTooltip value={booking.booking_code ?? ''}>
           <span className="cursor-pointer ">
             {booking.booking_code}
           </span>
@@ -443,7 +464,7 @@ function MultiStopBookingRow({ booking }: { booking: AcceptedBooking }) {
         <p className="truncate text-[10px] font-medium text-[#6B6B6B]">
           {booking.rider.unique_id}
         </p>
-        <p className="truncate text-[12px] font-semibold text-[#1C1C1C]">{booking.rider.name}</p>
+        <p className=" text-[12px] font-semibold text-[#1C1C1C]">{booking.rider.name}</p>
       </div>
 
       {/* Numbered stops — min-width so text never wraps, no-collapse */}
@@ -457,7 +478,7 @@ function MultiStopBookingRow({ booking }: { booking: AcceptedBooking }) {
                 {stop.order}
               </span>
             )}
-            <span className="whitespace-nowrap text-[10px] font-medium leading-tight text-[#1C1C1C]">
+            <span className="whitespace-nowrap text-[12px] font-medium leading-tight text-[#1C1C1C]">
               {stop.address}
             </span>
           </div>
@@ -468,17 +489,17 @@ function MultiStopBookingRow({ booking }: { booking: AcceptedBooking }) {
       <div className="min-w-[120px] shrink-0 self-center text-center">
         <span
           className={cn(
-            'inline-block h-[20px]  min-w-[100px] rounded-[5px] px-2.5 py-1 text-[10px] leading-[13px] font-medium',
+            'inline-block h-[20px]  min-w-[100px] rounded-[5px] px-2.5 py-1 text-[12px] leading-[13px] font-medium',
             bookingBadgeClass(booking.ride_type),
           )}
         >
           {booking.ride_type}
         </span>
-        <p className="mt-0.5 text-[10px] font-medium text-[#1C1C1E]">{booking.ride_sub_type}</p>
+        <p className="mt-0.5 text-[12px] font-medium text-[#1C1C1E]">{booking.ride_sub_type}</p>
       </div>
 
       {/* Time */}
-      <span className="w-[100px] shrink-0 self-center text-center text-[10px] font-medium tabular-nums text-[#1C1C1C]">
+      <span className="w-[100px] shrink-0 self-center text-center text-[12px] font-medium tabular-nums text-[#1C1C1C]">
         {/* {booking.scheduled_time ?? '--'} */}
          <AcceptedTimeCell value={booking.scheduled_time} />
       </span>
@@ -511,16 +532,29 @@ function RideTypeBadge({
   };
 
   return (
-    <div className="text-center">
+    <div className="flex flex-col items-center justify-center text-center">
       <span
         className={cn(
-          'inline-block rounded-[5px] px-2.5 py-[3px] min-w-[100px] text-[10px] font-medium leading-[14px]',
+          // 👇 Fixed width, min-height, aur flex-col add kiya for perfect centering
+          'inline-flex flex-col items-center justify-center w-[100px] min-h-[40px] rounded-[5px] px-[5px] py-1 text-[12px] leading-[14px] font-medium',
           styles[variant],
         )}
       >
-        {label}
+        {(() => {
+          if (!label) return '--';
+          const words = label.trim().split(/\s+/);
+if (words.length >= 3 && !/^\d+$/.test(words[0] || '')) {
+            return (
+              <>
+                <span className="block">{words[0]}</span>
+                <span className="block">{words.slice(1).join(' ')}</span>
+              </>
+            );
+          }
+          return label;
+        })()}
       </span>
-      {sub && <p className="mt-0.5 text-[10px] text-[#6B6B6B]">{sub}</p>}
+      {sub && <p className="mt-1 text-[12px] text-[#1C1C1E]">{sub}</p>}
     </div>
   );
 }

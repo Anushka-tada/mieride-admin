@@ -207,6 +207,8 @@ export async function searchAssignedGroups(
       page: filters.page,
       ...(filters.q ? { q: filters.q } : {}),
       ...(filters.region ? { region: filters.region } : {}),
+        ...(filters.category ? { category: filters.category } : {}),     
+      ...(filters.ride_type ? { ride_type: filters.ride_type } : {}),
     },
     signal,
   });

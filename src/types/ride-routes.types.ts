@@ -337,4 +337,6 @@ export interface RouteFilters {
   page: number;
   q: string;
   region: string;
+    category: string;   
+  ride_type: string;
 }

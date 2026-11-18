@@ -8,12 +8,19 @@ import { ASSIGNED_PAGE_SIZE } from '../config/assigned.config';
 function filtersFromParams(params: URLSearchParams): AssignedFilters {
   const page = Number(params.get('page') ?? 1);
   const region = (params.get('region') ?? '') as AssignedFilters['region'];
-   const q = params.get('q') ?? '';
+  const q = params.get('q') ?? '';
+  
+  // 👇 Naye params add kiye
+  const category = params.get('category') ?? '';
+  const ride_type = params.get('ride_type') ?? '';
+
   return {
     page: Number.isFinite(page) && page > 0 ? page : 1,
     perPage: ASSIGNED_PAGE_SIZE,
     region,
-    q
+    q,
+    category,    
+    ride_type,    
   };
 }
 
@@ -33,11 +40,24 @@ function paramsWithChange(
     next.set('page', '1');
   }
 
-
   if (change.q !== undefined) {
     if (change.q) next.set('q', change.q);
     else next.delete('q');
     next.set('page', '1'); 
+  }
+
+ 
+  if (change.category !== undefined) {
+    if (change.category) next.set('category', change.category);
+    else next.delete('category');
+    next.set('page', '1');
+  }
+
+  
+  if (change.ride_type !== undefined) {
+    if (change.ride_type) next.set('ride_type', change.ride_type);
+    else next.delete('ride_type');
+    next.set('page', '1');
   }
 
   return next;
@@ -61,6 +81,6 @@ export function useAssignedFilters() {
     filters,
     setFilters,
     resetFilters,
-    hasActiveFilters: filters.region !== '',
+    hasActiveFilters: filters.region !== '' || filters.q !== '' || filters.category !== '' || filters.ride_type !== '',
   };
 }

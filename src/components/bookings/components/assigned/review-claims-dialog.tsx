@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 
 // // api integrated
 
@@ -335,6 +336,18 @@ export function ReviewClaimsDialog({ open, onOpenChange, routeId }: Props) {
 
   const drivers = (claimsQuery.data ?? []) as ClaimDriver[];
 
+  const getLevelStyles = (level: string | undefined) => {
+  const l = level?.toLowerCase();
+  switch (l) {
+    case 'silver': return 'bg-gradient-to-r from-[#E5EDEF] to-[#B3C4CC]';
+    case 'gold': return 'bg-gradient-to-r from-[#F1E8D9] to-[#EAC986]';
+    case 'platinum': return 'bg-gradient-to-r from-[#EDE7F3] to-[#D6CFF9]';
+    case 'diamond': return 'bg-gradient-to-r from-[#E4EDEB] to-[#9CE5EC]';
+    default: return 'bg-[#E5E5E5]';
+  }
+};
+
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
@@ -394,19 +407,21 @@ export function ReviewClaimsDialog({ open, onOpenChange, routeId }: Props) {
               </div>
             ) : (
               <table className="w-full min-w-[1000px] table-fixed border-separate border-spacing-0 text-left text-[12px]">
-                <colgroup>
-                  <col className="w-[6%]" />
-                  <col className="w-[14%]" />
-                  <col className="w-[14%]" />
-                  <col className="w-[20%]" />
-                  <col className="w-[10%]" />
-                  <col className="w-[10%]" />
-                  <col className="w-[26%]" />
-                </colgroup>
+               <colgroup>
+  <col className="w-[6%]" />   {/* Sr. no */}
+  <col className="w-[14%]" />  {/* Driver Name */}
+  <col className="w-[12%]" />  {/* Driver Level (NEW) */}
+  <col className="w-[14%]" />  {/* Vehicle No. */}
+  <col className="w-[18%]" />  {/* Phone No. */}
+  <col className="w-[10%]" />  {/* Total Ride */}
+  <col className="w-[10%]" />  {/* Complete Ride */}
+  <col className="w-[16%]" />  {/* Action */}
+</colgroup>
                 <thead>
                   <tr>
                     <Th>Sr. no</Th>
                     <Th>Driver Name</Th>
+                     <Th>Driver Level</Th>
                     <Th>Vehicle No.</Th>
                     <Th>Phone No.</Th>
                     <Th>Total Ride</Th>
@@ -419,6 +434,13 @@ export function ReviewClaimsDialog({ open, onOpenChange, routeId }: Props) {
                     <tr key={d.driver_id} className="bg-white">
                       <td className={CELL}>{i + 1}.</td>
                       <td className={CELL}>{d.name}</td>
+
+                       <td className={CELL}>
+      <span className={cn("inline-flex h-[24px] w-[70px] items-center justify-center rounded-[5px] text-[12px] font-medium text-[#1C1C1C]", getLevelStyles((d as any).level))}>
+        {(d as any).level || '--'}
+      </span>
+    </td>
+    
                       <td className={CELL}>
                         <span className="mx-auto inline-flex h-[30px] justify-center w-[120px] items-center gap-1.5 rounded-[7px] bg-[#E5E5E5] px-2.5">
                           <img src={carFill} alt="" />
@@ -446,7 +468,7 @@ export function ReviewClaimsDialog({ open, onOpenChange, routeId }: Props) {
                             title="Call"
                             onClick={() => handleCall(d)}
                             disabled={!d.phone}
-                            className="grid size-[30px] place-items-center rounded-[7px] bg-[#3B82F6] text-white transition-colors hover:bg-[#2563EB] disabled:cursor-not-allowed disabled:opacity-50"
+                            className="grid size-[30px] place-items-center rounded-[7px] bg-[#3B82F6] text-white transition-colors hover:bg-[#3B82F6] disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             <Phone className="size-[14px] fill-current" strokeWidth={2} />
                           </button>

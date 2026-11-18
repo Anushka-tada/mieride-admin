@@ -826,10 +826,10 @@ disabled={!rider?.phone}
               <StatBox label="Cancelled" value={String(rider.cancelled)} />
             </div>
 
-            <p className="text-center text-[14px] text-[#6B6B6B]">
-              Completed Last Ride :{' '}
+            <p className="text-center text-[14px] text-[#6B6B6B] h-[40px] flex justify-center items-center bg-[#F7F7F7] rounded-[10px]">
+              Completed Last Ride : {' '}
               <span className="font-semibold text-[#1C1C1E]">
-                {rider.last_completed_at ? formatBookedAt(rider.last_completed_at) : '--'}
+                { rider.last_completed_at ? formatBookedAt(rider.last_completed_at) : '--'}
               </span>
             </p>
 

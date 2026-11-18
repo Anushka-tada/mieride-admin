@@ -143,7 +143,6 @@ import { toE164 } from '@/utils/phone';
 
 import Call from '@/assets/icons/call.svg';
 import CallWhite from '@/assets/icons/callWhite.svg';
-import message from '@/assets/icons/messages.svg';
 import remind from '@/assets/icons/remind.svg';
 
 interface Props {
@@ -247,18 +246,14 @@ export function AcceptedDriverCard({ driver }: Props) {
       </div>
 
       {/* Action buttons — dark bg, white text */}
-      <div className="mt-4 grid grid-cols-4 gap-2.5">
+      <div className="mt-4 grid grid-cols-3 gap-2.5">
         <DriverAction
           label="Call"
           icon={<img src={CallWhite} className="w-[12px]" alt="" />}
           onClick={handleCall}
           disabled={!driver.phone}
         />
-        <DriverAction
-          label="Message"
-          icon={<img src={message} className="w-[12px]" alt="" />}
-          disabled 
-        />
+       
         <DriverAction
           label="Remind"
           icon={<img src={remind} className="w-[12px]" alt="" />}

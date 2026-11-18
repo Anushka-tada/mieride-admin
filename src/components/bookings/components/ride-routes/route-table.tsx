@@ -8,7 +8,6 @@ import location from '@/assets/icons/green_location.svg';
 import redLocation from '@/assets/icons/red_location.svg';
 
 import { RouteBookingsPanel } from './route-bookings-panel';
-import { Badge } from '@/components/common/ui/badge';
 import type { Route, RouteState, RouteStop } from '@/types/ride-routes.types';
 import { cn } from '@/utils/cn';
 import {
@@ -28,7 +27,7 @@ import { CopyTooltip } from '@/components/common/ui/copy-tooltip';
  * The header is one muted band; each body row is a white card separated from the next by a
  * 10px `border-t-background` gap — the exact trick used in `assigned-group-card.tsx`.
  */
-const HEAD = 'bg-muted px-2 py-3 font-semibold whitespace-nowrap text-center text-[12px]';
+const HEAD = 'bg-muted px-2 py-2.5 font-semibold whitespace-nowrap text-center text-[12px]';
 const CELL =
   'px-2 h-[60px] align-middle text-[10px] font-medium bg-surface border-t-[10px] border-t-background border-b-[1px] border-b-[#E5E5E5]';
 
@@ -117,7 +116,7 @@ export function RouteTable({
         <thead>
           <tr className="h-[40px]">
             <th scope="col" className={cn(HEAD, 'rounded-l-xl')}>
-              Group ID
+             Ride Reference
             </th>
             <th scope="col" colSpan={2} className={HEAD}>
               <span className="inline-flex items-center justify-center gap-2">
@@ -134,7 +133,7 @@ export function RouteTable({
               First Pickup Time
             </th>
             <th scope="col" className={HEAD}>
-              Passengers
+              Capacity
             </th>
             <th scope="col" className={HEAD}>
               Total Route Time
@@ -196,28 +195,46 @@ function RouteRows({
   const dropoffs = route.stops.filter((s) => s.kind === 'dropoff');
   const colCount = showSchedule ? 10 : 9;
 
+   const rideTypeName = (route.ride_type || '').toLowerCase();
+  const isPrivate =
+    rideTypeName.includes('personal') || rideTypeName.includes('premium');
+
+  const firstPickup = pickups[0];
+  const displayId = isPrivate
+    ? firstPickup
+      ? `BID${String(firstPickup.booking_id).padStart(5, '0')}`
+      : '--'
+    : (route.group_id ?? '--');
+
+  const labelText = isPrivate ? 'Booking ID' : 'Group ID';
+
   return (
     <>
-      {/* Row itself toggles the panel — same interaction model as the Assigned table. */}
       <tr
         className="cursor-pointer transition-colors hover:bg-[#FAFAFA]"
         onClick={() => onToggle(route.id)}
         aria-expanded={open}
       >
         {/* Group ID */}
-        <td className={cn(CELL, 'text-center')}>
-           <CopyTooltip value={route.group_id ?? ''}>
-            <Badge className="w-[80px] rounded-[5px] bg-[#E5E5E5] hover:bg-[#d4d4d4] transition-colors h-[24px] text-center text-[10px] font-medium text-[#1C1C1C] cursor-pointer">
-              {route.group_id ?? '--'}
-            </Badge>
-          </CopyTooltip>
-        </td>
+ 
+<td className={cn(CELL, 'text-center w-[100px]')}>
+  <div className="flex flex-col items-center justify-center ">
+    <span className="text-[12px] font-medium text-[#1C1C1C]">
+      {labelText}
+    </span>
+    <CopyTooltip value={String(displayId)}>
+      <span className="mt-0.5 text-[12px] font-medium text-[#1C1C1C] cursor-pointer transition-colors">
+        {displayId}
+      </span>
+    </CopyTooltip>
+  </div>
+</td>
 
         {/* Source */}
         <td className={CELL}>
           <div className="flex items-center gap-1.5 pl-3">
             <img src={location} alt="" className="size-3.5 shrink-0" />
-            <span className="truncate text-[10px] font-medium text-[#1C1C1C]">{route.from_city}</span>
+            <span className=" text-[12px] font-medium text-[#1C1C1C]">{route.from_city}</span>
           </div>
         </td>
 
@@ -225,13 +242,13 @@ function RouteRows({
         <td className={CELL}>
           <div className="flex items-center gap-1.5">
             <img src={redLocation} alt="" className="size-3.5 shrink-0" />
-            <span className="truncate text-[10px] font-medium text-[#1C1C1C]">{route.to_city}</span>
+            <span className=" text-[12px] font-medium text-[#1C1C1C]">{route.to_city}</span>
           </div>
         </td>
 
         {/* Category */}
         <td className={cn(CELL, 'text-center')}>
-          <span className="text-[10px] font-medium text-[#1C1C1C]">{route.category ?? '--'}</span>
+          <span className="text-[12px] font-medium text-[#1C1C1C]">{route.category ?? '--'}</span>
         </td>
 
         {/* Ride Type */}
@@ -241,21 +258,21 @@ function RouteRows({
 
         {/* First Pickup Time */}
         <td className={cn(CELL, 'text-center')}>
-          <span className="text-[10px] font-medium tabular-nums text-[#1C1C1C]">
+          <span className="text-[12px] font-medium tabular-nums text-[#1C1C1C]">
            <FirstPickup value={route.first_pickup_at} />
           </span>
         </td>
 
         {/* Passengers */}
         <td className={cn(CELL, 'text-center')}>
-          <span className="text-[10px] font-medium tabular-nums text-[#1C1C1C]">
+          <span className="text-[12px] font-medium tabular-nums text-[#1C1C1C]">
             {route.passengers === null ? '--' : twoDigits(route.passengers)}
           </span>
         </td>
 
         {/* Total Route Time */}
         <td className={cn(CELL, 'text-center')}>
-          <span className="text-[10px] font-medium text-[#1C1C1C]">{routeTime(route.route_minutes)}</span>
+          <span className="text-[12px] font-medium text-[#1C1C1C]">{routeTime(route.route_minutes)}</span>
         </td>
 
         {showSchedule && (
@@ -282,7 +299,7 @@ function RouteRows({
 
       {open && (
         <tr>
-          <td colSpan={colCount} className="p-0 bg-background">
+          <td colSpan={colCount} className="p-0 bg-[#F7F7F7] border border-[#E5E5E5] border-t-0 px-2.5">
             {state === 'missed' ? (
               <RouteBookingsPanel route={route} />
             ) : state === 'manual' ? (
@@ -351,18 +368,49 @@ function RouteActionButton({
 /* ─────────────── Ride type chip ─────────────── */
 
 /** "2 Ride Types" is a COUNT the server collapsed, not a type — only a real name gets a chip. */
+// Ab (Assigned/Accepted jaisa):
 function RouteRideType({ value }: { value: string }) {
+  // Count case: "2 Ride Types" — server ne collapse kiya hai, isliye plain text (no badge)
   if (/^\d+\s/.test(value)) {
-    return <span className="text-[10px] font-medium text-[#1C1C1C]">{value}</span>;
+    return (
+      <span className="inline-flex flex-col items-center justify-center w-[100px] min-h-[22px] rounded-[5px] px-[5px] py-1 text-center text-[12px] font-medium leading-tight bg-[#F7F7F7] text-[#1C1C1C]">
+        {(() => {
+          const words = value.trim().split(/\s+/);
+          if (words.length >= 3 && !/^\d+$/.test(words[0] || '')) {
+            return (
+              <>
+                <span className="block">{words[0]}</span>
+                <span className="block">{words.slice(1).join(' ')}</span>
+              </>
+            );
+          }
+          return value;
+        })()}
+      </span>
+    );
   }
+
+  
   return (
     <span
       className={cn(
-        'inline-block rounded-[5px] px-2.5 py-1 text-[10px] leading-[14px] font-medium',
+        'inline-flex flex-col items-center justify-center w-[100px] min-h-[40px] rounded-[5px] px-[5px] py-1 text-[12px] leading-[14px] font-medium',
         rideTypeClass(value),
       )}
     >
-      {value}
+      {(() => {
+        if (!value) return '--';
+        const words = value.trim().split(/\s+/);
+        if (words.length >= 3 && !/^\d+$/.test(words[0] || '')) {
+          return (
+            <>
+              <span className="block">{words[0]}</span>
+              <span className="block">{words.slice(1).join(' ')}</span>
+            </>
+          );
+        }
+        return value;
+      })()}
     </span>
   );
 }
@@ -478,7 +526,7 @@ function FirstPickup({ value }: { value: string | null | undefined }) {
 
   return (
     <div className="leading-tight">
-      <div className="text-[10px] font-medium tabular-nums text-[#1C1C1C]">{time}</div>
+      <div className="text-[12px] font-medium tabular-nums text-[#1C1C1C]">{time}</div>
       <div className="text-[10px] font-medium text-[#1b1b1b]">{date}</div>
     </div>
   );
