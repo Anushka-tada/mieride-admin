@@ -588,9 +588,9 @@ export function CurrentGroupTable({ groups, isStale = false }: CurrentGroupTable
   const cancelMutation = useMutation({
     mutationFn: (id: number) =>
       cancelRideBooking(id, {
-        refund_outcome: 'full',
-        refund_destination: 'wallet',
-        cancellation_fee: '0.00',
+        // refund_outcome: 'null',
+        // refund_destination: 'wallet',
+        // cancellation_fee: '0.00',
         reason: 'Admin cancelled booking',
         cancelled_by: 'admin',
       }),
@@ -759,14 +759,18 @@ export function CurrentGroupTable({ groups, isStale = false }: CurrentGroupTable
             </DialogDescription>
 
             <div className="flex w-full gap-2.5 mt-auto">
-              <Button
+                           <Button
                 type="button"
                 variant="outline"
-                onClick={() => setCancelDialogOpen(false)}
+                onClick={() => {
+                  if (bookingToCancel) {
+                    cancelMutation.mutate(bookingToCancel.id); 
+                  }
+                }}
                 className="h-[50px] flex-1 rounded-[10px] border border-[#1C1C1C] text-[15px] font-semibold text-[#1C1C1C] hover:bg-gray-50"
                 disabled={cancelMutation.isPending}
               >
-                Cancel Ride
+                {cancelMutation.isPending ? 'Cancelling...' : 'Cancel Ride'} 
               </Button>
               <Button
                 type="button"

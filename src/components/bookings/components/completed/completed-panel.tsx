@@ -162,7 +162,7 @@ import { EmptyState } from '@/components/common/feedback/empty-state';
 import { ErrorState } from '@/components/common/feedback/error-state';
 import { Button } from '@/components/common/ui/button';
 import { Pagination } from '@/components/common/ui/pagination';
-import { SearchInput } from '@/components/common/ui/search-input';
+import { BookingsSearch } from '../../bookings-search';
 import { paths } from '@/config/paths';
 import { cn } from '@/utils/cn';
 import { formatInstant } from '@/utils/date-time';
@@ -174,15 +174,16 @@ import { routesQuery } from '../../apis/ride-routes.api';
 import { useRouteFilters } from '../../hooks/use-route-filters';
 import { RegionSelect } from '../../region-select';
 import { TableSkeleton } from '../../route-cells';
-import { ListFilter } from 'lucide-react';
 import { CopyTooltip } from '@/components/common/ui/copy-tooltip';
+import { CategorySelect } from '../../category-select';
+import { RideTypeSelect } from '../../ridetype-select';
 
 
 /** Assigned/Manual chrome — muted header band, white card rows with a 10px background gap. */
 const HEAD =
   'bg-muted px-3 py-3 text-[12px] font-semibold whitespace-nowrap text-center text-[#1C1C1C]';
 const CELL =
-  'px-3 h-[60px] align-middle text-[10px] font-medium text-[#1C1C1C] bg-surface border-t-[10px] border-t-background border-b border-b-[#E5E5E5]';
+  'px-3 h-[60px] align-middle text-[12px] font-medium text-[#1C1C1C] bg-surface border-t-[10px] border-t-background border-b border-b-[#E5E5E5]';
 
 
   const BOOKING_BADGE_STYLES: Record<string, string> = {
@@ -214,19 +215,19 @@ export function CompletedPanel() {
     <div className="space-y-4 pt-4">
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-3">
-        <SearchInput
-          value={filters.q}
-          onChange={(q) => setFilters({ q })}
-          placeholder="Search a city, a driver or a group id"
-        />
-           <Button
-                 size="icon"
-                 className="relative size-[35px] bg-chrome hover:bg-chrome/85"
-               >
-                 <ListFilter aria-hidden />
-                 
-               </Button>
+        <BookingsSearch value={filters.q} onChange={(q) => setFilters({ q })} />
+         
         <RegionSelect value={filters.region} onChange={(region) => setFilters({ region })} />
+
+            <CategorySelect
+    value={filters.category || ''}
+    onChange={(category) => setFilters({ category })}
+  />
+  <RideTypeSelect
+    value={filters.ride_type || ''}
+    onChange={(rideType) => setFilters({ ride_type: rideType })}
+  />
+
         {routes.data && (
           <div className="ml-auto">
             <Pagination
@@ -321,12 +322,12 @@ export function CompletedPanel() {
 
 <td className={cn(CELL, 'text-start')}>
   <div className="flex flex-col items-start justify-center leading-tight">
-    <span className="text-[10px] font-medium text-[#1C1C1C]">
+    <span className="text-[12px] font-medium text-[#1C1C1C]">
       {String(route.group_id).startsWith('BID') ? 'Booking ID' : 'Group ID'}
     </span>
 
     <CopyTooltip value={String(route.group_id ?? '')}>
-      <span className="mt-0.5 text-[10px] font-medium text-[#1C1C1C] cursor-pointer ">
+      <span className="mt-0.5 text-[12px] font-medium text-[#1C1C1C] cursor-pointer ">
         {route.group_id ?? '--'}
       </span>
     </CopyTooltip>
@@ -343,7 +344,7 @@ export function CompletedPanel() {
                     <td className={cn(CELL, 'text-left')}>
                       <div className="flex items-start gap-1.5">
                         <img src={location} alt="" className="mt-[2px] size-3.5 shrink-0" />
-                        <span className="text-[11px] font-medium leading-snug text-[#1C1C1C]">
+                        <span className="text-[12px] font-medium leading-snug text-[#1C1C1C]">
                           {route.from_city}
                         </span>
                       </div>
@@ -357,7 +358,7 @@ export function CompletedPanel() {
                           alt=""
                           className="mt-[2px] size-3.5 shrink-0"
                         />
-                        <span className="text-[11px] font-medium leading-snug text-[#1C1C1C]">
+                        <span className="text-[12px] font-medium leading-snug text-[#1C1C1C]">
                           {route.to_city}
                         </span>
                       </div>
@@ -367,26 +368,32 @@ export function CompletedPanel() {
                     <td className={cn(CELL, 'text-center')}>{route.category ?? '--'}</td>
 
                     {/* Ride Type */}
-                   {/* Ride Type */}
-{/* Ride Type */}
+      
 <td className={cn(CELL, 'text-center')}>
   {route.ride_type ? (
-    <div className="flex flex-col items-center justify-center leading-tight">
+    <div className="flex flex-col items-center justify-center text-center">
       <span
         className={cn(
-          'inline-flex items-center justify-center h-[20px] min-w-[110px] rounded-[5px] px-1 py-1 text-[10px] font-medium leading-[13px]',
-          bookingBadgeClass(route.ride_type),
+          'inline-flex flex-col items-center justify-center w-[100px] min-h-[40px] rounded-[5px] px-[5px] py-1 text-[12px] leading-[14px] font-medium',
+          bookingBadgeClass(route.ride_type)
         )}
       >
-        {route.ride_type}
+        {(() => {
+          const value = route.ride_type;
+          if (!value) return '--';
+          const words = value.trim().split(/\s+/);
+          // Agar 3 words hain (e.g., "Mie Personal Saver"), toh 2 lines me break karo
+          if (words.length >= 3 && !/^\d+$/.test(words[0] || '')) {
+            return (
+              <>
+                <span className="block">{words[0]}</span>
+                <span className="block">{words.slice(1).join(' ')}</span>
+              </>
+            );
+          }
+          return value;
+        })()}
       </span>
-      
-      {/* Seater text add kiya gaya hai */}
-      {route.seats != null && (
-        <p className="mt-0.5 text-[10px] font-medium text-[#1C1C1E]">
-          {route.seats}-Seater
-        </p>
-      )}
     </div>
   ) : (
     '--'
@@ -396,8 +403,8 @@ export function CompletedPanel() {
                     {/* Ride Schedule — two lines, "Pickup at" muted above the time */}
                     <td className={CELL}>
                       <div className="leading-tight">
-                        <div className="text-[10px] font-medium text-[#1C1C1C]">Pickup at</div>
-                        <div className="mt-0.5 text-[10px] font-medium tabular-nums text-[#1C1C1C]">
+                        <div className="text-[12px] font-medium text-[#1C1C1C]">Pickup at</div>
+                        <div className="mt-0.5 text-[12px] font-medium tabular-nums text-[#1C1C1C]">
                           {formatInstant(route.first_pickup_at) ?? '--'}
                         </div>
                       </div>
@@ -444,7 +451,7 @@ export function CompletedPanel() {
                             }),
                           )
                         }
-                        className="inline-flex h-[30px] items-center gap-1.5 rounded-[8px] bg-[#3B82F6] px-[11px] text-[12px] font-medium text-white shadow-[1px_1px_4px_0px_rgba(0,0,0,0.12)] transition-colors hover:bg-[#2563EB]"
+                        className="inline-flex h-[30px] items-center gap-1.5 rounded-[8px] bg-[#3B82F6] px-[10.5px] text-[12px] font-medium text-white shadow-[2px_2px_10px_0px_rgba(0,0,0,0.25)] transition-colors hover:bg-[#2563EB]"
                       >
                         View Details
                         <ArrowRight className="size-3.5" strokeWidth={2} />

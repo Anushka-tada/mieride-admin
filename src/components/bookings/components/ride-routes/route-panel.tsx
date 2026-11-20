@@ -11,7 +11,7 @@ import { EmptyState } from '@/components/common/feedback/empty-state';
 import { ErrorState } from '@/components/common/feedback/error-state';
 import { Button } from '@/components/common/ui/button';
 import { Pagination } from '@/components/common/ui/pagination';
-import { SearchInput } from '@/components/common/ui/search-input';
+import { BookingsSearch } from '../../bookings-search';
 import { paths } from '@/config/paths';
 import { queryKeys } from '@/config/query-keys';
 import type { Route, RouteState } from '@/types/ride-routes.types';
@@ -22,18 +22,14 @@ import { useRouteFilters } from '../../hooks/use-route-filters';
 import { RegionSelect } from '../../region-select';
 import { RouteTable, type RouteAction } from './route-table';
 import { TableSkeleton } from '../../route-cells';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from '@/components/common/ui/dialog';
 import { PaymentDialog as OldPaymentDialog } from '../assigned/payment-dialog'; 
 
 import { PaymentDialog as NewPaymentDialog } from '../../payment-details-common';
 
 import { CategorySelect } from '../../category-select'; 
 import { RideTypeSelect } from '../../ridetype-select';
+import { ReassignRideDialog } from './reassign-ride-dialog';
+import { ConfirmBookingDialog } from './confirm-booking-dialog';
 
 
 const EMPTY: Record<string, { title: string; description: string }> = {
@@ -74,8 +70,8 @@ export function RoutePanel({ state }: RoutePanelProps) {
   const [editing, setEditing] = useState<Route | null>(null);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-    const [confirmAction, setConfirmAction] = useState<{ type: RouteAction; route: Route } | null>(null);
-
+    const [routeToReassign, setRouteToReassign] = useState<Route | null>(null);
+const [confirmBookingRoute, setConfirmBookingRoute] = useState<Route | null>(null);
   const routes = useQuery(routesQuery(state, filters));
   const rows = routes.data?.items ?? [];
   const allOpen = rows.length > 0 && rows.every((r) => expanded.has(r.id));
@@ -91,7 +87,7 @@ export function RoutePanel({ state }: RoutePanelProps) {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.dispatch.all }),
   });
 
-  function onAction(action: RouteAction, route: Route) {
+   function onAction(action: RouteAction, route: Route) {
     if (action === 'assign') {
       void navigate(generatePath(paths.routeAssign, { routeId: String(route.id) }));
       return;
@@ -99,11 +95,15 @@ export function RoutePanel({ state }: RoutePanelProps) {
     if (action === 'payment') return setReceiptId(route.id);
     if (action === 'edit') return setEditing(route);
 
-    if (action === 'confirm' || action === 'reassign') {
-      setConfirmAction({ type: action, route });
+    // 👇 Yahan changes karein
+    if (action === 'confirm') {
+      setConfirmBookingRoute(route);
       return;
     }
-
+       if (action === 'reassign') {
+      setRouteToReassign(route);
+      return;
+    }
     act.mutate({ action, id: route.id });
   }
 
@@ -119,11 +119,7 @@ export function RoutePanel({ state }: RoutePanelProps) {
   return (
     <div className="space-y-4 pt-4">
       <div className="flex flex-wrap items-center gap-3">
-        <SearchInput
-          value={filters.q}
-          onChange={(q) => setFilters({ q })}
-          placeholder="Search a city, a driver or a group id"
-        />
+        <BookingsSearch value={filters.q} onChange={(q) => setFilters({ q })} />
       
         <RegionSelect value={filters.region} onChange={(region) => setFilters({ region })} />
 
@@ -218,48 +214,33 @@ export function RoutePanel({ state }: RoutePanelProps) {
         onOpenChange={(open) => !open && setEditing(null)}
       />
      
-      <Dialog open={confirmAction !== null} onOpenChange={(open) => !open && setConfirmAction(null)}>
-        <DialogContent className="sm:max-w-[400px] p-8 border-none rounded-[16px] gap-8 flex flex-col items-center justify-center">
-          <div className="flex flex-col items-center text-center space-y-2">
-            <DialogTitle className="text-[20px] font-bold text-[#1C1C1C]">
-              {confirmAction?.type === 'confirm' ? 'Confirm Booking?' : 'Re-assign Booking?'}
-            </DialogTitle>
-            <DialogDescription className="text-[14px] font-medium text-[#6B6B6B]">
-              {confirmAction?.type === 'confirm'
-                ? 'Are you sure you want to confirm this booking?'
-                : 'Are you sure you want to re-assign this booking?'}
-            </DialogDescription>
-          </div>
+           {/* Naye Components */}
+         <ReassignRideDialog
+        open={routeToReassign !== null}
+        onOpenChange={(open) => !open && setRouteToReassign(null)}
+        pending={act.isPending}
+        onConfirm={(mode) => {
+          if (!routeToReassign) return;
+          if (mode === 'manual') {
+            act.mutate({ action: 'confirm', id: routeToReassign.id }, { onSettled: () => setRouteToReassign(null) });
+          } else {
+            act.mutate({ action: 'reassign', id: routeToReassign.id }, { onSettled: () => setRouteToReassign(null) });
+          }
+        }}
+      />
 
-          <div className="flex w-full items-center justify-center gap-4">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setConfirmAction(null)}
-              className="h-[45px] w-full max-w-[160px] rounded-[8px] border border-[#E5E5E5] text-[14px] font-medium text-[#1C1C1C] hover:bg-gray-50"
-              disabled={act.isPending}
-            >
-              Close
-            </Button>
-            
-            <Button
-              type="button"
-              onClick={() => {
-                if (confirmAction) {
-                  act.mutate(
-                    { action: confirmAction.type, id: confirmAction.route.id },
-                    { onSettled: () => setConfirmAction(null) } 
-                  );
-                }
-              }}
-              className="h-[45px] w-full max-w-[160px] rounded-[8px] bg-[#1C1C1C] text-[14px] font-medium text-[#FFFFFF] hover:bg-[#1C1C1C]"
-              disabled={act.isPending}
-            >
-              {act.isPending ? 'Processing...' : 'Confirm'}
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <ConfirmBookingDialog
+        open={confirmBookingRoute !== null}
+        onOpenChange={(open) => !open && setConfirmBookingRoute(null)}
+        pending={act.isPending}
+        onConfirm={() => {
+          if (!confirmBookingRoute) return;
+          act.mutate(
+            { action: 'confirm', id: confirmBookingRoute.id },
+            { onSettled: () => setConfirmBookingRoute(null) }
+          );
+        }}
+      />
     </div>
   );
 }

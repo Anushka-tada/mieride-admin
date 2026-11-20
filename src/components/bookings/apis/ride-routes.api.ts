@@ -343,9 +343,9 @@ export function cancellationsQuery(filters: RouteFilters) {
 }
 
 export interface CancelBookingBody {
-  refund_outcome: 'full' | 'partial' | 'none' | 'double';
-  refund_destination: 'wallet' | 'gateway' | 'none';
-  cancellation_fee?: string;
+  // refund_outcome: 'null' | 'partial' | 'none' | 'double';
+  // refund_destination: 'wallet' | 'gateway' | 'none';
+  // cancellation_fee?: string;
   reason?: string;
   cancelled_by?: 'rider' | 'admin' | 'driver';
 }

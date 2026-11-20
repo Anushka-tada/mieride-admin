@@ -354,7 +354,7 @@ import { toast } from 'sonner';
 import { useCallStore } from '@/call';
 import { toE164 } from '@/utils/phone';
 import { storageUrl } from '@/utils/storage-url';
-import { WithdrawConfirmDialog } from '../../components/assigned/withdraw-confirm-dialog';
+import { WithdrawEnrouteDialog } from './withdraw-enroute-dialog';
 
 /* ─────────────── Status helpers ─────────────── */
 
@@ -781,14 +781,14 @@ const [withdrawOpen, setWithdrawOpen] = useState(false);
   }}
 />
       
-      <WithdrawConfirmDialog
+      <WithdrawEnrouteDialog
   open={withdrawOpen}
   onOpenChange={(open) => !open && !withdraw.isPending && setWithdrawOpen(false)}
   onConfirm={() => {
     withdraw.mutate();
   }}
   pending={withdraw.isPending}
-/>
+/>     
     </div>
   );
 }

@@ -326,9 +326,9 @@ export function currentGroupDatesQuery() {
 }
 
 export interface CancelBookingPayload {
-  refund_outcome: 'full' | 'partial' | 'none' | 'double';
-  refund_destination: string;
-  cancellation_fee: string;
+  // refund_outcome: 'null' | 'partial' | 'none' | 'double';
+  // refund_destination: string;
+  // cancellation_fee: string;
   reason: string;
   cancelled_by: string;
 }

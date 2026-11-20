@@ -439,7 +439,6 @@ import { Copy, Eye, Mail } from 'lucide-react';
 import CarFill from '@/assets/icons/carFill.svg';
 import Call from '@/assets/icons/call.svg';
 import CallWhite from '@/assets/icons/callWhite.svg';
-import messageIcon from '@/assets/icons/messages.svg';
 import remind from '@/assets/icons/remind.svg';
 import userBg from '@/assets/icons/user_neon_bg-black.svg';
 import location from '@/assets/icons/green_location.svg';
@@ -461,15 +460,26 @@ function formatStopTime(value: string | null | undefined) {
   const [datePart = '', timePart = ''] = value.split('T');
   if (!datePart || !timePart) return '--';
   
+  const [year = '', month = '', day = ''] = datePart.split('-');
   const [hour = '00', minute = '00'] = timePart.split(':');
-  const hours = Number(hour);
   
-  if (!Number.isFinite(hours)) return '--';
+  const hours = Number(hour);
+  if (!year || !month || !day || !Number.isFinite(hours)) return '--';
+
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   
   const displayHour = hours % 12 || 12;
-  const period = hours >= 12 ? 'PM' : 'AM';
+  const period = hours >= 12 ? 'pm' : 'am';
   
-  return `${String(displayHour).padStart(2, '0')}:${minute} ${period}`;
+  const time = `${String(displayHour).padStart(2, '0')}:${minute} ${period}`;
+  const date = `${day} ${months[Number(month) - 1]} ${year}`;
+
+  return (
+    <div className="flex flex-col items-center justify-center leading-tight">
+      <span className="text-[12px] font-medium tabular-nums text-[#1C1C1C]">{time}</span>
+      <span className="text-[10px] font-medium text-[#6B6B6B] mt-0.5">{date}</span>
+    </div>
+  );
 }
 
 function formatRiderId(id: number | string | null | undefined): string {
@@ -523,17 +533,30 @@ export function RouteBookingsPanel({ route }: { route: Route }) {
     passengers: stop.passengers || null,
   }));
 
-  const hasBookings = bookings.length > 0;
+    const hasBookings = bookings.length > 0;
+  
+   const sourceBookings = bookings.filter((b) => b.source.length > 0);
+  const destBookings = bookings.filter((b) => b.source.length === 0 && b.destination.length > 0);
+
 
   return (
-    <div className="px-0 py-[10px] border-b border-[#F2F2F2] last:border-b-0">
+     <div className=" bg-[#F7F7F7] px-0.5 py-3">
       <div className="flex items-stretch gap-5">
         {/* ── Bookings (left) ── */}
-        <div className="min-w-0 flex-1 space-y-2">
-          {hasBookings && (
+         <div className="min-w-0 flex-1 space-y-2">
+          {sourceBookings.length > 0 && (
             <div className="bg-white">
-              {bookings.map((b, index) => (
-                <BookingRow key={`${b.id}-${index}`} booking={b} seats={route.seats} />
+              {sourceBookings.map((b, index) => (
+                <BookingRow key={`src-${b.id}-${index}`} booking={b} seats={route.seats} />
+              ))}
+            </div>
+          )}
+
+          
+          {destBookings.length > 0 && (
+            <div className="bg-white">
+              {destBookings.map((b, index) => (
+                <BookingRow key={`dest-${b.id}-${index}`} booking={b} seats={route.seats} />
               ))}
             </div>
           )}
@@ -581,8 +604,9 @@ function RegularBookingRow({ booking, seats }: { booking: RouteBooking; seats: n
   const hasSource = booking.source.length > 0;
 
   return (
-    <div className="flex items-center gap-4 px-0 py-[7px] border-b border-[#F2F2F2] last:border-b-0">
-      <span className="w-[100px] shrink-0 text-[10px] font-medium text-[#1C1C1C]">
+    <div className="flex items-center gap-4 px-4 py-[7px] last:border-b-0">
+      <span className="flex flex-col items-center w-[100px] shrink-0 text-[12px] font-medium text-[#1C1C1C]">
+        Booking ID
         <CopyTooltip value={String(booking.booking_code ?? '')}>
           <span className="cursor-pointer hover:text-blue-600 transition-colors">
             {booking.booking_code}
@@ -596,64 +620,58 @@ function RegularBookingRow({ booking, seats }: { booking: RouteBooking; seats: n
       </Avatar>
 
       <div className="w-[86px] shrink-0">
-        <p className="font-medium text-[10px] text-[#6B6B6B]">{booking.rider.unique_id || '--'}</p>
-        <p className="font-medium text-[12px] font-semibold text-[#1C1C1C]">
-          {booking.rider.name}
+        <p className="truncate text-[10px] font-medium text-[#6B6B6B]">
+          {formatRiderId(booking.rider.unique_id || booking.rider.id)}
         </p>
+        <p className="truncate text-[12px] font-semibold text-[#1C1C1C]">{booking.rider.name}</p>
       </div>
 
-      {/* Location — Green for pickup, Red for dropoff */}
       <div className="flex min-w-[130px] flex-1 items-center gap-1.5">
         {hasSource ? (
           <>
             <img src={location} alt="" className="size-3 shrink-0" />
-            <span className="text-[10px] font-medium leading-tight text-[#1C1C1C] max-w-[150px]" title={booking.source}>
+            <span className="max-w-[100px] text-[12px] font-medium leading-tight text-[#1C1C1C]">
               {booking.source}
             </span>
           </>
         ) : (
           <>
             <img src={redLocation} alt="" className="size-3 shrink-0" />
-            <span className="text-[10px] font-medium leading-tight text-[#1C1C1C] max-w-[150px]" title={booking.destination}>
+            <span className="max-w-[100px] text-[12px] font-medium leading-tight text-[#1C1C1C]">
               {booking.destination}
             </span>
           </>
         )}
       </div>
 
-      {/* Ride type + seats */}
-      <div className="w-[120px] shrink-0 text-center">
+      <div className="min-w-[120px] shrink-0 text-center">
         <span
           className={cn(
-            'inline-block min-w-[100px] h-[20px] rounded-[5px] px-2.5 py-1 text-[10px] leading-[13px] font-medium',
+            'inline-block h-[20px] min-w-[100px] rounded-[5px] px-2.5 py-1 text-[12px] leading-[13px] font-medium',
             bookingBadgeClass(booking.ride_type),
           )}
         >
           {booking.ride_type}
         </span>
         {seats != null && (
-          <p className="mt-0.5 font-medium text-[10px] text-[#1C1C1E]">
-            {seats}-Seater
-          </p>
+           <p className="mt-0.5 text-[12px] font-medium text-[#1C1C1E]">{booking.ride_sub_type}</p>
         )}
       </div>
 
-      <span className="w-[100px] shrink-0 text-center font-medium text-[10px] tabular-nums text-[#1C1C1C]">
+      <span className="w-[100px] shrink-0 text-center text-[12px] font-medium tabular-nums text-[#1C1C1C]">
         {formatStopTime(booking.scheduled_time)}
       </span>
 
-      {booking.passengers !== null ? (
-        <div className="w-[100px]">
-          <span className="h-[24px] w-[45px] flex items-center justify-center gap-[3px] rounded-[5px] bg-[#E5E5E5] px-[6px] text-[11px] font-medium text-[#1C1C1C]">
+      <div className="w-[100px]">
+        {booking.passengers !== null ? (
+          <span className="flex h-[24px] w-[45px] items-center justify-center gap-[3px] rounded-[5px] bg-[#E5E5E5] px-[6px] text-[11px] font-medium text-[#1C1C1C]">
             <img src={userBg} className="w-[16px]" alt="" />
             {String(booking.passengers).padStart(2, '0')}
           </span>
-        </div>
-      ) : (
-        <div className="w-[100px]">
-          <span className="w-[44px] shrink-0 text-center text-[11px] text-[#6B6B6B]">--</span>
-        </div>
-      )}
+        ) : (
+          <span className="text-center text-[11px] text-[#6B6B6B]">--</span>
+        )}
+      </div>
     </div>
   );
 }
@@ -670,8 +688,10 @@ function MultiStopBookingRow({ booking, seats }: { booking: RouteBooking; seats:
   const stops = booking.stops ?? [];
 
   return (
-    <div className="flex items-center gap-3 px-0 py-3 border-b border-[#F2F2F2] last:border-b-0">
-      <span className="w-[100px] shrink-0 self-center text-[10px] font-medium text-[#1C1C1C]">
+    <div className="flex items-center gap-4 px-4 py-[7px] last:border-b-0">
+      {/* Booking code */}
+      <span className="flex flex-col items-center w-[100px] shrink-0 self-center text-[12px] font-medium text-[#1C1C1C]">
+        Booking ID
         <CopyTooltip value={String(booking.booking_code ?? '')}>
           <span className="cursor-pointer hover:text-blue-600 transition-colors">
             {booking.booking_code}
@@ -679,24 +699,25 @@ function MultiStopBookingRow({ booking, seats }: { booking: RouteBooking; seats:
         </CopyTooltip>
       </span>
 
+      <span className="w-[10px] shrink-0" />
+
       <Avatar className="size-[35px] shrink-0 shadow-[0_1px_2px_0_rgba(0,0,0,0.08)]">
         <AvatarImage src={storageUrl(booking.rider.rider_image)} alt={booking.rider.name} />
         <AvatarFallback className="text-[10px]">{initials}</AvatarFallback>
       </Avatar>
 
       <div className="w-[86px] shrink-0">
-        <p className="font-medium text-[10px] text-[#6B6B6B]">{booking.rider.unique_id || '--'}</p>
-        <p className="font-medium text-[12px] font-semibold text-[#1C1C1C]">
+        <p className="truncate font-medium text-[10px] text-[#6B6B6B]">
+          {formatRiderId(booking.rider.unique_id || booking.rider.id)}
+        </p>
+        <p className="truncate font-medium text-[12px] font-semibold text-[#1C1C1C]">
           {booking.rider.name}
         </p>
       </div>
 
-      <div className="flex flex-1 flex-col divide-[#E5E5E5] w-[220px]">
+      <div className="flex min-w-[200px] flex-1 flex-col divide-y divide-[#E5E5E5]">
         {stops.map((stop, idx) => (
-          <div
-            key={idx}
-            className="flex items-center w-fit gap-1.5 py-[7px] border-b border-b-[#E5E5E5]"
-          >
+          <div key={idx} className="flex items-center gap-1.5 py-[5px]">
             {stop.order === 0 ? (
               <img src={locationBlack} alt="" className="size-[12px] shrink-0" />
             ) : (
@@ -704,34 +725,34 @@ function MultiStopBookingRow({ booking, seats }: { booking: RouteBooking; seats:
                 {stop.order}
               </span>
             )}
-            <span className="text-[10px] font-medium leading-tight text-[#1C1C1C]">
+            <span className="whitespace-nowrap text-[12px] font-medium leading-tight text-[#1C1C1C]">
               {stop.address}
             </span>
           </div>
         ))}
       </div>
 
-      <div className="w-[120px] shrink-0 self-center text-center">
+      <div className="min-w-[120px] shrink-0 self-center text-center">
         <span
           className={cn(
-            'inline-block min-w-[100px] h-[20px] rounded-[5px] px-2.5 py-1 text-[10px] leading-[13px] font-medium',
+            'inline-block h-[20px] min-w-[100px] rounded-[5px] px-2.5 py-1 text-[12px] leading-[13px] font-medium',
             bookingBadgeClass(booking.ride_type),
           )}
         >
           {booking.ride_type}
         </span>
         {seats != null && (
-          <p className="mt-0.5 font-medium text-[10px] text-[#1C1C1E]">
-            {seats}-Seater
-          </p>
+          <p className="mt-0.5 font-medium text-[10px] text-[#1C1C1E]">{seats}-Seater</p>
         )}
       </div>
 
-      <span className="w-[70px] shrink-0 self-center text-center font-medium text-[10px] tabular-nums text-[#1C1C1C]">
-       {formatStopTime(booking.scheduled_time)}
+      <span className="w-[100px] shrink-0 self-center text-center text-[12px] font-medium tabular-nums text-[#1C1C1C]">
+        {formatStopTime(booking.scheduled_time)}
       </span>
 
-      <span className="w-[44px] shrink-0 self-center text-center text-[11px] text-[#6B6B6B]">--</span>
+      <div className="w-[100px] shrink-0 self-center">
+        <span className="text-center text-[11px] text-[#6B6B6B]">--</span>
+      </div>
     </div>
   );
 }
@@ -842,16 +863,16 @@ function RouteDriverCard({ driver }: { driver: RouteDriver }) {
         </div>
       </div>
 
-       <div className="mt-4 grid grid-cols-4 gap-2.5">
+       <div className="mt-4 grid grid-cols-3 gap-2.5">
         <DriverAction
           label="Call"
-          icon={<img src={CallWhite} className="w-[12px]" alt="" />}
+          icon={<img src={CallWhite} className="w-[13px]" alt="" />}
           onClick={handleCall}
           disabled={!driver.phone}
         />
-        <DriverAction label="Message" icon={<img src={messageIcon} className="w-[12px]" alt="" />}  disabled/>
-        <DriverAction label="Remind" icon={<img src={remind} className="w-[12px]" alt="" />} disabled />
-        <DriverAction label="Profile" icon={<Eye className="size-[13px]" strokeWidth={1.8} />} disabled   />
+       
+        <DriverAction label="Remind" icon={<img src={remind} className="w-[15px]" alt="" />} disabled />
+        <DriverAction label="Profile" icon={<Eye className="size-[15px]" strokeWidth={1.8} />} disabled   />
       </div>
     </div>
   );

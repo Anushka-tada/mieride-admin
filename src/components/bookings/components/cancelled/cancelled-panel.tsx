@@ -160,7 +160,7 @@
 
 // src/components/bookings/components/cancelled/cancelled-panel.tsx
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, CircleSlash, MoveRight } from 'lucide-react';
+import {  CircleSlash, MoveRight } from 'lucide-react';
 import { useState } from 'react';
 
 import { EmptyState } from '@/components/common/feedback/empty-state';
@@ -178,7 +178,7 @@ import { cancellationsQuery } from '../../apis/ride-routes.api';
 import { useRouteFilters } from '../../hooks/use-route-filters';
 import { RegionSelect } from '../../region-select';
 import { TableSkeleton } from '../../route-cells';
-import { bookingLabel, twoDigits } from '../../utils/route-labels';
+import {  twoDigits } from '../../utils/route-labels';
 import { ListFilter } from 'lucide-react';
 import { Button } from '@/components/common/ui/button';
 import { storageUrl } from '@/utils/storage-url';
@@ -189,11 +189,11 @@ import { CopyTooltip } from '@/components/common/ui/copy-tooltip';
 const HEAD =
   'bg-muted px-3 py-3 text-[12px] font-semibold whitespace-nowrap text-center text-[#1C1C1C]';
 const CELL =
-  'px-3 h-[60px] align-middle text-[10px] font-medium text-[#1C1C1C] bg-surface border-t-[5px] border-t-background';
+  'px-3 h-[60px] align-middle text-[12px] font-medium text-[#1C1C1C] bg-surface border-t-[5px] border-t-background';
 
 /** Refund outcome chip — Figma palette. */
 const STATUS: Record<RefundOutcome, { label: string; tone: string }> = {
-  full: { label: 'Fully Refunded', tone: 'bg-[#1C1C1C] text-[#FFFFFF]' },
+  full: { label: 'Fully Refunded', tone: 'bg-[#1C1C1C] text-[#D0FF13]' },
   partial: { label: 'Partially Refunded', tone: 'bg-[#FFBF00] text-[#1C1C1C]' },
   none: { label: 'No Refund', tone: 'bg-[#DD4132] text-[#FFFFFF]' },
   double: { label: '2× Refunded', tone: 'bg-[#8B57ED] text-[#FFFFFF]' },
@@ -332,20 +332,20 @@ export function CancelledPanel() {
               <col className="w-[7%]" />
               <col className="w-[11%]" />
               <col className="w-[9%]" />
-              <col className="w-[9%]" />
-              <col className="w-[5%]" />
+              <col className="w-[8%]" />
+              <col className="w-[8%]" />
               <col className="w-[10.2%]" />
-              <col className="w-[8.5%]" />
+              <col className="w-[10%]" />
               <col className="w-[6%]" />
               <col className="w-[7%]" />
-              <col className="w-[10%]" />
-              <col className="w-[10%]" />
+              <col className="w-[8%]" />
+              <col className="w-[9%]" />
             </colgroup>
 
             <thead>
               <tr>
                 <th className={cn(HEAD, 'rounded-l-xl')}>Sr no.</th>
-                <th className={HEAD}>Booking ID</th>
+               <th className={HEAD}>Ride Reference</th>
                 <th className={HEAD}>Username</th>
                 <th scope="col" colSpan={2} className={HEAD}>
                   <span className="inline-flex items-center justify-center gap-2">
@@ -369,19 +369,30 @@ export function CancelledPanel() {
                 const row = rawRow as Cancellation & ExtraFields;
                 const status = STATUS[row.refund_outcome];
 
+
+  const displayId = row.booking_id  ;     
+
+  const labelText = 'Booking ID';
+
+
                 return (
                   <tr key={row.id}>
                     {/* Sr no. */}
                     <td className={cn(CELL, 'text-center tabular-nums')}>{offset + i + 1}.</td>
 
                     {/* Booking ID chip */}
-                    <td className={cn(CELL, 'text-center')}>
-                      <CopyTooltip value={bookingLabel(row.booking_id)}>
-                        <span className="inline-flex h-[20px] items-center justify-center rounded-[5px] bg-[#F0F0F0] hover:bg-[#d4d4d4] transition-colors px-3 text-[12px] font-medium text-[#1C1C1C] cursor-pointer">
-                          {bookingLabel(row.booking_id)}
-                        </span>
-                      </CopyTooltip>
-                    </td>
+                   <td className={cn(CELL, 'text-center')}>
+  <div className="flex flex-col items-center justify-center leading-tight">
+    <span className="text-[12px] font-medium text-[#1C1C1C]">
+      {labelText}
+    </span>
+    <CopyTooltip value={String(displayId)}>
+      <span className="mt-0.5 text-[12px] font-medium text-[#1C1C1C] cursor-pointer transition-colors">
+        {displayId}
+      </span>
+    </CopyTooltip>
+  </div>
+</td>
 
                     {/* Username — avatar + unique id + name */}
                     <td className={CELL}>
@@ -400,7 +411,7 @@ export function CancelledPanel() {
                           )}
                         </div>
                         <div className="min-w-0">
-                          <p className=" text-[10px] font-medium text-[#6B6B6B]">
+                          <p className=" text-[12px] font-medium text-[#6B6B6B]">
                             {row.rider_unique_id ?? '--'}
                           </p>
                           <p className=" text-[12px] font-semibold text-[#1C1C1C]">
@@ -414,7 +425,7 @@ export function CancelledPanel() {
                     <td className={CELL}>
                       <div className="flex items-start gap-1.5">
                         <img src={location} alt="" className="mt-[2px] size-3.5 shrink-0" />
-                        <span className="text-[10px] font-medium leading-snug text-[#1C1C1C]">
+                        <span className="text-[12px] font-medium leading-snug text-[#1C1C1C]">
                           {row.from_city}
                         </span>
                       </div>
@@ -424,7 +435,7 @@ export function CancelledPanel() {
                     <td className={CELL}>
                       <div className="flex items-start gap-1.5">
                         <img src={redLocation} alt="" className="mt-[2px] size-3.5 shrink-0" />
-                        <span className="text-[10px] font-medium leading-snug text-[#1C1C1C]">
+                        <span className="text-[12px] font-medium leading-snug text-[#1C1C1C]">
                           {row.to_city}
                         </span>
                       </div>
@@ -434,26 +445,36 @@ export function CancelledPanel() {
                     <td className={cn(CELL, 'text-center')}>{row.category ?? '--'}</td>
 
                     {/* Ride Type — chip + sub */}
-                    <td className={cn(CELL, 'text-center')}>
-                      <span
-                        className={cn(
-                          'inline-block rounded-[5px] px-1 py-1 text-[10px] font-medium leading-[14px]',
-                          rideTypeClass(row.ride_type),
-                        )}
-                      >
-                        {row.ride_type}
-                      </span>
-                      {row.seats != null && (
-                        <p className="mt-0.5 text-[10px] font-medium text-[#1C1C1E]">
-                          {row.seats}-Seater
-                        </p>
-                      )}
-                    </td>
+                  <td className={cn(CELL, 'text-center')}>
+  <div className="flex flex-col items-center justify-center text-center">
+    <span
+      className={cn(
+        'inline-flex flex-col items-center justify-center w-[100px] min-h-[40px] rounded-[5px] px-[5px] py-1 text-[12px] leading-[14px] font-medium',
+        rideTypeClass(row.ride_type),
+      )}
+    >
+      {(() => {
+        if (!row.ride_type) return '--';
+        const words = row.ride_type.trim().split(/\s+/);
+        if (words.length >= 3 && !/^\d+$/.test(words[0] || '')) {
+          return (
+            <>
+              <span className="block">{words[0]}</span>
+              <span className="block">{words.slice(1).join(' ')}</span>
+            </>
+          );
+        }
+        return row.ride_type;
+      })()}
+    </span>
+   
+  </div>
+</td>
 
                     {/* Ride Schedule — two lines */}
                     <td className={CELL}>
                       <div className="leading-tight">
-                        <div className="text-[11px] text-[#1C1C1E]">Pickup at</div>
+                        <div className="text-[12px] text-[#1C1C1E]">Pickup at</div>
                         <div className="mt-0.5 text-[12px] font-medium tabular-nums text-[#1C1C1C]">
                           {formatDepartDateTime(row.depart_date, row.depart_time)}
                         </div>
@@ -467,7 +488,7 @@ export function CancelledPanel() {
 
                     {/* Cancelled by — lime chip */}
                     <td className={cn(CELL, 'text-center')}>
-                      <span className="inline-flex h-[20px] w-[60px] items-center justify-center rounded-[5px] bg-[#D0FF13] text-[10px] font-medium capitalize text-[#1C1C1C]">
+                      <span className="inline-flex h-[22px] w-[60px] items-center justify-center rounded-[5px] bg-[#D0FF13] text-[10px] font-medium capitalize text-[#1C1C1C]">
                         {row.cancelled_by}
                       </span>
                     </td>
@@ -476,7 +497,7 @@ export function CancelledPanel() {
                     <td className={cn(CELL, 'text-center')}>
                       <span
                         className={cn(
-                          'inline-flex h-[20px] items-center whitespace-nowrap rounded-[5px] px-2 text-[10px] font-medium',
+                          'inline-flex px-1 items-center justify-center text-center py-[4.1px] rounded-[5px] w-[80px]  text-[12px] font-medium',
                           status.tone,
                         )}
                       >
@@ -489,10 +510,9 @@ export function CancelledPanel() {
                       <button
                         type="button"
                         onClick={() => setOpen(rawRow)}
-                        className="inline-flex h-[30px] items-center gap-1 rounded-[5px] bg-[#3B82F6] px-1.5 text-[10px] font-medium text-white shadow-[1px_1px_4px_0px_rgba(0,0,0,0.12)] transition-colors hover:bg-[#2563EB]"
+                        className="inline-flex h-[30px] items-center gap-1 rounded-[5px] bg-[#3B82F6] px-2 text-[12px] font-medium text-white shadow-[2px_2px_10px_0px_rgba(0,0,0,0.25)] transition-colors hover:bg-[#2563EB]"
                       >
                         View Details
-                        <ArrowRight className="size-3" strokeWidth={2} />
                       </button>
                     </td>
                   </tr>

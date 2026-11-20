@@ -213,7 +213,7 @@ export interface Settlement {
   bookings: SettlementBooking[];
 }
 
-export type RefundOutcome = 'full' | 'partial' | 'none' | 'double';
+export type RefundOutcome = 'full' | 'partial' | 'none' | 'double' | 'null';
 export type RefundDestination = 'wallet' | 'gateway' | 'none';
 
 export interface Cancellation {
@@ -222,11 +222,11 @@ export interface Cancellation {
   rider_id: number;
   cancelled_by: string;
   reason: string | null;
-  refund_outcome: RefundOutcome;
-  refund_destination: RefundDestination;
+   refund_outcome?: RefundOutcome;
+  refund_destination?: RefundDestination;
   /** What the page prints — "Apple Pay", "Wallet", or null for Not Applicable. */
   refunded_to: string | null;
-  cancellation_fee: string;
+   cancellation_fee?: string;
   refund_amount: string;
   /** Raw: `manual` / `offered` / `pending`. The design prints "Current Group" — map it. */
   cancellation_stage: string;

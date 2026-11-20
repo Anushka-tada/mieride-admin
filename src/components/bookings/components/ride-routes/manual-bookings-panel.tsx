@@ -560,9 +560,9 @@ export function ManualBookingsPanel({ route }: { route: Route }) {
   const cancelMutation = useMutation({
     mutationFn: (id: number) =>
       cancelBooking(id, {
-        refund_outcome: 'full',
-        refund_destination: 'wallet',
-        cancellation_fee: '0.00',
+        // refund_outcome: 'null',
+        // refund_destination: 'wallet',
+        // cancellation_fee: '0.00',
         reason: 'Admin cancelled booking',
         cancelled_by: 'admin',
       }),

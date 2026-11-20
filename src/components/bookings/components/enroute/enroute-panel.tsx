@@ -177,7 +177,7 @@
 
 // src/components/bookings/components/enroute/enroute-panel.tsx
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, Navigation, SearchX } from 'lucide-react';
+import {  Navigation, SearchX , ArrowRight} from 'lucide-react';
 import { useState } from 'react';
 import { generatePath, useNavigate } from 'react-router';
 
@@ -185,7 +185,7 @@ import { EmptyState } from '@/components/common/feedback/empty-state';
 import { ErrorState } from '@/components/common/feedback/error-state';
 import { Button } from '@/components/common/ui/button';
 import { Pagination } from '@/components/common/ui/pagination';
-import { SearchInput } from '@/components/common/ui/search-input';
+import { BookingsSearch } from '../../bookings-search';
 import { paths } from '@/config/paths';
 import { cn } from '@/utils/cn';
 import location from '@/assets/icons/green_location.svg';
@@ -197,15 +197,16 @@ import { PaymentDialog } from '../../payment-details-common';
 import { RegionSelect } from '../../region-select';
 import { TableSkeleton } from '../../route-cells';
 import { tripEstimate } from '../../utils/route-labels';
-import { ListFilter } from 'lucide-react';
 import { CopyTooltip } from '@/components/common/ui/copy-tooltip';
-
+import Arrow from '@/assets/icons/arrowRight.svg';
+// import { CategorySelect } from '../../category-select';
+// import { RideTypeSelect } from '../../ridetype-select';
 
 /** Assigned/Manual chrome — muted header band, white card rows with a 10px background gap. */
 const HEAD =
-  'bg-[#E5E5E5] px-3 py-3 text-[12px] font-semibold whitespace-nowrap text-center text-[#1C1C1C]';
+  'bg-muted px-2 py-[12.1px] font-semibold whitespace-nowrap text-center text-[12px]';
 const CELL =
-  'px-3 h-[50px] align-middle text-[12px] font-medium text-[#1C1C1C] bg-surface border-t-[5px] border-t-background';
+  'px-2 h-[60px] align-middle text-[12px] font-medium bg-surface border-t-[10px] border-t-background border-b-[1px] border-b-[#E5E5E5]';
 
   /** 
  * First Pickup cell formatter: time on top, date below.
@@ -255,25 +256,24 @@ export function EnroutePanel() {
 
   const routes = useQuery(routesQuery('enroute', filters));
   const rows = routes.data?.items ?? [];
-  const offset = ((routes.data?.page ?? 1) - 1) * 20;
 
   return (
     <div className="space-y-4 pt-4">
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-3">
-        <SearchInput
-          value={filters.q}
-          onChange={(q) => setFilters({ q })}
-          placeholder="Search a city, a driver or a group id"
-        />
-         <Button
-                 size="icon"
-                 className="relative size-[35px] bg-chrome hover:bg-chrome/85"
-               >
-                 <ListFilter aria-hidden />
-                 
-               </Button>
+         <BookingsSearch value={filters.q} onChange={(q) => setFilters({ q })} />
+        
         <RegionSelect value={filters.region} onChange={(region) => setFilters({ region })} />
+
+           {/* <CategorySelect
+    value={filters.category || ''}
+    onChange={(category) => setFilters({ category })}
+  />
+  <RideTypeSelect
+    value={filters.ride_type || ''}
+    onChange={(rideType) => setFilters({ ride_type: rideType })}
+  /> */}
+
         {routes.data && (
           <div className="ml-auto">
             <Pagination
@@ -315,7 +315,7 @@ export function EnroutePanel() {
         <div className="relative overflow-x-auto">
           <table className="w-full min-w-[1000px] table-fixed border-separate border-spacing-0 text-left text-xs">
             <colgroup>
-              <col className="w-[60px]" />
+           
               <col className="w-[110px]" />
               <col className="w-[200px]" />
               <col className="w-[120px]" />
@@ -327,8 +327,8 @@ export function EnroutePanel() {
 
             <thead>
               <tr>
-                <th className={cn(HEAD, 'rounded-l-xl')}>Sr.No</th>
-                <th className={HEAD}>Group ID</th>
+                
+               <th className={cn(HEAD, 'rounded-l-xl')}>Ride Reference</th>
                 <th className={HEAD}>Route</th>
                 <th className={HEAD}>First Pickup Time</th>
                 <th className={HEAD}>Trip Estimate</th>
@@ -339,19 +339,35 @@ export function EnroutePanel() {
             </thead>
 
             <tbody>
-              {rows.map((route, i) => (
-                <tr key={route.id}>
-                  {/* Sr.No */}
-                  <td className={cn(CELL, 'text-center tabular-nums')}>{offset + i + 1}.</td>
+              {rows.map((route) => {
+                 const rideTypeName = (route.ride_type || '').toLowerCase();
+  const isPrivate =
+    rideTypeName.includes('personal') || rideTypeName.includes('premium');
 
+  const firstPickup = route.stops?.find((s) => s.kind === 'pickup');
+  const displayId = isPrivate
+    ? firstPickup
+      ? `BID${String(firstPickup.booking_id).padStart(5, '0')}`
+      : '--'
+    : (route.group_id ?? '--');
+
+  const labelText = isPrivate ? 'Booking ID' : 'Group ID';
+                return (
+                <tr key={route.id}>
+                
                   {/* Group ID chip */}
-                  <td className={cn(CELL, 'text-center')}>
-                    <CopyTooltip value={String(route.group_id ?? '')}>
-                      <span className="inline-flex h-[24px] min-w-[80px] items-center justify-center rounded-[5px] bg-[#E5E5E5] hover:bg-[#d4d4d4] transition-colors px-3 text-[12px] font-medium text-[#1C1C1C] cursor-pointer">
-                        {route.group_id ?? '--'}
-                      </span>
-                    </CopyTooltip>
-                  </td>
+                <td className={cn(CELL, 'text-center')}>
+        <div className="flex flex-col items-center justify-center leading-tight">
+          <span className="text-[12px] font-medium text-[#1C1C1C]">
+            {labelText}
+          </span>
+          <CopyTooltip value={String(displayId)}>
+            <span className="mt-0.5 text-[12px] font-medium text-[#1C1C1C] cursor-pointer transition-colors">
+              {displayId}
+            </span>
+          </CopyTooltip>
+        </div>
+      </td>
 
                   {/* Route — pin, city, arrow, pin, city on one line */}
                   <td className={cn(CELL, 'text-center')}>
@@ -362,11 +378,7 @@ export function EnroutePanel() {
                           {route.from_city}
                         </span>
                       </div>
-                      <ArrowRight
-                        className="size-3.5 shrink-0 text-[#1C1C1C]"
-                        strokeWidth={1.8}
-                        aria-hidden
-                      />
+                    <img src={Arrow}/>
                       <div className="flex items-center gap-1.5">
                         <img src={redLocation} alt="" className="size-3.5 shrink-0" />
                         <span className="truncate text-[12px] font-medium text-[#1C1C1C]">
@@ -407,14 +419,16 @@ export function EnroutePanel() {
 
                   {/* Trip Progress */}
                   <td className={cn(CELL, 'text-center')}>
-                    <span className="text-[12px] font-medium text-[#1C1C1C]">
-                      Pickups{' '}
-                      <strong className="font-medium">
+                    <span className="text-[12px] font-medium ">
+                     
+                      <strong className="font-medium text-[#00A431]">
+                         Pickups{' '}
                         {route.progress.pickups_done}/{route.progress.pickups}
                       </strong>
                       <span className="mx-2 text-[#1C1C1C]">•</span>
-                      Drop-offs{' '}
-                      <strong className="font-medium">
+                     
+                      <strong className="font-medium text-[#DD4132]">
+                         Drop-offs{' '}
                         {route.progress.dropoffs_done}/{route.progress.dropoffs}
                       </strong>
                     </span>
@@ -422,11 +436,11 @@ export function EnroutePanel() {
 
                   {/* Action — Payment outline + Enroute Details blue */}
                   <td className={cn(CELL, 'text-center')}>
-                    <div className="flex items-center justify-center gap-2">
+                    <div className="flex items-center justify-center gap-2.5">
                       <button
                         type="button"
                         onClick={() => setReceiptId(route.id)}
-                        className="inline-flex h-[30px] w-[80px] items-center justify-center rounded-[7px] border border-[#1C1C1C] bg-white text-[12px] font-medium text-[#1C1C1C] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] transition-colors hover:bg-[#FFFFFF]"
+                        className="inline-flex h-[30px] w-[100px] items-center justify-center rounded-[7px] border border-[#1C1C1C] bg-white text-[12px] font-medium text-[#1C1C1C] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] transition-colors hover:bg-[#FFFFFF]"
                       >
                         Payment
                       </button>
@@ -437,7 +451,7 @@ export function EnroutePanel() {
                             generatePath(paths.routeEnroute, { routeId: String(route.id) }),
                           )
                         }
-                        className="inline-flex h-[30px] items-center gap-1.5 rounded-[7px] bg-[#3B82F6] px-2.5 text-[12px] font-medium text-white shadow-[1px_1px_4px_0px_rgba(0,0,0,0.12)] transition-colors hover:bg-[#3B82F6] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)]"
+                        className="inline-flex h-[30px] items-center gap-1.5 rounded-[7px] bg-[#3B82F6] px-[13.15px] text-[12px] font-medium text-white transition-colors hover:bg-[#3B82F6] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)]"
                       >
                         Enroute Details
                         <ArrowRight className="size-3.5" strokeWidth={2} />
@@ -445,7 +459,7 @@ export function EnroutePanel() {
                     </div>
                   </td>
                 </tr>
-              ))}
+              )})}
             </tbody>
           </table>
         </div>

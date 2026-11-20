@@ -382,14 +382,14 @@ function RegularBookingRow({ booking }: { booking: AcceptedBooking }) {
         {hasSource ? (
           <>
             <img src={location} alt="" className="size-3 shrink-0" />
-            <span className="max-w-[90px] text-[12px] font-medium leading-tight text-[#1C1C1C]">
+            <span className="max-w-[100px] text-[12px] font-medium leading-tight text-[#1C1C1C]">
               {booking.source}
             </span>
           </>
         ) : (
           <>
             <img src={redLocation} alt="" className="size-3 shrink-0" />
-            <span className="max-w-[90px] text-[12px] font-medium leading-tight text-[#1C1C1C]">
+            <span className="max-w-[1-0px] text-[12px] font-medium leading-tight text-[#1C1C1C]">
               {booking.destination}
             </span>
           </>
