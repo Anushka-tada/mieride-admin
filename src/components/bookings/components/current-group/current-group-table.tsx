@@ -714,8 +714,10 @@ export function CurrentGroupTable({ groups, isStale = false }: CurrentGroupTable
   // 👇 Mutation Update kiya gaya hai (refundType pass karne ke liye)
   const cancelMutation = useMutation({
     mutationFn: ({ id, refundType }: { id: number; refundType?: 'full' | 'double' }) =>
-      cancelRideBooking(id, {
-        ...(refundType ? { refund_outcome: refundType } : {}),
+       cancelRideBooking(id, {
+      ...(refundType
+        ? { refund_outcome: refundType, refund_destination: 'wallet' as const } // 👈 Add
+        : {}),
         reason: 'Admin cancelled booking',
         cancelled_by: 'admin',
       }),

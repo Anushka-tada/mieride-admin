@@ -335,6 +335,7 @@ export interface CancelBookingPayload {
    refund_outcome?: 'full' | 'double';
   reason: string;
   cancelled_by: string;
+   refund_destination?: 'wallet';
 }
 
 export async function cancelRideBooking(id: number, payload: CancelBookingPayload) {

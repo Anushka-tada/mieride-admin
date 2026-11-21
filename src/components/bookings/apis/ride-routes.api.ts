@@ -351,6 +351,7 @@ export interface CancelBookingBody {
   refund_outcome?: 'full' | 'double';
   reason?: string;
   cancelled_by?: 'rider' | 'admin' | 'driver';
+   refund_destination?: 'wallet'; 
 }
 
 export async function cancelBooking(id: number, body: CancelBookingBody): Promise<unknown> {
