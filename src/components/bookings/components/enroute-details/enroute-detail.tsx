@@ -342,19 +342,20 @@ import carFillWhite from '@/assets/icons/carFillWhite.svg';
 import source from '@/assets/icons/green_location.svg';
 import destination from '@/assets/icons/red_location.svg';
 import neonUser from '@/assets/icons/user_neon_bg-black.svg'
-import chat from '@/assets/icons/chat.svg';
-import messages from '@/assets/icons/messagesblack.svg'
+import profile from '@/assets/icons/profile.svg';
 import blackFlag from '@/assets/icons/blackflag.svg'
 import {
   TripChatDialog,
 } from '../complete-details/trip-chat-dialog'
-
 import { toast } from 'sonner';
-
 import { useCallStore } from '@/call';
 import { toE164 } from '@/utils/phone';
 import { storageUrl } from '@/utils/storage-url';
 import { WithdrawEnrouteDialog } from './withdraw-enroute-dialog';
+import { DriverLevelBadge } from '@/components/common/ui/driver-level-badge';
+import { DriverMetaLine } from '@/components/common/ui/driver-meta-line';
+
+
 
 /* ─────────────── Status helpers ─────────────── */
 
@@ -889,10 +890,10 @@ function DriverCard({ route }: { route: Route }) {
     ? `${driver.vehicle_name}${driver.vehicle_colour ? ` (${driver.vehicle_colour})` : ''}`
     : '--';
 
-  const metaParts: string[] = [];
-  if (driver.routes_completed === 0) metaParts.push('New', '1st Ride');
-  else metaParts.push(`${driver.routes_completed} Rides`);
-  if (driver.acceptance_rate !== null) metaParts.push(`${driver.acceptance_rate}% AR`);
+  // const metaParts: string[] = [];
+  // if (driver.routes_completed === 0) metaParts.push('New', '1st Ride');
+  // else metaParts.push(`${driver.routes_completed} Rides`);
+  // if (driver.acceptance_rate !== null) metaParts.push(`${driver.acceptance_rate}% AR`);
 
     const handleCallDriver = () => {
     const phoneNumber = toE164(driver.phone);
@@ -913,8 +914,7 @@ function DriverCard({ route }: { route: Route }) {
       <div className="flex items-start gap-[8px]">
         <div className="size-[65px] shrink-0 overflow-hidden rounded-[10px] bg-[#E5E5E5]">
           {driver.image ? (
-            // <img src={driver.image} alt={driver.name} className="h-full w-full object-cover" />
-               <img src={storageUrl(driver.image)}/>
+           <img src={storageUrl(driver.image)}/>
           ) : (
             <div className="grid h-full place-items-center text-[20px] font-bold text-[#6B6B6B]">
               {initials}
@@ -922,11 +922,20 @@ function DriverCard({ route }: { route: Route }) {
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <span className="inline-block rounded-[5px] bg-[#353535] px-4.5 py-[5px] text-[10px] font-medium text-white">
-            ID: {driver.unique_id ?? '--'}
-          </span>
+           <div className="flex items-center gap-2 mb-1">
+            <span className="inline-block rounded-[5px] bg-[#353535] px-4 py-1 text-[10px] font-medium text-white">
+              ID: {driver.unique_id ?? '--'}
+            </span>
+            <DriverLevelBadge level={driver.level} />
+          </div>
+          
           <p className="mt-1 text-[16px] font-bold leading-tight text-[#1C1C1C]">{driver.name}</p>
-          <p className="text-[12px] font-medium text-[#1C1C1C]">{metaParts.join(' · ')}</p>
+          {/* <p className="text-[12px] font-medium text-[#1C1C1C]">{metaParts.join(' · ')}</p> */}
+          <DriverMetaLine
+            rating={driver.rating}
+            routes_completed={driver.routes_completed}
+            acceptance_rate={driver.acceptance_rate}
+          />
         </div>
       </div>
 
@@ -938,7 +947,7 @@ function DriverCard({ route }: { route: Route }) {
       <p className="mt-2 text-[14px] font-semibold text-[#1C1C1C]">{vehicle}</p>
 
       {/* Actions */}
-      <div className="mt-5 space-y-2">
+      <div className="mt-10 space-y-2">
         <div className="grid grid-cols-2 gap-2">
                   <button
             type="button"
@@ -946,26 +955,19 @@ function DriverCard({ route }: { route: Route }) {
             disabled={!driver.phone}
             className="inline-flex h-[40px] items-center justify-center gap-2 rounded-[10px] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] border border-[#1C1C1C] bg-white text-[14px] font-semibold text-[#1C1C1C] transition-colors hover:bg-[#F7F7F7] disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <img src={messages} alt="" />
+           <Phone className='size-4' />
             Call
           </button>
-          <button
-            disabled 
-            type="button"
-         className="inline-flex h-[40px] items-center justify-center gap-2 rounded-[10px] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] border border-[#1C1C1C] bg-white text-[14px] font-semibold text-[#1C1C1C] transition-colors hover:bg-[#F7F7F7] disabled:cursor-not-allowed disabled:opacity-70"
-       >
-              <img src={chat}/>
-            Message
-          </button>
-        </div>
-        <button
+         <button
           disabled 
           type="button"
-        className="inline-flex h-[40px] w-full mt-2 items-center justify-center gap-2 rounded-[10px] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] border border-[#1C1C1C] bg-white text-[14px] font-semibold text-[#1C1C1C] transition-colors hover:bg-[#F7F7F7] disabled:cursor-not-allowed disabled:opacity-70"
+        className="inline-flex h-[40px] w-full items-center justify-center gap-2 rounded-[10px] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] border border-[#1C1C1C] bg-white text-[14px] font-semibold text-[#1C1C1C] transition-colors hover:bg-[#F7F7F7] disabled:cursor-not-allowed disabled:opacity-70"
       >
-            <img src={messages}/>
+            <img src={profile}/>
           Profile
         </button>
+        </div>
+      
       </div>
     </aside>
   );

@@ -360,49 +360,48 @@ function ExpandedGroupPanel({ group }: { group: AssignedGroup }) {
 // }
 
 function DriverRow({ driver }: { driver: AssignedDriver }) {
-  // Helper to get the correct badge styling based on the tier name
-  const getTierStyles = (tier: string | undefined) => {
-    // Fallback if tier is missing
-    if (!tier) return "bg-[#E5EDEF] text-[#1C1C1C]";
-
-    const normalizedTier = tier.toLowerCase();
-    switch (normalizedTier) {
-      case "silver":
-        // From Image 2 (Figma Inspect): Linear E5EDEF -> B3C4CC
-        return "bg-gradient-to-r from-[#E5EDEF] to-[#B3C4CC] text-[#1C1C1C]";
-      case "gold":
-        // From Image 3 (Figma Inspect): Linear F1E8D9 -> EAC986
-        return "bg-gradient-to-r from-[#F1E8D9] to-[#EAC986] text-[#1C1C1C]";
-      case "platinum":
-        // From Image 4 (Figma Inspect): Linear EDE7F3 -> D6CFF9
-        return "bg-gradient-to-r from-[#EDE7F3] to-[#D6CFF9] text-[#1C1C1C]";
-      case "diamond":
-        // From Image 5 (Figma Inspect): Linear E4EDEB -> 9CE5EC
-        return "bg-gradient-to-r from-[#E4EDEB] to-[#9CE5EC] text-[#1C1C1C]";
+  /**
+   * Colour by POSITION, not by name — the desk can rename a rung.
+   * Figma palettes:
+   *   pos 1 → Silver (E5EDEF → B3C4CC)
+   *   pos 2 → Gold   (F1E8D9 → EAC986)
+   *   pos 3 → Platinum (EDE7F3 → D6CFF9)
+   *   pos 4 → Diamond (E4EDEB → 9CE5EC)
+   */
+  const tierClass = (position: number | undefined) => {
+    switch (position) {
+      case 1:
+        return 'bg-gradient-to-r from-[#E5EDEF] to-[#B3C4CC] text-[#1C1C1C]';
+      case 2:
+        return 'bg-gradient-to-r from-[#F1E8D9] to-[#EAC986] text-[#1C1C1C]';
+      case 3:
+        return 'bg-gradient-to-r from-[#EDE7F3] to-[#D6CFF9] text-[#1C1C1C]';
+      case 4:
+        return 'bg-gradient-to-r from-[#E4EDEB] to-[#9CE5EC] text-[#1C1C1C]';
       default:
-        return "bg-[#F0F0F0] text-[#1C1C1C]";
+        // Rungs beyond 4, or level: null — neutral grey.
+        return 'bg-[#F0F0F0] text-[#1C1C1C]';
     }
   };
 
   return (
     <div className="flex items-center gap-[10px] py-[5px]">
-      {/* 1. Driver Name Column */}
-      <span className="min-w-0 flex-1  text-[12px] text-[#6B6B6B] mr-2">
-       <span className="text-[14px] font-semibold text-[#353535]">{driver.name}</span>
+      {/* 1. Driver Name */}
+      <span className="min-w-0 flex-1 text-[12px] text-[#6B6B6B] mr-2">
+        <span className="text-[14px] font-semibold text-[#353535]">{driver.name}</span>
       </span>
 
-      {/* 2. NEW: Driver Tier/Category Column (Silver, Gold, etc.) */}
-      <span 
+      {/* 2. Level badge — colour from position, label from name */}
+      <span
         className={cn(
-          "flex w-[70px] h-[22px] shrink-0 items-center justify-center rounded-[5px] text-[12px] font-medium",
-          // getTierStyles(driver.tier) 
-           getTierStyles('silver') 
+          'flex w-[70px] h-[22px] shrink-0 items-center justify-center rounded-[5px] text-[12px] font-medium',
+          tierClass(driver.level?.position),
         )}
       >
-        {/* {driver.tier ?? '--'} */} silver
+        {driver.level?.name ?? '--'}
       </span>
 
-      {/* 3. Vehicle Number Column */}
+      {/* 3. Vehicle Number */}
       <span className="flex w-[110px] h-[24px] shrink-0 items-center justify-center gap-2.5 rounded-[5px] bg-[#F0F0F0] px-2 py-1">
         <img src={CarFill} alt="" />
         <span className="text-[12px] font-semibold text-[#353535]">
@@ -410,7 +409,7 @@ function DriverRow({ driver }: { driver: AssignedDriver }) {
         </span>
       </span>
 
-      {/* 4. Status Pill Column */}
+      {/* 4. Status Pill */}
       <DriverStatusPill status={driver.status} />
     </div>
   );

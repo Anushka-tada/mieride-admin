@@ -1,3 +1,4 @@
+// C:\Users\J s\OneDrive\Desktop\Project\mieride-admin-panel\src\components\common\ui\custom-pagination.tsx
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 

@@ -12,6 +12,20 @@
 // import locationBlack from '@/assets/icons/locationBlack.svg';
 // import userBg from '@/assets/icons/user_neon_bg-black.svg';
 // import { CopyTooltip } from '@/components/common/ui/copy-tooltip';
+// import { useState } from 'react';
+// import { useMutation, useQueryClient } from '@tanstack/react-query';
+// import { toast } from 'sonner';
+// import { Button } from '@/components/common/ui/button';
+// import {
+//   Dialog,
+//   DialogContent,
+//   DialogDescription,
+//   DialogTitle,
+// } from '@/components/common/ui/dialog';
+// import { cancelBooking } from '../../apis/ride-routes.api';
+// import { queryKeys } from '@/config/query-keys';
+
+// type ManualRouteBooking = RouteBooking & { booking_id: number };
 
 // function formatRiderId(id: number | string | null | undefined): string {
 //   if (id == null || id === '') return '--';
@@ -37,23 +51,6 @@
 // };
 // const bookingBadgeClass = (ride_type: string) =>
 //   BOOKING_BADGE_STYLES[ride_type] ?? 'bg-[#F7F7F7] text-[#1C1C1C]';
-
-// // function ManualTimeCell({ value }: { value: string | null }) {
-// //   if (!value) return <span className="text-[10px] text-[#6B6B6B]">--</span>;
-  
-// //   const d = new Date(value);
-// //   if (Number.isNaN(d.getTime())) return <span className="text-[10px] text-[#6B6B6B]">--</span>;
-
-// //   const time = d.toLocaleTimeString('en-GB', { timeZone: 'America/Toronto', hour: '2-digit', minute: '2-digit', hour12: true });
-// //   const date = d.toLocaleDateString('en-GB', { timeZone: 'America/Toronto', day: '2-digit', month: 'short', year: 'numeric' });
-
-// //   return (
-// //     <div className="flex flex-col items-center leading-tight">
-// //       <span>{time}</span>
-// //       <span className="text-[9px] text-[#6B6B6B] mt-0.5">{date}</span>
-// //     </div>
-// //   );
-// // }
 
 // function ManualTimeCell({ value }: { value: string | null }) {
 //   if (!value) return <span className="text-[10px] text-[#6B6B6B]">--</span>;
@@ -88,59 +85,7 @@
 //   );
 // }
 
-// /**
-//  * Backend sends `route.stops[]` instead of `route.bookings[]`.
-//  * This function groups stops by booking_id and builds the exact shape
-//  * that ManualRegularRow / ManualMultiStopRow expect.
-//  */
-// // function mapStopsToBookings(route: Route): RouteBooking[] {
-// //   const stops = route.stops ?? [];
-// //   const grouped = new Map<number, RouteStop[]>();
-
-// //   // 1. Group stops by booking_id
-// //   stops.forEach((stop) => {
-// //     if (!grouped.has(stop.booking_id)) {
-// //       grouped.set(stop.booking_id, []);
-// //     }
-// //     grouped.get(stop.booking_id)!.push(stop);
-// //   });
-
-// //   // 2. Convert groups into RouteBooking objects
-// //   return Array.from(grouped.entries()).map(([bookingId, bStops]) => {
-// //     const pickup = bStops.find((s) => s.kind === 'pickup');
-// //     const dropoff = bStops.find((s) => s.kind === 'dropoff');
-    
-// //     // Sort stops by position for multi-stop display
-// //     const sortedStops = [...bStops].sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
-// //     const isMultiStop = bStops.length > 2;
-
-// //        return {
-// //       id: bookingId,
-// //       booking_code: `BID${String(bookingId).padStart(5, '0')}`,
-// //       source: pickup?.address ?? '',
-// //       destination: dropoff?.address ?? '',
-// //       rider: {
-// //         id: pickup?.rider_id ?? dropoff?.rider_id ?? 0, // <-- ID add kiya
-// //         name: pickup?.rider_name ?? dropoff?.rider_name ?? '--',
-// //         unique_id: String(pickup?.rider_id ?? dropoff?.rider_id ?? '--'),
-// //         image: null,
-// //       },
-// //       ride_type: route.ride_type ?? '--',
-// //       ride_sub_type: '', // <-- null ki jagah empty string (kyunki type 'string' maang raha hai)
-// //       scheduled_time: pickup?.scheduled_at ?? dropoff?.scheduled_at ?? null,
-
-// //       passengers: pickup?.passengers ?? dropoff?.passengers ?? null,
-// //       stops: isMultiStop
-// //         ? sortedStops.map((s, i) => ({
-// //             order: i, // Multi-stop row ke numbered circles ke liye
-// //             address: s.address,
-// //           }))
-// //         : undefined,
-// //     } as RouteBooking; 
-// //   });
-// // }
-
-// function mapStopsToBookings(route: Route): RouteBooking[] {
+// function mapStopsToBookings(route: Route): ManualRouteBooking[] {
 //   const sortedStops = [...(route.stops ?? [])].sort((a, b) => {
 //     if (a.kind !== b.kind) {
 //       return a.kind === 'pickup' ? -1 : 1;
@@ -151,6 +96,7 @@
 
 //   return sortedStops.map((stop) => ({
 //     id: stop.id, 
+//     booking_id: stop.booking_id,
 //     booking_code: `BID${String(stop.booking_id).padStart(5, '0')}`,
 //     rider: {
 //       id: stop.rider_id ?? 0,
@@ -165,7 +111,7 @@
 //     scheduled_time: stop.scheduled_at ?? null,
 //     passengers: stop.passengers ?? null,
 //     stops: undefined, 
-//   } as RouteBooking));
+//   } as ManualRouteBooking));
 // }
 
 // export function ManualBookingsPanel({ route }: { route: Route }) {
@@ -180,27 +126,57 @@
 //   const multiStopBookings = bookings.filter((b) => (b.stops?.length ?? 0) > 0);
 //   const hasBookings = bookings.length > 0;
 
+//   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
+//   const [bookingToCancel, setBookingToCancel] = useState<ManualRouteBooking | null>(null);
+//   const queryClient = useQueryClient();
+
+//   const cancelMutation = useMutation({
+//     mutationFn: (id: number) =>
+//       cancelBooking(id, {
+//         // refund_outcome: 'null',
+//         // refund_destination: 'wallet',
+//         // cancellation_fee: '0.00',
+//         reason: 'Admin cancelled booking',
+//         cancelled_by: 'admin',
+//       }),
+//     onSuccess: () => {
+//       toast.success('Booking cancelled successfully');
+//       queryClient.invalidateQueries({ queryKey: queryKeys.dispatch.all }); 
+//       setCancelDialogOpen(false);
+//       setBookingToCancel(null);
+//     },
+//     // eslint-disable-next-line @typescript-eslint/no-explicit-any
+//     onError: (error: any) => {
+//       toast.error(error?.response?.data?.error?.message || 'Failed to cancel booking');
+//     },
+//   });
+
+//   const handleCancelClick = (booking: ManualRouteBooking) => {
+//     setBookingToCancel(booking);
+//     setCancelDialogOpen(true);
+//   };
+
 //   return (
 //     <div className="py-2 border-b border-[#F2F2F2] last:border-b-0">
 //       <div className="space-y-2">
 //         {sourceBookings.length > 0 && (
-//           <div className="bg-white">
+//           <div className="bg-white ">
 //             {sourceBookings.map((b) => (
-//               <ManualBookingRow key={b.id} booking={b} seats={route.seats} />
+//               <ManualBookingRow key={b.id} booking={b} seats={route.seats} onCancelClick={handleCancelClick}/>
 //             ))}
 //           </div>
 //         )}
 //         {destBookings.length > 0 && (
 //           <div className="bg-white">
 //             {destBookings.map((b) => (
-//               <ManualBookingRow key={b.id} booking={b} seats={route.seats} />
+//               <ManualBookingRow key={b.id} booking={b} seats={route.seats} onCancelClick={handleCancelClick} />
 //             ))}
 //           </div>
 //         )}
 //         {multiStopBookings.length > 0 && (
 //           <div className="bg-white">
 //             {multiStopBookings.map((b) => (
-//               <ManualBookingRow key={b.id} booking={b}  seats={route.seats} />
+//               <ManualBookingRow key={b.id} booking={b}  seats={route.seats}  onCancelClick={handleCancelClick}/>
 //             ))}
 //           </div>
 //         )}
@@ -210,22 +186,58 @@
 //           </div>
 //         )}
 //       </div>
+
+//       <Dialog open={cancelDialogOpen} onOpenChange={setCancelDialogOpen}>
+//         <DialogContent className="sm:max-w-[400px] p-8 border-none rounded-[16px] gap-8 flex flex-col items-center justify-center">
+//           <div className="flex flex-col items-center text-center space-y-2">
+//             <DialogTitle className="text-[20px] font-bold text-[#1C1C1C]">
+//               Cancel Booking?
+//             </DialogTitle>
+//             <DialogDescription className="text-[14px] font-medium text-[#6B6B6B]">
+//               This action cannot be undone. The booking will be permanently cancelled.
+//             </DialogDescription>
+//           </div>
+
+//           <div className="flex w-full items-center justify-center gap-4">
+//             <Button
+//               type="button"
+//               variant="outline"
+//               onClick={() => setCancelDialogOpen(false)}
+//               className="h-[45px] w-full max-w-[160px] rounded-[8px] border border-[#E5E5E5] text-[14px] font-medium text-[#1C1C1C] hover:bg-gray-50"
+//               disabled={cancelMutation.isPending}
+//             >
+//               Close
+//             </Button>
+            
+//             <Button
+//               type="button"
+//               onClick={() => {
+//                 if (bookingToCancel) cancelMutation.mutate(bookingToCancel.booking_id);
+//               }}
+//               className="h-[45px] w-full max-w-[160px] rounded-[8px] bg-[#1C1C1C] text-[14px] font-medium text-[#FFFFFF] hover:bg-[#1C1C1C]"
+//               disabled={cancelMutation.isPending}
+//             >
+//               {cancelMutation.isPending ? 'Cancelling...' : 'Cancel'}
+//             </Button>
+//           </div>
+//         </DialogContent>
+//       </Dialog>
 //     </div>
 //   );
 // }
 
 // /* ─────────────── Row router ─────────────── */
 
-// function ManualBookingRow({ booking , seats }: { booking: RouteBooking;  seats: number | null }) {
+// function ManualBookingRow({ booking , seats, onCancelClick }: { booking: ManualRouteBooking; seats: number | null; onCancelClick: (b: ManualRouteBooking) => void }) {
 //   if (booking.stops && booking.stops.length > 0) {
-//      return <ManualMultiStopRow booking={booking} seats={seats} />;
+//      return <ManualMultiStopRow booking={booking} seats={seats} onCancelClick={onCancelClick} />;
 //   }
-//  return <ManualRegularRow booking={booking} seats={seats} />;
+//  return <ManualRegularRow booking={booking} seats={seats} onCancelClick={onCancelClick} />;
 // }
 
 // /* ─────────────── ManualRegularRow ─────────────── */
 
-// function ManualRegularRow({ booking, seats }: { booking: RouteBooking; seats: number | null}) {
+// function ManualRegularRow({ booking, seats, onCancelClick }: { booking: ManualRouteBooking; seats: number | null; onCancelClick: (b: ManualRouteBooking) => void; }) {
 //   const initials = booking.rider.name
 //     .split(/\s+/)
 //     .slice(0, 2)
@@ -237,8 +249,9 @@
 //   return (
 //     <div className="grid grid-cols-6 items-center gap-4 px-4 py-[7px] last:border-b-0">
 //       {/* 1. Booking code — fixed 100px */}
-//       <span className="min-w-0  text-[10px] font-medium text-[#1C1C1C] text-center">
-//         <CopyTooltip value={String(booking.booking_code ?? '')}>
+//      <span className=" flex flex-col items-center w-[100px] shrink-0 text-[12px] font-medium text-[#1C1C1C]">
+//         Booking ID
+//          <CopyTooltip value={booking.booking_code ?? ''}>
 //           <span className="cursor-pointer ">
 //             {booking.booking_code}
 //           </span>
@@ -259,7 +272,7 @@
 //           <p className="truncate text-[10px] font-medium text-[#6B6B6B]">
 //             {booking.rider.unique_id}
 //           </p>
-//           <p className="truncate text-[12px] font-semibold text-[#1C1C1C]">
+//           <p className=" text-[12px] font-semibold text-[#1C1C1C]">
 //             {booking.rider.name}
 //           </p>
 //         </div>
@@ -270,14 +283,14 @@
 //         {hasSource ? (
 //           <>
 //             <img src={location} alt="" className="mt-[3px] size-3 shrink-0" />
-//             <span className="text-[10px] font-medium leading-snug text-[#1C1C1C]">
+//             <span className="text-[12px] font-medium leading-snug text-[#1C1C1C]">
 //               {booking.source}
 //             </span>
 //           </>
 //         ) : (
 //           <>
 //             <img src={redLocation} alt="" className="mt-[3px] size-3 shrink-0" />
-//             <span className="text-[10px] font-medium leading-snug text-[#1C1C1C]">
+//             <span className="text-[12px] font-medium leading-snug text-[#1C1C1C]">
 //               {booking.destination}
 //             </span>
 //           </>
@@ -288,26 +301,21 @@
 //       <div className="min-w-0 text-center">
 //         <span
 //           className={cn(
-//             'inline-block h-[20px] min-w-[100px] rounded-[5px] px-2.5 py-1 text-[10px] font-medium leading-[13px]',
+//             'inline-block h-[20px] min-w-[100px] rounded-[5px] px-2.5 py-1 text-[12px] font-medium leading-[13px]',
 //             bookingBadgeClass(booking.ride_type),
 //           )}
 //         >
 //           {booking.ride_type}
 //         </span>
-//         {/* {booking.ride_sub_type && (
-//           <p className="mt-0.5 text-[10px] font-medium text-[#1C1C1E]">
-//             {booking.ride_sub_type}
-//           </p>
-//         )} */}
 //         {seats != null && (
-//           <p className="mt-0.5 text-[10px] font-medium text-[#1C1C1E]">
-//             {seats}-Seater
+//           <p className="mt-0.5 text-[12px] font-medium text-[#1C1C1E]">
+//             {/* {booking.category} */}
 //           </p>
 //         )}
 //       </div>
 
 //       {/* 5. Time — fixed 80px */}
-//       <span className="min-w-0 not-first:text-center text-[10px] font-medium tabular-nums text-[#1C1C1C]">
+//       <span className="min-w-0 not-first:text-center text-[12px] font-medium tabular-nums text-[#1C1C1C]">
 //         <ManualTimeCell value={booking.scheduled_time} />
 //       </span>
 
@@ -324,8 +332,8 @@
 //         {hasSource && (
 //           <button
 //             type="button"
-//             className="h-6 shrink-0 rounded-md bg-white border border-[#1C1C1C] px-2.5 text-[10px] font-semibold text-[#1C1C1C] hover:bg-[#FFFFFF]"
-//             // onClick={() => onCancelClick(booking)}  
+//             className="h-6 shrink-0 rounded-md bg-white border border-[#1C1C1C] px-2.5 text-[12px] font-semibold text-[#1C1C1C] hover:bg-[#FFFFFF]"
+//             onClick={() => onCancelClick(booking)}  
 //           >
 //             Cancel
 //           </button>
@@ -338,7 +346,7 @@
 
 // /* ─────────────── Multi-stop row ─────────────── */
 
-// function ManualMultiStopRow({ booking , seats }: { booking: RouteBooking; seats: number | null }) {
+// function ManualMultiStopRow({ booking , seats, onCancelClick }: { booking: ManualRouteBooking; seats: number | null; onCancelClick: (b: ManualRouteBooking) => void; }) {
 //   const initials = booking.rider.name
 //     .split(/\s+/)
 //     .slice(0, 2)
@@ -350,9 +358,10 @@
 //   return (
 //     <div className="flex items-start gap-4  px-4 py-3 last:border-b-0">
 //       {/* 1. Booking code — fixed 100px, aligned top */}
-//      <span className="min-w-0 flex-1 pt-[6px] text-center text-[10px] font-medium text-[#1C1C1C]">
-//        <CopyTooltip value={String(booking.booking_code ?? '')}>
-//           <span className="cursor-pointer">
+//      <span className="flex flex-col items-center w-[100px] shrink-0 self-center text-[12px] font-medium text-[#1C1C1C]">
+//         Booking ID
+//          <CopyTooltip value={booking.booking_code ?? ''}>
+//           <span className="cursor-pointer ">
 //             {booking.booking_code}
 //           </span>
 //         </CopyTooltip>
@@ -385,7 +394,7 @@
 //                 {stop.order}
 //               </span>
 //             )}
-//             <span className="text-[10px] font-medium leading-tight text-[#1C1C1C]">
+//             <span className="text-[12px] font-medium leading-tight text-[#1C1C1C]">
 //               {stop.address}
 //             </span>
 //           </div>
@@ -398,37 +407,38 @@
 //      <div className="min-w-0 flex-1 self-center text-center">
 //         <span
 //           className={cn(
-//             'inline-block h-[20px] w-[100px] rounded-[5px] px-2.5 py-1 text-[10px] font-medium leading-[13px]',
+//             'inline-block h-[20px] w-[100px] rounded-[5px] px-2.5 py-1 text-[12px] font-medium leading-[13px]',
 //             bookingBadgeClass(booking.ride_type),
 //           )}
 //         >
 //           {booking.ride_type}
 //         </span>
-//         {/* {booking.ride_sub_type && (
-//           <p className="mt-0.5 text-[10px] font-medium text-[#1C1C1E]">
-//             {booking.ride_sub_type}
-//           </p>
-//         )} */}
 //          {seats != null && (
-//           <p className="mt-0.5 text-[10px] font-medium text-[#1C1C1E]">
+//           <p className="mt-0.5 text-[12px] font-medium text-[#1C1C1E]">
 //             {seats}-Seater
 //           </p>
 //         )}
 //       </div>
 
 //       {/* 5. Time — SAME 80px column */}
-//     <span className="min-w-0 flex-1 self-center text-center text-[10px] font-medium tabular-nums text-[#1C1C1C]">
-//  <ManualTimeCell value={booking.scheduled_time} />
-//       </span>
+//     <span className="min-w-0 flex-1 self-center text-center text-[12px] font-medium tabular-nums text-[#1C1C1C]">
+//       <ManualTimeCell value={booking.scheduled_time} />
+//     </span>
 
+//     {/* 6. Cancel button */}
+//     <button
+//       type="button"
+//       className="ml-2 h-6 shrink-0 self-center rounded-md bg-white border border-[#1C1C1C] px-2.5 text-[12px] font-semibold text-[#1C1C1C] hover:bg-[#FFFFFF]"
+//       onClick={() => onCancelClick(booking)}
+//     >
+//       Cancel
+//     </button>
     
 //     </div>
 //   );
 // }
 
 // src/components/bookings/components/ride-routes/manual-bookings-panel.tsx
-//
-// The Manual tab's expanded panel.
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/common/ui/avatar';
 import { cn } from '@/utils/cn';
 import { storageUrl } from '@/utils/storage-url';
@@ -452,7 +462,10 @@ import {
 import { cancelBooking } from '../../apis/ride-routes.api';
 import { queryKeys } from '@/config/query-keys';
 
-type ManualRouteBooking = RouteBooking & { booking_id: number };
+type ManualRouteBooking = RouteBooking & {
+  booking_id: number;
+  is_guaranteed?: boolean | number; // 👈 Type extend kiya
+};
 
 function formatRiderId(id: number | string | null | undefined): string {
   if (id == null || id === '') return '--';
@@ -520,7 +533,6 @@ function mapStopsToBookings(route: Route): ManualRouteBooking[] {
     return (a.position ?? 0) - (b.position ?? 0);
   });
 
-
   return sortedStops.map((stop) => ({
     id: stop.id, 
     booking_id: stop.booking_id,
@@ -538,6 +550,9 @@ function mapStopsToBookings(route: Route): ManualRouteBooking[] {
     scheduled_time: stop.scheduled_at ?? null,
     passengers: stop.passengers ?? null,
     stops: undefined, 
+    // 👇 is_guaranteed ko map karo
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    is_guaranteed: (stop as any).is_guaranteed ?? (route as any).is_guaranteed,
   } as ManualRouteBooking));
 }
 
@@ -555,14 +570,17 @@ export function ManualBookingsPanel({ route }: { route: Route }) {
 
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
   const [bookingToCancel, setBookingToCancel] = useState<ManualRouteBooking | null>(null);
+  
+  // 👇 Naya State: Refund type select karne ke liye
+  const [selectedRefundType, setSelectedRefundType] = useState<'full' | 'double'>('full');
+
   const queryClient = useQueryClient();
 
+  // 👇 Mutation Update kiya gaya hai (refundType pass karne ke liye)
   const cancelMutation = useMutation({
-    mutationFn: (id: number) =>
+    mutationFn: ({ id, refundType }: { id: number; refundType?: 'full' | 'double' }) =>
       cancelBooking(id, {
-        // refund_outcome: 'null',
-        // refund_destination: 'wallet',
-        // cancellation_fee: '0.00',
+        ...(refundType ? { refund_outcome: refundType } : {}),
         reason: 'Admin cancelled booking',
         cancelled_by: 'admin',
       }),
@@ -578,8 +596,10 @@ export function ManualBookingsPanel({ route }: { route: Route }) {
     },
   });
 
+  // 👇 Reset refund type on open
   const handleCancelClick = (booking: ManualRouteBooking) => {
     setBookingToCancel(booking);
+    setSelectedRefundType('full'); // Default reset
     setCancelDialogOpen(true);
   };
 
@@ -614,39 +634,101 @@ export function ManualBookingsPanel({ route }: { route: Route }) {
         )}
       </div>
 
+      {/* ─── Cancel Booking Dialog ─── */}
       <Dialog open={cancelDialogOpen} onOpenChange={setCancelDialogOpen}>
-        <DialogContent className="sm:max-w-[400px] p-8 border-none rounded-[16px] gap-8 flex flex-col items-center justify-center">
+        <DialogContent className="sm:max-w-[420px] p-8 border-none rounded-[16px] gap-6 flex flex-col items-center justify-center">
           <div className="flex flex-col items-center text-center space-y-2">
             <DialogTitle className="text-[20px] font-bold text-[#1C1C1C]">
               Cancel Booking?
             </DialogTitle>
             <DialogDescription className="text-[14px] font-medium text-[#6B6B6B]">
-              This action cannot be undone. The booking will be permanently cancelled.
+              {bookingToCancel?.is_guaranteed 
+                ? 'This is a Guaranteed ride. Please select the refund type to proceed.'
+                : 'This action cannot be undone. The booking will be permanently cancelled.'}
             </DialogDescription>
           </div>
 
-          <div className="flex w-full items-center justify-center gap-4">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setCancelDialogOpen(false)}
-              className="h-[45px] w-full max-w-[160px] rounded-[8px] border border-[#E5E5E5] text-[14px] font-medium text-[#1C1C1C] hover:bg-gray-50"
-              disabled={cancelMutation.isPending}
-            >
-              Close
-            </Button>
-            
-            <Button
-              type="button"
-              onClick={() => {
-                if (bookingToCancel) cancelMutation.mutate(bookingToCancel.booking_id);
-              }}
-              className="h-[45px] w-full max-w-[160px] rounded-[8px] bg-[#1C1C1C] text-[14px] font-medium text-[#FFFFFF] hover:bg-[#1C1C1C]"
-              disabled={cancelMutation.isPending}
-            >
-              {cancelMutation.isPending ? 'Cancelling...' : 'Cancel'}
-            </Button>
-          </div>
+          {/* 👇 Guaranteed Ride Logic (Radio Buttons) */}
+          {bookingToCancel?.is_guaranteed ? (
+            <div className="flex w-full flex-col gap-5 mt-2">
+              <div className="flex flex-col gap-3">
+                {/* Full Refund */}
+                <label className="flex items-center gap-3 p-3.5 border border-[#E5E5E5] rounded-[8px] cursor-pointer hover:bg-gray-50 transition-colors">
+                  <input
+                    type="radio"
+                    name="refundType"
+                    value="full"
+                    checked={selectedRefundType === 'full'}
+                    onChange={() => setSelectedRefundType('full')}
+                    className="w-4 h-4 text-[#1C1C1C] focus:ring-[#1C1C1C] accent-[#1C1C1C]"
+                  />
+                  <span className="text-[14px] font-semibold text-[#1C1C1C]">Full Refund</span>
+                </label>
+
+                {/* Double Refund */}
+                <label className="flex items-center gap-3 p-3.5 border border-[#E5E5E5] rounded-[8px] cursor-pointer hover:bg-gray-50 transition-colors">
+                  <input
+                    type="radio"
+                    name="refundType"
+                    value="double"
+                    checked={selectedRefundType === 'double'}
+                    onChange={() => setSelectedRefundType('double')}
+                    className="w-4 h-4 text-[#1C1C1C] focus:ring-[#1C1C1C] accent-[#1C1C1C]"
+                  />
+                  <span className="text-[14px] font-semibold text-[#1C1C1C]">Double Refund</span>
+                </label>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex w-full items-center justify-center gap-3 mt-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setCancelDialogOpen(false)}
+                  className="h-[45px] flex-1 rounded-[8px] border border-[#E5E5E5] text-[14px] font-medium text-[#1C1C1C] hover:bg-gray-50"
+                  disabled={cancelMutation.isPending}
+                >
+                  Keep Ride
+                </Button>
+                <Button
+                  type="button"
+                  onClick={() => {
+                    if (bookingToCancel) {
+                      cancelMutation.mutate({ id: bookingToCancel.booking_id, refundType: selectedRefundType });
+                    }
+                  }}
+                  className="h-[45px] flex-1 rounded-[8px] bg-[#1C1C1C] text-[14px] font-bold text-[#FFFFFF] hover:bg-[#1C1C1C]"
+                  disabled={cancelMutation.isPending}
+                >
+                  {cancelMutation.isPending ? 'Processing...' : 'Confirm Cancel'}
+                </Button>
+              </div>
+            </div>
+          ) : (
+            /* 👇 Non-Guaranteed Ride Logic (Simple Cancel) */
+            <div className="flex w-full items-center justify-center gap-4 mt-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setCancelDialogOpen(false)}
+                className="h-[45px] w-full max-w-[160px] rounded-[8px] border border-[#E5E5E5] text-[14px] font-medium text-[#1C1C1C] hover:bg-gray-50"
+                disabled={cancelMutation.isPending}
+              >
+                Close
+              </Button>
+              
+              <Button
+                type="button"
+                onClick={() => {
+                 if (bookingToCancel) cancelMutation.mutate({ id: bookingToCancel.booking_id });
+                }}
+                className="h-[45px] w-full max-w-[160px] rounded-[8px] bg-[#1C1C1C] text-[14px] font-medium text-[#FFFFFF] hover:bg-[#1C1C1C]"
+                disabled={cancelMutation.isPending}
+              >
+                {cancelMutation.isPending ? 'Cancelling...' : 'Cancel'}
+              </Button>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </div>

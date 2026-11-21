@@ -69,6 +69,13 @@ const REFUND_STATUS: Record<
     noteIcon: 'sparkle',
     noteTone: 'text-[#8B57ED]',
   },
+  null:{
+    label: '',
+    tone: '',
+    note: '',
+    noteIcon: 'sparkle',
+    noteTone: '',
+  },
 };
 
 function NoteIcon({ kind, className }: { kind: NoteKind; className?: string }) {
@@ -160,7 +167,8 @@ export function CancellationDetailDialog({ cancellation, open, onOpenChange }: P
     },
   });
 
-  const status = cancellation ? REFUND_STATUS[cancellation.refund_outcome] : null;
+ // const status = cancellation ? REFUND_STATUS[cancellation.refund_outcome] : null;
+  const status = cancellation?.refund_outcome ? REFUND_STATUS[cancellation.refund_outcome] : null;
   const ride = booking.data?.ride;
   const rider = booking.data?.rider;
    const driverWasOnRide = cancellation ? driverWasAssigned(cancellation.cancellation_stage) : false;

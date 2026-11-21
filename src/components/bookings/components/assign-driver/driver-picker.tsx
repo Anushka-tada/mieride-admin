@@ -521,8 +521,7 @@ interface CandidateDriver {
   seats?: number | string | null;
   deadhead_km?: number | null;
   rejection?: string | null;
-  // 👇 Nayi property Driver Level ke liye
-  driver_level?: 'Silver' | 'Gold' | 'Platinum' | 'Diamond' | string | null;
+  driver_level?: { id: number; name: string; position: number } | null;
 }
 
 interface CandidatesResponse {
@@ -551,25 +550,24 @@ interface Props {
 }
 
 // 👇 Driver Level Badge Component (Figma gradients)
-const DRIVER_LEVEL_STYLES: Record<string, string> = {
-  Silver: 'bg-gradient-to-r from-[#E5EDEF] to-[#B3C4CC] text-[#1C1C1C]',
-  Gold: 'bg-gradient-to-r from-[#F1E8D9] to-[#EAC986] text-[#1C1C1C]',
-  Platinum: 'bg-gradient-to-r from-[#EDE7F3] to-[#D6CFF9] text-[#1C1C1C]',
-  Diamond: 'bg-gradient-to-r from-[#E4EDEB] to-[#9CE5EC] text-[#1C1C1C]',
+const LEVEL_BY_POSITION: Record<number, string> = {
+  1: 'bg-gradient-to-r from-[#E5EDEF] to-[#B3C4CC] text-[#1C1C1C]', 
+  2: 'bg-gradient-to-r from-[#F1E8D9] to-[#EAC986] text-[#1C1C1C]', 
+  3: 'bg-gradient-to-r from-[#EDE7F3] to-[#D6CFF9] text-[#1C1C1C]', 
+  4: 'bg-gradient-to-r from-[#E4EDEB] to-[#9CE5EC] text-[#1C1C1C]', 
 };
 
-function DriverLevelBadge({ level }: { level?: string | null }) {
+function DriverLevelBadge({ level }: { level?: { name: string; position: number } | null }) {
   if (!level) return <span className="text-[#6B6B6B]">--</span>;
-  const style = DRIVER_LEVEL_STYLES[level] || 'bg-[#F0F0F0] text-[#1C1C1C]';
-  
+
+  const style = LEVEL_BY_POSITION[level.position] ?? 'bg-[#F0F0F0] text-[#1C1C1C]';
+
   return (
-    <span
-      className={cn(
-        'inline-flex h-[22px] items-center justify-center rounded-[5px] px-3 text-[11px] font-medium leading-none',
-        style,
-      )}
-    >
-      {level}
+    <span className={cn(
+      'inline-flex h-[22px] items-center justify-center rounded-[5px] px-3 text-[11px] font-medium leading-none',
+      style,
+    )}>
+      {level.name}
     </span>
   );
 }

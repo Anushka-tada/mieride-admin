@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 // src/components/bookings/accepted/components/edit-route-dialog.tsx
 import { useEffect, useState } from 'react';
 import { ChevronDown, Minus, Plus, X, Check, Shield, Award, Crown, Gem, RefreshCw } from 'lucide-react';
@@ -191,6 +192,15 @@ export function EditRouteDialog({ routeId, open, onOpenChange }: Props) {
         booking_id: bookingId,
         address: '9 Iguana Trail, Brampton',
         scheduled_at: new Date().toISOString(),
+          rider_id: 1, // ya koi dummy ID
+            rider_image: null,
+        rider_name: 'Test Rider',
+        passengers: 1,
+         rider_state: 'waiting',
+        driver_state: 'upcoming', 
+        arrived_at: null,
+        completed_at: null,
+
       };
       const newDropoff: RouteStop = {
         id: now + 1,
@@ -199,6 +209,14 @@ export function EditRouteDialog({ routeId, open, onOpenChange }: Props) {
         booking_id: bookingId,
         address: '12258 Coleraine Dr, Bolton, ON',
         scheduled_at: new Date().toISOString(),
+         rider_id: 1,
+            rider_image: null,
+        rider_name: 'Test Rider',
+        passengers: 1,
+        driver_state: 'upcoming',
+         rider_state: 'waiting',
+          arrived_at: null,
+        completed_at: null,
       };
 
       // Design ke hisaab se: New Pickup-2 aur New Drop-off-3

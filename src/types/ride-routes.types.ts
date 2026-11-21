@@ -22,6 +22,7 @@ export interface RouteBooking {
   id: number;
   booking_code: string;
   rider: RouteBookingRider;
+    is_guaranteed?: boolean | number; 
   source: string;
   destination: string;
   ride_type: string;
@@ -45,6 +46,7 @@ export interface RouteStop {
   id: number;
   booking_id: number;
    rider_id: number;         // <-- ADDED
+    is_guaranteed?: boolean | number ;
   rider_name: string;     
   rider_phone?: string | null; 
   passengers: number; 
@@ -57,6 +59,12 @@ export interface RouteStop {
   arrived_at: string | null;
   completed_at: string | null;
    rider_image: string | null;
+}
+
+export interface DriverLevel {
+  id: number;
+  name: string;
+  position: number;
 }
 
 /** The driver panel. Counts are over THIS flow — the admin driver screen's own figures come from
@@ -74,6 +82,8 @@ export interface RouteDriver {
   routes_completed: number;
   /** Null, not 0, where no offer was ever answered: "never asked" is not "never accepts". */
   acceptance_rate: number | null;
+    level: DriverLevel | null;
+  rating: string | null;        
 }
 
 export interface RouteProgress {
@@ -137,16 +147,24 @@ export interface WaitingBooking {
   time_choice: string | null;
   /** Always null today — the model has no history yet. Render the chip only when non-null. */
   ai_confidence: 'low' | 'medium' | 'high' | null;
+  is_guaranteed?: number;
 }
 
 export interface PaySuggestion {
   kind: 'standard' | 'break_even' | 'priority';
-  /** Null where it cannot be computed; `note` says why. Never a guess. */
   amount: string | null;
   acceptance: 'low' | 'medium' | 'high' | null;
   margin: string | null;
   note: string;
 }
+
+export interface LevelSuggestions {
+  driver_level_id: number;
+  driver_level_name: string;
+  position: number;
+  suggestions: PaySuggestion[];
+}
+
 
 export interface AssignmentPanel {
   route: Route;
@@ -155,6 +173,7 @@ export interface AssignmentPanel {
   /** Why the reserve is null, where it is. Show this, not a zero. */
   mie_reserve_note: string | null;
   suggestions: PaySuggestion[];
+   levels: LevelSuggestions[]; 
   offer_response_seconds: number | null;
   attempts_of: number;
   after_failed_attempts: string | null;
@@ -222,11 +241,11 @@ export interface Cancellation {
   rider_id: number;
   cancelled_by: string;
   reason: string | null;
-   refund_outcome?: RefundOutcome;
+    refund_outcome?: RefundOutcome;
   refund_destination?: RefundDestination;
   /** What the page prints — "Apple Pay", "Wallet", or null for Not Applicable. */
   refunded_to: string | null;
-   cancellation_fee?: string;
+ cancellation_fee?: string;
   refund_amount: string;
   /** Raw: `manual` / `offered` / `pending`. The design prints "Current Group" — map it. */
   cancellation_stage: string;

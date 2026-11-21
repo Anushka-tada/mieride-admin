@@ -144,6 +144,9 @@ import { toE164 } from '@/utils/phone';
 import Call from '@/assets/icons/call.svg';
 import CallWhite from '@/assets/icons/callWhite.svg';
 import remind from '@/assets/icons/remind.svg';
+import { DriverLevelBadge } from '@/components/common/ui/driver-level-badge';
+import { DriverMetaLine } from '@/components/common/ui/driver-meta-line';
+
 
 interface Props {
   driver: AcceptedDriver;
@@ -193,13 +196,22 @@ export function AcceptedDriverCard({ driver }: Props) {
           </Avatar>
 
           <div className="min-w-0 flex-1 pt-1">
-            <span className="inline-block rounded-[5px] bg-[#353535] px-[17px] py-[6px] text-[10px] font-medium text-white">
-              ID: {driver.driver_code}
-            </span>
+             <div className="flex items-center gap-2">
+              <span className="inline-block rounded-[5px] bg-[#353535] px-[17px] py-[6px] text-[10px] font-medium text-white">
+                ID: {driver.driver_code}
+              </span>
+              <DriverLevelBadge level={driver.level} />
+            </div>
+
             <p className="mt-[1px] text-[16px] leading-tight font-semibold text-[#1C1C1C]">
               {driver.name}
             </p>
-            <p className="text-[12px] font-semibold text-[#1C1C1C]">{driver.meta}</p>
+            {/* <p className="text-[12px] font-semibold text-[#1C1C1C]">{driver.meta}</p> */}
+            <DriverMetaLine
+              rating={driver.rating}
+              routes_completed={driver.routes_completed}
+              acceptance_rate={driver.acceptance_rate}
+            />
           </div>
 
           <div className="shrink-0 pt-1 text-right">

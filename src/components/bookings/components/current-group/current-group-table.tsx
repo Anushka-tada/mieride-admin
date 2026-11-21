@@ -1,18 +1,20 @@
-// // src/components/bookings/components/current-group/current-group-table.tsx
-// import { MoveRight } from 'lucide-react';
+/* eslint-disable @typescript-eslint/no-explicit-any */
 
-// import { Badge } from '@/components/common/ui/badge';
+
+// // src/components/bookings/components/current-group/current-group-table.tsx
+// import { MoveRight, X } from 'lucide-react';
+
 // import { Button } from '@/components/common/ui/button';
 // import { Skeleton } from '@/components/common/ui/skeleton';
 // import { cn } from '@/utils/cn';
 // import { formatWallClock } from '@/utils/date-time';
 // import type { BookingGroup, GroupBooking } from '@/types/current-group.types';
-
-// import { formatPassengers } from '../../utils/booking-groups';
 // import location from '@/assets/icons/green_location.svg';
 // import redLocation from '@/assets/icons/red_location.svg';
 // import propertyView from '@/assets/icons/property-view.svg';
 // import neonLocation from '@/assets/icons/neon_location.svg';
+// import confirmgroup from '@/assets/icons/confirm-group.svg';
+// import cancelCircle from '@/assets/icons/cancel-circle.svg'
 // import { useState } from 'react';
 // import { CurrentRideDetailsDialog } from './current-ride-details-dialog';
 
@@ -22,10 +24,18 @@
 
 // import {
 //   Dialog,
+//    DialogClose,
 //   DialogContent,
 //   DialogDescription,
 //   DialogTitle,
 // } from '@/components/common/ui/dialog';
+
+// import {
+//   Tooltip,
+//   TooltipContent,
+//   TooltipProvider,
+//   TooltipTrigger,
+// } from '@radix-ui/react-tooltip';
 
 // import { cancelRideBooking, confirmRideGroup } from './api/booking-groups.api';
 // import { CopyTooltip } from '@/components/common/ui/copy-tooltip';
@@ -73,9 +83,9 @@
 //   const cancelMutation = useMutation({
 //     mutationFn: (id: number) =>
 //       cancelRideBooking(id, {
-//         refund_outcome: 'full',
-//         refund_destination: 'wallet',
-//         cancellation_fee: '0.00',
+//         // refund_outcome: 'null',
+//         // refund_destination: 'wallet',
+//         // cancellation_fee: '0.00',
 //         reason: 'Admin cancelled booking',
 //         cancelled_by: 'admin',
 //       }),
@@ -107,6 +117,7 @@
 
 //   const handleCancelClick = (booking: GroupBooking) => {
 //     setBookingToCancel(booking);
+//     console.log(bookingToCancel)
 //     setCancelDialogOpen(true);
 //   };
 
@@ -117,6 +128,7 @@
 //   };
 
 //   return (
+//      <TooltipProvider delayDuration={200}>
 //     <div className="relative overflow-x-auto">
 //       <table
 //         className={cn(
@@ -126,17 +138,15 @@
 //       >
 //         <colgroup>
 //           <col className="w-14" />
-//           <col className="w-20" />
-//           <col className="w-24" />
-//           <col className="w-40" />
-//           <col className="w-40" />
+//           <col className="w-30" />
+//           <col className="w-39" />
+//           <col className="w-39" />
 //           <col className="w-24" />
 //           <col className="w-32" />
-//           <col className="w-36" />
-//           <col className="w-20" />
+//           <col className="w-35" />
+//           <col className="w-24" />
 //           <col className="w-28" />
-//           <col className="w-[160px]" /> 
-//           <col className="w-[120px]" />
+//           <col className="w-49" />
 //         </colgroup>
 //         <thead className="h-10 text-sm">
 //           <tr>
@@ -144,11 +154,9 @@
 //               Sr no.
 //             </th>
 //             <th scope="col" className={HEAD}>
-//               Group ID
+//             Ride Reference
 //             </th>
-//             <th scope="col" className={HEAD}>
-//               Booking ID
-//             </th>
+          
 //             <th scope="col" colSpan={2} className={HEAD}>
 //               <span className="inline-flex items-center justify-center gap-2">
 //                 Source <MoveRight aria-label="to" className="size-4" /> Destination
@@ -172,9 +180,7 @@
 //             <th scope="col" className={cn(HEAD, '')}>
 //               Action
 //             </th>
-//               <th scope="col" className={cn(HEAD, 'rounded-r-[10px]')}>
-             
-//             </th>
+            
 //           </tr>
 //         </thead>
 //         {groups.map(({ srNo, bookings }) => (
@@ -203,80 +209,147 @@
 //       />
 
        
-//       <Dialog open={cancelDialogOpen} onOpenChange={setCancelDialogOpen}>
-//         <DialogContent className="sm:max-w-[400px] p-8 border-none rounded-[16px] gap-8 flex flex-col items-center justify-center">
-          
-//           <div className="flex flex-col items-center text-center space-y-2">
-//             <DialogTitle className="text-[20px] font-bold text-[#1C1C1C]">
-//               Cancel Booking?
-//             </DialogTitle>
-//             <DialogDescription className="text-[14px] font-medium text-[#6B6B6B]">
-//               This action cannot be undone. The booking will be permanently cancelled.
-//             </DialogDescription>
-//           </div>
+//           {/* ─── Cancel Ride Dialog ─── */}
+//            <Dialog open={cancelDialogOpen} onOpenChange={setCancelDialogOpen}>
+//         <DialogContent
+//           overlayClassName="bg-black/50"
+//           className={cn(
+         
+//             '!fixed !right-0 !left-auto !top-1/2 !-translate-y-1/2 !translate-x-0',
+//             'w-[450px] max-w-none min-h-[350px] z-50',
+//             'flex flex-col p-0 gap-0 bg-white border-0',
+//             'rounded-l-[30px] rounded-r-none',
+//             'shadow-[0_0_30px_rgba(0,0,0,0.25)]',
+//             'data-[state=open]:animate-[slide-in-right_300ms_cubic-bezier(0.16,1,0.3,1)]',
+//             'data-[state=closed]:animate-[slide-out-right_220ms_ease-in]'
+//           )}
+//         >
+//           {/* Left side Close Tab */}
+//           <DialogClose asChild>
+//             <button
+//               type="button"
+//               aria-label="Close"
+//               className="absolute -left-[35px] top-[115px] z-[60] h-[120px] w-[35px] flex flex-col items-center justify-center gap-2 rounded-l-[10px] bg-[#1C1C1C] text-white transition-colors hover:bg-[#333]"
+//             >
+//               <span className="rotate-180 text-[12px] font-medium [writing-mode:vertical-rl]">
+//                 Close
+//               </span>
+//               <X className="size-4" />
+//             </button>
+//           </DialogClose>
 
-//           <div className="flex w-full items-center justify-center gap-4">
-//             <Button
-//               type="button"
-//               variant="outline"
-//               onClick={() => setCancelDialogOpen(false)}
-//               className="h-[45px] w-full max-w-[160px] rounded-[8px] border border-[#E5E5E5] text-[14px] font-medium text-[#1C1C1C] hover:bg-gray-50"
-//               disabled={cancelMutation.isPending}
-//             >
-//               Close
-//             </Button>
+//           <div className="flex flex-col px-5 pt-6 pb-5 h-full">
+//             <DialogTitle className="text-[20px] font-bold text-[#1C1C1C]">
+//               Cancel This Ride?
+//             </DialogTitle>
             
-//             <Button
-//               type="button"
-//               onClick={() => {
-//                 if (bookingToCancel) cancelMutation.mutate(bookingToCancel.id);
-//               }}
-//               className="h-[45px] w-full max-w-[160px] rounded-[8px] bg-[#1C1C1C] text-[14px] font-medium text-[#FFFFFF] hover:bg-[#1C1C1C]"
-//               disabled={cancelMutation.isPending}
-//             >
-//               {cancelMutation.isPending ? 'Cancelling...' : 'Cancel'}
-//             </Button>
+//             <div className="mt-[52px] flex justify-center mb-8">
+//               <div className="flex size-[60px] items-center justify-center rounded-[14px] bg-[#DD4132] shadow-[0_4px_14px_rgba(0,0,0,0.1)]">
+//                 <img src={cancelCircle} className="size-10 object-contain" alt="Cancel" />
+//               </div>
+//             </div>
+
+//             <DialogDescription className="text-[14px] font-medium text-[#1C1C1C] leading-[1.5] mb-[90px]">
+//               This will cancel the ride and may trigger rider refunds or driver compensation.
+//             </DialogDescription>
+
+//             <div className="flex w-full gap-2.5 mt-auto">
+//                            <Button
+//                 type="button"
+//                 variant="outline"
+//                 onClick={() => {
+//                   if (bookingToCancel) {
+//                     cancelMutation.mutate(bookingToCancel.id); 
+//                   }
+//                 }}
+//                 className="h-[50px] flex-1 rounded-[10px] border border-[#1C1C1C] text-[15px] font-semibold text-[#1C1C1C] hover:bg-gray-50"
+//                 disabled={cancelMutation.isPending}
+//               >
+//                 {cancelMutation.isPending ? 'Cancelling...' : 'Cancel Ride'} 
+//               </Button>
+//               <Button
+//                 type="button"
+//                 onClick={() => setCancelDialogOpen(false)}
+//                 className="h-[50px] flex-1 rounded-[10px] bg-[#1C1C1C] text-[15px] font-semibold text-white hover:bg-[#333]"
+//                 disabled={cancelMutation.isPending}
+//               >
+//                 Keep Ride
+//               </Button>
+//             </div>
 //           </div>
 //         </DialogContent>
 //       </Dialog>
 
-  
-//       <Dialog open={confirmDialogOpen} onOpenChange={setConfirmDialogOpen}>
-//         <DialogContent className="sm:max-w-[400px] p-8 border-none rounded-[16px] gap-8 flex flex-col items-center justify-center">
-//           <div className="flex flex-col items-center text-center space-y-2">
-//             <DialogTitle className="text-[20px] font-bold text-[#1C1C1C]">
-//               Confirm Group?
-//             </DialogTitle>
-//             <DialogDescription className="text-[14px] font-medium text-[#6B6B6B]">
-//               Are you sure you want to confirm this group? The booking will be confirmed.
-//             </DialogDescription>
-//           </div>
+//       {/* ─── Move to Manual / Confirm Group Dialog ─── */}
+//            <Dialog open={confirmDialogOpen} onOpenChange={setConfirmDialogOpen}>
+//         <DialogContent
+//           overlayClassName="bg-black/50"
+//           className={cn(
+           
+//             '!fixed !right-0 !left-auto !top-1/2 !-translate-y-1/2 !translate-x-0',
+//             'w-[450px] max-w-none min-h-[350px] z-50',
+//             'flex flex-col p-0 gap-0 bg-white border-0',
+//             'rounded-l-[30px] rounded-r-none',
+//             'shadow-[0_0_30px_rgba(0,0,0,0.25)]',
+//             'data-[state=open]:animate-[slide-in-right_300ms_cubic-bezier(0.16,1,0.3,1)]',
+//             'data-[state=closed]:animate-[slide-out-right_220ms_ease-in]'
+//           )}
+//         >
+//           {/* Left side Close Tab */}
+//           <DialogClose asChild>
+//             <button
+//               type="button"
+//               aria-label="Close"
+//               className="absolute -left-[35px] top-[115px] z-[60] h-[120px] w-[35px] flex flex-col items-center justify-center gap-2 rounded-l-[10px] bg-[#1C1C1C] text-white transition-colors hover:bg-[#333]"
+//             >
+//               <span className="rotate-180 text-[12px] font-medium [writing-mode:vertical-rl]">
+//                 Close
+//               </span>
+//               <X className="size-4" />
+//             </button>
+//           </DialogClose>
 
-//           <div className="flex w-full items-center justify-center gap-4">
-//             <Button
-//               type="button"
-//               variant="outline"
-//               onClick={() => setConfirmDialogOpen(false)}
-//               className="h-[45px] w-full max-w-[160px] rounded-[8px] border border-[#E5E5E5] text-[14px] font-medium text-[#1C1C1C] hover:bg-gray-50"
-//               disabled={confirmMutation.isPending}
-//             >
-//               Close
-//             </Button>
+//           <div className="flex flex-col px-5 pt-6 pb-5 h-full">
+//             <DialogTitle className="text-[20px] font-bold text-[#1C1C1C]">
+//               Move Ride to Manual?
+//             </DialogTitle>
             
-//             <Button
-//               type="button"
-//               onClick={() => {
-//                 if (bookingToConfirm) confirmMutation.mutate(bookingToConfirm.id);
-//               }}
-//               className="h-[45px] w-full max-w-[160px] rounded-[8px] bg-[#1C1C1C] text-[14px] font-medium text-[#FFFFFF] hover:bg-[#1C1C1C]"
-//               disabled={confirmMutation.isPending}
-//             >
-//               {confirmMutation.isPending ? 'Confirming...' : 'Confirm'}
-//             </Button>
+//             <div className="mt-[46px] flex justify-center mb-8">
+//               <div className="flex size-[60px] items-center justify-center rounded-[14px] bg-[#00A431] shadow-[0_4px_14px_rgba(0,0,0,0.1)]">
+//                 <img src={confirmgroup} className="size-10 object-contain" alt="Move to Manual" />
+//               </div>
+//             </div>
+
+//             <DialogDescription className="text-[16px] font-medium text-[#1C1C1C] leading-[1.5] mb-[90px]">
+//               Automatic assignment will stop, and an admin will need to select a driver.
+//             </DialogDescription>
+
+//             <div className="flex w-full gap-2.5 mt-auto">
+//               <Button
+//                 type="button"
+//                 variant="outline"
+//                 onClick={() => {
+//                   if (bookingToConfirm) confirmMutation.mutate(bookingToConfirm.id);
+//                 }}
+//                 className="h-[50px] flex-1 rounded-[10px] border border-[#1C1C1C] text-[15px] font-semibold text-[#1C1C1C] hover:bg-gray-50"
+//                 disabled={confirmMutation.isPending}
+//               >
+//                 {confirmMutation.isPending ? 'Moving...' : 'Move to Manual'}
+//               </Button>
+//               <Button
+//                 type="button"
+//                 onClick={() => setConfirmDialogOpen(false)}
+//                 className="h-[50px] flex-1 rounded-[10px] bg-[#1C1C1C] text-[15px] font-semibold text-white hover:bg-[#333]"
+//                 disabled={confirmMutation.isPending}
+//               >
+//                 Keep Automatic
+//               </Button>
+//             </div>
 //           </div>
 //         </DialogContent>
 //       </Dialog>
 //     </div>
+//     </TooltipProvider>
 //   );
 // }
 
@@ -306,90 +379,100 @@
 //   booking,
 //   group,
 //   onViewDetails,
-//    onViewRoute,
-//     onCancelClick, 
-//      onConfirmClick,
+//   onViewRoute,
+//   onCancelClick, 
+//   onConfirmClick,
 // }: {
 //   booking: GroupBooking;
 //   group?: { srNo: number; size: number };
 //   onViewDetails: (booking: GroupBooking) => void;
 //   onViewRoute: (booking: GroupBooking) => void;
-//     onCancelClick: (booking: GroupBooking) => void;
-//      onConfirmClick: (booking: GroupBooking) => void; 
+//   onCancelClick: (booking: GroupBooking) => void;
+//   onConfirmClick: (booking: GroupBooking) => void; 
 // }) {
 //   const cell = cn(CELL, 'bg-surface', group && 'border-t-[5px] border-background');
 //   const schedule = formatWallClock(booking.booking_date, booking.booking_time);
 
+//    const rideTypeName = (booking.ride_type || '').toLowerCase();
+//   const isPrivate = rideTypeName.includes('personal') || rideTypeName.includes('premium');
+
+//   const displayId = isPrivate 
+//     ? (booking.custom_booking_id ?? `${booking.id}`) 
+//     : (booking.group_id ? String(booking.group_id) : '--');
+    
+//   const labelText = isPrivate ? 'Booking ID' : 'Group ID';
+
 //   return (
 //     <tr>
 //       {group && (
-//         <>
-//           <td rowSpan={group.size} className={cn(cell, 'text-center font-medium')}>
-//             {group.srNo}.
-//           </td>
-//         <td rowSpan={group.size} className={cn(cell, 'text-center')}>
-//          <CopyTooltip value={String(booking.group_id ?? '')}>
-//     <Badge className="h-[22px] w-[50px] font-medium cursor-pointer hover:bg-[#d4d4d4] transition-colors">
-//       {booking.group_id ?? '--'}
-//     </Badge>
-//   </CopyTooltip>
-//    {/* <Badge className="h-[22px] w-auto min-w-[50px] px-2 font-medium">
-//               {booking.ride_group_id ?? '--'}
-//             </Badge> */}
-//           </td>
-//         </>
+//         <td rowSpan={group.size} className={cn(cell, 'text-center font-medium')}>
+//           {group.srNo}.
+//         </td>
 //       )}
-//       <td className={cn(cell, 'text-center font-medium whitespace-nowrap')}>
-//         <CopyTooltip value={booking.custom_booking_id ?? `#${booking.id}`}>
-//     <span className="cursor-pointer ">
-//       {booking.custom_booking_id ?? `#${booking.id}`}
-//     </span>
-//   </CopyTooltip>
-//       </td>
+      
+//       {/* Ride Reference Column */}
+//       {group && (
+//         <td rowSpan={group.size} className={cn(cell, 'text-center pl-6 align-middle')}>
+//           <div className="flex flex-col items-center justify-center ">
+//             <span className="text-[12px] font-medium text-[#1C1C1C]">
+//               {labelText}
+//             </span>
+//             <CopyTooltip value={displayId}>
+//               <span className="mt-0.5 text-[12px] font-medium text-[#1C1C1C] cursor-pointer transition-colors">
+//                 {displayId}
+//               </span>
+//             </CopyTooltip>
+//           </div>
+//         </td>
+//       )}
+
 //       <td className={cell}>
 //         <div className="flex items-center gap-[5px]">
 //           {' '}
-//           <img src={location} className="size-3" alt="" /> {booking.source}
+//           <img src={location} className="size-4.5" alt="" /> {booking.source}
 //         </div>{' '}
 //       </td>
 //       <td className={cell}>
 //         <div className="flex items-center gap-[5px]">
 //           {' '}
-//           <img src={redLocation} className="size-3" alt="" /> {booking.destination}
+//           <img src={redLocation} className="size-4.5" alt="" /> {booking.destination}
 //         </div>
 //       </td>
 //       <td className={cn(cell, 'text-center')}>{booking.category_details?.name ?? '--'}</td>
-//  <td className={cn(cell, 'text-center')}>
-//   <span
-//     className="inline-block w-[104px] rounded-[5px] py-0.5 text-center text-[10px] font-medium"
-//     style={{
-//       backgroundColor: booking.accent ?? '#F7F7F7',
-//       color: rideTypeTextColor(booking.ride_type),
-//     }}
-//   >
-//     {booking.ride_type ?? '--'}
-//   </span>
-//    {booking.seats != null && (
-//       <p className="mt-0.5 text-[10px] font-medium text-[#1C1C1E]">
-//         {booking.seats}-Seater
-//       </p>
-//     )}
-// </td>
-//       {/* <td className={cn(cell, 'text-left whitespace-nowrap')}>
-//         {schedule ? (
-//           <>
-//             <p>{booking.time_choice === 'dropoffat' ? 'Drop-off at' : 'Pickup at'}</p>
-//             <p>{schedule}</p>
-//           </>
-//         ) : (
-//           '--'
+      
+//       <td className={cn(cell, 'text-center')}>
+//         <span
+//           className="inline-flex flex-col items-center justify-center w-[100px] rounded-[5px] px-[5px] py-1 text-center text-[12px] font-medium leading-tight"
+//           style={{
+//             backgroundColor: booking.accent ?? '#F7F7F7',
+//             color: rideTypeTextColor(booking.ride_type),
+//           }}
+//         >
+//           {(() => {
+//             if (!booking.ride_type) return '--';
+//             const words = booking.ride_type.trim().split(/\s+/);
+//             if (words.length >= 3) {
+//               return (
+//                 <>
+//                   <span className="block">{words[0]}</span>
+//                   <span className="block">{words.slice(1).join(' ')}</span>
+//                 </>
+//               );
+//             }
+//             return booking.ride_type;
+//           })()}
+//         </span>
+//         {booking.seats != null && (
+//           <p className="mt-0.5 text-[10px] font-medium text-[#1C1C1E]">
+//             {booking.seats}-Seater
+//           </p>
 //         )}
-//       </td> */}
-//             <td className={cn(cell, 'text-left whitespace-nowrap')}>
+//       </td>
+
+//       <td className={cn(cell, 'text-left whitespace-nowrap')}>
 //         {schedule ? (
 //           <>
-//             <p>{booking.time_choice === 'dropoff_by' ? 'Drop-off' : 'Pickup at'}</p>
-//               {/* <p>{booking.time_choice === 'dropoff_by' ? 'Dropoff by' : 'Pickup at'}</p> */}
+//             <p>{booking.time_choice === 'dropoff_by' ? 'Drop-off by' : 'Pickup at'}</p>
 //             <p>{schedule}</p>
 //           </>
 //         ) : (
@@ -397,64 +480,109 @@
 //         )}
 //       </td>
 
-//       <td className={cn(cell, 'text-center tabular-nums')}>{formatPassengers(booking.number_of_people)}</td>
+//       <td className={cn(cell, 'text-center tabular-nums')}>{booking.number_of_people} Passengers</td>
 //       <td className={cn(cell, 'text-center')}>
 //         <AIConfidenceBadge confidence={booking.ai_confidence} />
 //       </td>
-//            <td className={cn(cell, 'text-center')}>
-//         <div className="flex flex-wrap items-center justify-center gap-1.5"> 
-//           <Button
-//             type="button"
-//             size="icon"
-//             title="View Details"
-//             className="h-7.5 w-7.5 shrink-0 rounded-md bg-[#3B82F6] text-blue-600 hover:bg-blue-200"
-//             onClick={() => onViewDetails(booking)}
-//           >
-//             <img src={propertyView} className="h-4 w-4" alt="View Details" />
-//           </Button>
-
-//           <Button
-//             type="button"
-//             size="icon"
-//             title="Route Setup"
-//             className="h-7.5 w-7.5 shrink-0 rounded-md bg-[#1C1C1C] text-white hover:bg-[#333333]"
-//             onClick={() => onViewRoute(booking)}
-//           >
-//             <img src={neonLocation} className="h-4 w-4" alt="Route Setup" />
-//           </Button>
-
-
-//           <Button
-//             type="button"
-//             className="h-7.5 shrink-0 rounded-md bg-white border border-[#1C1C1C] px-2.5 text-[10px] font-semibold text-[#1C1C1C] hover:bg-[#FFFFFF]"
-//             onClick={() => onCancelClick(booking)}   
-//           >
-//             Cancel
-//           </Button>
-
-//          {/* {group && (
-//             <Button
-//               type="button"
-//               className="h-7.5 shrink-0 rounded-md bg-[#1C1C1C] px-2.5 text-[10px] font-semibold text-[#d0ff13] hover:bg-[#333333]"
-//               onClick={() => onConfirmClick(booking)} 
+      
+//       <td className={cn(cell, 'text-center')}>
+//         <div className="flex flex-wrap items-center justify-center gap-2.5"> 
+          
+//           {/* 1. View Details */}
+//           <Tooltip>
+//             <TooltipTrigger asChild>
+//               <Button
+//                 type="button"
+//                 size="icon"
+//                 className="h-7.5 w-7.5 shrink-0 rounded-[7px] bg-[#3B82F6] text-[#3B82F6] hover:bg-[#3B82F6] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)]"
+//                 onClick={() => onViewDetails(booking)}
+//               >
+//                 <img src={propertyView} className="h-4 w-4" alt="View Details" />
+//               </Button>
+//             </TooltipTrigger>
+//             <TooltipContent 
+//               side="top" 
+//               sideOffset={8}
+//               align="center"
+//               collisionPadding={20}
+//               // 👇 translate-x-12 se left me shift kiya hai
+//               className="flex h-[40px] w-[149px] -translate-x-12 items-center justify-center rounded-[10px] bg-[#E8F1FF] text-[14px] font-medium text-[#3B82F6] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.25)]"
 //             >
-//               Confirm Group
-//             </Button>
-//           )} */}
+//               View Details
+//             </TooltipContent>
+//           </Tooltip>
+
+//           {/* 2. Add to Route (Route Setup) */}
+//           <Tooltip>
+//             <TooltipTrigger asChild>
+//               <Button
+//                 type="button"
+//                 size="icon"
+//                 className="h-7.5 w-7.5 shrink-0 rounded-[7px] bg-[#1C1C1C] text-white hover:bg-[#1C1C1C] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)]"
+//                 onClick={() => onViewRoute(booking)}
+//               >
+//                 <img src={neonLocation} className="h-4 w-4" alt="Add to Route" />
+//               </Button>
+//             </TooltipTrigger>
+//             <TooltipContent 
+//               side="top" 
+//               sideOffset={8}
+//               align="center"
+//               collisionPadding={20}
+//               className="flex h-[40px] w-[149px] -translate-x-12 items-center justify-center rounded-[10px] bg-[#F5FFD6] text-[14px] font-medium text-[#1C1C1C] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.25)]"
+//             >
+//               Add to Route
+//             </TooltipContent>
+//           </Tooltip>
+
+//           {/* 3. Assign Manually (Confirm Group) */}
+//           <Tooltip>
+//             <TooltipTrigger asChild>
+//               <Button
+//                 type="button"
+//                 size="icon"
+//                 className="h-7.5 w-7.5 shrink-0 rounded-[7px] bg-[#00A431] text-white hover:bg-[#00A431] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)]"
+//                 onClick={() => onConfirmClick(booking)}    
+//               >
+//                 <img src={confirmgroup} className="h-4 w-4" alt="Assign Manually" />
+//               </Button>
+//             </TooltipTrigger>
+//             <TooltipContent 
+//               side="top" 
+//               sideOffset={8}
+//               align="center"
+//               collisionPadding={20}
+//               className="flex h-[40px] w-[149px] -translate-x-12 items-center justify-center rounded-[10px] bg-[#E2FFEB] text-[14px] font-medium text-[#00A431] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.25)]"
+//             >
+//               Assign Manually
+//             </TooltipContent>
+//           </Tooltip>
+
+//           {/* 4. Cancel Ride (Cancel) */}
+//           <Tooltip>
+//             <TooltipTrigger asChild>
+//               <Button
+//                 type="button"
+//                 size="icon"
+//                 className="h-7.5 w-7.5 shrink-0 rounded-[7px] bg-[#DD4132] text-white hover:bg-[#DD4132] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)]"
+//                 onClick={() => onCancelClick(booking)}   
+//               >
+//                 <img src={cancelCircle} className="h-4 w-4" alt="Cancel Ride" />
+//               </Button>
+//             </TooltipTrigger>
+//             <TooltipContent 
+//               side="top" 
+//               sideOffset={8}
+//               align="center"
+//               collisionPadding={20}
+//               className="flex h-[40px] w-[149px] -translate-x-12 items-center justify-center rounded-[10px] bg-[#FFEAE8] text-[14px] font-medium text-[#DD4132] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.25)]"
+//             >
+//               Cancel Ride
+//             </TooltipContent>
+//           </Tooltip>
+          
 //         </div>
 //       </td>
-
-//         {group && (
-//         <td rowSpan={group.size} className={cn(cell, 'text-center align-middle')}>
-//           <Button
-//             type="button"
-//             className="h-7.5 shrink-0 rounded-md bg-[#1C1C1C] px-4 text-[10px] font-semibold text-[#d0ff13] hover:bg-[#333333]"
-//             onClick={() => onConfirmClick(booking)}
-//           >
-//             Confirm Group
-//           </Button>
-//         </td>
-//       )}
 //     </tr>
 //   );
 // }
@@ -502,9 +630,6 @@
 //     </div>
 //   );
 // }
-
-
-// after design change
 
 // src/components/bookings/components/current-group/current-group-table.tsx
 import { MoveRight, X } from 'lucide-react';
@@ -575,22 +700,22 @@ export function CurrentGroupTable({ groups, isStale = false }: CurrentGroupTable
   };
 
 
-   
-
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
   const [bookingToCancel, setBookingToCancel] = useState<GroupBooking | null>(null);
 
-    const [confirmDialogOpen, setConfirmDialogOpen] = useState(false);
+  // 👇 Naya State: Refund type select karne ke liye (Dev Branch Logic)
+  const [selectedRefundType, setSelectedRefundType] = useState<'full' | 'double'>('full');
+
+  const [confirmDialogOpen, setConfirmDialogOpen] = useState(false);
   const [bookingToConfirm, setBookingToConfirm] = useState<GroupBooking | null>(null);
 
   const queryClient = useQueryClient();
 
+  // 👇 Mutation Update kiya gaya hai (refundType pass karne ke liye)
   const cancelMutation = useMutation({
-    mutationFn: (id: number) =>
+    mutationFn: ({ id, refundType }: { id: number; refundType?: 'full' | 'double' }) =>
       cancelRideBooking(id, {
-        // refund_outcome: 'null',
-        // refund_destination: 'wallet',
-        // cancellation_fee: '0.00',
+        ...(refundType ? { refund_outcome: refundType } : {}),
         reason: 'Admin cancelled booking',
         cancelled_by: 'admin',
       }),
@@ -620,9 +745,10 @@ export function CurrentGroupTable({ groups, isStale = false }: CurrentGroupTable
     },
   });
 
+  // 👇 Reset refund type on open
   const handleCancelClick = (booking: GroupBooking) => {
     setBookingToCancel(booking);
-    console.log(bookingToCancel)
+    setSelectedRefundType('full'); // Default reset
     setCancelDialogOpen(true);
   };
 
@@ -714,12 +840,12 @@ export function CurrentGroupTable({ groups, isStale = false }: CurrentGroupTable
       />
 
        
-          {/* ─── Cancel Ride Dialog ─── */}
+          {/* ─── Cancel Ride Dialog (Integrated with Guaranteed Logic) ─── */}
            <Dialog open={cancelDialogOpen} onOpenChange={setCancelDialogOpen}>
         <DialogContent
           overlayClassName="bg-black/50"
           className={cn(
-         
+           
             '!fixed !right-0 !left-auto !top-1/2 !-translate-y-1/2 !translate-x-0',
             'w-[450px] max-w-none min-h-[350px] z-50',
             'flex flex-col p-0 gap-0 bg-white border-0',
@@ -755,32 +881,94 @@ export function CurrentGroupTable({ groups, isStale = false }: CurrentGroupTable
             </div>
 
             <DialogDescription className="text-[14px] font-medium text-[#1C1C1C] leading-[1.5] mb-[90px]">
-              This will cancel the ride and may trigger rider refunds or driver compensation.
+               {/* 👇 Check for is_guaranteed or trip_guarantee */}
+              {(bookingToCancel as any)?.is_guaranteed === 1 || (bookingToCancel as any)?.trip_guarantee === 1
+                ? 'This is a Guaranteed ride. Please select the refund type to proceed.'
+                : 'This will cancel the ride and may trigger rider refunds or driver compensation.'}
             </DialogDescription>
 
-            <div className="flex w-full gap-2.5 mt-auto">
-                           <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  if (bookingToCancel) {
-                    cancelMutation.mutate(bookingToCancel.id); 
-                  }
-                }}
-                className="h-[50px] flex-1 rounded-[10px] border border-[#1C1C1C] text-[15px] font-semibold text-[#1C1C1C] hover:bg-gray-50"
-                disabled={cancelMutation.isPending}
-              >
-                {cancelMutation.isPending ? 'Cancelling...' : 'Cancel Ride'} 
-              </Button>
-              <Button
-                type="button"
-                onClick={() => setCancelDialogOpen(false)}
-                className="h-[50px] flex-1 rounded-[10px] bg-[#1C1C1C] text-[15px] font-semibold text-white hover:bg-[#333]"
-                disabled={cancelMutation.isPending}
-              >
-                Keep Ride
-              </Button>
-            </div>
+            {/* 👇 Guaranteed Ride Logic (Radio Buttons) - Dev Branch Logic */}
+            {(bookingToCancel as any)?.is_guaranteed === 1 || (bookingToCancel as any)?.trip_guarantee === 1 ? (
+              <div className="flex w-full flex-col gap-5 mt-2 mb-[50px]">
+                <div className="flex flex-col gap-3">
+                  {/* Full Refund */}
+                  <label className="flex items-center gap-3 p-3.5 border border-[#E5E5E5] rounded-[8px] cursor-pointer hover:bg-gray-50 transition-colors">
+                    <input
+                      type="radio"
+                      name="refundType"
+                      value="full"
+                      checked={selectedRefundType === 'full'}
+                      onChange={() => setSelectedRefundType('full')}
+                      className="w-4 h-4 text-[#1C1C1C] focus:ring-[#1C1C1C] accent-[#1C1C1C]"
+                    />
+                    <span className="text-[14px] font-semibold text-[#1C1C1C]">Full Refund</span>
+                  </label>
+
+                  {/* Double Refund */}
+                  <label className="flex items-center gap-3 p-3.5 border border-[#E5E5E5] rounded-[8px] cursor-pointer hover:bg-gray-50 transition-colors">
+                    <input
+                      type="radio"
+                      name="refundType"
+                      value="double"
+                      checked={selectedRefundType === 'double'}
+                      onChange={() => setSelectedRefundType('double')}
+                      className="w-4 h-4 text-[#1C1C1C] focus:ring-[#1C1C1C] accent-[#1C1C1C]"
+                    />
+                    <span className="text-[14px] font-semibold text-[#1C1C1C]">Double Refund</span>
+                  </label>
+                </div>
+
+                {/* Buttons (Flex-1 fixed layout) */}
+                <div className="flex w-full items-center justify-center gap-2.5 mt-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setCancelDialogOpen(false)}
+                    className="h-[50px] flex-1 rounded-[10px] border border-[#1C1C1C] text-[15px] font-semibold text-[#1C1C1C] hover:bg-gray-50"
+                    disabled={cancelMutation.isPending}
+                  >
+                    Keep Ride
+                  </Button>
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      if (bookingToCancel) {
+                        cancelMutation.mutate({ id: bookingToCancel.id, refundType: selectedRefundType });
+                      }
+                    }}
+                    className="h-[50px] flex-1 rounded-[10px] bg-[#D0FF13] text-[15px] font-bold text-[#1C1C1C] hover:bg-[#c2ec11]"
+                    disabled={cancelMutation.isPending}
+                  >
+                    {cancelMutation.isPending ? 'Processing...' : 'Confirm Cancel'}
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              /* 👇 Non-Guaranteed Ride Logic (Simple Cancel) */
+              <div className="flex w-full gap-2.5 mt-auto">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    if (bookingToCancel) {
+                      cancelMutation.mutate({ id: bookingToCancel.id }); // no refundType
+                    }
+                  }}
+                  className="h-[50px] flex-1 rounded-[10px] border border-[#1C1C1C] text-[15px] font-semibold text-[#1C1C1C] hover:bg-gray-50"
+                  disabled={cancelMutation.isPending}
+                >
+                  {cancelMutation.isPending ? 'Cancelling...' : 'Cancel Ride'} 
+                </Button>
+                <Button
+                  type="button"
+                  onClick={() => setCancelDialogOpen(false)}
+                  className="h-[50px] flex-1 rounded-[10px] bg-[#1C1C1C] text-[15px] font-semibold text-white hover:bg-[#333]"
+                  disabled={cancelMutation.isPending}
+                >
+                  Keep Ride
+                </Button>
+              </div>
+            )}
           </div>
         </DialogContent>
       </Dialog>
@@ -941,7 +1129,7 @@ function BookingRow({
         <div className="flex items-center gap-[5px]">
           {' '}
           <img src={redLocation} className="size-4.5" alt="" /> {booking.destination}
-        </div>
+        </div>{' '}
       </td>
       <td className={cn(cell, 'text-center')}>{booking.category_details?.name ?? '--'}</td>
       
@@ -1010,7 +1198,6 @@ function BookingRow({
               sideOffset={8}
               align="center"
               collisionPadding={20}
-              // 👇 translate-x-12 se left me shift kiya hai
               className="flex h-[40px] w-[149px] -translate-x-12 items-center justify-center rounded-[10px] bg-[#E8F1FF] text-[14px] font-medium text-[#3B82F6] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.25)]"
             >
               View Details

@@ -531,6 +531,7 @@
 // };
 
 // src/components/bookings/components/assign-driver/assign-panel.tsx
+// src/components/bookings/components/assign-driver/assign-panel.tsx
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { generatePath, useNavigate, useParams } from 'react-router';
@@ -541,7 +542,7 @@ import { NotFound } from '@/components/common/feedback/not-found';
 import { Button } from '@/components/common/ui/button';
 import { paths } from '@/config/paths';
 import { queryKeys } from '@/config/query-keys';
-import type { PaySuggestion } from '@/types/ride-routes.types';
+import type { LevelSuggestions, PaySuggestion } from '@/types/ride-routes.types';
 import { cn } from '@/utils/cn';
 import { formatInstant } from '@/utils/date-time';
 
@@ -553,6 +554,7 @@ import backArrow from '@/assets/icons/back-arrow.svg';
 import crown from '@/assets/icons/crown.svg';
 import privateRide from '@/assets/icons/privateRide.svg';
 import sharedRide from '@/assets/icons/sharedRide.svg';
+
 
 /** Acceptance TEXT colour — Low / Medium / High. */
 function acceptanceTone(acceptance: string | null): string {
@@ -593,10 +595,16 @@ export function AssignPanel() {
 
   const panel = useQuery({ ...assignmentPanelQuery(id), enabled: Number.isInteger(id) && id > 0 });
 
-  // Custom ON ho to typed value, warna selected suggestion ka amount
-  const selectedSuggestion = panel.data?.suggestions.find((s) => s.kind === chosen);
-  const pay = customOn ? customPay : (selectedSuggestion?.amount ?? '');
-  const picked = customOn ? undefined : chosen;
+
+const matrixLevels = panel.data?.levels ?? [];
+
+const baseLevel = matrixLevels[0];
+const selectedAmount =
+  baseLevel?.suggestions.find((s) => s.kind === chosen)?.amount ?? '';
+const pay = customOn ? customPay : selectedAmount;
+const picked = customOn ? undefined : chosen;
+
+
 
   const back = () => void navigate(generatePath(paths.bookingsTab, { tab: 'manual' }));
 
@@ -780,9 +788,12 @@ export function AssignPanel() {
             </div>
           </div>
 
+          
+
           {/* Pay suggestions + custom pay — Figma */}
           <PayCard
-            suggestions={panel.data.suggestions}
+             levels={panel.data.levels ?? []}
+          
             chosen={chosen}
             onChoose={setChosen}
             customOn={customOn}
@@ -840,36 +851,13 @@ export function AssignPanel() {
 
 /* ─────────────── Pay suggestions card ─────────────── */
 
-const KINDS: PaySuggestion['kind'][] = ['standard', 'break_even', 'priority'];
 
-const COLUMN_TITLE: Record<PaySuggestion['kind'], string> = {
-  standard: 'Standard Pay',
-  break_even: 'Break Even',
-  priority: 'Priority',
-};
-
-const LEVELS = [
-  { label: 'Silver', chip: 'bg-gradient-to-r from-[#DCE3E8] to-[#B9C6CE]' },
-  { label: 'Gold', chip: 'bg-gradient-to-r from-[#F6E4BC] to-[#E8CB93]' },
-  { label: 'Platinum', chip: 'bg-gradient-to-r from-[#E9E3FA] to-[#D8D0F3]' },
-  { label: 'Diamond', chip: 'bg-gradient-to-r from-[#C9F1F5] to-[#A9E6EC]' },
-] as const;
-
-const GRID = 'grid grid-cols-[0.9fr_1.1fr_1.1fr_1.1fr]';
-
-/** 65.00 → "65", 65.5 → "65.50" (Figma whole dollars dikhata hai) */
 const short = (value: string | number): string => {
   const n = Number(value);
   return Number.isInteger(n) ? String(n) : n.toFixed(2);
 };
 
-/**
- * TODO(backend): abhi API per-level amount nahi deti, isliye har level ko same suggestion amount
- * mil raha hai. Per-level aaye to yahan sirf lookup badalna hai.
- */
-function amountFor(suggestion: PaySuggestion, _level: string): string | null {
-  return suggestion.amount;
-}
+
 
 function marginLabel(margin: string | null): { text: string; tone: string } {
   if (margin === null) return { text: '--', tone: 'text-[#6B6B6B]' };
@@ -879,131 +867,176 @@ function marginLabel(margin: string | null): { text: string; tone: string } {
   return { text, tone: n > 0 ? 'text-[#00A431]' : 'text-[#DD4132]' };
 }
 
+/* ─────────────── Pay suggestions matrix (guide §5) ─────────────── */
+
+const STRATEGY_COLUMNS: { kind: PaySuggestion['kind']; label: string }[] = [
+  { kind: 'standard',   label: 'Standard Pay' },
+  { kind: 'break_even', label: 'Break Even' },
+  { kind: 'priority',   label: 'Priority' },
+];
+
+const MATRIX_GRID = 'grid grid-cols-[0.9fr_1.1fr_1.1fr_1.1fr]';
+
+// Selected-column outline position — must match MATRIX_GRID (0.9 + 1.1 + 1.1 + 1.1 = 4.2fr)
+const COL_WIDTH = (1.1 / 4.2) * 100;
+const COL_LEFT: Record<PaySuggestion['kind'], number> = {
+  standard:   (0.9 / 4.2) * 100,
+  break_even: ((0.9 + 1.1) / 4.2) * 100,
+  priority:   ((0.9 + 2.2) / 4.2) * 100,
+};
+
+const LEVEL_GRADIENTS: Record<number, string> = {
+  1: 'bg-gradient-to-r from-[#E5EDEF] to-[#B3C4CC]', // Silver
+  2: 'bg-gradient-to-r from-[#F1E8D9] to-[#EAC986]', // Gold
+  3: 'bg-gradient-to-r from-[#EDE7F3] to-[#D6CFF9]', // Platinum
+  4: 'bg-gradient-to-r from-[#E4EDEB] to-[#9CE5EC]', // Diamond
+};
+
+
 function PayCard({
-  suggestions,
-  chosen,
-  onChoose,
-  customOn,
-  onCustomOn,
-  customPay,
-  onCustomPay,
-  margin,
+  levels, chosen, onChoose,
+  customOn, onCustomOn, customPay, onCustomPay, margin,
 }: {
-  suggestions: PaySuggestion[];
+  levels: LevelSuggestions[];
   chosen: PaySuggestion['kind'];
   onChoose: (kind: PaySuggestion['kind']) => void;
   customOn: boolean;
   onCustomOn: (on: boolean) => void;
   customPay: string;
-  onCustomPay: (value: string) => void;
+  onCustomPay: (v: string) => void;
   margin: { text: string; verdict: 'profit' | 'loss' | 'break_even' } | null;
 }) {
-  const columns = KINDS.map((k) => suggestions.find((s) => s.kind === k)).filter(
-    (s): s is PaySuggestion => s !== undefined,
-  );
+  // Guide: acceptance null => row hide karo (kisi bhi level pe non-null ho to dikhao)
+  const showAcceptance = levels.some((l) => l.suggestions.some((s) => s.acceptance !== null));
+
+    const isColumnDisabled = (kind: PaySuggestion['kind']) => {
+    return levels.every((l) => {
+      const cell = l.suggestions.find((s) => s.kind === kind);
+      return cell?.amount === null || cell?.amount === undefined;
+    });
+  };
 
   return (
-    <div className="rounded-[15px] border border-[#E5E5E5] bg-white p-[15px]">
+    <div className="rounded-[10px] border border-[#E5E5E5] bg-white p-[15px]">
       <p className="mb-3 text-[14px] font-semibold text-[#000000]">ELAYA Pay Suggestions</p>
 
-      {/* Custom ON hone par suggestions blur + disabled */}
-      <div
-        aria-hidden={customOn}
-        className={cn('transition', customOn && 'pointer-events-none select-none blur-[3px]')}
-      >
-        {/* Table */}
-        <div className={GRID}>
-          {/* Driver Level column */}
-          <div className="flex flex-col">
-            <div className="flex h-[30px] items-center justify-center rounded-l-[7px] bg-[#E5E5E5] text-[12px] font-semibold text-[#1C1C1C]">
+      <div className={cn('transition', customOn && 'pointer-events-none select-none opacity-70 blur-[2px]')}>
+        {/* Table part (header → last level row) — wrapped so the outline covers it fully */}
+        <div className="relative">
+          {/* Selected column outline — one box around the whole column */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 z-10 border border-[#D0FF13] transition-all"
+            style={{ left: `${COL_LEFT[chosen]}%`, width: `${COL_WIDTH}%` }}
+          />
+
+          {/* Header */}
+          <div className={MATRIX_GRID}>
+            <div className="flex h-[30px] items-center justify-center rounded-l-[6px] bg-[#E5E5E5] text-[12px] font-medium text-[#1C1C1C]">
               Driver Level
             </div>
-            <div className="flex h-[34px] items-center justify-center text-[12px] font-semibold text-[#1C1C1C]">
-              Acceptance
-            </div>
-            {LEVELS.map((level) => (
-              <div key={level.label} className="flex h-[36px] items-center justify-center">
-                <span
-                  className={cn(
-                    'inline-flex h-[22px] w-[70px] items-center justify-center rounded-[5px] text-[12px] font-medium text-[#1C1C1C]',
-                    level.chip,
-                  )}
-                >
-                  {level.label}
-                </span>
-              </div>
-            ))}
+            {STRATEGY_COLUMNS.map(({ kind, label }) => {
+              const selected = chosen === kind;
+              return (
+                <div key={kind} className={cn(
+                  'flex h-[30px] items-center justify-center text-[12px] font-medium text-[#1C1C1C]',
+                  selected ? 'bg-[#F7FEE4]' : 'bg-[#E5E5E5]',
+                )}>
+                  {label}
+                </div>
+              );
+            })}
           </div>
 
-          {/* Suggestion columns */}
-          {columns.map((suggestion, idx) => {
-            const selected = chosen === suggestion.kind;
-            const isLast = idx === columns.length - 1;
-            return (
-              <div
-                key={suggestion.kind}
-                className={cn(
-                  'flex flex-col text-center',
-                  selected && 'bg-[#F7FCE8] ring-1 ring-inset ring-[#D0FF13]',
-                )}
-              >
-                <div
-                  className={cn(
-                    'flex h-[30px] items-center justify-center text-[12px] font-medium text-[#1C1C1C]',
-                    !selected && 'bg-[#E5E5E5]',
-                    !selected && isLast && 'rounded-r-[6px]',
-                  )}
-                >
-                  {COLUMN_TITLE[suggestion.kind]}
-                </div>
-                <div
-                  className={cn(
-                    'flex h-[34px] items-center justify-center text-[12px] font-semibold capitalize',
-                    acceptanceTone(suggestion.acceptance),
-                  )}
-                >
-                  {suggestion.acceptance ?? '--'}
-                </div>
-                {LEVELS.map((level) => {
-                  const amount = amountFor(suggestion, level.label);
-                  const m = marginLabel(suggestion.margin);
-                  return (
-                    <div
-                      key={level.label}
-                      className="flex h-[36px] items-center justify-center whitespace-nowrap text-[12px] font-semibold tabular-nums"
-                    >
-                      <span className="text-[#1C1C1C]">
-                        {amount === null ? '--' : `$${short(amount)}`}
-                      </span>
-                      <span className="mx-1 text-[#C9C9C9]">•</span>
-                      <span className={m.tone}>{m.text}</span>
-                    </div>
-                  );
-                })}
+          {/* Acceptance row (hidden if all null) */}
+          {showAcceptance && (
+            <div className={MATRIX_GRID}>
+              <div className="flex h-[28px] items-center justify-center text-[11px] text-[#6B6B6B]">
+                Acceptance
               </div>
-            );
-          })}
+              {STRATEGY_COLUMNS.map(({ kind }) => {
+                const cell = levels[0]?.suggestions.find((s) => s.kind === kind);
+                const selected = chosen === kind;
+                return (
+                  <div key={kind} className={cn(
+                    'flex h-[28px] items-center justify-center text-[11px] font-medium capitalize',
+                    acceptanceTone(cell?.acceptance ?? null),
+                    selected && 'bg-[#F7FEE4]',
+                  )}>
+                    {cell?.acceptance ?? '--'}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* One row per level */}
+          {levels.map((level) => (
+            <div key={level.driver_level_id} className={MATRIX_GRID}>
+                <div className="flex h-[36px] items-center justify-center">
+        <span className={cn(
+          "inline-flex h-[22px] w-[74px] items-center justify-center rounded-[5px] text-[11px] font-medium text-[#1C1C1C]",
+          LEVEL_GRADIENTS[level.position] ?? 'bg-[#F0F0F0]' 
+        )}>
+          {level.driver_level_name}
+        </span>
+      </div>
+              {STRATEGY_COLUMNS.map(({ kind }) => {
+                const cell = level.suggestions.find((s) => s.kind === kind);
+                const selected = chosen === kind;
+                return (
+                  <div key={kind} className={cn(
+                    'flex h-[36px] flex-col items-center justify-center whitespace-nowrap text-[10px] font-medium tabular-nums',
+                    selected && 'bg-[#F7FEE4]',
+                  )}>
+                    {cell?.amount === null ? (
+                      // Guide: amount null => note dikhao, 0 nahi
+                      <span className="px-1 text-center text-[10px] leading-tight text-[#6B6B6B]" title={cell?.note}>
+                        {/* {cell?.note ?? '--'} */}
+                        --
+                      </span>
+                    ) : (
+                      <span className="text-[#1C1C1C]">
+                        ${short(cell?.amount ?? '')}
+                        {cell?.margin != null && (
+                          <>
+                            <span className="mx-1 text-[#C9C9C9]">•</span>
+                            <span className={marginLabel(cell.margin).tone}>
+                              {marginLabel(cell.margin).text}
+                            </span>
+                          </>
+                        )}
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          ))}
         </div>
 
-        {/* Select / Selected buttons */}
-        <div className={cn(GRID, 'mt-3')}>
+              {/* Select buttons — ONE PER COLUMN */}
+        <div className={cn(MATRIX_GRID, 'mt-3')}>
           <div />
-          {columns.map((suggestion) => {
-            const selected = chosen === suggestion.kind;
+          {STRATEGY_COLUMNS.map(({ kind }) => {
+            const selected = chosen === kind;
+            const disabled = isColumnDisabled(kind); 
+
             return (
-              <div key={suggestion.kind} className="px-2">
+              <div key={kind} className="px-2">
                 <button
                   type="button"
-                  disabled={suggestion.amount === null}
-                  onClick={() => onChoose(suggestion.kind)}
+                  onClick={() => onChoose(kind)}
+                  disabled={disabled} 
                   className={cn(
-                    'h-[30px] w-full rounded-[6px] border text-[12px] font-semibold transition-colors disabled:opacity-50',
-                    selected
+                    'h-[30px] w-full rounded-[6px] border text-[12px] font-medium transition-colors',
+                    selected && !disabled
                       ? 'border-[#1C1C1C] bg-[#1C1C1C] text-white'
                       : 'border-[#E5E5E5] bg-white text-[#1C1C1C] hover:bg-[#F7F7F7]',
+                    disabled && 'opacity-50 cursor-not-allowed hover:bg-white' 
                   )}
                 >
-                  {selected ? 'Selected' : 'Select'}
+                  {selected && !disabled ? 'Selected' : 'Select'}
                 </button>
               </div>
             );
@@ -1013,56 +1046,37 @@ function PayCard({
 
       <hr className="my-4 border-[#E5E5E5]" />
 
-      {/* Custom driver pay */}
+      {/* Custom Driver Pay */}
       <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <label className="flex cursor-pointer items-center gap-3">
-            <input
-              type="checkbox"
-              checked={customOn}
-              onChange={(e) => onCustomOn(e.target.checked)}
-              className="size-[15px] accent-[#1C1C1C]"
-            />
-            <span className="text-[14px] font-semibold text-[#1C1C1C]">
-              Enter Custom Driver Pay
-            </span>
-          </label>
+        <label className="flex cursor-pointer items-center gap-3">
+          <input type="checkbox" checked={customOn} onChange={(e) => onCustomOn(e.target.checked)}
+                 className="size-[18px] accent-[#1C1C1C]" />
+          <span className="text-[14px] font-semibold text-[#1C1C1C]">Enter Custom Driver Pay</span>
+        </label>
 
-          <div
-            className={cn(
-              'flex h-10 w-[150px] items-stretch overflow-hidden rounded-[10px] border border-[#6B6B6B] bg-white',
-              !customOn && 'opacity-60',
-            )}
-          >
-            <span className="flex w-10 items-center justify-center border-r border-[#E5E5E5] text-[18px] font-semibold text-[#1C1C1C]">
-              $
-            </span>
-            <input
-              inputMode="decimal"
-              disabled={!customOn}
-              placeholder="0"
-              value={customPay}
-              onChange={(e) => {
-                const v = e.target.value;
-                if (v === '' || /^\d*\.?\d{0,2}$/.test(v)) onCustomPay(v);
-              }}
-              onBlur={() => onCustomPay(formatPay(customPay))}
-              className="w-full min-w-0 border-0 bg-transparent px-3 text-[14px] font-medium tabular-nums text-[#1C1C1C] outline-none placeholder:text-[#6B6B6B]"
-            />
-          </div>
+        <div className={cn(
+          'flex h-10 w-[150px] items-stretch overflow-hidden rounded-[10px] border border-[#6B6B6B]/50 bg-white',
+          !customOn && 'opacity-60',
+        )}>
+          <span className="flex w-10 items-center justify-center border-r border-[#E5E5E5] text-[18px] font-semibold text-[#1C1C1C]">$</span>
+          <input
+            inputMode="decimal" disabled={!customOn} placeholder="0" value={customPay}
+            onChange={(e) => {
+              const v = e.target.value;
+              if (v === '' || /^\d*\.?\d{0,2}$/.test(v)) onCustomPay(v);
+            }}
+            onBlur={() => onCustomPay(formatPay(customPay))}
+            className="w-full min-w-0 border-0 bg-transparent px-3 text-[14px] font-medium tabular-nums text-[#1C1C1C] outline-none placeholder:text-[#6B6B6B]"
+          />
         </div>
 
         {customOn && margin !== null && (
-          <span
-            className={cn(
-              'whitespace-nowrap text-[14px] font-bold tabular-nums',
-              margin.verdict === 'loss'
-                ? 'text-[#DD4132]'
-                : margin.verdict === 'profit'
-                  ? 'text-[#00A431]'
-                  : 'text-[#6B6B6B]',
-            )}
-          >
+          <span className={cn(
+            'whitespace-nowrap text-[14px] font-bold tabular-nums',
+            margin.verdict === 'loss' ? 'text-[#DD4132]'
+              : margin.verdict === 'profit' ? 'text-[#00A431]'
+              : 'text-[#6B6B6B]',
+          )}>
             {margin.text}
           </span>
         )}
@@ -1070,6 +1084,8 @@ function PayCard({
     </div>
   );
 }
+
+
 
 /* ─────────────── helpers ─────────────── */
 

@@ -1,4 +1,6 @@
 // src/types/accepted.types.ts
+import type { DriverLevel } from './ride-routes.types';
+
 
 export interface AcceptedRider {
   id: number;
@@ -33,6 +35,11 @@ export interface AcceptedDriver {
   vehicle_name: string;
   email: string;
   phone: string;
+  
+   level: DriverLevel | null;
+  rating: string | null;
+  routes_completed: number;
+  acceptance_rate: number | null;
 }
 
 export interface AcceptedGroup {

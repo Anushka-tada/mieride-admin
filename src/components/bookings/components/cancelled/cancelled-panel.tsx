@@ -197,6 +197,7 @@ const STATUS: Record<RefundOutcome, { label: string; tone: string }> = {
   partial: { label: 'Partially Refunded', tone: 'bg-[#FFBF00] text-[#1C1C1C]' },
   none: { label: 'No Refund', tone: 'bg-[#DD4132] text-[#FFFFFF]' },
   double: { label: '2× Refunded', tone: 'bg-[#8B57ED] text-[#FFFFFF]' },
+  null: { label: 'null', tone: 'bg-[#8B57ED] text-[#FFFFFF]' },
 };
 
 /** Ride-type chip palette, mirroring the other tables. */
@@ -367,8 +368,10 @@ export function CancelledPanel() {
             <tbody>
               {rows.map((rawRow, i) => {
                 const row = rawRow as Cancellation & ExtraFields;
-                const status = STATUS[row.refund_outcome];
-
+           //     const status = STATUS[row.refund_outcome];
+             const status = row.refund_outcome 
+  ? STATUS[row.refund_outcome] 
+  : { label: 'Unknown', tone: 'bg-gray-200 text-gray-800' };
 
   const displayId = row.booking_id  ;     
 

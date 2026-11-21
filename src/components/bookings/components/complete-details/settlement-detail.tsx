@@ -37,6 +37,7 @@ import messages from '@/assets/icons/messages.svg';
 import dropoff from '@/assets/icons/dropoff.svg';
 import pickedUp from '@/assets/icons/pickedUp.svg';
 import driverArrived from '@/assets/icons/driverArrived.svg';
+import { DriverLevelBadge } from '@/components/common/ui/driver-level-badge';
 
 import {
   completeRoute,
@@ -625,9 +626,12 @@ function DriverInfoCard({ route }: { route: Route }) {
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <span className="inline-block rounded-[5px] bg-[#353535] px-4 py-[5px] text-[10px] font-medium text-white">
-            ID: {driver.unique_id ?? '--'}
-          </span>
+          <div className="flex items-center gap-2">
+                       <span className="inline-block rounded-[5px] bg-[#353535] px-[17px] py-[6px] text-[10px] font-medium text-white">
+                         ID: {driver.unique_id}
+                       </span>
+                       <DriverLevelBadge level={driver.level} />
+                     </div>
           <p className="mt-1 text-[16px] font-bold leading-tight text-[#1C1C1C]">{driver.name}</p>
           <p className="text-[12px] font-medium text-[#1C1C1C]">{metaParts.join(' · ')}</p>
         </div>

@@ -29,6 +29,43 @@ const RIDE_TYPES = [
   { name: 'Mie Personal Express', accent: '#1D4ED8' },
 ] as const;
 
+/**
+ * Driver level presets, cycled by `(id - 1) % 6` so every screen carries one of each.
+ *
+ *   0 — New (never rated, never placed)  → neutral shield, "New · 1st Ride · 100% AR"
+ *   1 — Unplaced but rated               → neutral shield, "★ 4.50 · 41 Rides · 76% AR"
+ *   2 — Silver   (position 1)            → silver badge
+ *   3 — Gold     (position 2)            → gold badge
+ *   4 — Platinum (position 3)            → platinum badge
+ *   5 — Diamond  (position 4)            → diamond badge
+ *
+ * Route id → preset (id - 1) % 6:
+ *   enroute   (31..34) → New, Unplaced+Rated, Silver, Gold
+ *   accepted  (21..23) → Silver, Gold, Platinum
+ *   offered   (11..15) → Platinum, Diamond, New, Unplaced+Rated, Silver
+ *   completed (41..46) → Platinum, Diamond, New, Unplaced+Rated, Silver, Gold
+ *   missed    (51..59) → New, Unplaced+Rated, Silver, Gold, Platinum, Diamond, New, ...
+ */
+const DRIVER_LEVEL_PRESETS: ReadonlyArray<{
+  level: { id: number; name: string; position: number } | null;
+  rating: string | null;
+  routes_completed: number;
+  acceptance_rate: number | null;
+}> = [
+  // 0 — New: nobody rated them, nobody placed them.
+  { level: null,                                     rating: null,   routes_completed: 0,   acceptance_rate: 100 },
+  // 1 — Unplaced but rated: has history, no rung assigned. Neutral shield, real stats.
+  { level: null,                                     rating: '4.50', routes_completed: 41,  acceptance_rate: 76 },
+  // 2 — Silver (position 1)
+  { level: { id: 1, name: 'Silver',   position: 1 }, rating: '4.20', routes_completed: 15,  acceptance_rate: 88 },
+  // 3 — Gold (position 2)
+  { level: { id: 2, name: 'Gold',     position: 2 }, rating: '4.50', routes_completed: 89,  acceptance_rate: 92 },
+  // 4 — Platinum (position 3)
+  { level: { id: 3, name: 'Platinum', position: 3 }, rating: '4.80', routes_completed: 156, acceptance_rate: 95 },
+  // 5 — Diamond (position 4)
+  { level: { id: 4, name: 'Diamond',  position: 4 }, rating: '4.95', routes_completed: 342, acceptance_rate: 99 },
+];
+
 // Long enough that Current Group runs to a second page, which is what the desk sees.
 export const QUEUE_FIXTURE: WaitingBooking[] = Array.from({ length: 48 }, (_, i) => {
   const [from, to] = CITIES[i % CITIES.length]!;
@@ -65,11 +102,11 @@ function stopsFor(routeId: number, bookings: number[]): RouteStop[] {
     arrived_at: null,
     completed_at: null,
     rider_id: 1 + i,
-    rider_name: "john",
-    rider_image: null, // 👈 ADDED to fix build error
+    rider_name: 'john',
+    rider_image: null,
     passengers: 1,
   }));
-  
+
   const dropoffs = bookings.map<RouteStop>((bookingId, i) => ({
     id: routeId * 100 + 50 + i,
     booking_id: bookingId,
@@ -82,27 +119,23 @@ function stopsFor(routeId: number, bookings: number[]): RouteStop[] {
     arrived_at: null,
     completed_at: null,
     rider_id: 1 + i,
-    rider_name: "john",
-    rider_image: null, // 👈 ADDED to fix build error
+    rider_name: 'john',
+    rider_image: null,
     passengers: 1,
   }));
-  
+
   // The repository orders by (route_id, kind, position), and 'dropoff' sorts before 'pickup' —
   // so the real API hands back drop-offs first. The mock does the same, or a screen that happened
   // to read the array in order would pass here and break against the backend.
   return [...dropoffs, ...pickups];
 }
 
-
-
-// ...existing consts
-
-const BOOKING_RIDER = { 
-  id: 700, 
-  unique_id: 'MIEDR1001', 
-  name: 'John Doe', 
+const BOOKING_RIDER = {
+  id: 700,
+  unique_id: 'MIEDR1001',
+  name: 'John Doe',
   image: null,
-  rider_image: null, // 👈 ADDED to fix build error
+  rider_image: null,
 };
 
 const srcB = (
@@ -245,6 +278,9 @@ function routeFor(id: number, state: Route['state']): Route {
     }
   }
 
+  // Each route id lands on one of the six presets, so every tab carries a mix.
+  const preset = DRIVER_LEVEL_PRESETS[(id - 1) % DRIVER_LEVEL_PRESETS.length]!;
+
   const driver =
     state === 'manual'
       ? null
@@ -258,8 +294,11 @@ function routeFor(id: number, state: Route['state']): Route {
           vehicle_no: 'MH 01 M37',
           vehicle_name: 'Toyota Fortuner',
           vehicle_colour: 'White',
-          routes_completed: id % 3 === 0 ? 0 : 12 + id,
-          acceptance_rate: id % 3 === 0 ? null : 100,
+          routes_completed: preset.routes_completed,
+          acceptance_rate: preset.acceptance_rate,
+          // Point 7 — new fields, both nullable by design.
+          rating: preset.rating,
+          level: preset.level,
         };
 
   return {
@@ -298,7 +337,7 @@ function routeFor(id: number, state: Route['state']): Route {
     all_delivered: stops.every((s) => s.completed_at !== null),
     stops,
     bookings: bookingsFor(id),
-    seats: 4
+    seats: 4,
   };
 }
 

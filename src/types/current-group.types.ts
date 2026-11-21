@@ -31,6 +31,7 @@ export interface GroupBooking {
   ride_type: string | null;
   accent: string | null;
    seats: number | null;
+    is_guaranteed?: number;
 }
 
 export type BookingGroup = GroupBooking[];

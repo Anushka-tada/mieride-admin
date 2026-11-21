@@ -200,7 +200,9 @@ export interface EditRouteBody {
   distance_km?: string | null;
   driver_pay?: string | null;
   pickup_extension_minutes?: number;
+  notify_driver?: number | string | boolean | null;
 }
+
 
 /** Only what is sent is written. `null` and absent differ: absent is unchanged, null is cleared. */
 export async function editRoute(id: number, body: EditRouteBody): Promise<Route> {
@@ -346,6 +348,7 @@ export interface CancelBookingBody {
   // refund_outcome: 'null' | 'partial' | 'none' | 'double';
   // refund_destination: 'wallet' | 'gateway' | 'none';
   // cancellation_fee?: string;
+  refund_outcome?: 'full' | 'double';
   reason?: string;
   cancelled_by?: 'rider' | 'admin' | 'driver';
 }

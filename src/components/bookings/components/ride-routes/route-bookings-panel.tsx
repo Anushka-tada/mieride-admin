@@ -454,6 +454,9 @@ import { toast } from 'sonner';
 import { useCallStore } from '@/call';
 import { toE164 } from '@/utils/phone';
 import { CopyTooltip } from '@/components/common/ui/copy-tooltip';
+import { DriverLevelBadge } from '@/components/common/ui/driver-level-badge';
+import { DriverMetaLine } from '@/components/common/ui/driver-meta-line';
+
 
 function formatStopTime(value: string | null | undefined) {
   if (!value) return '--';
@@ -812,9 +815,12 @@ function RouteDriverCard({ driver }: { driver: RouteDriver }) {
           </Avatar>
 
           <div className="min-w-0 flex-1 pt-1">
-            <span className="inline-block rounded-[5px] bg-[#353535] px-[17px] py-[6px] text-[10px] font-medium text-white">
-              ID: {driver.unique_id ?? '--'}
-            </span>
+             <div className="flex items-center gap-2">
+              <span className="inline-block rounded-[5px] bg-[#353535] px-[17px] py-[6px] text-[10px] font-medium text-white">
+                ID: {driver.unique_id ?? '--'}
+              </span>
+              <DriverLevelBadge level={driver.level} />
+            </div>
             <p className="mt-[1px] text-[16px] font-semibold leading-tight text-[#1C1C1C]">
               {driver.name}
             </p>
@@ -829,6 +835,12 @@ function RouteDriverCard({ driver }: { driver: RouteDriver }) {
               </span>
             </span>
             <p className="text-[13.6px] font-semibold text-[#1C1C1C]">{vehicle}</p>
+
+             <DriverMetaLine
+              rating={driver.rating}
+              routes_completed={driver.routes_completed}
+              acceptance_rate={driver.acceptance_rate}
+            />
           </div>
         </div>
 

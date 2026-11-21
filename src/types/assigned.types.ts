@@ -1,4 +1,6 @@
 // src/types/assigned.types.ts
+import type { DriverLevel } from './ride-routes.types';
+
 
 export interface AssignedRider {
   id: number;
@@ -28,6 +30,8 @@ export interface AssignedDriver {
   name: string;
   vehicle_number: string;
   status: DriverAssignmentStatus;
+    level: DriverLevel | null;
+
 }
 
 export type RideTypeBadgeVariant =
@@ -82,6 +86,7 @@ export interface RouteClaim {
   phone: string;
   total_rides: number;    
   completed_rides: number;  
+    driver_level?: { id: number; name: string; position: number } | null;
 }
 
 export type AssignedFilterChange = Partial<Omit<AssignedFilters, 'perPage'>>;

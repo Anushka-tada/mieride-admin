@@ -287,6 +287,7 @@ interface ClaimDriver {
   vehicle_no?: string;
   total_rides?: number;
   completed_rides?: number;
+   driver_level?: { id: number; name: string; position: number } | null;
 }
 
 const SCROLL_HIDDEN =
@@ -336,17 +337,33 @@ export function ReviewClaimsDialog({ open, onOpenChange, routeId }: Props) {
 
   const drivers = (claimsQuery.data ?? []) as ClaimDriver[];
 
-  const getLevelStyles = (level: string | undefined) => {
-  const l = level?.toLowerCase();
-  switch (l) {
-    case 'silver': return 'bg-gradient-to-r from-[#E5EDEF] to-[#B3C4CC]';
-    case 'gold': return 'bg-gradient-to-r from-[#F1E8D9] to-[#EAC986]';
-    case 'platinum': return 'bg-gradient-to-r from-[#EDE7F3] to-[#D6CFF9]';
-    case 'diamond': return 'bg-gradient-to-r from-[#E4EDEB] to-[#9CE5EC]';
-    default: return 'bg-[#E5E5E5]';
-  }
+
+
+const LEVEL_BY_POSITION: Record<number, string> = {
+  1: 'bg-gradient-to-r from-[#E5EDEF] to-[#B3C4CC] text-[#1C1C1C]', 
+  2: 'bg-gradient-to-r from-[#F1E8D9] to-[#EAC986] text-[#1C1C1C]', // Gold
+  3: 'bg-gradient-to-r from-[#EDE7F3] to-[#D6CFF9] text-[#1C1C1C]', // Platinum
+  4: 'bg-gradient-to-r from-[#E4EDEB] to-[#9CE5EC] text-[#1C1C1C]', // Diamond
 };
 
+function DriverLevelBadge({
+  level,
+}: {
+  level?: { id: number; name: string; position: number } | null;
+}) {
+  if (!level) return <span className="text-[#6B6B6B]">--</span>;
+  const style = LEVEL_BY_POSITION[level.position] ?? 'bg-[#F0F0F0] text-[#1C1C1C]';
+  return (
+    <span
+      className={cn(
+        'inline-flex h-[22px] items-center justify-center rounded-[5px] px-3 text-[11px] font-medium leading-none',
+        style,
+      )}
+    >
+      {level.name}
+    </span>
+  );
+}
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -435,11 +452,9 @@ export function ReviewClaimsDialog({ open, onOpenChange, routeId }: Props) {
                       <td className={CELL}>{i + 1}.</td>
                       <td className={CELL}>{d.name}</td>
 
-                       <td className={CELL}>
-      <span className={cn("inline-flex h-[24px] w-[70px] items-center justify-center rounded-[5px] text-[12px] font-medium text-[#1C1C1C]", getLevelStyles((d as any).level))}>
-        {(d as any).level || '--'}
-      </span>
-    </td>
+                     <td className={CELL}>
+  <DriverLevelBadge level={d.driver_level} />
+</td>
     
                       <td className={CELL}>
                         <span className="mx-auto inline-flex h-[30px] justify-center w-[120px] items-center gap-1.5 rounded-[7px] bg-[#E5E5E5] px-2.5">

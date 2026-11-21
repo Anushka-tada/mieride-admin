@@ -233,7 +233,10 @@ function rowToBooking(row: WaitingBooking): GroupBooking {
     number_of_people: String(row.passengers ?? ''),
     ride_type: row.ride_type,
     accent: row.accent,
-    trip_guarantee: 0,    
+   // trip_guarantee: 0, 
+   // trip_guarantee: 0,    
+     trip_guarantee: row.is_guaranteed ?? 0, 
+    is_guaranteed: row.is_guaranteed,     
     unique_id: null,
     username: '--',
     user_details: null,
@@ -329,6 +332,7 @@ export interface CancelBookingPayload {
   // refund_outcome: 'null' | 'partial' | 'none' | 'double';
   // refund_destination: string;
   // cancellation_fee: string;
+   refund_outcome?: 'full' | 'double';
   reason: string;
   cancelled_by: string;
 }
