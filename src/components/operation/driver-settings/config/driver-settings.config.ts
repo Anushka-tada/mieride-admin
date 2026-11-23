@@ -100,3 +100,71 @@ export const CONFIRMATION_LIMIT_OPTIONS = [
   { value: '10', label: '10 min' },
   { value: '15', label: '15 min' },
 ] as const;
+
+
+// for driver level
+
+export const REVIEW_FREQUENCY_OPTIONS = [
+  { value: 'weekly', label: 'Weekly' },
+  { value: 'every_two_weeks', label: 'Every Two Weeks' },
+  { value: 'monthly', label: 'Monthly' },
+  { value: 'quarterly', label: 'Quarterly' },
+  { value: 'manual_only', label: 'Manual Only' },
+];
+
+export const PERFORMANCE_PERIOD_OPTIONS = [
+  { value: 'prev_7_days', label: 'Previous 7 Days' },
+  { value: 'prev_30_days', label: 'Previous 30 Days' },
+  { value: 'prev_60_days', label: 'Previous 60 Days' },
+  { value: 'prev_90_days', label: 'Previous 90 Days' },
+  { value: 'since_last_review', label: 'Since Last Review' },
+];
+
+export const APPROVAL_METHOD_OPTIONS = [
+  { value: 'automatic', label: 'Automatic' },
+  { value: 'auto_with_admin', label: 'Automatic with Admin Review' },
+  { value: 'manual', label: 'Manual Approval' },
+];
+
+export const MIN_ELIGIBLE_RIDES_OPTIONS = [
+  { value: '10', label: '10 Rides' },
+  { value: '20', label: '20 Rides' },
+  { value: '30', label: '30 Rides' },
+  { value: '50', label: '50 Rides' },
+  { value: 'custom', label: 'Custom' },
+];
+
+export const MIN_RATED_RIDES_OPTIONS = [
+  { value: '5', label: '5 Rides' },
+  { value: '10', label: '10 Rides' },
+  { value: '20', label: '20 Rides' },
+  { value: '30', label: '30 Rides' },
+  { value: 'custom', label: 'Custom' },
+];
+
+export const NO_SHOW_TREATMENT_OPTIONS = [
+  { value: 'count_against_driver', label: 'Count Against Driver' },
+  { value: 'exclude_verified', label: 'Exclude Verified No-Fault' },
+  { value: 'exclude_all', label: 'Exclude All No-Shows' },
+  { value: 'manual_review', label: 'Send for Manual Review' },
+];
+
+export const THIRD_PARTY_RIDES_OPTIONS = [
+  { value: 'include', label: 'Include' },
+  { value: 'include_completed', label: 'Include Completed Rides Only' },
+  { value: 'exclude', label: 'Exclude' },
+];
+
+export const INSUFFICIENT_ACTIVITY_OPTIONS = [
+  { value: 'keep_current', label: 'Keep Current Level' },
+  { value: 'extend_period', label: 'Extend Review Period' },
+  { value: 'not_enough_data', label: 'Mark as Not Enough Data' },
+  { value: 'manual_review', label: 'Send for Manual Review' },
+];
+
+export const LEVEL_CHANGE_EFFECT_OPTIONS = [
+  { value: 'immediately', label: 'Immediately' },
+  { value: 'next_payout', label: 'Next Payout Cycle' },
+  { value: 'next_review', label: 'Next Review Cycle' },
+  { value: 'custom_date', label: 'Custom Date' },
+];

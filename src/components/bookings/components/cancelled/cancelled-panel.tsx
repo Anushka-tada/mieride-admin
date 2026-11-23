@@ -179,8 +179,8 @@ import { useRouteFilters } from '../../hooks/use-route-filters';
 import { RegionSelect } from '../../region-select';
 import { TableSkeleton } from '../../route-cells';
 import {  twoDigits } from '../../utils/route-labels';
-import { ListFilter } from 'lucide-react';
-import { Button } from '@/components/common/ui/button';
+import { CategorySelect } from '../../category-select';
+import { RideTypeSelect } from '../../ridetype-select';
 import { storageUrl } from '@/utils/storage-url';
 import { CopyTooltip } from '@/components/common/ui/copy-tooltip';
 
@@ -272,14 +272,19 @@ export function CancelledPanel() {
           onChange={(q) => setFilters({ q })}
           placeholder="Search a booking, a rider or a city"
         />
-         <Button
-                 size="icon"
-                 className="relative size-[35px] bg-chrome hover:bg-chrome/85"
-               >
-                 <ListFilter aria-hidden />
-                 
-               </Button>
+       
         <RegionSelect value={filters.region} onChange={(region) => setFilters({ region })} />
+
+            <CategorySelect
+              value={filters.category || ''}
+              onChange={(category) => setFilters({ category })}
+            />
+            <RideTypeSelect
+              value={filters.ride_type || ''}
+              onChange={(rideType) => setFilters({ ride_type: rideType })}
+            />
+          
+
         {cancellations.data && (
           <div className="ml-auto">
             <Pagination
@@ -288,6 +293,8 @@ export function CancelledPanel() {
               disabled={cancellations.isPlaceholderData}
               onPageChange={(page) => setFilters({ page })}
             />
+
+
           </div>
         )}
       </div>

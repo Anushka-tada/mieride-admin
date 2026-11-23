@@ -1,3 +1,7 @@
+// // src/types/driver-settings.types.ts
+
+// // ─────────────────────────── Existing Basic Types ───────────────────────────
+
 // export type PayRule = 'fare_percentage' | 'per_kilometre';
 // export type PayoutCycle = 'daily' | 'weekly' | 'fortnightly' | 'monthly';
 // export type PayoutDay =
@@ -10,11 +14,84 @@
 // export type FailedAttemptAction =
 //   | 'move_to_manual' | 'post_to_ride_board' | 'increase_pay_and_retry';
 
+// // ─────────────────────────── Driver Levels Types (NEW) ───────────────────────────
+
+// export type ReviewFrequency = 'weekly' | 'every_two_weeks' | 'monthly' | 'quarterly' | 'manual_only';
+// export type PerformancePeriod = 'prev_7_days' | 'prev_30_days' | 'prev_60_days' | 'prev_90_days' | 'since_last_review';
+// export type ApprovalMethod = 'automatic' | 'auto_with_admin' | 'manual';
+// export type NoShowTreatment = 'count_against_driver' | 'exclude_verified' | 'exclude_all' | 'manual_review';
+// export type ThirdPartyRides = 'include' | 'include_completed' | 'exclude';
+// export type InsufficientActivity = 'keep_current' | 'extend_period' | 'not_enough_data' | 'manual_review';
+// export type LevelChangeEffect = 'immediately' | 'next_payout' | 'next_review' | 'custom_date';
+
+// export interface PerformanceRequirementRow {
+//   id: string;
+//   label: string;
+//   /** Keyed by driver level id (e.g., 1, 2, 3, 4). Use null if not enough data. */
+//   values: Record<number, string | number | null>; 
+// }
+
+// export interface ReviewSchedule {
+//   reviewFrequency: ReviewFrequency | '';
+//   performancePeriod: PerformancePeriod | '';
+//   nextReviewDate: string; // ISO date string or custom format
+//   approvalMethod: ApprovalMethod | '';
+// }
+
+// export interface CalculationRules {
+//   minimumEligibleRides: number | 'custom';
+//   customEligibleRides?: number;
+//   minimumRatedRides: number | 'custom';
+//   customRatedRides?: number;
+//   onTimeGracePeriodMinutes: number;
+//   noShowTreatment: NoShowTreatment | '';
+//   thirdPartyRides: ThirdPartyRides | '';
+//   insufficientActivity: InsufficientActivity | '';
+  
+//   // Switches (Toggles)
+//   complainAssignedRides: boolean;
+//   excludeSystemError: boolean;
+//   excludeRiderCancellations: boolean;
+//   excludeInvalidRequest: boolean;
+//   excludeAdminCancellations: boolean;
+//   excludeVerifyExternalDelays: boolean;
+// }
+
+// export interface UpgradeDowngradeRules {
+//   levelChangeEffect: LevelChangeEffect | '';
+//   customDate?: string;
+//   downgradeWarningDays: number;
+//   insufficientActivityAction: InsufficientActivity | '';
+  
+//   // Switches
+//   manualOverride: boolean;
+//   overrideExpiryRequired: boolean;
+//   overrideReasonRequired: boolean;
+// }
+
+// export interface NotificationSettings {
+//   type: 'level_upgrade' | 'level_downgrade' | 'performance_warning';
+//   push: boolean;
+//   inApp: boolean;
+//   email: boolean;
+//   whatsapp: boolean;
+// }
+
+// export interface DriverLevelsData {
+//   performanceRequirements: PerformanceRequirementRow[];
+//   reviewSchedule: ReviewSchedule;
+//   calculationRules: CalculationRules;
+//   upgradeDowngradeRules: UpgradeDowngradeRules;
+//   notifications: NotificationSettings[];
+//   notifyDriverAboutRouteChanges: boolean;
+// }
+
+// // ─────────────────────────── Existing Pay/Assignment Types ───────────────────────────
+
 // export interface DriverPayRule {
 //   id: string;
 //   rideGroup: string;
 //   payRule: PayRule;
-//   rate: number;
 //   minimumPay: number;
 // }
 
@@ -22,10 +99,10 @@
 //   payoutCycle: PayoutCycle | '';
 //   payoutDay: PayoutDay | '';
 //   quickWithdraw: boolean;
-//   minimumWithdraw: number;
-//   maximumWithdraw: number;
-//   withdrawalFee: number;
-//   requestsPerDay: number;
+//   minimumWithdraw: number | null;
+//   maximumWithdraw: number | null;
+//   withdrawalFee: number | null;
+//   requestsPerDay: number | null;
 // }
 
 // export interface AssignmentRules {
@@ -34,50 +111,50 @@
 //   reconfirmationMinutes: number | null;
 //   confirmationLimitMinutes: number | null;
 //   offerResponseSeconds: number | null;
-//    instantAvailabilityRequired: boolean;
+  
+//   instantAvailabilityRequired: boolean;
 //   scheduledAvailabilityRequired: boolean;
+  
 //   autoReassign: boolean;
 //   reassignmentAttempts: number;
 //   afterFailedAttempts: FailedAttemptAction | '';
-  
-
 //   retryDelaySeconds: number | null;
 //   keepOnRideBoardMinutes: number | null;
 //   autoRepost: boolean;
 //   repostAttempts: number | null;
 //   afterBoardExpiry: string;
 //   repostIntervalMinutes: number | null;
+  
+//   notifyDriverRouteChanges: boolean; 
 // }
 
-// // export interface DriverSettings {
-// //   payRules: DriverPayRule[];
-// //   payout: PayoutSchedule;
-// //   assignment: AssignmentRules;
-// // }
-
-// // Add new interface for rates
-// export interface DriverLevelRates {
-//   silver: number;
-//   gold: number;
-//   platinum: number;
-//   diamond: number;
+// export interface DriverLevel {
+//   id: number;
+//   name: string;
 // }
 
-// export interface RideRate extends DriverLevelRates {
+// export interface RideRate {
 //   id: string;
 //   rideGroup: string;
+//   rates: Record<number, number | null>;
 // }
+
+// // ─────────────────────────── Main Driver Settings Interface ───────────────────────────
 
 // export interface DriverSettings {
 //   payRules: DriverPayRule[];
 //   payout: PayoutSchedule;
 //   assignment: AssignmentRules;
-//   instantRates: RideRate[];      // NEW
-//   rideBoardRates: RideRate[];    // NEW
-//   notifyDriverRouteChanges: boolean; // NEW
+//   levels: DriverLevel[];
+//   instantRates: RideRate[];
+//   rideBoardRates: RideRate[];
+  
+//   // 👈 Naya section yahan add kiya
+//   driverLevels?: DriverLevelsData; 
 // }
 
-export type PayRule = 'fare_percentage' | 'per_kilometre';
+
+
 export type PayoutCycle = 'daily' | 'weekly' | 'fortnightly' | 'monthly';
 export type PayoutDay =
   | 'monday' | 'tuesday' | 'wednesday' | 'thursday'
@@ -89,86 +166,118 @@ export type ScheduledMethod =
 export type FailedAttemptAction =
   | 'move_to_manual' | 'post_to_ride_board' | 'increase_pay_and_retry';
 
-/**
- * One row of Driver Pay Rules — one per RIDE GROUP.
- *
- * Sharing, Personal • 4-Seater, Personal • 6-Seater, Premium. The server derives these from the
- * ride catalogue (`is_shared`, then `is_premium`, then `seats`), so a new seat count adds a row
- * without a release and the client never builds the list itself.
- *
- * NO RATE. The card sets the pay METHOD and the floor; the figure is a cell of the Instant Rate
- * and Ride Board Rate grids below it, per driver level and per channel.
- */
+export type PayRule = 'fare_percentage' | 'per_kilometre';
+
 export interface DriverPayRule {
-  /** `sharing` | `personal_4` | `personal_6` | `premium` — what a Publish sends back. */
   id: string;
-  /** `Personal • 4-Seater` — the Ride Group column. */
   rideGroup: string;
   payRule: PayRule;
   minimumPay: number;
 }
 
 export interface PayoutSchedule {
-  payoutCycle: PayoutCycle | '';
-  payoutDay: PayoutDay | '';
+  payoutCycle: string;
+  payoutDay: string;
   quickWithdraw: boolean;
-  minimumWithdraw: number | null; // Null allowed
-  maximumWithdraw: number | null; // Null allowed
-  withdrawalFee: number | null;   // Null allowed
-  requestsPerDay: number | null;  // Null allowed
+  minimumWithdraw: number | null;
+  maximumWithdraw: number | null;
+  withdrawalFee: number | null;
+  requestsPerDay: number | null;
 }
 
 export interface AssignmentRules {
-  instantMethod: InstantMethod | '';
-  scheduledMethod: ScheduledMethod | '';
+  instantMethod: string;
+  scheduledMethod: string;
   reconfirmationMinutes: number | null;
   confirmationLimitMinutes: number | null;
   offerResponseSeconds: number | null;
-  
   instantAvailabilityRequired: boolean;
   scheduledAvailabilityRequired: boolean;
-  
   autoReassign: boolean;
   reassignmentAttempts: number;
-  afterFailedAttempts: FailedAttemptAction | '';
+  afterFailedAttempts: string;
   retryDelaySeconds: number | null;
   keepOnRideBoardMinutes: number | null;
   autoRepost: boolean;
   repostAttempts: number | null;
   afterBoardExpiry: string;
   repostIntervalMinutes: number | null;
-  
-  notifyDriverRouteChanges: boolean; // 👈 PDF ke hisaab se yahan aaya
+  notifyDriverRouteChanges: boolean;
 }
 
-/**
- * One column of both rate grids.
- *
- * FROM THE SERVER, NOT A CONSTANT HERE. The ids are rows of `driver_levels`; hard-coding 1 to 4
- * writes every rate against whatever happens to hold those ids, which is only Silver to Diamond
- * on a database nobody has edited by hand.
- */
-export interface DriverLevel {
+export interface  DriverLevel {
   id: number;
-  /** `Silver` — what the column header prints, and what tints it. */
   name: string;
+  colorClass?: string; 
 }
 
-/** One row of a rate grid: a ride group, and its figure at each level. */
 export interface RideRate {
-  /** The ride group key, matching the pay rule's `id`. */
   id: string;
   rideGroup: string;
-  /** Keyed by driver level id. Null is an empty cell, which is NOT a rate of zero. */
   rates: Record<number, number | null>;
+}
+
+export type LevelMetric =
+  | 'acceptance_rate'
+  | 'completion_rate'
+  | 'on_time_pickup'
+  | 'rider_rating'
+  | 'rides_completed';
+
+export interface LevelRequirement {
+  driverLevelId: number;
+  metric: LevelMetric;
+  threshold: number | null;
+}
+
+export interface NotificationSettings {
+  type: string;
+  push: boolean;
+  inApp: boolean;
+  email: boolean;
+  whatsapp: boolean;
+}
+
+export interface DriverLevelsData {
+  reviewSchedule: {
+    reviewFrequency: string;
+    performancePeriod: string;
+    nextReviewDate: string | null;
+    approvalMethod: string;
+  };
+  calculationRules: {
+    minimumEligibleRides: number;
+    minimumRatedRides: number;
+    onTimeGracePeriodMinutes: number;
+    noShowTreatment: string;
+    thirdPartyRides: string;
+    insufficientActivity: string;
+    complainAssignedRides: boolean;
+    excludeSystemError: boolean;
+    excludeRiderCancellations: boolean;
+    excludeInvalidRequest: boolean;
+    excludeAdminCancellations: boolean;
+    excludeVerifyExternalDelays: boolean;
+  };
+  upgradeDowngradeRules: {
+    levelChangeEffect: string;
+    levelChangeEffectDate: string | null;
+    downgradeWarningDays: number | null;
+    insufficientActivityAction: string;
+    manualOverride: boolean;
+    overrideExpiryRequired: boolean;
+    overrideReasonRequired: boolean;
+  };
+  notifications: NotificationSettings[];
+  requirements: LevelRequirement[];
 }
 
 export interface DriverSettings {
   payRules: DriverPayRule[];
   payout: PayoutSchedule;
   assignment: AssignmentRules;
-  /** The grids' columns, lowest rung first. Silver is the one every driver is paid at. */
   levels: DriverLevel[];
   instantRates: RideRate[];
   rideBoardRates: RideRate[];
+  levelPolicy: DriverLevelsData;
 }

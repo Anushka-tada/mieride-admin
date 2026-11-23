@@ -199,8 +199,8 @@ import { TableSkeleton } from '../../route-cells';
 import { tripEstimate } from '../../utils/route-labels';
 import { CopyTooltip } from '@/components/common/ui/copy-tooltip';
 import Arrow from '@/assets/icons/arrowRight.svg';
-// import { CategorySelect } from '../../category-select';
-// import { RideTypeSelect } from '../../ridetype-select';
+import { CategorySelect } from '../../category-select';
+import { RideTypeSelect } from '../../ridetype-select';
 
 /** Assigned/Manual chrome — muted header band, white card rows with a 10px background gap. */
 const HEAD =
@@ -265,14 +265,14 @@ export function EnroutePanel() {
         
         <RegionSelect value={filters.region} onChange={(region) => setFilters({ region })} />
 
-           {/* <CategorySelect
+           <CategorySelect
     value={filters.category || ''}
     onChange={(category) => setFilters({ category })}
   />
   <RideTypeSelect
     value={filters.ride_type || ''}
     onChange={(rideType) => setFilters({ ride_type: rideType })}
-  /> */}
+  />
 
         {routes.data && (
           <div className="ml-auto">

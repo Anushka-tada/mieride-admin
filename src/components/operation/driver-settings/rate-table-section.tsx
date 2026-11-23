@@ -1,3 +1,5 @@
+
+
 import { cn } from '@/utils/cn';
 import type { DriverLevel, PayRule, RideRate } from '@/types/driver-settings.types';
 
@@ -6,10 +8,8 @@ import { NumericField } from './numeric-field';
 interface Props {
   title: string;
   subtitle: string;
-  /** The grid's columns, lowest rung first — rows of `driver_levels`, never a constant here. */
   levels: DriverLevel[];
   data: RideRate[];
-  /** The pay rule each row is read under, so the header can say what its figures mean. */
   payRuleFor: (rideGroup: string) => PayRule | undefined;
   onChange: (data: RideRate[]) => void;
   isEditing: boolean;
@@ -31,7 +31,6 @@ const LEVEL_TINTS: Record<string, string> = {
 
 const tintFor = (name: string): string => LEVEL_TINTS[name.toLowerCase()] ?? 'bg-[#E5E5E5] text-[#1C1C1C]';
 
-/** What a figure in this grid means — the same unit the row's pay rule gives it. */
 const unitOf = (payRule: PayRule | undefined): string => (payRule === 'per_kilometre' ? '$/Km' : '%');
 
 export function RateTableSection({ title, subtitle, levels, data, payRuleFor, onChange, isEditing }: Props) {
@@ -41,8 +40,7 @@ export function RateTableSection({ title, subtitle, levels, data, payRuleFor, on
     );
   };
 
-  // The Ride Group column, then one per level. Written from the level count so a ladder the desk
-  // has added a rung to still lines its header up with its cells.
+  
   const gridTemplate = { gridTemplateColumns: `1.2fr repeat(${Math.max(levels.length, 1)}, 1fr)` };
 
   return (
