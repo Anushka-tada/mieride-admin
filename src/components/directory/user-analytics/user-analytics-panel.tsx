@@ -133,7 +133,7 @@ export function UserAnalyticsPanel() {
             <PeriodSelect />
           </div>
 
-          <div className="flex flex-col gap-[22px] mt-11">
+          <div className="flex flex-col gap-[25px] mt-11">
             {locations.map((loc, i) => (
               <div key={i} className="flex items-center">
                 <span className="w-[86px] shrink-0 text-[12px] font-medium text-[#1C1C1C]">{loc.name}</span>

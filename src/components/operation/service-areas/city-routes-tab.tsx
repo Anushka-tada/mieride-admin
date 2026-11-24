@@ -17,6 +17,7 @@ import type {
   CityRouteFormData,
   CityRouteSummaryChip,
    CityRouteStatus,
+   
 } from '@/types/service-areas.types';
 
 import {
@@ -29,8 +30,11 @@ import {
   cityRoutesQuery,
   useCreateCityRoute,
   useUpdateCityRoute,
+  useCreateCity, 
 } from './hooks/use-service-areas';
 import { Can } from '@/auth'; 
+import { searchCities } from './apis/service-areas.api';
+import type { CityPayload } from '@/types/service-areas.types';
 
 const FALLBACK_CHIPS: FilterChip[] = [
   { id: 'all', label: 'All', count: 0, dotColor: '#00A431' },
@@ -85,15 +89,74 @@ export function CityRoutesTab() {
     setEditingRoute(route);
     setDialogOpen(true);
   };
+  const createCityMutation = useCreateCity();
 
-  const handleSubmit = (form: CityRouteFormData) => {
+
+  // const handleSubmit = (form: CityRouteFormData) => {
+  //   const payload = {
+  //     city: form.city!,
+  //     pricing_model_id: form.pricing_model_id!,
+  //     ride_frequency_minutes: form.ride_frequency_minutes!,
+  //     pickup_at: form.pickup_at,
+  //     dropoff_by: form.dropoff_by,
+  //        status: (form.status || 'active') as CityRouteStatus,
+  //   };
+
+  //   if (editingRoute) {
+  //     updateMutation.mutate(
+  //       { id: editingRoute.id, payload },
+  //       { onSuccess: () => setDialogOpen(false) },
+  //     );
+  //   } else {
+  //     createMutation.mutate(payload, { onSuccess: () => setDialogOpen(false) });
+  //   }
+  // };
+
+ 
+const handleSubmit = async (form: CityRouteFormData) => {
+  try {
+    let cityId = form.city;
+
+  
+    if (cityId === null && form.city_name.trim().length > 0) {
+      const cityName = form.city_name.trim();
+      try {
+        const createdCity = await createCityMutation.mutateAsync({
+          name: cityName,
+          province_id: form.province_id ?? undefined, 
+          lat: form.lat ?? undefined,
+          long: form.long ?? undefined,
+        } as CityPayload);
+        cityId = createdCity.id;
+      } catch (error: unknown) {
+        const err = error as { response?: { data?: { error?: { code?: string } } } };
+        if (err?.response?.data?.error?.code === 'CITY_ALREADY_EXISTS') {
+          const existing = await searchCities(cityName);
+          const match = existing.find(
+            (c) => c.name.toLowerCase() === cityName.toLowerCase() && c.id !== null,
+          );
+          if (match?.id) {
+            cityId = match.id;
+          } else {
+            throw new Error(`City exists but ID not found: ${cityName}`, { cause: error });
+          }
+        } else {
+          throw error;
+        }
+      }
+    }
+
+    if (cityId === null) {
+      throw new Error('City is required');
+    }
+
     const payload = {
-      city_id: form.city_id!,
+      city: cityId,
       pricing_model_id: form.pricing_model_id!,
       ride_frequency_minutes: form.ride_frequency_minutes!,
       pickup_at: form.pickup_at,
       dropoff_by: form.dropoff_by,
-         status: (form.status || 'active') as CityRouteStatus,
+      status: (form.status || 'active') as CityRouteStatus,
     };
 
     if (editingRoute) {
@@ -104,9 +167,15 @@ export function CityRoutesTab() {
     } else {
       createMutation.mutate(payload, { onSuccess: () => setDialogOpen(false) });
     }
-  };
+  } catch (error) {
+    console.error('Failed to submit city route:', error);
+  }
+};
 
-  const isSubmitting = createMutation.isPending || updateMutation.isPending;
+const isSubmitting =
+  createMutation.isPending ||
+  updateMutation.isPending ||
+  createCityMutation.isPending;
 
   return (
     <div className="space-y-4 pt-4">

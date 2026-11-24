@@ -180,17 +180,21 @@ export interface CityRouteSummaryChip {
 }
 
 export interface CityRouteFormData {
-  city_id: number | null;
+  city: number | null;
   city_name: string;
   pricing_model_id: number | null;
   ride_frequency_minutes: number | null;
   pickup_at: boolean;
   dropoff_by: boolean;
    status: CityRouteStatus | '';
+    province_id?: number | null;
+  lat?: string | null;
+  long?: string | null;
+  
 }
 
 export interface CityRoutePayload {
-  city_id: number;
+  city: number;
   pricing_model_id: number;
   ride_frequency_minutes: number;
   pickup_at: boolean;

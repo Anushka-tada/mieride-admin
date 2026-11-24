@@ -32,7 +32,7 @@ import {
 import { Can } from '@/auth';
 
 const EMPTY_FORM: CityRouteFormData = {
-  city_id: null,
+  city: null,
   city_name: '',
   pricing_model_id: null,
   ride_frequency_minutes: null,
@@ -72,7 +72,7 @@ export function CityRouteFormDialog({
     if (!open) return;
     if (cityRoute) {
       setData({
-        city_id: cityRoute.city_id ?? null,
+        city: cityRoute.city_id ?? null,
         city_name: cityRoute.city,
         pricing_model_id: cityRoute.pricing_model_id,
         ride_frequency_minutes: cityRoute.ride_frequency_minutes,
@@ -93,10 +93,10 @@ export function CityRouteFormDialog({
   };
 
   const canSubmit =
-    data.city_id !== null &&
-    data.pricing_model_id !== null &&
-    data.ride_frequency_minutes !== null &&
-    (data.pickup_at || data.dropoff_by);
+    ((data.city !== null) || data.city_name.trim().length > 0) && 
+  data.pricing_model_id !== null &&
+  data.ride_frequency_minutes !== null &&
+  (data.pickup_at || data.dropoff_by);
 
   const handleSubmit = () => {
     if (!canSubmit) return;
@@ -167,7 +167,7 @@ export function CityRouteFormDialog({
                   onChange={(e) => {
                     setCityQuery(e.target.value);
                     setCityOpen(true);
-                    handleChange({ city_id: null, city_name: e.target.value });
+                    handleChange({ city: null, city_name: e.target.value });
                   }}
                   onFocus={() => setCityOpen(true)}
                   onBlur={() => {
@@ -190,11 +190,17 @@ export function CityRouteFormDialog({
                           key={city.id}
                           type="button"
                           onMouseDown={(e) => e.preventDefault()}
-                          onClick={() => {
-                            handleChange({ city_id: city.id, city_name: city.name });
-                            setCityQuery(city.name);
-                            setCityOpen(false);
-                          }}
+                         onClick={() => {
+  handleChange({
+    city: city.id,
+    city_name: city.name,
+    province_id: city.province_id,   
+    lat: city.lat,                   
+    long: city.long,                 
+  });
+  setCityQuery(city.name);
+  setCityOpen(false);
+}}
                           className="flex w-full items-center px-4 py-2.5 text-left text-[13px] text-[#1C1C1C] hover:bg-[#F0F0F0]"
                         >
                           {city.name}

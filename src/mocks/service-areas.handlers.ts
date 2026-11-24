@@ -418,7 +418,7 @@ export const serviceAreaHandlers = [
 
   http.post(apiUrl('/admin/city-routes'), async ({ request }) => {
     const payload = (await request.json()) as CityRoutePayload;
-    const city = cities.find((c) => c.id === payload.city_id); // 👈 Updated to use `cities`
+    const city = cities.find((c) => c.id === payload.city); // 👈 FIXED: city_id -> city
     const model = PRICING_MODELS_FIXTURE.find((m) => m.id === payload.pricing_model_id);
 
     const time_option =
@@ -430,7 +430,7 @@ export const serviceAreaHandlers = [
 
     const newRoute: CityRoute = {
       id: Math.max(0, ...cityRoutes.map((r) => r.id)) + 1,
-      city_id: payload.city_id,
+      city_id: payload.city, // 👈 FIXED: payload.city_id -> payload.city
       city: city?.name ?? 'Unknown',
       province: provinceNameForId(city?.province_id),
       pricing_model_id: payload.pricing_model_id,
@@ -494,7 +494,7 @@ export const serviceAreaHandlers = [
       );
     }
 
-    const city = cities.find((c) => c.id === payload.city_id); // 👈 Updated to use `cities`
+    const city = cities.find((c) => c.id === payload.city); // 👈 FIXED: city_id -> city
     const model = PRICING_MODELS_FIXTURE.find((m) => m.id === payload.pricing_model_id);
 
     const time_option =
@@ -506,7 +506,7 @@ export const serviceAreaHandlers = [
 
     const updated: CityRoute = {
       ...cityRoutes[idx]!,
-      city_id: payload.city_id,
+      city_id: payload.city, // 👈 FIXED: payload.city_id -> payload.city
       city: city?.name ?? cityRoutes[idx]!.city,
       province: city ? provinceNameForId(city.province_id) : cityRoutes[idx]!.province,
       pricing_model_id: payload.pricing_model_id,

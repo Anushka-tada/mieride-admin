@@ -87,7 +87,6 @@ export function UserDirectoryPanel() {
           </button>
         </div>
       </div>
-
       {/* 👇 3. Table Container (Aapka exact table design) */}
       <div className="relative overflow-x-auto ">
         <table className="w-full table-fixed border-separate border-spacing-0 text-left text-xs min-w-[1000px]">

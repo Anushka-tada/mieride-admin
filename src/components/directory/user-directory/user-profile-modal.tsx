@@ -246,7 +246,7 @@ function PersonalDetailsTab({ user }: { user: User }) {
 // ==========================================
 function FundsTab({ user }: { user: User }) {
   const [actionType, setActionType] = useState<'add' | 'deduct'>('add');
-  
+
   const transactions = [
     { type: 'topup', title: 'Wallet top-up', desc: 'Interac E-Transfer • 09:40 AM', id: 'TXN-00008', amount: '+$100.00', status: 'Awaiting approval', date: '02 Nov 2026', color: 'text-[#FFB500]', bg: 'bg-yellow-50' },
     { type: 'ride', title: 'Ride payment', desc: 'MIE-00001 • 09:40 AM', id: 'TXN-00008', amount: '-$35.00', status: 'Completed', date: '02 Nov 2026', color: 'text-[#00A431]', bg: 'bg-green-50' },
@@ -255,105 +255,147 @@ function FundsTab({ user }: { user: User }) {
     { type: 'added', title: 'Money added', desc: 'Interac E-Transfer • 09:40 AM', id: 'TXN-00008', amount: '+$150.00', status: 'Completed', date: '01 Nov 2026', color: 'text-[#00A431]', bg: 'bg-green-50' },
   ];
 
+  const groupedTransactions = transactions.reduce<{ date: string; items: typeof transactions }[]>((acc, txn) => {
+    const lastGroup = acc[acc.length - 1];
+    if (lastGroup && lastGroup.date === txn.date) {
+      lastGroup.items.push(txn);
+    } else {
+      acc.push({ date: txn.date, items: [txn] });
+    }
+    return acc;
+  }, []);
+
   return (
     <div className="flex gap-6">
       {/* Left Column (User Funds) */}
-      <div className="w-[320px] shrink-0 flex flex-col gap-2 ">
-          <h3 className="text-[16px] font-bold text-[#1C1C1C] flex items-center gap-2.5 pt-4 pb-3">
+      <div className="w-[320px] shrink-0 flex flex-col gap-2">
+        <h3 className="text-[16px] font-bold text-[#1C1C1C] flex items-center gap-2.5 pt-4 pb-3">
           <img src={userFunds} /> User Funds
-          </h3>
-          <div className='flex flex-col justify-between h-full'>
-        <div className=" flex flex-col gap-[15px]">
-        
-          
-          <div className="bg-[#F7F7F7] rounded-[10px] p-4 py-3 relative overflow-hidden">
-            <span className="text-[14px] text-[#1C1C1C] ">MIE Wallet</span>
-            <p className="text-[25px] font-bold text-[#1C1C1C]">{user.wallet || '$0.00'}</p>
-            <img src={wallet} className="absolute right-[0px] bottom-[2px]  text-[#E5E5E5] opacity-50" />
-          </div>
+        </h3>
+        <div className="flex flex-col justify-between h-full">
+          <div className="flex flex-col gap-[15px]">
+            <div className="bg-[#F7F7F7] rounded-[10px] p-4 py-3 relative overflow-hidden">
+              <span className="text-[14px] text-[#1C1C1C]">MIE Wallet</span>
+              <p className="text-[25px] font-bold text-[#1C1C1C]">{user.wallet || '$0.00'}</p>
+              <img src={wallet} className="absolute right-[0px] bottom-[2px] text-[#E5E5E5] opacity-50" />
+            </div>
 
-          <div className="flex flex-col gap-2">
-            <span className="text-[12px] font-semibold text-[#1C1C1C]">Adjustment Type</span>
-            <div className="flex bg-[#F7F7F7] p-1 rounded-[25px]">
-              <button onClick={() => setActionType('add')} className={cn("flex-1 py-1.5 rounded-[25px] text-[14px] font-medium flex items-center justify-center gap-2.5", actionType === 'add' ? "bg-[#353535] text-[#FFFFFF]" : "text-[#1C1C1C]")}>
-                <Plus className="size-4 rounded-full p-0.5 border" /> Add Funds
-              </button>
-              <button onClick={() => setActionType('deduct')} className={cn("flex-1 py-1.5 rounded-[25px] text-[14px] font-medium flex items-center justify-center gap-2.5", actionType === 'deduct' ? "bg-[#353535] text-[#FFFFFF]" : "text-[#1C1C1C]")}>
-                <Minus className="size-4 rounded-full p-0.5 border" /> Deduct Funds
-              </button>
+            <div className="flex flex-col gap-2">
+              <span className="text-[12px] font-semibold text-[#1C1C1C]">Adjustment Type</span>
+              <div className="flex bg-[#F7F7F7] p-1 rounded-[25px]">
+                <button 
+                  type="button"
+                  onClick={() => setActionType('add')}
+                  className={cn(
+                    'flex-1 py-1.5 rounded-[25px] text-[14px] font-medium flex items-center justify-center gap-2.5',
+                    actionType === 'add' ? 'bg-[#353535] text-[#FFFFFF]' : 'text-[#1C1C1C]',
+                  )}
+                >
+                  <Plus className="size-4 rounded-full p-0.5 border" /> Add Funds
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActionType('deduct')}
+                  className={cn(
+                    'flex-1 py-1.5 rounded-[25px] text-[14px] font-medium flex items-center justify-center gap-2.5',
+                    actionType === 'deduct' ? 'bg-[#353535] text-[#FFFFFF]' : 'text-[#1C1C1C]',
+                  )}
+                >
+                  <Minus className="size-4 rounded-full p-0.5 border" /> Deduct Funds
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <span className="text-[12px] font-semibold text-[#1C1C1C]">Adjustment Amount</span>
+              <input
+                type="text"
+                defaultValue="$10.00"
+                className="h-[50px] px-3 rounded-[10px] border border-[#6B6B6B] text-[20px] font-bold focus:outline-none"
+              />
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <span className="text-[12px] font-semibold text-[#1C1C1C]">Reason</span>
+              <select className="h-[50px] px-3 rounded-[10px] border border-[#6B6B6B] text-[14px] focus:outline-none bg-white">
+                <option>Select reason</option>
+              </select>
             </div>
           </div>
 
-          <div className="flex flex-col gap-2">
-            <span className="text-[12px] font-semibold text-[#1C1C1C]">Adjustment Amount</span>
-            <input type="text" defaultValue="$10.00" className="h-[50px] px-3 rounded-[10px] border border-[#6B6B6B] text-[20px] font-bold focus:outline-none" />
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <span className="text-[12px] font-semibold text-[#1C1C1C]">Reason</span>
-            <select className="h-[50px] px-3 rounded-[10px] border border-[#6B6B6B] text-[14px] focus:outline-none bg-white">
-              <option>Select reason</option>
-            </select>
-          </div>
-          </div>
-
-          <button className="mt-2 w-full py-[13px] bg-[#1C1C1C] text-white rounded-[10px] text-[16px] font-medium hover:bg-black transition-colors">
+          <button
+            type="button"
+            className="mt-2 w-full py-[13px] bg-[#1C1C1C] text-white rounded-[10px] text-[16px] font-medium hover:bg-black transition-colors"
+          >
             Submit
           </button>
-        
-        
         </div>
       </div>
 
-
       {/* Right Column (Transactions) */}
-      <div className="flex-1 flex flex-col gap-5 ">
-         <div className="flex items-center justify-between ">
+      <div className="flex-1 flex flex-col gap-5">
+        <div className="flex items-center justify-between">
           <div className="flex gap-2 bg-[#F7F7F7] rounded-[20px]">
             {['All', 'Money Added', 'Money Spent', 'Refunds & Adjustments'].map((f, i) => (
-              <button key={f} className={cn("px-[27px] py-2 rounded-[22px] text-[12px] font-medium ", i === 0 ? "bg-[#353535] text-white border-transparent" : " text-[#1C1C1E] ")}>
+              <button
+                type="button"
+                key={f}
+                className={cn(
+                  'px-[27px] py-[8.5px] rounded-[22px] text-[12px] font-medium',
+                  i === 0 ? 'bg-[#353535] text-white border-transparent' : 'text-[#1C1C1E]',
+                )}
+              >
                 {f}
               </button>
             ))}
           </div>
           <div className="relative w-[250px]">
-          <Search
-  className="absolute left-2 top-1/2 size-6 -translate-y-1/2 text-[#1C1C1C]"
-  strokeWidth={1.5}
-/>
-            <input type="text" placeholder="Search..." className="w-full h-[34px] pl-9 pr-3 rounded-full border border-[#6B6B6B] border-[0.5px] text-[12px]" />
+            <Search
+              className="absolute left-2 top-1/2 size-6 -translate-y-1/2 text-[#1C1C1C]"
+              strokeWidth={1.5}
+            />
+            <input
+              type="text"
+              placeholder="Search..."
+              className="w-full h-[34px] pl-9 pr-3 rounded-full border border-[#6B6B6B] border-[0.5px] text-[12px]"
+            />
           </div>
         </div>
-      <div className="flex-1  flex flex-col gap-4">
 
-        <div className="flex flex-col gap-2.5">
-          {transactions.map((txn, i) => (
-            <div key={i}>
-              {(i === 0 || txn.date !== transactions[i-1]?.date) && (
-                <p className="text-[12px]  text-[#6B6B6B] ">{txn.date}</p>
-              )}
-              <div className="flex items-center gap-4 p-3 rounded-[10px] border border-[#E5E5E5] bg-[#F9FAFB]">
-                <div className={cn("size-10 rounded-full flex items-center justify-center shrink-0", txn.bg, txn.color)}>
-                   {txn.type === 'topup' && <Clock className="size-5" />}
-                   {txn.type === 'ride' && <CreditCard className="size-5" />}
-                   {txn.type === 'refund' && <RotateCcw className="size-5" />}
-                   {txn.type === 'bonus' && <Gift className="size-5" />}
-                   {txn.type === 'added' && <ShoppingBag className="size-5" />}
-                </div>
-                <div className="flex-1">
-                  <p className="text-[14px] font-semibold text-[#1C1C1C]">{txn.title}</p>
-                  <p className="text-[12px] text-[#6B6B6B]">{txn.desc}</p>
-                  <p className="text-[12px] text-[#6B6B6B]">ID: {txn.id}</p>
-                </div>
-                <div className="text-right">
-                  <p className={cn("text-[16px] font-bold", txn.amount.startsWith('+') ? 'text-[#1C1C1C]' : 'text-[#1C1C1C]')}>{txn.amount}</p>
-                  <p className={cn("text-[12px] font-semibold", txn.color)}>{txn.status}</p>
-                </div>
+        <div className="flex flex-col gap-4">
+          {groupedTransactions.map((group) => (
+            <div key={group.date} className="flex flex-col gap-2">
+              <p className="text-[12px] font-medium text-[#6B6B6B]">{group.date}</p>
+              <div className="rounded-[15px] border border-[#E5E5E5] bg-white">
+                {group.items.map((txn, idx) => (
+                  <div key={idx}>
+                    <div className="flex items-center gap-4 p-4">
+                      <div className={cn('size-10 rounded-full flex items-center justify-center shrink-0', txn.bg, txn.color)}>
+                        {txn.type === 'topup' && <Clock className="size-5" />}
+                        {txn.type === 'ride' && <CreditCard className="size-5" />}
+                        {txn.type === 'refund' && <RotateCcw className="size-5" />}
+                        {txn.type === 'bonus' && <Gift className="size-5" />}
+                        {txn.type === 'added' && <ShoppingBag className="size-5" />}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[14px] font-semibold text-[#1C1C1C]">{txn.title}</p>
+                        <p className="text-[12px] text-[#6B6B6B]">{txn.desc}</p>
+                        <p className="text-[12px] text-[#6B6B6B]">ID: {txn.id}</p>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <p className="text-[16px] font-bold text-[#1C1C1C]">{txn.amount}</p>
+                        <p className={cn('text-[12px] font-semibold', txn.color)}>{txn.status}</p>
+                      </div>
+                    </div>
+                    {idx < group.items.length - 1 && (
+                      <div className="mx-4 border-b border-[#E5E5E5]" />
+                    )}
+                  </div>
+                ))}
               </div>
             </div>
           ))}
         </div>
-      </div>
       </div>
     </div>
   );
@@ -371,55 +413,72 @@ function RideHistoryTab() {
     { route: 'Caledon → Waterloo', tags: 'Standard Ride • Sharing Saver • 2 Passenger', schedule: 'Scheduled • 09:40 AM', amount: '$20.00 refund', status: 'Refunded', date: '01 Nov 2026', statusColor: 'bg-blue-100 text-blue-700' },
   ];
 
+  const groupedRides = rides.reduce<{ date: string; items: typeof rides }[]>((acc, ride) => {
+    const lastGroup = acc[acc.length - 1];
+    if (lastGroup && lastGroup.date === ride.date) {
+      lastGroup.items.push(ride);
+    } else {
+      acc.push({ date: ride.date, items: [ride] });
+    }
+    return acc;
+  }, []);
+
   return (
-    <div className="flex flex-col gap-6 bg-white rounded-[15px] p-6 border border-[#E5E5E5] shadow-sm min-h-[500px]">
+    <div className="flex flex-col gap-6 bg-white  min-h-[500px]">
       <div className="flex items-center justify-between">
         <div className="flex gap-0 bg-[#F7F7F7] rounded-[20px]">
           {['All Rides', 'Completed', 'Cancelled', 'Refunded', 'No-Show'].map((f, i) => (
-            <button key={f} className={cn("px-[34px] py-2 rounded-[22px] text-[12px] font-medium", i === 0 ? "bg-[#353535] text-white border-transparent" : " text-[#1C1C1E] ")}>
+            <button key={f} className={cn("px-[34px] py-[8.5px] rounded-[22px] text-[12px] font-medium", i === 0 ? "bg-[#353535] text-white border-transparent" : " text-[#1C1C1E] ")}>
               {f}
             </button>
           ))}
         </div>
         <div className="relative w-[350px]">
-               <Search
-  className="absolute left-2 top-1/2 size-6 -translate-y-1/2 text-[#1C1C1C]"
-  strokeWidth={1.5}
-/>
+          <Search
+            className="absolute left-2 top-1/2 size-6 -translate-y-1/2 text-[#1C1C1C]"
+            strokeWidth={1.5}
+          />
           <input type="text" placeholder="Search..." className="w-full h-[38px] pl-9 pr-3 rounded-full border border-[#6B6B6B] border-[0.5px] text-[13px]" />
         </div>
       </div>
 
-      <div className="flex flex-col gap-4">
-        {rides.map((ride, i) => (
-          <div key={i}>
-            {(i === 0 || ride.date !== rides[i-1]?.date) && (
-              <p className="text-[12px] font-medium text-[#6B6B6B] mb-3">{ride.date}</p>
-            )}
-            <div className="flex items-center gap-2.5 p-4 rounded-[12px] border border-[#E5E5E5] bg-[#F9FAFB]">
-              <div className="size-10 rounded-[10px] bg-[#F3FFC4] text-[#1C1C1C] flex items-center justify-center font-bold text-[14px]">
+     <div className="flex flex-col gap-4">
+  {groupedRides.map((group) => (
+    <div key={group.date} className="flex flex-col gap-2">
+      <p className="text-[12px] font-medium text-[#6B6B6B]">{group.date}</p>
+      <div className="rounded-[15px] border border-[#E5E5E5] bg-white">
+        {group.items.map((ride, idx) => (
+          <div key={idx}>
+            <div className="flex items-center gap-2.5 p-4">
+              <div className="size-10 rounded-[10px] bg-[#F3FFC4] text-[#1C1C1C] flex items-center justify-center font-bold text-[14px] shrink-0">
                 JD
               </div>
-              <div className="flex-1">
+              <div className="flex-1 min-w-0">
                 <p className="text-[14px] font-semibold text-[#1C1C1C]">{ride.route}</p>
                 <p className="text-[12px] text-[#6B6B6B]">{ride.tags}</p>
-                <p className="text-[12px] text-[#9CA3AF]">{ride.schedule}</p>
+                <p className="text-[12px] text-[#6B6B6B]">{ride.schedule}</p>
               </div>
-              <div className="flex flex-col items-end gap-2">
+              <div className="flex flex-col items-end gap-2 shrink-0">
                 <div className="flex items-center gap-3">
-                   <span className="text-[16px] font-bold text-[#1C1C1C]">{ride.amount}</span>
-                   <span className={cn("px-3.5 py-0.5 rounded-[5px] text-[12px] font-medium", ride.statusColor)}>
-                     {ride.status}
-                   </span>
+                  <span className="text-[16px] font-bold text-[#1C1C1C]">{ride.amount}</span>
+                  <span className={cn("px-3.5 py-0.5 rounded-[5px] text-[12px] font-medium", ride.statusColor)}>
+                    {ride.status}
+                  </span>
                 </div>
                 <button className="text-[12px] font-medium text-[#6B6B6B] flex items-center gap-1 hover:text-[#1C1C1C]">
                   View details <ArrowRight className="size-3" />
                 </button>
               </div>
             </div>
+            {idx < group.items.length - 1 && (
+              <div className="mx-4 border-b border-[#E5E5E5]" />
+            )}
           </div>
         ))}
       </div>
+    </div>
+  ))}
+</div>
     </div>
   );
 }

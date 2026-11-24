@@ -166,7 +166,8 @@ import { useState } from 'react';
 import { EmptyState } from '@/components/common/feedback/empty-state';
 import { ErrorState } from '@/components/common/feedback/error-state';
 import { Pagination } from '@/components/common/ui/pagination';
-import { SearchInput } from '@/components/common/ui/search-input';
+
+import { BookingsSearch } from '../../bookings-search';
 import type { Cancellation, RefundOutcome } from '@/types/ride-routes.types';
 import { cn } from '@/utils/cn';
 
@@ -267,11 +268,7 @@ export function CancelledPanel() {
     <div className="space-y-4 pt-4">
       {/* Filters — Search + Region + Pagination */}
       <div className="flex flex-wrap items-center gap-3">
-        <SearchInput
-          value={filters.q}
-          onChange={(q) => setFilters({ q })}
-          placeholder="Search a booking, a rider or a city"
-        />
+         <BookingsSearch value={filters.q} onChange={(q) => setFilters({ q })} />
        
         <RegionSelect value={filters.region} onChange={(region) => setFilters({ region })} />
 

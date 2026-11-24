@@ -8,7 +8,8 @@ import { EmptyState } from '@/components/common/feedback/empty-state';
 import { ErrorState } from '@/components/common/feedback/error-state';
 import { Button } from '@/components/common/ui/button';
 import { Pagination } from '@/components/common/ui/pagination';
-import { SearchInput } from '@/components/common/ui/search-input';
+
+import { BookingsSearch } from '../../bookings-search';
 import { queryKeys } from '@/config/query-keys';
 import type { QueueHorizon } from '@/types/ride-routes.types';
 
@@ -17,9 +18,10 @@ import { buildRoute, queueQuery } from '../../apis/ride-routes.api';
 import { BookingDetailDialog } from '../../booking-detail-dialog';
 import { useRouteFilters } from '../../hooks/use-route-filters';
 import { QueueTable, QueueTableSkeleton } from './queue-table';
-import { RegionSelect } from '../../region-select';
+import { RegionSelect } from '../../region-select'; 
+import { CategorySelect } from '../../category-select';
+import { RideTypeSelect } from '../../ridetype-select';
 
-import { ListFilter } from 'lucide-react';
 
 
 interface QueuePanelProps {
@@ -69,19 +71,22 @@ export function QueuePanel({ horizon }: QueuePanelProps) {
   return (
     <div className="space-y-4 pt-4">
       <div className="flex flex-wrap items-center gap-3">
-        <SearchInput
-          value={filters.q}
-          onChange={(q) => setFilters({ q })}
-          placeholder="Search a city, a rider or a booking id"
-        />
-             <Button
-                           size="icon"
-                           className="relative size-[35px] bg-chrome hover:bg-chrome/85"
-                         >
-                           <ListFilter aria-hidden />
-                           
-                         </Button>
+        <BookingsSearch value={filters.q} onChange={(q) => setFilters({ q })} />
+               
+         
         <RegionSelect value={filters.region} onChange={(region) => setFilters({ region })} />
+
+             <CategorySelect
+          value={filters.category || ''}
+          onChange={(category) => setFilters({ category })}
+        />
+        
+        <RideTypeSelect
+          value={filters.ride_type || ''}
+          onChange={(rideType) => setFilters({ ride_type: rideType })}
+        />
+
+
         {selected.size > 0 && (
           <div className="flex items-center gap-2">
             <span className="text-xs text-muted-foreground">{selected.size} selected</span>
