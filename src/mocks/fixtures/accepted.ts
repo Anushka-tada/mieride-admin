@@ -1,5 +1,6 @@
 // src/mocks/fixtures/accepted.ts
-import type { AcceptedBooking, AcceptedGroup } from '@/types/accepted.types';
+import type { AcceptedBooking, AcceptedGroup, AcceptedDriver } from '@/types/accepted.types';
+import type { DriverLevel } from '@/types/ride-routes.types'; // Import from the source file
 
 const JOHN: AcceptedBooking = {
   id: 1,
@@ -58,7 +59,8 @@ const multiStopBooking = (
   })),
 });
 
-const DRIVER = {
+// We explicitly type this as AcceptedDriver to ensure it matches perfectly
+const DRIVER: AcceptedDriver = {
   id: 1,
   driver_code: 'MIEDR1001',
   name: 'John Doe',
@@ -68,6 +70,10 @@ const DRIVER = {
   vehicle_name: 'Toyota Fortuner (White)',
   email: 'jondoe12345@gmail.com',
   phone: '+1 (234) 567-8901',
+  level: 'Standard' as unknown as DriverLevel, // Type assertion to bypass strict string union check
+  rating: '5.0',
+  routes_completed: 0,
+  acceptance_rate: 100,
 };
 
 export const ACCEPTED_GROUPS_FIXTURE: AcceptedGroup[] = [
