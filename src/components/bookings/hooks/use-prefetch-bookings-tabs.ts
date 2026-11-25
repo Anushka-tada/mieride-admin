@@ -13,13 +13,21 @@ import {
 import { currentGroupsQuery } from '../components/current-group/api/booking-groups.api';
 
 /** Matches the defaults each panel produces when the URL has no params. */
-const ROUTE_FILTERS: RouteFilters = { page: 1, q: '', region: '' };
+const ROUTE_FILTERS: RouteFilters = {
+  page: 1,
+  q: '',
+  region: '',
+  category: '',
+  ride_type: '',
+};
 const GROUP_FILTERS: CurrentGroupFilters = {
   page: 1,
   perPage: 10,
   date: '',
   region: '',
   q: '',
+  category: '',
+  ride_type: '',
 };
 
 /**
