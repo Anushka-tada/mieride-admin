@@ -373,9 +373,14 @@ export function CancelledPanel() {
               {rows.map((rawRow, i) => {
                 const row = rawRow as Cancellation & ExtraFields;
            //     const status = STATUS[row.refund_outcome];
-             const status = row.refund_outcome 
-  ? STATUS[row.refund_outcome] 
-  : { label: 'Unknown', tone: 'bg-gray-200 text-gray-800' };
+  //            const status = row.refund_outcome 
+  // ? STATUS[row.refund_outcome] 
+  // : { label: 'Unknown', tone: 'bg-gray-200 text-gray-800' };
+
+  const FALLBACK_STATUS = { label: 'Unknown', tone: 'bg-gray-200 text-gray-800' };
+
+// map ke andar
+const status = STATUS[row.refund_outcome as RefundOutcome] ?? FALLBACK_STATUS;
 
   const displayId = row.booking_id  ;     
 

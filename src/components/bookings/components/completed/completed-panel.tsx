@@ -201,6 +201,32 @@ const CELL =
 const bookingBadgeClass = (ride_type: string) =>
   BOOKING_BADGE_STYLES[ride_type] ?? 'bg-[#F7F7F7] text-[#1C1C1C]';
 
+const EARNING = {
+  profit: { label: 'Profit Ride', sign: '+', pill: 'bg-[#E2FFEB] text-[#00A431]', text: 'text-[#00A431]' },
+  loss: { label: 'Loss Ride', sign: '-', pill: 'bg-[#FFEAE8] text-[#DD4132]', text: 'text-[#DD4132]' },
+  even: { label: 'Break-even Ride', sign: '', pill: 'bg-[#FFF6E6] text-[#FFB500]', text: '' },
+} as const;
+
+function EarningStatus({ margin }: { margin?: string | null }) {
+  const m = Number(margin);
+  if (margin == null || margin === '' || Number.isNaN(m)) return <span>--</span>;
+
+  const t = m > 0 ? EARNING.profit : m < 0 ? EARNING.loss : EARNING.even;
+
+  return (
+    <div className="flex items-center justify-center gap-2">
+      <span className={cn('inline-flex h-[22px] items-center whitespace-nowrap rounded-[5px] px-3.5 text-[12px] font-medium', t.pill)}>
+        {t.label}
+      </span>
+      {m !== 0 && (
+        <span className={cn('whitespace-nowrap text-[12px] font-semibold tabular-nums', t.text)}>
+          {t.sign} ${Math.abs(m).toFixed(2)}
+        </span>
+      )}
+    </div>
+  );
+}
+
 /** Completed: settled routes, newest work first. The money lives on the detail screen. */
 export function CompletedPanel() {
   const { filters, setFilters, resetFilters, hasActiveFilters } = useRouteFilters();
@@ -435,9 +461,9 @@ export function CompletedPanel() {
                     </td> */}
 
                     {/* Driver Payout */}
-<td className={cn(CELL, 'text-center font-semibold')}>
-  {/* {route.driver_pay === null ? '--' : `$${route.driver_pay}`} */}
-  NA
+{/* Earning Status */}
+<td className={cn(CELL, 'text-center')}>
+  <EarningStatus margin={route.score?.margin} />
 </td>
 
                     {/* Action — blue pill with arrow */}

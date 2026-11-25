@@ -130,6 +130,7 @@ export interface Route {
     seats: number | null;
       user_total: string;
   level_pay: LevelPay[];
+  score?: ProfitScore | null;
 }
 
 /** One row of Current / Upcoming Group: a booking with no route yet. */
