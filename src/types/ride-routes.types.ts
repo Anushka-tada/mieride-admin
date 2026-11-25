@@ -128,6 +128,8 @@ export interface Route {
   stops: RouteStop[];
    bookings?: RouteBooking[];
     seats: number | null;
+      user_total: string;
+  level_pay: LevelPay[];
 }
 
 /** One row of Current / Upcoming Group: a booking with no route yet. */
@@ -189,11 +191,27 @@ export interface RouteImpact {
   driver_payout: string | null;
   breaks_route_hike: boolean;
 }
+/** One column of the pay grid on a route — what a driver of that rung is paid. §9. */
+export interface LevelPay {
+  driver_level_id: number;
+  driver_level_name: string;
+  position: number;
+  /** String, not float — §1 of the wiring guide. */
+  amount: string;
+   margin?: string | number;
+  accepted?: boolean
+}
+
+
 
 export interface AddToRoutePreview {
   route: Route;
   added: { booking_id: number; pickup_address: string; dropoff_address: string }[];
   impact: RouteImpact;
+  /** Before adding the bookings — same values as route.level_pay. */
+  current_level_pay: LevelPay[];
+  /** After the merge — what the "Updated Driver Payout" column should show. */
+  updated_level_pay: LevelPay[];
 }
 
 export interface ProfitScore {

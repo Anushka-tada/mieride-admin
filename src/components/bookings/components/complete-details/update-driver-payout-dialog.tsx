@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ChevronDown, CircleMinus, CirclePlus, DollarSign, X } from 'lucide-react';
+import { CircleMinus, CirclePlus, DollarSign, X } from 'lucide-react';
 import { useState } from 'react';
 
 import { getErrorMessage } from '@/apis/client';
@@ -18,14 +18,14 @@ import { adjustRoute } from '../../apis/ride-routes.api';
 
 type AdjustType = 'add' | 'deduct';
 
-const REASONS = [
-  'Waiting charge',
-  'Extra distance / detour',
-  'Toll or parking',
-  'Customer compensation',
-  'Incorrect payout',
-  'Other',
-];
+// const REASONS = [
+//   'Waiting charge',
+//   'Extra distance / detour',
+//   'Toll or parking',
+//   'Customer compensation',
+//   'Incorrect payout',
+//   'Other',
+// ];
 
 const AMOUNT_RE = /^\d+(\.\d{1,2})?$/;
 const cents = (v: string): number => Math.round(Number(v || '0') * 100);
@@ -94,7 +94,9 @@ export function UpdateDriverPayoutDialog({
     },
   });
 
-  const canApply = validAmount && !adjust.isPending;
+  //const canApply = validAmount && !adjust.isPending;
+
+  const canApply = validAmount && reason.trim() !== '' && !adjust.isPending;
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -182,21 +184,26 @@ export function UpdateDriverPayoutDialog({
                     <span className="grid w-[50px] shrink-0 place-items-center bg-[#6B6B6B] text-[18px] font-bold text-[#D0FF13]">
                       $
                     </span>
-                    <input
-                      inputMode="decimal"
-                      placeholder="Enter amount"
-                      value={amount}
-                      onChange={(e) => {
-                        const v = e.target.value;
-                        if (v === '' || /^\d*\.?\d{0,2}$/.test(v)) setAmount(v);
-                      }}
-                      className="h-full min-w-0 flex-1 bg-white px-3 text-[20px] font-semibold text-[#1C1C1C] outline-none placeholder:text-light placeholder:text-[14px] placeholder:text-[#6B6B6B]"
-                    />
+                 <input
+  inputMode="decimal"
+  placeholder="Enter amount"
+  value={amount}
+  onChange={(e) => {
+    const v = e.target.value;
+    if (v === '' || /^\d*\.?\d{0,2}$/.test(v)) setAmount(v);
+  }}
+  onBlur={() => {
+    if (amount !== '' && AMOUNT_RE.test(amount.trim())) {
+      setAmount(Number(amount).toFixed(2));
+    }
+  }}
+  className="h-full min-w-0 flex-1 bg-white px-3 text-[20px] font-semibold text-[#1C1C1C] outline-none placeholder:text-light placeholder:text-[14px] placeholder:text-[#6B6B6B]"
+/>
                   </div>
 
                   {/* Reason */}
                   <p className="mb-[5px] mt-4 text-[12px] font-semibold text-[#1C1C1C]">Reason</p>
-                  <div className="relative">
+                  {/* <div className="relative">
                     <select
                       value={reason}
                       onChange={(e) => setReason(e.target.value)}
@@ -213,7 +220,14 @@ export function UpdateDriverPayoutDialog({
                       ))}
                     </select>
                     <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-5 -translate-y-1/2 text-[#1C1C1C]" />
-                  </div>
+                  </div> */}
+                  <input
+  type="text"
+  placeholder="Enter reason"
+  value={reason}
+  onChange={(e) => setReason(e.target.value)}
+  className="h-[50px] w-full rounded-[10px] border border-[#6B6B6B] bg-white px-3 text-[14px] text-[#1C1C1C] outline-none placeholder:text-[#6B6B6B] focus:border-[#1C1C1C]"
+/>
 
                   <hr className="my-4 border-[#6B6B6B]" />
 

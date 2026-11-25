@@ -46,11 +46,21 @@ const [withdrawId, setWithdrawId] = useState<number | null>(null);
 
   const groupsQuery = useQuery(acceptedGroupsQuery(filters));
 
- const withdraw = useMutation({
-  mutationFn: (id: number) => withdrawRoute(id),
+const withdraw = useMutation({
+  mutationFn: ({
+    id,
+    notifyDriver,
+  }: {
+    id: number;
+    notifyDriver: boolean;
+  }) =>
+    withdrawRoute(id, {
+      notify_driver: notifyDriver,
+    }),
+
   onSuccess: () => {
     queryClient.invalidateQueries({ queryKey: queryKeys.dispatch.all });
-    setWithdrawId(null);    
+    setWithdrawId(null);
   },
 });
 
@@ -62,10 +72,14 @@ function onEdit(id: number) { setEditRouteId(id); }
 function onWithdraw(id: number) { setWithdrawId(id); }
 
 
-function confirmWithdraw() {
-  if (withdrawId !== null) withdraw.mutate(withdrawId);
+function confirmWithdraw(notifyDriver = true) {
+  if (withdrawId !== null) {
+    withdraw.mutate({
+      id: withdrawId,
+      notifyDriver,
+    });
+  }
 }
-
   const allExpanded =
     groupsQuery.data !== undefined &&
     groupsQuery.data.items.length > 0 &&
@@ -134,7 +148,8 @@ function confirmWithdraw() {
         onPayment={onPayment}
         onEdit={onEdit}
         onWithdraw={onWithdraw}
-        pendingId={withdraw.isPending ? (withdraw.variables ?? null) : null}
+      //  pendingId={withdraw.isPending ? (withdraw.variables ?? null) : null}
+      pendingId={withdraw.isPending ? (withdraw.variables?.id ?? null) : null}
         hasActiveFilters={hasActiveFilters}
         onClear={() => {
          
@@ -159,6 +174,7 @@ function confirmWithdraw() {
   onOpenChange={(open) => !open && !withdraw.isPending && setWithdrawId(null)}
   onConfirm={confirmWithdraw}
   pending={withdraw.isPending}
+   tab="accepted"
 />
     </div>
   );

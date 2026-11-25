@@ -143,6 +143,9 @@ function SettlementView({ id, data }: { id: number; data: Settlement }) {
   const finalToDriver =
     cents(pay || '0') + cents(waiting || '0') + cents(bonus || '0') + cents(hst || '0');
 
+    const formatRideType = (rideType: string) =>
+  rideType.replace(/\bMie\s*/gi, '').trim();
+
   return (
     <div className="space-y-5">
       {/* Header + Complete button */}
@@ -261,7 +264,7 @@ function SettlementView({ id, data }: { id: number; data: Settlement }) {
                                  booking.ride_type.includes('Personal Saver') ? '#00A431' : '#1C1C1C'
                         }}
                       >
-                        {booking.ride_type}
+                       {formatRideType(booking.ride_type)}
                       </span>
                     </td>
                   )}

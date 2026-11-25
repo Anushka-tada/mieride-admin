@@ -103,6 +103,9 @@ interface Props {
   pendingId: number | null;
 }
 
+const formatRideType = (rideType: string) =>
+  rideType.replace(/\bMie\s*/gi, '').trim();
+
 export function AssignedGroupRow({
   group,
   expanded,
@@ -585,7 +588,7 @@ function RegularBookingRow({ booking }: { booking: AssignedBooking }) {
             bookingBadgeClass(booking.ride_type),
           )}
         >
-          {booking.ride_type}
+         {formatRideType(booking.ride_type)}
         </span>
         <p className="mt-0.5 font-medium text-[12px] text-[#1C1C1E]">{booking.ride_sub_type}</p>
       </div>
@@ -678,7 +681,7 @@ function MultiStopBookingRow({ booking }: { booking: AssignedBooking }) {
             bookingBadgeClass(booking.ride_type),
           )}
         >
-          {booking.ride_type}
+         {formatRideType(booking.ride_type)}
         </span>
         <p className="mt-0.5 font-medium text-[12px] text-[#1C1C1E]">{booking.ride_sub_type}</p>
       </div>

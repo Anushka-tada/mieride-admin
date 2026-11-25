@@ -121,6 +121,9 @@ onEdit: (id: number) => void;
   pendingId: number | null;
 }
 
+const formatRideType = (rideType: string) =>
+  rideType.replace(/\bMie\s*/gi, '').trim();
+
 export function AcceptedGroupRow({
   group,
   expanded,
@@ -403,7 +406,7 @@ function RegularBookingRow({ booking }: { booking: AcceptedBooking }) {
             bookingBadgeClass(booking.ride_type),
           )}
         >
-          {booking.ride_type}
+          {formatRideType(booking.ride_type)}
         </span>
         <p className="mt-0.5 text-[12px] font-medium text-[#1C1C1E]">{booking.ride_sub_type}</p>
       </div>
@@ -493,7 +496,7 @@ function MultiStopBookingRow({ booking }: { booking: AcceptedBooking }) {
             bookingBadgeClass(booking.ride_type),
           )}
         >
-          {booking.ride_type}
+         {formatRideType(booking.ride_type)}
         </span>
         <p className="mt-0.5 text-[12px] font-medium text-[#1C1C1E]">{booking.ride_sub_type}</p>
       </div>

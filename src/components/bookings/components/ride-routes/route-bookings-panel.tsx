@@ -508,6 +508,9 @@ const BOOKING_BADGE_STYLES: Record<string, string> = {
 const bookingBadgeClass = (ride_type: string) =>
   BOOKING_BADGE_STYLES[ride_type] ?? 'bg-[#F7F7F7] text-[#1C1C1C]';
 
+const formatRideType = (rideType: string) =>
+  rideType.replace(/\bMie\s*/gi, '').trim();
+
 export function RouteBookingsPanel({ route }: { route: Route }) {
   // 1. Sort stops exactly like the Assigned tab (kind first, then position)
   const sortedStops = [...(route.stops ?? [])].sort((a, b) => {
@@ -654,7 +657,7 @@ function RegularBookingRow({ booking, seats }: { booking: RouteBooking; seats: n
             bookingBadgeClass(booking.ride_type),
           )}
         >
-          {booking.ride_type}
+         {formatRideType(booking.ride_type)}
         </span>
         {seats != null && (
            <p className="mt-0.5 text-[12px] font-medium text-[#1C1C1E]">{booking.ride_sub_type}</p>
@@ -742,7 +745,7 @@ function MultiStopBookingRow({ booking, seats }: { booking: RouteBooking; seats:
             bookingBadgeClass(booking.ride_type),
           )}
         >
-          {booking.ride_type}
+         {formatRideType(booking.ride_type)}
         </span>
         {seats != null && (
           <p className="mt-0.5 font-medium text-[10px] text-[#1C1C1E]">{seats}-Seater</p>

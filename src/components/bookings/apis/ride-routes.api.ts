@@ -186,10 +186,27 @@ export async function postToBoard(
   return data.data;
 }
 
-export async function withdrawRoute(id: number): Promise<Route> {
-  const { data } = await http.post<ApiEnvelope<Route>>(`/admin/ride-routes/${id}/withdraw`, {});
+// export async function withdrawRoute(id: number): Promise<Route> {
+//   const { data } = await http.post<ApiEnvelope<Route>>(`/admin/ride-routes/${id}/withdraw`, {});
+//   return data.data;
+// }
+
+
+export interface WithdrawRouteBody {
+  notify_driver?: boolean;
+}
+
+export async function withdrawRoute(
+  id: number,
+  body: WithdrawRouteBody = {},
+): Promise<Route> {
+  const { data } = await http.post<ApiEnvelope<Route>>(
+    `/admin/ride-routes/${id}/withdraw`,
+    body,
+  );
   return data.data;
 }
+
 
 // ---- editing ------------------------------------------------------------------------------------
 
@@ -216,6 +233,8 @@ export interface AddToRouteBody {
   route_minutes?: number | null;
   distance_km?: string | null;
   driver_pay?: string | null;
+    notify_driver?: boolean;
+    level_pay?: { driver_level_id: number; amount: string }[];
 }
 
 /** Writes nothing — a POST because the body carries a selection and the desk's proposed figures. */
@@ -285,18 +304,46 @@ export async function adjustRoute(id: number, body: { amount: string; reason?: s
   return data.data;
 }
 
-export async function reassignRoute(id: number): Promise<Route> {
-  const { data } = await http.post<ApiEnvelope<Route>>(`/admin/ride-routes/${id}/reassign`, {});
+// export async function reassignRoute(id: number): Promise<Route> {
+//   const { data } = await http.post<ApiEnvelope<Route>>(`/admin/ride-routes/${id}/reassign`, {});
+//   return data.data;
+// }
+
+// export async function confirmMissed(id: number, reason?: string): Promise<Route> {
+//   const { data } = await http.post<ApiEnvelope<Route>>(`/admin/ride-routes/${id}/confirm-missed`, {
+//     ...(reason ? { reason } : {}),
+//   });
+//   return data.data;
+// }
+
+
+// ---- Missed Tab Actions -------------------------------------------------------
+
+export interface ConfirmMissedBody {
+  added_minutes?: number;
+}
+
+/** Shifts every stop on the route by that many mins. 0 = Keep Same Time. */
+export async function confirmMissed(id: number, body: ConfirmMissedBody = {}): Promise<Route> {
+  const { data } = await http.post<ApiEnvelope<Route>>(
+    `/admin/ride-routes/${id}/confirm-missed`, 
+    body
+  );
   return data.data;
 }
 
-export async function confirmMissed(id: number, reason?: string): Promise<Route> {
-  const { data } = await http.post<ApiEnvelope<Route>>(`/admin/ride-routes/${id}/confirm-missed`, {
-    ...(reason ? { reason } : {}),
-  });
-  return data.data;
+export interface ReassignRouteBody {
+  mode: 'automatic' | 'manual';
 }
 
+/** Both modes withdraw it from the driver who didn't confirm. */
+export async function reassignRoute(id: number, body: ReassignRouteBody): Promise<Route> {
+  const { data } = await http.post<ApiEnvelope<Route>>(
+    `/admin/ride-routes/${id}/reassign`, 
+    body
+  );
+  return data.data;
+}
 // ---- receipts -----------------------------------------------------------------------------------
 
 export async function fetchRouteReceipt(
@@ -429,6 +476,7 @@ export interface AddToRouteRequestBody {
   driver_pay?: string | null;
   notify_driver?: boolean;
   expires_in_seconds?: number;
+    level_pay?: { driver_level_id: number; amount: string }[]; 
 }
 
 export async function requestAddToRoute(id: number, body: AddToRouteRequestBody): Promise<Route> {

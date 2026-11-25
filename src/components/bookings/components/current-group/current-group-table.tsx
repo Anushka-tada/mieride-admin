@@ -1048,26 +1048,21 @@ export function CurrentGroupTable({ groups, isStale = false }: CurrentGroupTable
   );
 }
 
-/**
- * Text color per ride type. The backend sends only the CHIP BACKGROUND (`accent`);
- * the design pairs each with its own text tone — dark on lime, orange on cream,
- * etc. Falling back to dark keeps any unmapped type readable.
- */
-const RIDE_TYPE_TEXT_COLOR: Record<string, string> = {
-  'Sharing Assured': '#1C1C1C',   // dark on lime
-  'Sharing Saver': '#FFB500',     // orange on cream
-  'Mie Sharing Assured': '#1C1C1C',
-  'Mie Sharing Saver': '#FFB500',
-  Premium: '#8B57ED',             // purple
-  'Personal Express': '#3B82F6',  // blue
-  'Personal Saver': '#00A431', 
-  'Mie Personal Express': '#3B82F6',  // blue
-  'Mie Personal Saver': '#00A431',   // green
+
+const RIDE_TYPE_STYLES: Record<string, string> = {
+  'Sharing Assured': 'bg-[#EFFF9F] text-[#1C1C1C]',
+  'Sharing Saver': 'bg-[#FFF1CF] text-[#FFB500]',
+  Premium: 'bg-[#F4EAFF] text-[#8B57ED]',
+  'Personal Express': 'bg-[#E8F1FF] text-[#3B82F6]',
+  'Personal Saver': 'bg-[#E2FFEB] text-[#00A431]',
+  'Mie Personal Saver': 'bg-[#E2FFEB] text-[#00A431]',
+  'Mie Sharing Assured': 'bg-[#EFFF9F] text-[#1C1C1C]',
+  'Mie Sharing Saver': 'bg-[#FFF1CF] text-[#FFB500]',
+  'Mie Personal Express': 'bg-[#E8F1FF] text-[#3B82F6]',
 };
 
-/** Falls back to dark ink for a ride type we have not mapped. */
-function rideTypeTextColor(rideType: string | null | undefined): string {
-  return RIDE_TYPE_TEXT_COLOR[rideType ?? ''] ?? '#1C1C1C';
+function rideTypeBadgeClass(rideType: string | null | undefined): string {
+  return RIDE_TYPE_STYLES[rideType ?? ''] ?? 'bg-[#F7F7F7] text-[#1C1C1C]';
 }
 
 function BookingRow({
@@ -1136,13 +1131,12 @@ function BookingRow({
       <td className={cn(cell, 'text-center')}>{booking.category_details?.name ?? '--'}</td>
       
       <td className={cn(cell, 'text-center')}>
-        <span
-          className="inline-flex flex-col items-center justify-center w-[100px] rounded-[5px] px-[5px] py-1 text-center text-[12px] font-medium leading-tight"
-          style={{
-            backgroundColor: booking.accent ?? '#F7F7F7',
-            color: rideTypeTextColor(booking.ride_type),
-          }}
-        >
+       <span
+  className={cn(
+    'inline-flex flex-col items-center justify-center w-[100px] rounded-[5px] px-[5px] py-1 text-center text-[12px] font-medium leading-tight',
+    rideTypeBadgeClass(booking.ride_type),
+  )}
+>
           {(() => {
             if (!booking.ride_type) return '--';
             const words = booking.ride_type.trim().split(/\s+/);

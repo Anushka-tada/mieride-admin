@@ -492,6 +492,9 @@ const BOOKING_BADGE_STYLES: Record<string, string> = {
 const bookingBadgeClass = (ride_type: string) =>
   BOOKING_BADGE_STYLES[ride_type] ?? 'bg-[#F7F7F7] text-[#1C1C1C]';
 
+const formatRideType = (rideType: string) =>
+  rideType.replace(/\bMie\s*/gi, '').trim();
+
 function ManualTimeCell({ value }: { value: string | null }) {
   if (!value) return <span className="text-[10px] text-[#6B6B6B]">--</span>;
 
@@ -546,7 +549,7 @@ function mapStopsToBookings(route: Route): ManualRouteBooking[] {
     source: stop.kind === 'pickup' ? stop.address : '',
     destination: stop.kind === 'dropoff' ? stop.address : '',
     ride_type: route.ride_type ?? '--',
-    ride_sub_type: '',
+    ride_sub_type: route.category ?? '--',
     scheduled_time: stop.scheduled_at ?? null,
     passengers: stop.passengers ?? null,
     stops: undefined, 
@@ -816,12 +819,10 @@ function ManualRegularRow({ booking, seats, onCancelClick }: { booking: ManualRo
             bookingBadgeClass(booking.ride_type),
           )}
         >
-          {booking.ride_type}
+          {formatRideType(booking.ride_type)}
         </span>
         {seats != null && (
-          <p className="mt-0.5 text-[12px] font-medium text-[#1C1C1E]">
-            {/* {booking.category} */}
-          </p>
+          <p className="mt-0.5 font-medium text-[12px] text-[#1C1C1E]">{booking.ride_sub_type}</p>
         )}
       </div>
 
@@ -922,7 +923,7 @@ function ManualMultiStopRow({ booking , seats, onCancelClick }: { booking: Manua
             bookingBadgeClass(booking.ride_type),
           )}
         >
-          {booking.ride_type}
+         {formatRideType(booking.ride_type)}
         </span>
          {seats != null && (
           <p className="mt-0.5 text-[12px] font-medium text-[#1C1C1E]">

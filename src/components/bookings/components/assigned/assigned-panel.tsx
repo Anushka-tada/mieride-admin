@@ -153,6 +153,7 @@ export function AssignedPanel() {
         onOpenChange={(open) => !open && !withdraw.isPending && setWithdrawId(null)}
         onConfirm={confirmWithdraw}
         pending={withdraw.isPending}
+        tab='assigned'
       />
     </div>
   );
