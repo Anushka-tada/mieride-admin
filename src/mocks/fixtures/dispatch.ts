@@ -338,6 +338,21 @@ function routeFor(id: number, state: Route['state']): Route {
     stops,
     bookings: bookingsFor(id),
     seats: 4,
+    user_total: '85.00',
+    level_pay: [
+      { driver_level_id: 1, driver_level_name: 'Silver', position: 1, amount: '77.00', margin: '8.00' },
+      { driver_level_id: 2, driver_level_name: 'Gold', position: 2, amount: '81.00', margin: '4.00', accepted: true },
+      { driver_level_id: 3, driver_level_name: 'Platinum', position: 3, amount: '85.00', margin: '0.00' },
+      { driver_level_id: 4, driver_level_name: 'Diamond', position: 4, amount: '87.00', margin: '-2.00' },
+    ],
+    score:
+      state === 'completed'
+        ? {
+            verdict: id % 3 === 0 ? 'break_even' : id % 3 === 1 ? 'profit' : 'loss',
+            margin: id % 3 === 0 ? '0.00' : id % 3 === 1 ? '10.00' : '-10.00',
+            note: 'Rider total less the fixed cost and the payout.',
+          }
+        : null,
   };
 }
 
