@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 
 // /* eslint-disable react-hooks/set-state-in-effect */
 
@@ -985,17 +984,9 @@
 //   return d.toLocaleString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
 // }
 
-/* eslint-disable react-hooks/set-state-in-effect */
-/* eslint-disable react-hooks/set-state-in-effect */
-
-// src/components/bookings/components/current-group/route-setup-dialog.tsx
+//src/components/bookings/components/current-group/route-setup-dialog.tsx
 /* eslint-disable react-hooks/set-state-in-effect */
 
-// src/components/bookings/components/current-group/route-setup-dialog.tsx
-/* eslint-disable react-hooks/set-state-in-effect */
-
-/* eslint-disable @typescript-eslint/no-unused-vars */
-/* eslint-disable react-hooks/set-state-in-effect */
 
 // src/components/bookings/components/current-group/route-setup-dialog.tsx
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -1011,10 +1002,9 @@ import {
   DialogDescription,
   DialogTitle,
 } from '@/components/common/ui/dialog';
-import { Skeleton } from '@/components/common/ui/skeleton';
 import { queryKeys } from '@/config/query-keys';
 import type { GroupBooking } from '@/types/current-group.types';
-import type { AddToRoutePreview, RouteStop } from '@/types/ride-routes.types';
+import type { RouteStop } from '@/types/ride-routes.types';
 import { cn } from '@/utils/cn';
 
 import reorderMiddle from '@/assets/icons/cityMedium.svg';
@@ -1026,8 +1016,8 @@ import {
   previewAddition, 
   requestAddToRoute, 
   fetchAddRequest,
-  withdrawAddRequest,
-  type RouteAddRequest 
+//  withdrawAddRequest,
+  
 } from '../../apis/ride-routes.api';
 
 interface Props {
@@ -1202,20 +1192,20 @@ export function RouteSetupDialog({ open, onOpenChange, booking }: Props) {
     enabled: submittedRouteId !== null && open,
   });
 
-  const pendingRequest = liveRequestQuery.data?.find((r) => r.status === 'pending');
+ // const pendingRequest = liveRequestQuery.data?.find((r) => r.status === 'pending');
 
   const routeState = preview.data?.route?.state;
   const isRequestNeeded = routeState === 'accepted' || routeState === 'enroute';
   const isActionDisabled = routeState === 'completed' || routeState === 'cancelled';
 
-  const withdrawMutation = useMutation({
-    mutationFn: () => withdrawAddRequest(submittedRouteId!, pendingRequest!.id),
-    onSuccess: () => {
-      toast.success('Request withdrawn');
-      void liveRequestQuery.refetch();
-    },
-    onError: (err) => toast.error(getErrorMessage(err)),
-  });
+  // const withdrawMutation = useMutation({
+  //   mutationFn: () => withdrawAddRequest(submittedRouteId!, pendingRequest!.id),
+  //   onSuccess: () => {
+  //     toast.success('Request withdrawn');
+  //     void liveRequestQuery.refetch();
+  //   },
+  //   onError: (err) => toast.error(getErrorMessage(err)),
+  // });
 
   const addMutation = useMutation({
     mutationFn: async () => {
