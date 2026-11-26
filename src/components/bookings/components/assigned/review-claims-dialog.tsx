@@ -467,7 +467,7 @@ function DriverLevelBadge({
                       <td className={CELL}>
                         <div className="flex items-center justify-center gap-4">
                           <span className="text-[12px] font-medium text-[#1C1C1C]">
-                            {d.phone}
+                          {d.phone ? `+${d.phone}` : '--'}
                           </span>
                           <button
                             type="button"

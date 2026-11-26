@@ -131,6 +131,7 @@ export interface Route {
       user_total: string;
   level_pay: LevelPay[];
   score?: ProfitScore | null;
+  rider_total?: number | null;
 }
 
 /** One row of Current / Upcoming Group: a booking with no route yet. */
