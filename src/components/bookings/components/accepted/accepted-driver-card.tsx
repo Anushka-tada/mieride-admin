@@ -146,13 +146,15 @@ import CallWhite from '@/assets/icons/callWhite.svg';
 import remind from '@/assets/icons/remind.svg';
 import { DriverLevelBadge } from '@/components/common/ui/driver-level-badge';
 import { DriverMetaLine } from '@/components/common/ui/driver-meta-line';
-
-
+import { useRemindDriver } from './hooks/use-remind-driver';
 interface Props {
   driver: AcceptedDriver;
 }
 
 export function AcceptedDriverCard({ driver }: Props) {
+
+   const remindMutation = useRemindDriver();
+
   const initials = driver.name
     .split(/\s+/)
     .slice(0, 2)
@@ -174,6 +176,14 @@ export function AcceptedDriverCard({ driver }: Props) {
       riderName: driver.name,
       riderImage: driver.image ? storageUrl(driver.image) : null,
     });
+  };
+
+   const handleRemind = () => {
+    if (!driver.routeId) {
+      toast.error('Route id missing');
+      return;
+    }
+    remindMutation.mutate(driver.routeId);
   };
 
   return (
@@ -269,7 +279,9 @@ export function AcceptedDriverCard({ driver }: Props) {
         <DriverAction
           label="Remind"
           icon={<img src={remind} className="w-[12px]" alt="" />}
-          disabled 
+            onClick={handleRemind}
+            disabled={remindMutation.isPending}
+        
         />
         <DriverAction
           label="Profile"

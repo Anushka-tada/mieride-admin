@@ -252,7 +252,7 @@ export interface Settlement {
   bookings: SettlementBooking[];
 }
 
-export type RefundOutcome = 'full' | 'partial' | 'none' | 'double' | 'null';
+export type RefundOutcome = 'full' | 'partial' | 'none' | 'double' | 'pending' | 'null';
 export type RefundDestination = 'wallet' | 'gateway' | 'none';
 
 export interface Cancellation {
@@ -261,13 +261,11 @@ export interface Cancellation {
   rider_id: number;
   cancelled_by: string;
   reason: string | null;
-    refund_outcome?: RefundOutcome;
+  refund_outcome?: RefundOutcome;
   refund_destination?: RefundDestination;
-  /** What the page prints — "Apple Pay", "Wallet", or null for Not Applicable. */
   refunded_to: string | null;
- cancellation_fee?: string;
+  cancellation_fee?: string;
   refund_amount: string;
-  /** Raw: `manual` / `offered` / `pending`. The design prints "Current Group" — map it. */
   cancellation_stage: string;
   cancelled_at: string;
   from_city: string;
@@ -276,6 +274,40 @@ export interface Cancellation {
   fare_total: string;
   passengers: number;
   is_guaranteed: boolean;
+
+  // 👇 NEW FIELDS FROM PDF & ERROR SCREENSHOT
+  rider_name?: string | null;
+  rider_unique_id?: string | null;
+  rider_image?: string | null;
+  paid_via?: string | null;
+  pickup_address?: string | null;
+  dropoff_address?: string | null;
+  category?: string | null;
+  depart_date?: string | null;
+  depart_time?: string | null;
+  refunded_at?: string | null;
+  driver_status?: 'assigned' | 'not_assigned';
+  admin_note?: string | null;
+}
+
+// 👇 NAYA TYPE CANCELLATION DETAIL RESPONSE KE LIYE
+export interface CancellationDriver {
+  id: number;
+  unique_id: string | null;
+  name: string;
+  image: string | null;
+  vehicle_no: string | null;
+  vehicle_name: string | null;
+  vehicle_colour: string | null;
+  routes_completed: number;
+  acceptance_rate: number | null;
+  rating: string | null;
+}
+
+export interface CancellationDetailResponse {
+  cancellation: Cancellation;
+  driver: CancellationDriver | null;
+  remaining_refundable: string;
 }
 
 export interface ReceiptLine {

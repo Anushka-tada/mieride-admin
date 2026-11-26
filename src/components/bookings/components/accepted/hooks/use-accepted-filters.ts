@@ -90,3 +90,4 @@ export function useAcceptedFilters() {
       filters.ride_type !== '',
   };
 }
+

@@ -23,6 +23,7 @@ import type {
   RouteState,
   Settlement,
   WaitingBooking,
+  CancellationDetailResponse,
 } from '@/types/ride-routes.types';
 
 import type { RouteClaim } from '@/types/assigned.types';
@@ -608,5 +609,24 @@ export function routeCandidatesQuery(routeId: number, tab: string, q: string, pa
     queryFn: ({ signal }) => fetchRouteCandidates(routeId, tab, q, page, signal),
     enabled: routeId > 0,
     placeholderData: keepPreviousData,
+  });
+}
+
+export async function fetchCancellationDetail(
+  bookingId: number,
+  signal?: AbortSignal,
+): Promise<CancellationDetailResponse> {
+  const { data } = await http.get<ApiEnvelope<CancellationDetailResponse>>(
+    `/admin/ride-bookings/${bookingId}/cancellation`,
+    { signal },
+  );
+  return data.data;
+}
+
+export function cancellationDetailQuery(bookingId: number) {
+  return queryOptions({
+    queryKey: ['cancellation-detail', bookingId],
+    queryFn: ({ signal }) => fetchCancellationDetail(bookingId, signal),
+    enabled: bookingId > 0,
   });
 }

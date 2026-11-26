@@ -131,7 +131,7 @@ function bookingsFromRoute(route: Route): AcceptedBooking[] {
  * Pass the four Point-7 fields straight through. `meta` stays composed as a legacy string,
  * because other places in the codebase may still read it — but the card will not.
  */
-function driverFromRoute(driver: RouteDriver | null): AcceptedDriver | null {
+function driverFromRoute(driver: RouteDriver | null, routeId: number): AcceptedDriver | null {
   if (!driver) return null;
 
   const metaParts: string[] = [];
@@ -160,6 +160,7 @@ function driverFromRoute(driver: RouteDriver | null): AcceptedDriver | null {
     rating: driver.rating,
     routes_completed: driver.routes_completed,
     acceptance_rate: driver.acceptance_rate,
+        routeId,  
   };
 }
 
@@ -183,7 +184,11 @@ function routeToGroup(route: Route): AcceptedGroup {
     passengers: route.passengers,
     total_route_time: routeTime(route.route_minutes),
     bookings: bookingsFromRoute(route),
-    driver: driverFromRoute(route.driver),
+    driver: driverFromRoute(route.driver, route.id),
      seats: route.seats,
   };
+}
+
+export async function remindDriver(routeId: number): Promise<void> {
+  await http.post(`/admin/ride-routes/${routeId}/remind`);
 }

@@ -40,6 +40,7 @@ export interface AcceptedDriver {
   rating: string | null;
   routes_completed: number;
   acceptance_rate: number | null;
+    routeId?: number; 
 }
 
 export interface AcceptedGroup {

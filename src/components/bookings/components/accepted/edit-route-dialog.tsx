@@ -1467,10 +1467,9 @@ export function EditRouteDialog({ routeId, open, onOpenChange }: Props) {
 
   /* ────── Totals (must be defined before levelRows) ────── */
   const currentUserTotal = Number(route?.rider_total ?? 0);
-  const updatedUserTotal = Number(
-    previewData?.route?.rider_total ?? route?.rider_total ?? 0,
-  );
-
+const updatedUserTotal = Number(
+  previewData?.route?.rider_total ?? route?.rider_total ?? 0,
+) || 0;
   /* ────── §10.1 Route Full ──────
    * seats is null where it could not be read; null is NOT zero → section stays available. */
   const seats: number | null = (route?.driver as any)?.seats ?? null;
@@ -2591,7 +2590,7 @@ function PreviewStopRow({
           )}
         />
         {!isLast && (
-          <span className="absolute top-[25px] bottom-[-17px] w-px border-l border-dashed border-[#A3A3A3]" />
+          <span className="absolute top-[16px] bottom-[-28px] w-px border-l border-dashed border-[#A3A3A3]" />
         )}
       </div>
 

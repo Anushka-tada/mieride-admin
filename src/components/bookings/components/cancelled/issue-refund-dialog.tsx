@@ -1,7 +1,9 @@
+/* eslint-disable react-hooks/set-state-in-effect */
+
 // /* eslint-disable react-hooks/set-state-in-effect */
 // // src/components/bookings/components/cancelled/issue-refund-dialog.tsx
 // import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-// import {  X } from 'lucide-react';
+// import { X } from 'lucide-react';
 // import { useEffect, useMemo, useState } from 'react';
 
 // import { getErrorMessage } from '@/apis/client';
@@ -12,14 +14,6 @@
 
 // import { bookingDetailQuery, refundCancellation } from '../../apis/ride-routes.api';
 // import { bookingLabel } from '../../utils/route-labels';
-
-// // const REFUND_REASONS = [
-// //   'No driver was assigned',
-// //   'Driver cancelled the ride',
-// //   'Cancelled by admin',
-// //   'Rider requested cancellation',
-// //   'Other',
-// // ];
 
 // interface Props {
 //   cancellation: Cancellation | null;
@@ -59,7 +53,7 @@
 
 //   const amountNum = Number(amount);
 //   const amountValid = amount !== '' && amountNum > 0 && amountNum <= remaining;
-//  const canSubmit = amountValid && reason.trim() !== '';
+//   const canSubmit = amountValid && reason.trim() !== '';
 
 //   // dialog khulte hi form reset
 //   useEffect(() => {
@@ -94,7 +88,7 @@
 //         refund_destination: destination,
 //         // 👇 backend in fields ko accept karta ho to ye chalenge, warna api file me type add karna
 //         amount: amountNum,
-//         reason,
+//         reason: reason.trim(),
 //         admin_note: note.trim() || undefined,
 //         notify_rider: notify,
 //       } as Parameters<typeof refundCancellation>[1]),
@@ -128,7 +122,7 @@
 //         </button>
 
 //         {cancellation && (
-//           <div className="flex h-full flex-col overflow-y-auto p-5">
+//           <div className="flex h-full flex-col overflow-y-auto overflow-x-hidden p-5">
 //             {/* Title */}
 //             <DialogTitle className="text-[20px] font-bold text-[#000000]">Issue Refund</DialogTitle>
 //             <DialogDescription className=" text-[14px] font-medium text-[#1C1C1C]">
@@ -142,10 +136,18 @@
 //                 <span className="text-[16px] font-bold">{bookingLabel(cancellation.booking_id)}</span>
 //               </div>
 
-//               <InfoCell label="Rider" className="border-r-0 min-w-[200px]">
-//                 {rider ? `${rider.name} • ${rider.unique_id ?? '--'}` : '--'}
-//               </InfoCell>
-//               <InfoCell label="Requested Route" divider className='max-w-[200px]'>
+//            <InfoCell label="Rider" className="min-w-[260px] whitespace-nowrap">
+//   {rider ? (
+//     <>
+//       <span className="font-bold">{rider.name}</span>
+//       {' • '}
+//       <span className="font-medium">{rider.unique_id ?? '--'}</span>
+//     </>
+//   ) : (
+//     '--'
+//   )}
+// </InfoCell>
+//               <InfoCell label="Requested Route" divider className="flex-[2]">
 //                 {ride ? `${ride.pickup_address ?? '--'} → ${ride.dropoff_address ?? '--'}` : '--'}
 //               </InfoCell>
 //               <InfoCell label="Paid Via" divider>
@@ -200,7 +202,7 @@
 //                       const v = e.target.value;
 //                       if (v === '' || /^\d*\.?\d{0,2}$/.test(v)) setAmount(v);
 //                     }}
-//                     className="h-full flex-1 px-3 text-[14px] font-medium text-[#1C1C1C] outline-none placeholder:text-[#9B9B9B] placeholder:text-[#9B9B9B]"
+//                     className="h-full flex-1 px-3 text-[14px] font-medium text-[#1C1C1C] outline-none placeholder:text-[#9B9B9B]"
 //                   />
 //                 </div>
 //                 {amount !== '' && amountNum > remaining && (
@@ -237,33 +239,13 @@
 
 //                 {/* Reason */}
 //                 <FieldLabel className="mt-4">Refund Reason</FieldLabel>
-//                 {/* <div className="relative">
-//                   <select
-//                     value={reason}
-//                     onChange={(e) => setReason(e.target.value)}
-//                     className={cn(
-//                       'h-[50px] w-full appearance-none rounded-[10px] border border-[#6B6B6B] bg-white px-3 pr-9 text-[14px] font-medium outline-none',
-//                       reason ? 'text-[#1C1C1C]' : 'text-[#9B9B9B]',
-//                     )}
-//                   >
-//                     <option value="" disabled>
-//                       Select reason
-//                     </option>
-//                     {REFUND_REASONS.map((r) => (
-//                       <option key={r} value={r} className="text-[#1C1C1C]">
-//                         {r}
-//                       </option>
-//                     ))}
-//                   </select>
-//                   <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-[#1C1C1C]" />
-//                 </div> */}
 //                 <input
-//   type="text"
-//   value={reason}
-//   onChange={(e) => setReason(e.target.value)}
-//   placeholder="Enter reason"
-//   className="h-[50px] w-full rounded-[10px] border border-[#6B6B6B] bg-white px-3 text-[14px] font-medium text-[#1C1C1C] outline-none placeholder:text-[#9B9B9B]"
-// />
+//                   type="text"
+//                   value={reason}
+//                   onChange={(e) => setReason(e.target.value)}
+//                   placeholder="Enter reason"
+//                   className="h-[50px] w-full rounded-[10px] border border-[#6B6B6B] bg-white px-3 text-[14px] font-medium text-[#1C1C1C] outline-none placeholder:text-[#9B9B9B]"
+//                 />
 
 //                 {/* Note */}
 //                 <FieldLabel className="mt-4">
@@ -328,13 +310,15 @@
 //   return (
 //     <div
 //       className={cn(
-//         'flex flex-1 flex-col justify-center px-5 ',
+//         'flex min-w-0 flex-1 flex-col justify-center px-5 py-1',
 //         divider && 'border-l border-[#6B6B6B]',
 //         className,
 //       )}
 //     >
 //       <span className="text-[12px] text-[#1C1C1C]">{label}</span>
-//       <span className="truncate text-[16px] font-bold text-[#1C1C1C]">{children}</span>
+//       <span className="break-words text-[16px] font-bold leading-snug text-[#1C1C1C]">
+//         {children}
+//       </span>
 //     </div>
 //   );
 // }
@@ -365,11 +349,9 @@
 
 // function FieldLabel({ children, className }: { children: React.ReactNode; className?: string }) {
 //   return <p className={cn('mb-1.5 text-[12px] font-semibold text-[#000000]', className)}>{children}</p>;
-// }
+// }  
 
-/* eslint-disable react-hooks/set-state-in-effect */
-// src/components/bookings/components/cancelled/issue-refund-dialog.tsx
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -379,14 +361,13 @@ import { queryKeys } from '@/config/query-keys';
 import type { Cancellation } from '@/types/ride-routes.types';
 import { cn } from '@/utils/cn';
 
-import { bookingDetailQuery, refundCancellation } from '../../apis/ride-routes.api';
+import { refundCancellation } from '../../apis/ride-routes.api';
 import { bookingLabel } from '../../utils/route-labels';
 
 interface Props {
   cancellation: Cancellation | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Refund success ke baad parent dialog band karne ke liye (optional) */
   onDone?: () => void;
 }
 
@@ -401,28 +382,23 @@ export function IssueRefundDialog({ cancellation, open, onOpenChange, onDone }: 
   const [note, setNote] = useState('');
   const [notify, setNotify] = useState(true);
 
-  const booking = useQuery({
-    ...bookingDetailQuery(cancellation?.booking_id ?? 0),
-    enabled: open && cancellation !== null,
-  });
-
-  const ride = booking.data?.ride;
-  const rider = booking.data?.rider;
-
-  const paidVia = ride?.payment_method ?? '--';
-  const paidViaIsWallet = paidVia.toLowerCase().includes('wallet');
-
-  // ── Summary numbers ──
+  // ✅ Directly use API values
   const charged = Number(cancellation?.fare_total ?? 0);
   const fee = Number(cancellation?.cancellation_fee ?? 0);
   const refunded = Number(cancellation?.refund_amount ?? 0);
-  const remaining = Math.max(charged - refunded, 0);
+  // Assume cancellation has `remaining_refundable` (need to add in type if not present)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const remaining = Number((cancellation as any)?.remaining_refundable ?? charged - refunded);
+
+  const paidVia = cancellation?.paid_via ?? '--';
+  const paidViaIsWallet = paidVia.toLowerCase().includes('wallet');
 
   const amountNum = Number(amount);
   const amountValid = amount !== '' && amountNum > 0 && amountNum <= remaining;
-  const canSubmit = amountValid && reason.trim() !== '';
 
-  // dialog khulte hi form reset
+  // ✅ Removed reason requirement for submit
+  const canSubmit = amountValid;
+
   useEffect(() => {
     if (!open || !cancellation) return;
     setAmount(remaining > 0 ? String(remaining) : '');
@@ -433,7 +409,6 @@ export function IssueRefundDialog({ cancellation, open, onOpenChange, onDone }: 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, cancellation?.booking_id]);
 
-  // Wallet se pay hua ho to destination sirf Wallet
   useEffect(() => {
     if (paidViaIsWallet) setDestination('wallet');
   }, [paidViaIsWallet]);
@@ -453,9 +428,8 @@ export function IssueRefundDialog({ cancellation, open, onOpenChange, onDone }: 
     mutationFn: () =>
       refundCancellation(cancellation!.booking_id, {
         refund_destination: destination,
-        // 👇 backend in fields ko accept karta ho to ye chalenge, warna api file me type add karna
-        amount: amountNum,
-        reason: reason.trim(),
+         amount: amountNum.toFixed(2),
+        reason: reason.trim() || undefined,
         admin_note: note.trim() || undefined,
         notify_rider: notify,
       } as Parameters<typeof refundCancellation>[1]),
@@ -478,7 +452,6 @@ export function IssueRefundDialog({ cancellation, open, onOpenChange, onDone }: 
           'data-[state=closed]:animate-[slide-down_220ms_ease-in]',
         )}
       >
-        {/* Close tab (panel ke upar, right side) */}
         <button
           type="button"
           onClick={() => onOpenChange(false)}
@@ -490,32 +463,30 @@ export function IssueRefundDialog({ cancellation, open, onOpenChange, onDone }: 
 
         {cancellation && (
           <div className="flex h-full flex-col overflow-y-auto overflow-x-hidden p-5">
-            {/* Title */}
             <DialogTitle className="text-[20px] font-bold text-[#000000]">Issue Refund</DialogTitle>
-            <DialogDescription className=" text-[14px] font-medium text-[#1C1C1C]">
+            <DialogDescription className="text-[14px] font-medium text-[#1C1C1C]">
               Review the refund cancellation and payment destination before confirming
             </DialogDescription>
 
-            {/* Info strip */}
             <div className="mt-4 flex items-stretch">
               <div className="flex w-[150px] shrink-0 flex-col justify-center bg-[#1C1C1C] px-3 py-1 text-white">
                 <span className="text-[12px] text-white">Booking ID</span>
                 <span className="text-[16px] font-bold">{bookingLabel(cancellation.booking_id)}</span>
               </div>
 
-           <InfoCell label="Rider" className="min-w-[260px] whitespace-nowrap">
-  {rider ? (
-    <>
-      <span className="font-bold">{rider.name}</span>
-      {' • '}
-      <span className="font-medium">{rider.unique_id ?? '--'}</span>
-    </>
-  ) : (
-    '--'
-  )}
-</InfoCell>
+              <InfoCell label="Rider" className="min-w-[260px] whitespace-nowrap">
+                {cancellation.rider_name ? (
+                  <>
+                    <span className="font-bold">{cancellation.rider_name}</span>
+                    {' • '}
+                    <span className="font-medium">{cancellation.rider_unique_id ?? '--'}</span>
+                  </>
+                ) : (
+                  '--'
+                )}
+              </InfoCell>
               <InfoCell label="Requested Route" divider className="flex-[2]">
-                {ride ? `${ride.pickup_address ?? '--'} → ${ride.dropoff_address ?? '--'}` : '--'}
+                {`${cancellation.from_city ?? '--'} → ${cancellation.to_city ?? '--'}`}
               </InfoCell>
               <InfoCell label="Paid Via" divider>
                 {paidVia}
@@ -525,17 +496,13 @@ export function IssueRefundDialog({ cancellation, open, onOpenChange, onDone }: 
               </InfoCell>
             </div>
 
-            {/* Body */}
             <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
-              {/* LEFT */}
               <div className="space-y-4">
                 <div className="rounded-[15px] border border-[#E5E5E5] bg-white p-5">
                   <h3 className="mb-3 text-[16px] font-bold text-[#1C1C1C]">Refund Summary</h3>
-
                   <SummaryRow label="Amount Charged" value={money(charged)} />
                   <SummaryRow label="Cancellation Fee" value={`-${money(fee)}`} valueClass="text-[#DD4132]" />
                   <SummaryRow label="Amount Refunded" value={money(refunded)} last />
-
                   <div className="mt-3 flex items-center justify-between rounded-[10px] bg-[#D0FF13] px-3 py-2 text-[#1C1C1C]">
                     <span className="text-[14px] font-medium">Remaining Refundable</span>
                     <span className="text-[16px] font-bold">{money(remaining)}</span>
@@ -553,14 +520,10 @@ export function IssueRefundDialog({ cancellation, open, onOpenChange, onDone }: 
                 </label>
               </div>
 
-              {/* RIGHT */}
               <div className="rounded-[15px] bg-white p-5 shadow-[0px_6px_20px_0px_rgba(0,0,0,0.05)]">
-                {/* Amount */}
                 <FieldLabel>Refund Amount</FieldLabel>
                 <div className="flex h-[50px] overflow-hidden rounded-[10px] border border-[#6B6B6B]/40">
-                  <span className="grid w-[50px] place-items-center bg-[#6B6B6B] text-[16px] font-bold text-[#D0FF13]">
-                    $
-                  </span>
+                  <span className="grid w-[50px] place-items-center bg-[#6B6B6B] text-[16px] font-bold text-[#D0FF13]">$</span>
                   <input
                     inputMode="decimal"
                     value={amount}
@@ -578,14 +541,8 @@ export function IssueRefundDialog({ cancellation, open, onOpenChange, onDone }: 
                   </p>
                 )}
 
-                {/* Destination */}
                 <FieldLabel className="mt-4">Refund Destination</FieldLabel>
-                <div
-                  className={cn(
-                    'flex h-[40px] overflow-hidden rounded-[25px]',
-                    destinations.length > 1 ? 'bg-[#F7F7F7]' : 'w-[200px]',
-                  )}
-                >
+                <div className={cn('flex h-[40px] overflow-hidden rounded-[25px]', destinations.length > 1 ? 'bg-[#F7F7F7]' : 'w-[200px]')}>
                   {destinations.map((d) => {
                     const active = destination === d.key;
                     return (
@@ -593,10 +550,7 @@ export function IssueRefundDialog({ cancellation, open, onOpenChange, onDone }: 
                         key={d.key}
                         type="button"
                         onClick={() => setDestination(d.key)}
-                        className={cn(
-                          'flex-1 rounded-full text-[14px] font-semibold transition-colors',
-                          active ? 'bg-[#353535] text-white' : 'text-[#1C1C1C]',
-                        )}
+                        className={cn('flex-1 rounded-full text-[14px] font-semibold transition-colors', active ? 'bg-[#353535] text-white' : 'text-[#1C1C1C]')}
                       >
                         {d.label}
                       </button>
@@ -604,7 +558,6 @@ export function IssueRefundDialog({ cancellation, open, onOpenChange, onDone }: 
                   })}
                 </div>
 
-                {/* Reason */}
                 <FieldLabel className="mt-4">Refund Reason</FieldLabel>
                 <input
                   type="text"
@@ -614,7 +567,6 @@ export function IssueRefundDialog({ cancellation, open, onOpenChange, onDone }: 
                   className="h-[50px] w-full rounded-[10px] border border-[#6B6B6B] bg-white px-3 text-[14px] font-medium text-[#1C1C1C] outline-none placeholder:text-[#9B9B9B]"
                 />
 
-                {/* Note */}
                 <FieldLabel className="mt-4">
                   Admin Note <span className="font-normal text-[#6B6B6B]">(optional)</span>
                 </FieldLabel>
@@ -633,7 +585,6 @@ export function IssueRefundDialog({ cancellation, open, onOpenChange, onDone }: 
               </p>
             )}
 
-            {/* Footer button */}
             <div className="mt-auto flex justify-end pt-6">
               <button
                 type="button"
@@ -641,17 +592,11 @@ export function IssueRefundDialog({ cancellation, open, onOpenChange, onDone }: 
                 onClick={() => refund.mutate()}
                 className={cn(
                   'h-[50px] min-w-[200px] rounded-[10px] px-6 text-[16px] font-semibold transition-colors',
-                  canSubmit
-                    ? 'bg-[#1C1C1C] text-white shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] hover:bg-[#333]'
-                    : 'cursor-not-allowed bg-[#E5E5E5] text-[#1C1C1C]',
+                  canSubmit ? 'bg-[#1C1C1C] text-white shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] hover:bg-[#333]' : 'cursor-not-allowed bg-[#E5E5E5] text-[#1C1C1C]',
                   refund.isPending && 'opacity-60',
                 )}
               >
-                {refund.isPending
-                  ? 'Issuing…'
-                  : amountValid
-                    ? `Issued $${amountNum} Refund`
-                    : 'Issued Refund'}
+                {refund.isPending ? 'Issuing…' : amountValid ? `Issued $${amountNum} Refund` : 'Issued Refund'}
               </button>
             </div>
           </div>
@@ -661,54 +606,19 @@ export function IssueRefundDialog({ cancellation, open, onOpenChange, onDone }: 
   );
 }
 
-/* ─────────────── Small helpers ─────────────── */
-
-function InfoCell({
-  label,
-  children,
-  divider,
-  className,
-}: {
-  label: string;
-  children: React.ReactNode;
-  divider?: boolean;
-  className?: string;
-}) {
+function InfoCell({ label, children, divider, className }: { label: string; children: React.ReactNode; divider?: boolean; className?: string }) {
   return (
-    <div
-      className={cn(
-        'flex min-w-0 flex-1 flex-col justify-center px-5 py-1',
-        divider && 'border-l border-[#6B6B6B]',
-        className,
-      )}
-    >
+    <div className={cn('flex min-w-0 flex-1 flex-col justify-center px-5 py-1', divider && 'border-l border-[#6B6B6B]', className)}>
       <span className="text-[12px] text-[#1C1C1C]">{label}</span>
-      <span className="break-words text-[16px] font-bold leading-snug text-[#1C1C1C]">
-        {children}
-      </span>
+      <span className="break-words text-[16px] font-bold leading-snug text-[#1C1C1C]">{children}</span>
     </div>
   );
 }
 
-function SummaryRow({
-  label,
-  value,
-  valueClass,
-  last,
-}: {
-  label: string;
-  value: string;
-  valueClass?: string;
-  last?: boolean;
-}) {
+function SummaryRow({ label, value, valueClass, last }: { label: string; value: string; valueClass?: string; last?: boolean }) {
   return (
-    <div
-      className={cn(
-        'flex items-center justify-between py-3 text-[12px]',
-        !last && 'border-b border-[#E5E5E5]',
-      )}
-    >
-      <span className="text-[#1C1C1C] ">{label}</span>
+    <div className={cn('flex items-center justify-between py-3 text-[12px]', !last && 'border-b border-[#E5E5E5]')}>
+      <span className="text-[#1C1C1C]">{label}</span>
       <span className={cn('text-[14px] font-semibold text-[#1C1C1C]', valueClass)}>{value}</span>
     </div>
   );
@@ -716,4 +626,4 @@ function SummaryRow({
 
 function FieldLabel({ children, className }: { children: React.ReactNode; className?: string }) {
   return <p className={cn('mb-1.5 text-[12px] font-semibold text-[#000000]', className)}>{children}</p>;
-}  
+}
