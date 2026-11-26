@@ -456,6 +456,7 @@ import { toE164 } from '@/utils/phone';
 import { CopyTooltip } from '@/components/common/ui/copy-tooltip';
 import { DriverLevelBadge } from '@/components/common/ui/driver-level-badge';
 import { DriverMetaLine } from '@/components/common/ui/driver-meta-line';
+import { useRemindDriver } from '../accepted/hooks/use-remind-driver'; 
 
 
 function formatStopTime(value: string | null | undefined) {
@@ -577,7 +578,7 @@ export function RouteBookingsPanel({ route }: { route: Route }) {
         {/* ── Driver card (right) ── */}
         <div className="w-[435px] shrink-0 self-start">
           {route.driver ? (
-            <RouteDriverCard driver={route.driver} />
+          <RouteDriverCard driver={route.driver} routeId={route.id} /> 
           ) : (
             <div className="h-[210px] bg-white py-10 text-center">
               <p className="text-[11px] text-[#6B6B6B]">No driver assigned</p>
@@ -765,12 +766,16 @@ function MultiStopBookingRow({ booking, seats }: { booking: RouteBooking; seats:
 
 /* ─────────────── Driver card (Missed tab) ─────────────── */
 
-function RouteDriverCard({ driver }: { driver: RouteDriver }) {
+function RouteDriverCard({ driver, routeId }: { driver: RouteDriver; routeId: number }) {
+  const remindMutation = useRemindDriver(); 
+
   const initials = driver.name
     .split(/\s+/)
     .slice(0, 2)
     .map((w) => w[0]?.toUpperCase())
     .join('');
+
+
 
   const metaParts: string[] = [];
   if (driver.routes_completed === 0) metaParts.push('New', '1st Ride');
@@ -798,6 +803,15 @@ function RouteDriverCard({ driver }: { driver: RouteDriver }) {
       riderImage: driver.image ? storageUrl(driver.image) : null,
     });
   };
+
+    const handleRemind = () => {
+    if (!routeId) {
+      toast.error('Route id missing');
+      return;
+    }
+    remindMutation.mutate(routeId); // 👈 API call
+  };
+
 
   return (
     <div className="h-[210px] bg-white p-2.5 flex flex-col justify-between">
@@ -886,7 +900,13 @@ function RouteDriverCard({ driver }: { driver: RouteDriver }) {
           disabled={!driver.phone}
         />
        
-        <DriverAction label="Remind" icon={<img src={remind} className="w-[15px]" alt="" />} disabled />
+       <DriverAction 
+          label={remindMutation.isPending ? 'Sending…' : 'Remind'} 
+          icon={<img src={remind} className="w-[15px]" alt="" />} 
+          onClick={handleRemind}
+          disabled={remindMutation.isPending} 
+        />
+
         <DriverAction label="Profile" icon={<Eye className="size-[15px]" strokeWidth={1.8} />} disabled   />
       </div>
     </div>
