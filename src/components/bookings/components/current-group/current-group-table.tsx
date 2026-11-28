@@ -849,7 +849,7 @@ export function CurrentGroupTable({ groups, isStale = false }: CurrentGroupTable
           className={cn(
            
             '!fixed !right-0 !left-auto !top-1/2 !-translate-y-1/2 !translate-x-0',
-            'w-[450px] max-w-none min-h-[350px] z-50',
+            'w-[450px] max-w-none min-h-[340px] z-50',
             'flex flex-col p-0 gap-0 bg-white border-0',
             'rounded-l-[30px] rounded-r-none',
             'shadow-[0_0_30px_rgba(0,0,0,0.25)]',
@@ -862,7 +862,7 @@ export function CurrentGroupTable({ groups, isStale = false }: CurrentGroupTable
             <button
               type="button"
               aria-label="Close"
-              className="absolute -left-[35px] top-[115px] z-[60] h-[120px] w-[35px] flex flex-col items-center justify-center gap-2 rounded-l-[10px] bg-[#1C1C1C] text-white transition-colors hover:bg-[#333]"
+              className="absolute -left-[35px] top-[210px] z-[60] h-[120px] w-[35px] flex flex-col items-center justify-center gap-2 rounded-l-[10px] bg-[#1C1C1C] text-white transition-colors hover:bg-[#333]"
             >
               <span className="rotate-180 text-[12px] font-medium [writing-mode:vertical-rl]">
                 Close
@@ -882,7 +882,7 @@ export function CurrentGroupTable({ groups, isStale = false }: CurrentGroupTable
               </div>
             </div>
 
-            <DialogDescription className="text-[14px] font-medium text-[#1C1C1C] leading-[1.5] mb-[90px]">
+            <DialogDescription className="text-[14px] font-medium text-[#1C1C1C] leading-[1.5] mb-[70px]">
                {/* 👇 Check for is_guaranteed or trip_guarantee */}
               {(bookingToCancel as any)?.is_guaranteed === 1 || (bookingToCancel as any)?.trip_guarantee === 1
                 ? 'This is a Guaranteed ride. Please select the refund type to proceed.'
@@ -891,7 +891,7 @@ export function CurrentGroupTable({ groups, isStale = false }: CurrentGroupTable
 
             {/* 👇 Guaranteed Ride Logic (Radio Buttons) - Dev Branch Logic */}
             {(bookingToCancel as any)?.is_guaranteed === 1 || (bookingToCancel as any)?.trip_guarantee === 1 ? (
-              <div className="flex w-full flex-col gap-5 mt-2 mb-[50px]">
+              <div className="flex w-full flex-col gap-5 mt-2 ">
                 <div className="flex flex-col gap-3">
                   {/* Full Refund */}
                   <label className="flex items-center gap-3 p-3.5 border border-[#E5E5E5] rounded-[8px] cursor-pointer hover:bg-gray-50 transition-colors">

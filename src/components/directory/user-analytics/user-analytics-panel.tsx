@@ -1,8 +1,13 @@
+//src\components\directory\user-analytics\user-analytics-panel.tsx
 import { useQuery } from '@tanstack/react-query';
 import {
   TrendingUp,
   TrendingDown,
   ChevronDown,
+  UserPlus,
+  Navigation,
+  UserCheck,
+  Mail,
 } from 'lucide-react';
 import { userAnalyticsQuery } from '../hooks/use-directory';
 import totalUsers from '@/assets/icons/total_users.svg';
@@ -10,25 +15,273 @@ import activeUsers from '@/assets/icons/active_users.svg';
 import newUsers from '@/assets/icons/new_users.svg';
 import androidUsers from '@/assets/icons/android_users.svg';
 import iosUsers from '@/assets/icons/ios_users.svg';
-
-
+import { useState } from 'react';
 const FUNNEL_COLORS = ['#C79BFF', '#64C5E8', '#8BE0A8', '#FAD58A', '#F9B98B', '#EE8E8E'];
-const LOCATION_COLORS = ['#C79BFF', '#8BE0A8', '#EE8E8E', '#F9B98B', '#666666'];
-
-
 const FUNNEL_W = 200;
 const SEG_H = 35;
 const GAP = 5;
-const STEP = 35; 
-const DROP = 30; 
+const STEP = 35;
+const DROP = 30;
 
 function PeriodSelect() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [selected, setSelected] = useState('Monthly');
+
+  const options = ['All', 'Daily', 'Weekly', 'Monthly', 'Half-yearly', 'Yearly'];
+
   return (
     <div className="relative">
-      <select className="appearance-none bg-white border border-[#4B4B4B] rounded-[5px] font-medium h-[30px] pl-2.5 pr-7 text-[12px] text-[#1C1C1C] outline-none cursor-pointer">
-        <option>This Month</option>
-      </select>
-      <ChevronDown className="size-3.5 text-[#1C1C1C] absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        className="flex items-center justify-between appearance-none bg-white border w-[130px] border-[#4B4B4B] rounded-[5px] font-medium h-[30px] pl-2.5 pr-2 text-[12px] text-[#1C1C1C] outline-none cursor-pointer"
+      >
+        <span>{selected}</span>
+        <ChevronDown
+          className={`size-3.5 text-[#1C1C1C] transition-transform duration-200 ${
+            isOpen ? 'rotate-180' : ''
+          }`}
+        />
+      </button>
+
+      {isOpen && (
+        <>
+          {/* Click outside to close */}
+          <div className="fixed inset-0 z-10" onClick={() => setIsOpen(false)} />
+          
+          <div className="absolute top-full left-0 mt-1 w-full bg-white border border-[#E5E5E5] rounded-[8px] shadow-lg z-20 py-1 flex flex-col">
+            {options.map((opt) => (
+              <button
+                key={opt}
+                onClick={() => {
+                  setSelected(opt);
+                  setIsOpen(false);
+                }}
+                className={`text-left px-3 py-[7px] text-[12px] transition-colors ${
+                  selected === opt
+                    ? 'bg-[#E5E5E5] font-semibold text-[#1C1C1C]'
+                    : 'hover:bg-[#F5F5F5] text-[#1C1C1C]'
+                }`}
+              >
+                {opt}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+// --- User Growth Chart (Figma match) ---
+const PLOT_H = 180; // 25k gridline se 0 line tak
+const PX_PER_K = PLOT_H / 25;
+
+// Dots (label positions pe) — [x%, valueK]
+const DOT_X = [8.8, 23.1, 37.3, 51.7, 65.9, 80.2, 94.4];
+const TOTAL_DOTS = [14.5, 14.2, 16.7, 15.9, 16.1, 15.25, 16.2];
+const NEW_DOTS = [5.2, 2.8, 6.5, 7.1, 6.9, 9.5, 8.6];
+const X_LABELS = ['03 July', '04 July', '05 July', '06 July', '07 July', '08 July', '09 July'];
+
+// Lines ka apna shape — [x%, valueK]
+const TOTAL_LINE: [number, number][] = [
+  [0, 12.1], [11.5, 15.25], [23.1, 14.2], [37.3, 16.7], [51.7, 15.9],
+  [58, 14.9], [65.9, 16.1], [73.8, 14.06], [80.2, 15.25], [87.5, 16.7],
+  [94.4, 16.2], [100, 15.7],
+];
+const NEW_LINE: [number, number][] = [
+  [0, 2.75], [8.8, 5.2], [12.4, 6.0], [23.1, 2.8], [33.8, 6.8],
+  [37.3, 6.5], [45.3, 5.8], [51.7, 7.1], [57.3, 8.2], [65.9, 6.9],
+  [78.8, 9.8], [80.2, 9.5], [90.3, 8.3], [94.4, 8.7], [100, 9.4],
+];
+
+const toPath = (pts: [number, number][]) =>
+  pts.map(([x, v], i) => `${i === 0 ? 'M' : 'L'} ${x} ${PLOT_H - v * PX_PER_K}`).join(' ');
+
+function GrowthLegend() {
+  return (
+    <div className="flex items-center gap-5">
+      <div className="flex items-center gap-2">
+        <div className="size-[16px] rounded-full bg-[#87DEA9]" />
+        <span className="text-[12px] text-[#1C1C1C] font-medium">Total User</span>
+      </div>
+      <div className="flex items-center gap-2">
+        <div className="size-[16px] rounded-full bg-[#65C6E9]" />
+        <span className="text-[12px] text-[#1C1C1C] font-medium">New User</span>
+      </div>
+    </div>
+  );
+}
+
+function UserGrowthChart() {
+  const yLabels = ['25k', '20k', '15k', '10k', '5k', '0'];
+
+  return (
+    <div className="w-full pt-[9px]">
+      <div className="flex">
+        {/* Y Axis Labels */}
+        <div className="relative w-[33px] shrink-0" style={{ height: PLOT_H }}>
+          {yLabels.map((l, i) => (
+            <span
+              key={l}
+              className="absolute right-[3px] -translate-y-1/2 text-[12px] font-medium leading-none text-[#1C1C1C]"
+              style={{ top: i * (PLOT_H / 5) }}
+            >
+              {l}
+            </span>
+          ))}
+        </div>
+
+        {/* Plot area */}
+        <div className="relative flex-1" style={{ height: PLOT_H }}>
+          {/* Grid lines */}
+          {yLabels.map((_, i) => (
+            <div
+              key={i}
+              className="absolute left-0 w-full border-t border-dashed border-[#B5B5B5]"
+              style={{ top: i * (PLOT_H / 5) }}
+            />
+          ))}
+
+          {/* Lines */}
+          <svg
+            viewBox={`0 0 100 ${PLOT_H}`}
+            preserveAspectRatio="none"
+            className="absolute inset-0 w-full h-full overflow-visible"
+          >
+            <path
+              d={toPath(TOTAL_LINE)}
+              fill="none"
+              stroke="#87DEA9"
+              strokeWidth="2"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
+            />
+            <path
+              d={toPath(NEW_LINE)}
+              fill="none"
+              stroke="#65C6E9"
+              strokeWidth="2"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
+            />
+          </svg>
+
+          {/* Dots (HTML so they stay perfect circles) */}
+          {DOT_X.map((x, i) => (
+            <div
+              key={`t-${i}`}
+              className="absolute size-3 rounded-full bg-[#00A431] -translate-x-1/2 -translate-y-1/2"
+              style={{ left: `${x}%`, top: PLOT_H - (TOTAL_DOTS[i] || 0) * PX_PER_K }}
+
+            />
+          ))}
+          {DOT_X.map((x, i) => (
+            <div
+              key={`n-${i}`}
+              className="absolute size-3 rounded-full bg-[#3B82F6] -translate-x-1/2 -translate-y-1/2"
+              style={{ left: `${x}%`, top: PLOT_H - (NEW_DOTS[i] || 0) * PX_PER_K }}
+            />
+          ))}
+
+          {/* X Axis Labels */}
+          {DOT_X.map((x, i) => (
+            <span
+              key={`x-${i}`}
+              className="absolute whitespace-nowrap text-[12px] leading-none text-[#6B6B6B] -translate-x-1/2"
+              style={{ left: `calc(${x}% + 8px)`, top: PLOT_H + 24 }}
+            >
+              {X_LABELS[i]}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* x labels ke liye space */}
+      <div className="h-[44px]" />
+    </div>
+  );
+}
+
+// --- NEW: Recently Registered Users Component ---
+function RecentlyRegisteredUsers() {
+  const users = [
+    { id: 1, name: 'John Doe', city: 'Brampton', join: 'Today', status: 'Active' },
+    { id: 2, name: 'John Doe', city: 'Brampton', join: 'Today', status: 'In-Active' },
+    { id: 3, name: 'John Doe', city: 'Brampton', join: 'Yesterday', status: 'Active' },
+    { id: 4, name: 'John Doe', city: 'Brampton', join: '01 Jul 2026', status: 'In-Active' },
+  ];
+
+  return (
+    <div className="bg-white rounded-[15px] p-5 shadow-[0px_6px_20px_0px_rgba(20,25,40,0.05)] h-full">
+      <h2 className="text-[16px] font-bold text-[#1C1C1C] mb-[15px]">Recently Registered Users</h2>
+      <div className="overflow-x-auto">
+        <table className="w-full text-left border-collapse">
+          <thead>
+            <tr className="bg-[#E5E5E5] rounded-t-[7px]">
+              <th className="py-[6px] px-4 text-[12px] font-semibold text-[#1C1C1C] rounded-l-lg">Sr. no.</th>
+              <th className="py-[6px] px-4 text-[12px] font-semibold text-[#1C1C1C]">Username</th>
+              <th className="py-[6px] px-4 text-[12px] font-semibold text-[#1C1C1C]">City</th>
+              <th className="py-[6px] px-4 text-[12px] font-semibold text-[#1C1C1C] text-center">Join</th>
+              <th className="py-[6px] px-4 text-[12px] font-semibold text-[#1C1C1C] text-center rounded-r-lg">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {users.map((user, ) => (
+              <tr key={user.id} className="border-b border-[#F0F0F0] last:border-0">
+                <td className="py-[5.3px] px-4 text-[12px] font-medium text-[#1C1C1C]">{user.id}.</td>
+                <td className="py-[5.3px] text-[12px] font-medium text-[#1C1C1C]">{user.name}</td>
+                <td className="py-[5.3px] text-[12px]  font-medium text-[#1C1C1C]">{user.city}</td>
+                <td className="py-[5.3px] text-[12px] font-medium text-center text-[#1C1C1C]">{user.join}</td>
+                <td className="py-[5.3px] text-center">
+                  <span
+                    className={`inline-block w-[100px] h-[22px] flex justify-center items-center px-3 py-1 rounded-[5px] text-[11px] font-medium ${
+                      user.status === 'Active'
+                        ? 'bg-[#E2FFEB] text-[#00A431]'
+                        : 'bg-[#FFECEB] text-[#DD4132]'
+                    }`}
+                  >
+                    {user.status}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+// --- NEW: Recent User Activities Component ---
+function RecentUserActivities() {
+  const activities = [
+    { icon: UserCheck, title: 'John Doe booked a new ride', time: '10:30 AM', color: '#00A431', bg: '#E2FFEB' },
+    { icon: Navigation, title: 'John Doe referred a new user', time: '10:21 AM', color: '#3B82F6', bg: '#E8F1FF' },
+    { icon: UserPlus, title: 'John Doe updated profile', time: '10:07 AM', color: '#EF4444', bg: '#FFECEB' },
+    { icon: Mail, title: 'John Doe completed 100 rides', time: '09:58 AM', color: '#F59E0B', bg: '#FFF6E6' },
+  ];
+
+  return (
+    <div className="bg-white rounded-[15px] p-5 shadow-[0px_6px_20px_0px_rgba(20,25,40,0.05)] h-full">
+      <h2 className="text-[16px] font-bold text-[#1C1C1C] mb-[8px]">Recent User Activities</h2>
+      <div className="flex flex-col ">
+        {activities.map((act, i) => (
+          <div key={i} className="flex items-center gap-3 py-2 border-b border-b-[#E5E5E5]">
+            <div
+              className="size-[30px] rounded-[7px] flex items-center justify-center shrink-0"
+              style={{ backgroundColor: act.bg }}
+            >
+              <act.icon className="size-4" style={{ color: act.color }} />
+            </div>
+            <div className="flex-1 flex items-center justify-between">
+              <span className="text-[14px] text-[#1C1C1C] font-semibold">{act.title}</span>
+              <span className="text-[12px] font-medium text-[#6B6B6B]">{act.time}</span>
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -39,7 +292,7 @@ export function UserAnalyticsPanel() {
   if (isLoading) return <div className="p-10 text-center text-[#6B6B6B]">Loading analytics...</div>;
   if (isError || !data) return <div className="p-10 text-center text-red-500">Failed to load analytics.</div>;
 
-  const { stats, funnel, locations } = data;
+  const { stats, funnel } = data;
 
   const STATS_CONFIG = [
     { label: 'Total Users', data: stats.totalUsers, icon: totalUsers, color: '#3B82F6', bg: '#E8F1FF' },
@@ -63,8 +316,7 @@ export function UserAnalyticsPanel() {
                 className="size-[30px] rounded-[5px] flex items-center justify-center"
                 style={{ backgroundColor: stat.bg }}
               >
-                {/* <stat.icon className="size-4" style={{ color: stat.color }} /> */}
-                <img src={stat.icon}/>
+                <img src={stat.icon} alt={stat.label} />
               </div>
             </div>
             <h3 className="text-[25px] font-bold leading-8 text-[#1C1C1C]">{stat.data.value}</h3>
@@ -83,7 +335,8 @@ export function UserAnalyticsPanel() {
         ))}
       </div>
 
-      <div className="grid grid-cols-[1.28fr_1fr] gap-5">
+      {/* Middle Section: Funnel & User Growth */}
+      <div className="grid grid-cols-[42%_58%] gap-5">
         {/* Funnel Chart */}
         <div className="bg-white rounded-[15px] p-5 shadow-[0px_6px_20px_0px_rgba(20,25,40,0.05)]">
           <div className="flex items-center justify-between mb-4">
@@ -117,7 +370,7 @@ export function UserAnalyticsPanel() {
                   style={{ height: SEG_H, borderColor: item.color ?? FUNNEL_COLORS[i] }}
                 >
                   <span>{item.label}</span>
-                  <span className='font-semibold'>
+                  <span className="font-semibold">
                     {item.value} • {item.count}
                   </span>
                 </div>
@@ -126,28 +379,24 @@ export function UserAnalyticsPanel() {
           </div>
         </div>
 
-        {/* Top Locations */}
-        <div className="bg-white rounded-[15px] p-5 shadow-[0px_6px_20px_0px_rgba(20,25,40,0.05)]">
-          <div className="flex items-center justify-between">
-            <h2 className="text-[16px] font-bold text-[#1C1C1C]">Top Locations</h2>
-            <PeriodSelect />
-          </div>
+        {/* User Growth Chart */}
+    {/* User Growth Chart */}
+<div className="bg-white rounded-[15px] p-5 shadow-[0px_6px_20px_0px_rgba(20,25,40,0.05)]">
+  <div className="flex items-center justify-between mb-[27px]">
+    <h2 className="text-[16px] font-bold text-[#1C1C1C]">User Growth</h2>
+    <div className="flex items-center gap-5">
+      <GrowthLegend />
+      <PeriodSelect />
+    </div>
+  </div>
+  <UserGrowthChart />
+</div>   
+      </div>
 
-          <div className="flex flex-col gap-[25px] mt-11">
-            {locations.map((loc, i) => (
-              <div key={i} className="flex items-center">
-                <span className="w-[86px] shrink-0 text-[12px] font-medium text-[#1C1C1C]">{loc.name}</span>
-                <div className="flex-1 h-2.5 bg-[#E5E5E5] rounded-full overflow-hidden">
-                  <div
-                    className="h-full rounded-full"
-                    style={{ width: loc.value, backgroundColor: loc.color ?? LOCATION_COLORS[i] }}
-                  />
-                </div>
-                <span className="w-[47px] shrink-0 text-right text-[12px] font-semibold text-[#1C1C1C]">{loc.value}</span>
-              </div>
-            ))}
-          </div>
-        </div>
+      {/* Bottom Section: Recently Registered Users & Recent User Activities */}
+      <div className="grid grid-cols-[1.28fr_1fr] gap-5">
+        <RecentlyRegisteredUsers />
+        <RecentUserActivities />
       </div>
     </div>
   );

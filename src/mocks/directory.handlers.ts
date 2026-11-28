@@ -1,6 +1,6 @@
 // src/mocks/directory.handlers.ts
 import { http, HttpResponse } from 'msw';
-import { ANALYTICS_FIXTURE, USERS_FIXTURE } from './fixtures/directory.fixtures';
+import { ANALYTICS_FIXTURE, USERS_FIXTURE, RIDES_FIXTURE } from './fixtures/directory.fixtures';
 
 export const directoryHandlers = [
   // 1. Analytics
@@ -31,6 +31,29 @@ export const directoryHandlers = [
     return HttpResponse.json({
       data: paginated,
       meta: { page, perPage, total, lastPage: Math.ceil(total / perPage) },
+    });
+  }),
+
+  // 3. Get User Ride History
+  http.get('*/admin/users/:userId/rides', () => {
+    return HttpResponse.json({ data: RIDES_FIXTURE });
+  }),
+
+  // 4. Get Single User Details
+  http.get('*/admin/users/:userId', ({ params }) => {
+    const user = USERS_FIXTURE.find(u => u.id === params.userId);
+    if (!user) return new HttpResponse(null, { status: 404 });
+    return HttpResponse.json({ data: user });
+  }),
+
+  // 5. Adjust User Funds
+  http.post('*/admin/users/:userId/adjust-funds', async ({ request, params }) => {
+    const body = await request.json();
+    console.log(`Mock: Adjusted funds for user ${params.userId}`, body);
+
+    return HttpResponse.json({
+      message: 'Funds adjusted successfully',
+      data: body,
     });
   }),
 ];

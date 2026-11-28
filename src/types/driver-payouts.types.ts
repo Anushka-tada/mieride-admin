@@ -26,3 +26,31 @@ export interface WeeklyPayoutResponse {
     };
   };
 }
+
+
+export interface DriverAccountInfo {
+  driver_id: number;
+  driver_name: string;
+  driver_unique_id: string;
+  account_holder: string;
+  institution_number: string;
+  transit_number: string;
+  account_number: string;
+  bank_name: string;
+  updated_at: string;
+}
+
+export interface AccountInfoResponse {
+  message: string;
+  status: string;
+  statusCode: string;
+  data: DriverAccountInfo;
+}
+
+export interface PayPayoutResponse {
+  message: string;
+  status: string;
+  statusCode: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  data?: any; 
+}

@@ -11,7 +11,7 @@ const TABS = [
 ];
 
 export function DriverPayoutsLayout() {
-  // Default tab 'weekly' rakha hai kyunki abhi wahi banaya hai
+  
   const [activeTab, setActiveTab] = useState('weekly');
 
   return (

@@ -14,21 +14,29 @@ import AppleLogo from '@/assets/icons/Apple.svg';
 import AndroidLogo from '@/assets/icons/Android.svg';
 import mail from '@/assets/icons/mail.svg';
 import call from '@/assets/icons/call.svg';
-
+import {  Copy } from 'lucide-react'; 
 const HEAD = 'bg-[#E5E5E5] px-3 py-3 text-[12px] font-semibold whitespace-nowrap text-center text-[#1C1C1C] border-b-[5px] border-b-[#F9FAF4]';
 const CELL = "relative px-3 h-[60px] align-middle text-[12px] font-medium text-[#1C1C1C] bg-white border-t-[5px] border-t-[#F9FAF4] border-b-[0.5px] border-b-[#E5E5E5] ";
+import { UpdateUserFunds } from './user-funds-dialog'; 
+
+import { UserExportDialog } from './user-export-dialog';
 
 export function UserDirectoryPanel() {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
+   const [fundsModalOpen, setFundsModalOpen] = useState(false);
+  const [fundsUserId, setFundsUserId] = useState<number | null>(null); 
 
   const { data, isLoading } = useQuery(usersQuery({ search, page }));
+  const [exportModalOpen, setExportModalOpen] = useState(false);
   
   const users = data?.data || [];
   const lastPage = data?.meta?.lastPage || 1;
 
   if (isLoading) return <div className="p-10 text-center">Loading...</div>;
+
+  
 
   return (
     <div className="flex flex-col gap-5 w-full">
@@ -82,7 +90,10 @@ export function UserDirectoryPanel() {
             </div>
           )}
           
-          <button className="h-[35px] px-4 rounded-[7px] bg-[#1C1C1C] text-white text-[14px] font-semibold flex items-center gap-2.5 hover:bg-black transition-colors shadow-[1.75px_1.75px_8.75px_0px_rgba(0,0,0,0.2)]">
+                  <button 
+            onClick={() => setExportModalOpen(true)}
+            className="h-[35px] px-4 rounded-[7px] bg-[#1C1C1C] text-white text-[14px] font-semibold flex items-center gap-2.5 hover:bg-black transition-colors shadow-[1.75px_1.75px_8.75px_0px_rgba(0,0,0,0.2)]"
+          >
             <Download className="size-4" /> Export
           </button>
         </div>
@@ -92,8 +103,8 @@ export function UserDirectoryPanel() {
         <table className="w-full table-fixed border-separate border-spacing-0 text-left text-xs min-w-[1000px]">
           <colgroup>
             <col className="w-[5%]" />
-            <col className="w-[18%]" />
-            <col className="w-[20%]" />
+            <col className="w-[17%]" />
+            <col className="w-[21%]" />
             <col className="w-[10%]" />
             <col className="w-[10%]" />
             <col className="w-[8%]" />
@@ -129,7 +140,7 @@ export function UserDirectoryPanel() {
                   {/* Profile */}
                   <td className={cn(CELL, 'text-left')}>
                     <div className="flex items-center gap-5">
-                      <div className="size-[41px] rounded-full bg-gray-200 overflow-hidden shrink-0 border border-[#E5E5E5]">
+                      <div className="size-[41.6px] rounded-full bg-gray-200 overflow-hidden shrink-0 border border-[#E5E5E5]">
                         <img src={`https://i.pravatar.cc/150?u=${user.id}`} alt="avatar" className="w-full h-full object-cover" />
                       </div>
                       <div>
@@ -140,22 +151,39 @@ export function UserDirectoryPanel() {
                   </td>
                   
                   {/* Contact Details */}
-                  <td className={cn(CELL, 'text-left')}>
-                    <div className="flex flex-col gap-1">
-                      <div className="flex items-center gap-[7px]">
-                        <img src={mail} className="size-3.5"  />
-                        <span className="text-[12px] font-medium text-[#1C1C1C] truncate">{user.email}</span>
-                      </div>
-                      <div className="flex items-center gap-[7px]">
-                     <img src={call} className="size-3.5"/>
-                        <span className="text-[12px] font-medium text-[#1C1C1C]">{user.phone}</span>
-                      </div>
-                    </div>
-                  </td>
+<td className={cn(CELL, 'text-left')}>
+  <div className="flex flex-col gap-1">
+    {/* Email Row */}
+    <div className="flex items-center gap-[7px]">
+      <img src={mail} className="size-3.5" />
+      <span className="text-[12px] font-medium text-[#1C1C1C]  w-[160px]">{user.email}</span>
+      <button 
+        onClick={() => navigator.clipboard.writeText(user.email)}
+        className="bg-[#E5E5E5] hover:bg-[#E5E7EB] p-[3px] rounded-[4px] transition-colors"
+        title="Copy Email"
+      >
+        <Copy className="size-3.5 text-[#1C1C1C]" />
+      </button>
+    </div>
+    
+    {/* Phone Row */}
+    <div className="flex items-center gap-[7px]">
+      <img src={call} className="size-3.5" />
+      <span className="text-[12px] font-medium text-[#1C1C1C] w-[160px]">{user.phone}</span>
+      <button 
+        onClick={() => navigator.clipboard.writeText(user.phone)}
+        className="bg-[#E5E5E5] hover:bg-[#E5E7EB] p-[3px] rounded-[4px] transition-colors"
+        title="Copy Phone Number"
+      >
+        <Copy className="size-3.5 text-[#1C1C1C]" />
+      </button>
+    </div>
+  </div>
+</td>
                   
                   {/* Device Type */}
                   <td className={cn(CELL, 'text-center')}>
-                    <div className="flex items-center justify-center gap-2.5">
+                    <div className="flex items-center justify-start gap-2.5">
                       {user.device === 'Android' ? (
                         <img src={AndroidLogo} className="size-[30px]" alt="android" />
                       ) : (
@@ -172,7 +200,12 @@ export function UserDirectoryPanel() {
                   
                   {/* Funds */}
                   <td className={cn(CELL, 'text-center')}>
-                    <button className="bg-[#1C1C1C] text-white px-[22px] py-[7px] rounded-[7px] text-[12px] font-medium hover:bg-gray-800 transition-colors">
+                    <button 
+                      onClick={() => {
+      setFundsUserId(Number(user.id)); 
+      setFundsModalOpen(true);
+    }}
+                    className="bg-[#1C1C1C] text-white px-[21.2px] py-[7.1px] rounded-[7px] text-[12px] font-medium hover:bg-gray-800 transition-colors">
                       View
                     </button>
                   </td>
@@ -210,6 +243,26 @@ export function UserDirectoryPanel() {
         onClose={() => setSelectedUser(null)} 
         user={selectedUser} 
       />
+
+              {fundsUserId !== null && (
+        <UpdateUserFunds
+          userId={fundsUserId}
+          open={fundsModalOpen}
+          onOpenChange={(open) => {
+            setFundsModalOpen(open);
+            if (!open) setFundsUserId(null);
+          }}
+          currentWalletBalance={
+            users.find((u) => Number(u.id) === fundsUserId)?.wallet.replace('$', '') || '0.00'
+          } 
+        />
+      )}
+
+            <UserExportDialog 
+        open={exportModalOpen} 
+        onOpenChange={setExportModalOpen} 
+      />
+      
     </div>
   );
 }
