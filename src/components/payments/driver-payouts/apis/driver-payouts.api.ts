@@ -1,6 +1,6 @@
 // src/components/payments/driver-payouts/apis/driver-payouts.api.ts
 import { http } from '@/apis/client';
-import type { WeeklyPayoutResponse } from '@/types/driver-payouts.types';
+import type { WeeklyPayoutResponse ,  AccountInfoResponse , PayPayoutResponse } from '@/types/driver-payouts.types';
 import { WEEKLY_PAYOUTS_PAGE_SIZE } from '../config/driver-payouts.config';
 
 export async function getWeeklyPayouts(
@@ -20,4 +20,21 @@ export async function getWeeklyPayouts(
   );
   
   return body;
+}
+
+export async function getPayoutAccountInfo(payoutId: string, signal?: AbortSignal) {
+  const { data } = await http.get<AccountInfoResponse>(
+    `/admin/driver-payouts/weekly/${payoutId}/account-info`,
+    { signal }
+  );
+  return data.data; 
+}
+
+export async function markPayoutAsPaid(payoutId: string, signal?: AbortSignal) {
+  const { data } = await http.post<PayPayoutResponse>(
+    `/admin/driver-payouts/weekly/${payoutId}/pay`,
+    {}, 
+    { signal }
+  );
+  return data;
 }
