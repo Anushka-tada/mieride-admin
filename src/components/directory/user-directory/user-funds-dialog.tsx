@@ -65,13 +65,11 @@ export function UpdateUserFunds({
   const [amount, setAmount] = useState('');
     const [reason, setReason] = useState('');
   const [isReasonOpen, setIsReasonOpen] = useState(false); 
-  const [notify, setNotify] = useState(true);
-
+  
   const reset = () => {
     setType(null);
     setAmount('');
     setReason('');
-    setNotify(true);
   };
 
   const handleOpenChange = (next: boolean) => {
@@ -86,24 +84,24 @@ export function UpdateUserFunds({
  
   const baseWallet = cents(currentWalletBalance ?? '0');
 
-  // 👇 Naya Mutation API call
-  const adjust = useMutation({
-    mutationFn: () => {
-      const signed = `${type === 'deduct' ? '-' : ''}${amount.trim()}`;
-      return adjustUserFunds(userId, { 
-        amount: signed, 
-        reason: reason.trim(), 
-        notify 
-      });
-    },
-    onSuccess: async () => {
-      // Users list aur analytics ko refresh karein taaki naya balance update ho jaye
-      await queryClient.invalidateQueries({ queryKey: DIRECTORY_QUERY_KEYS.users({ page: 1 }) });
-      await queryClient.invalidateQueries({ queryKey: DIRECTORY_QUERY_KEYS.analytics() });
-      
-      handleOpenChange(false);
-    },
-  });
+ const adjust = useMutation({
+  mutationFn: () => {
+    // hamesha 2 decimal: "5" -> "5.00", "5.5" -> "5.50"
+    const formatted = Number(amount.trim()).toFixed(2);
+    // Add => "5.00", Deduct => "-5.00"
+    const signed = type === 'deduct' ? `-${formatted}` : formatted;
+
+    return adjustUserFunds(userId, {
+      amount: signed,
+      reason: reason.trim(),
+    });
+  },
+  onSuccess: async () => {
+    await queryClient.invalidateQueries({ queryKey: ['directory-users'] });
+    await queryClient.invalidateQueries({ queryKey: DIRECTORY_QUERY_KEYS.analytics() });
+    handleOpenChange(false);
+  },
+});
 
   const canApply = validAmount && reason.trim() !== '' && !adjust.isPending;
 

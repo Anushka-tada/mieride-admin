@@ -8,9 +8,15 @@ export const DIRECTORY_QUERY_KEYS = {
   userProfile: (id: string) => [...DIRECTORY_QUERY_KEYS.all, 'user-profile', id] as const,
 };
 
+
+
 export const USER_STATUS_COLORS: Record<string, string> = {
-  'Active': 'bg-[#E2FFEB] text-[#00A431]',
-  'In-active': 'bg-[#FFECEB] text-[#DD4132]',
-  'Suspended': 'bg-[#E8F1FF] text-[#3B82F6]',
-  'Blocked': 'bg-[#FFF6E6] text-[#FFB500]',
+  active: 'bg-[#E2FFEB] text-[#00A431]',
+  approve: 'bg-[#E2FFEB] text-[#00A431]',
+  'in-active': 'bg-[#FFEAE8] text-[#DD4132]',
+  inactive: 'bg-[#FFEAE8] text-[#DD4132]',
+  suspended: 'bg-[#EFF6FF] text-[#3B82F6]',
+  block: 'bg-[#FFF7E6] text-[#D97706]',
+  blocked: 'bg-[#FFF7E6] text-[#D97706]',
+  hold: 'bg-[#E5E5E5] text-[#6B6B6B]',
 };

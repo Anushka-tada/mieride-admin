@@ -12,19 +12,29 @@ export interface UserAnalytics {
   locations: Array<{ name: string; value: string; color: string }>;
 }
 
+/** Raw user object as returned by the API (`/users` listing). */
 export interface User {
-  id: string;
-  name: string;
-  email: string;
-  phone: string;
-  device: 'Android' | 'Apple';
-  wallet: string;
-  lastAppOpen: string;
-  status: 'Active' | 'In-active' | 'Suspended' | 'Blocked';
+  sr_no: number;
+  id: number;
+  unique_id: string;
+  first_name: string | null;
+  last_name: string | null;
+  dob: string | null;
+  image: string | null;              // e.g. "User/165/profileImage.jpg"
+  email: string | null;
+  country_code: string | null;       // e.g. "91"
+  contact: string | null;            // phone number without country code
+  device_type: 'android' | 'ios' | null;
+  wallet_balance: string;            // e.g. "12442.47"
+  last_app_open_at: string | null;   // ISO datetime
+  status: string;                    // display label e.g. "Approve"
+  status_key: string;                // machine key e.g. "active"
+  created_at: string;                // ISO datetime
+
+  // ---- optional / legacy fields (kept so other components don't break) ----
   avatar?: string;
   gender?: string;
   joinedDate?: string;
-  dob?: string;
   referralCode?: string;
   stats?: {
     lastAppOpen: string;
@@ -39,10 +49,10 @@ export interface User {
 
 export interface UserFilters {
   search?: string;
-  device?: string;
   page: number;
+  device?: string;
+  status?: string[];
 }
-
 
 // src/types/directory.types.ts
 
@@ -122,4 +132,76 @@ export interface Ride {
   cancellation?: RideCancellation;
 
   statusColor: string;
+}
+
+export interface AnalyticsStat {
+  value: number;
+  change_percent: number | null;
+}
+
+export interface AnalyticsSummary {
+  total_users: AnalyticsStat;
+  active_users: AnalyticsStat;
+  new_users: AnalyticsStat;
+  ios_users: AnalyticsStat;
+  android_users: AnalyticsStat;
+}
+
+export interface FunnelStage {
+  key: string;
+  label: string;
+  count: number;
+  percent: number;
+}
+
+export interface AnalyticsFunnel {
+  stages: FunnelStage[];
+}
+
+export interface GrowthPoint {
+  label: string;
+  from: string;
+  to: string;
+  new_users: number;
+  total_users: number;
+}
+
+export interface AnalyticsGrowth {
+  points: GrowthPoint[];
+}
+
+export interface RecentUserResponse {
+  id: number;
+  unique_id: string;
+  username: string;
+  image: string | null;
+  city: string | null;
+  joined_at: string;
+  status: string;
+  status_key: string;
+}
+
+export interface RecentUser {
+  id: number;
+  name: string;
+  city: string;
+  join: string;
+  status: string;
+  status_key: string;
+}
+
+export interface RecentActivityResponse {
+  kind: string;
+  rider_id: number;
+  rider_name: string;
+  message: string;
+  at: string;
+}
+
+export interface RecentActivity {
+  type: string;
+  title: string;
+  time: string;
+  color: string;
+  bg: string;
 }
