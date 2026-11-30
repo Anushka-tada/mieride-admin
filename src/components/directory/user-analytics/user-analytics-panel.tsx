@@ -582,8 +582,13 @@ function UserGrowthChart({ points }: { points: AnalyticsGrowth['points'] }) {
     return val >= 1000 ? `${val / 1000}k` : `${val}`;
   });
 
-  const xStep = 100 / (points.length > 1 ? points.length - 1 : 1);
-  const dotX = points.map((_, i) => i * xStep);
+const paddingX = 2; 
+  const usableWidth = 100 - paddingX * 2; 
+  
+  const xStep = usableWidth / (points.length > 1 ? points.length - 1 : 1);
+  
+  
+  const dotX = points.map((_, i) => paddingX + i * xStep);
 
   const toPath = (values: number[]) =>
     values.map((v, i) => `${i === 0 ? 'M' : 'L'} ${dotX[i]} ${PLOT_H - v * pxPerUnit}`).join(' ');
@@ -813,7 +818,7 @@ export function UserAnalyticsPanel() {
         })}
       </div>
 
-      <div className="grid grid-cols-[42%_58%] gap-5">
+      <div className="grid grid-cols-[41%_59%] gap-5">
         <div className="bg-white rounded-[15px] p-5 shadow-[0px_6px_20px_0px_rgba(20,25,40,0.05)]">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-[16px] font-bold text-[#1C1C1C]">User Growth Funnel</h2>
@@ -822,7 +827,7 @@ export function UserAnalyticsPanel() {
 
           <div className="flex gap-5">
             <svg width={FUNNEL_W} height={funnelHeight} viewBox={`0 0 ${FUNNEL_W} ${funnelHeight}`} className="shrink-0">
-              {funnel.map((item, i) => {
+             {funnel.map((_, i) => {
                 const topW = FUNNEL_W - i * STEP;
                 const botW = Math.max(0, topW - DROP);
                 const y = i * (SEG_H + GAP);
