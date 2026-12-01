@@ -623,7 +623,7 @@ function OnOffSwitch({
   if (!isEditing) {
     return (
       <span className={cn(
-        'inline-flex h-[24px] min-w-[50px] items-center justify-center rounded-full px-3 text-[12px] font-medium text-white', 
+        'inline-flex h-[20px] min-w-[40px] items-center justify-center rounded-full px-3 text-[12px] font-medium text-white', 
         checked ? 'bg-[#00A431]' : 'bg-[#D4D4D4]'
       )}>
         {checked ? 'ON' : 'OFF'}
@@ -779,7 +779,7 @@ export function DriverLevelsSection({ data, onChange, isEditing, levels }: Props
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-x-4 gap-y-4">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-5">
             <div className="grid grid-cols-[120px_1fr] items-center gap-2">
               <p className="text-[12px] font-semibold text-[#1C1C1C]">Minimum eligible rides</p>
               <FigmaSelect
@@ -855,8 +855,8 @@ export function DriverLevelsSection({ data, onChange, isEditing, levels }: Props
             </div>
           </div>
 
-          <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-4">
-            <div className="flex items-center gap-3">
+          <div className="mt-6.5 grid grid-cols-2 gap-x-4 gap-y-5">
+            <div className="flex items-center gap-3 py-[3px]">
               <OnOffSwitch
                 checked={data.calculationRules.complainAssignedRides}
                 onChange={(v) => handleCalcChange('complainAssignedRides', v)}
@@ -865,7 +865,7 @@ export function DriverLevelsSection({ data, onChange, isEditing, levels }: Props
               />
               <span className="text-[12px] font-semibold">Complain Assigned rides</span>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 py-[3px]">
               <OnOffSwitch
                 checked={data.calculationRules.excludeSystemError}
                 onChange={(v) => handleCalcChange('excludeSystemError', v)}
@@ -874,7 +874,7 @@ export function DriverLevelsSection({ data, onChange, isEditing, levels }: Props
               />
               <span className="text-[12px] font-semibold">Exclude System Error</span>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 py-[3px]">
               <OnOffSwitch
                 checked={data.calculationRules.excludeRiderCancellations}
                 onChange={(v) => handleCalcChange('excludeRiderCancellations', v)}
@@ -883,7 +883,7 @@ export function DriverLevelsSection({ data, onChange, isEditing, levels }: Props
               />
               <span className="text-[12px] font-semibold">Exclude Rider Cancellations</span>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 py-[3px]">
               <OnOffSwitch
                 checked={data.calculationRules.excludeInvalidRequest}
                 onChange={(v) => handleCalcChange('excludeInvalidRequest', v)}
@@ -892,7 +892,7 @@ export function DriverLevelsSection({ data, onChange, isEditing, levels }: Props
               />
               <span className="text-[12px] font-semibold">Exclude Invalid request</span>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 py-[3px]">
               <OnOffSwitch
                 checked={data.calculationRules.excludeAdminCancellations}
                 onChange={(v) => handleCalcChange('excludeAdminCancellations', v)}
@@ -901,7 +901,7 @@ export function DriverLevelsSection({ data, onChange, isEditing, levels }: Props
               />
               <span className="text-[12px] font-semibold">Exclude Admin Cancellations</span>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 py-[3px]">
               <OnOffSwitch
                 checked={data.calculationRules.excludeVerifyExternalDelays}
                 onChange={(v) => handleCalcChange('excludeVerifyExternalDelays', v)}
@@ -925,7 +925,7 @@ export function DriverLevelsSection({ data, onChange, isEditing, levels }: Props
             <div className="mb-6">
               <h2 className="text-[20px] font-bold text-[#1C1C1C]">Upgrade & Downgrade</h2>
             </div>
-            <div className="space-y-4">
+            <div className="space-y-[5px]">
               <div className="grid grid-cols-[140px_1fr] items-center gap-4">
                 <p className="text-[12px] font-semibold text-[#1C1C1C]">Level change take effect</p>
                 <FigmaSelect
@@ -933,6 +933,7 @@ export function DriverLevelsSection({ data, onChange, isEditing, levels }: Props
                   onChange={(v) => handleUpgradeChange('levelChangeEffect', v)}
                   options={LEVEL_CHANGE_EFFECT_OPTIONS}
                   disabled={!isEditing}
+                 isSmall={true}
                 />
               </div>
               <div className="grid grid-cols-[140px_1fr] items-center gap-4">
@@ -968,6 +969,7 @@ export function DriverLevelsSection({ data, onChange, isEditing, levels }: Props
                   onChange={(v) => handleUpgradeChange('insufficientActivityAction', v)}
                   options={INSUFFICIENT_ACTIVITY_OPTIONS}
                   disabled={!isEditing}
+                   isSmall={true}
                 />
               </div>
 

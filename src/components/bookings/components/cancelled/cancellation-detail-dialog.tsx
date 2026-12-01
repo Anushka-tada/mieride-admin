@@ -779,7 +779,15 @@ export function CancellationDetailDialog({ cancellation, open, onOpenChange }: P
                     <Row label="Destination" value={c?.dropoff_address ?? '--'} />
                     <Row label="Ride Category" value={c?.category ?? '--'} />
                     <Row label="Ride Type" value={c?.ride_type ?? '--'} />
-                    {/* ❌ Removed 'Ride Booked At' - not served */}
+                     <Row
+                      label="Ride Booked At"
+                      // value={
+                      //   c?.created_at && c?.depart_time
+                      //     ? formatRawDateTime(`${c.created_at}T${c.depart_time}`)
+                      //     : '--'
+                      // }
+                      value="--"
+                    />
                     <Row
                       label="Ride Scheduled For"
                       value={

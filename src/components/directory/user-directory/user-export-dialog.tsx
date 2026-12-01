@@ -83,7 +83,7 @@ export function UserExportDialog({ open, onOpenChange }: UserExportDialogProps) 
           Choose the details type, user activity status, and export format to download user records.
         </DialogDescription>
 
-        {/* Custom Close Button */}
+        
         <DialogClose asChild>
           <button
             type="button"
@@ -112,7 +112,7 @@ export function UserExportDialog({ open, onOpenChange }: UserExportDialogProps) 
           {/* Checkbox Groups */}
           <div className="grid grid-cols-3 gap-6 flex-1">
             
-            {/* Column 1: User Details */}
+           
             <div className="flex flex-col gap-4">
               <h3 className="text-[16px] font-bold text-[#1C1C1C]">Choose User Details</h3>
               <div className="border border-[#E5E5E5] rounded-[10px] p-4 flex flex-col gap-3">
@@ -130,7 +130,7 @@ export function UserExportDialog({ open, onOpenChange }: UserExportDialogProps) 
               </div>
             </div>
 
-            {/* Column 2: User Activity */}
+            
             <div className="flex flex-col gap-4">
               <h3 className="text-[16px] font-bold text-[#1C1C1C]">Choose User Activity</h3>
               <div className="border border-[#E5E5E5] rounded-[10px] p-4 flex flex-col gap-3">
@@ -148,7 +148,7 @@ export function UserExportDialog({ open, onOpenChange }: UserExportDialogProps) 
               </div>
             </div>
 
-            {/* Column 3: Export Format */}
+           
             <div className="flex flex-col gap-4">
               <h3 className="text-[16px] font-bold text-[#1C1C1C]">Export Format</h3>
               <div className="border border-[#E5E5E5] rounded-[10px] p-4 flex flex-col gap-3">
@@ -169,7 +169,7 @@ export function UserExportDialog({ open, onOpenChange }: UserExportDialogProps) 
 
           </div>
 
-          {/* Footer Actions */}
+         
           <div className="flex items-center justify-end gap-4 mt-8 pb-2">
             <button
               onClick={handleClear}

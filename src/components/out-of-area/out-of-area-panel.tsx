@@ -194,7 +194,7 @@ export function OutOfAreaPanel() {
               key={idx}
               onClick={() => handleCardClick(item)}
               className={cn(
-                "flex flex-col items-start min-w-[200px] max-w-[220px] w-full px-4 py-[9px] rounded-[10px] border transition-colors",
+                "flex flex-col items-start min-w-[200px]  w-fit flex-shrink-0  px-4 py-[9px] rounded-[10px] border transition-colors",
                 isSelected 
                   ? "bg-[#D0FF13] border-[#D0FF13]" 
                   : "bg-[#F0F9C5] border-[#D0FF13] hover:bg-[#e8f5b8]"

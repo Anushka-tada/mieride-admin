@@ -14,7 +14,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/common/ui/avat
 import { cn } from '@/utils/cn';
 /* eslint-disable no-restricted-imports */
 import { walletTransactionsQuery, riderRidesQuery } from '@/components/directory/hooks/use-directory';
-import type { WalletTransaction } from '@/components/directory/apis/directory.api';
+import type { WalletTransaction } from '@/types/directory.types';
 /* eslint-enable no-restricted-imports */
 
 import { fetchTwilioToken } from './call.api';

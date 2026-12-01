@@ -384,9 +384,14 @@ export function InteracHistoryTable() {
                         <span className="inline-block bg-[#FFECEB] text-[#DD4132] rounded-[5px] px-[17px] py-1 text-[12px] font-medium">
                           Rejected
                         </span>
-                        {row.reject_reason && (
-                          <span className="text-[12px] text-[#6B6B6B] mt-0.5 font-light">{row.reject_reason}</span>
-                        )}
+                       {row.reject_reason && (
+  <span
+    title={row.reject_reason}
+    className="block max-w-[180px] truncate text-[12px] text-[#6B6B6B] mt-0.5 font-light"
+  >
+    {row.reject_reason}
+  </span>
+)}
                       </div>
                     ) : (
                       <span className="inline-block bg-gray-100 text-gray-600 rounded-[5px] py-1 px-[17px] text-[12px] font-medium capitalize">

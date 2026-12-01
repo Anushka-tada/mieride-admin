@@ -57,7 +57,7 @@ const ACTIONS: Record<string, readonly RouteAction[]> = {
 };
 
 const LABELS: Record<RouteAction, string> = {
-  assign: 'Assign Dr.',
+  assign: 'Assign Driver',
   payment: 'Payment',
   edit: 'Edit Route',
   withdraw: 'Withdraw',
@@ -347,7 +347,12 @@ function RouteActionButton({
         ? 'bg-[#1C1C1C] text-white hover:bg-[#1C1C1C]'
         : 'border border-[#1C1C1C] bg-white text-[#1C1C1C] hover:bg-[#F5F5F5]';
 
-         const width = state === 'manual' ? 'w-[80px]' : 'w-[75px]';
+        const width =
+  action === 'assign'
+    ? 'w-[100px]'
+    : state === 'manual'
+      ? 'w-[80px]'
+      : 'w-[75px]';
 
 
   return (

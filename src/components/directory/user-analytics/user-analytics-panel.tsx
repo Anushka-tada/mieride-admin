@@ -429,8 +429,26 @@ import activeUsers from '@/assets/icons/active_users.svg';
 import newUsers from '@/assets/icons/new_users.svg';
 import androidUsers from '@/assets/icons/android_users.svg';
 import iosUsers from '@/assets/icons/ios_users.svg';
+import { cn } from '@/utils/cn';
 
 type AnalyticsPeriod = 'all' | 'daily' | 'weekly' | 'monthly' | 'half_yearly' | 'yearly';
+
+const API_DT_RE = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/;
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+
+const apiDate = (iso?: string | null) => {
+  const m = iso?.match(API_DT_RE);
+  return m ? `${m[3]} ${MONTHS[Number(m[2]) - 1]} ${m[1]}` : '';
+};
+
+
+const apiTime = (iso?: string | null) => {
+  const m = iso?.match(API_DT_RE);
+  if (!m) return '';
+  const h = Number(m[4]);
+  return `${String(h % 12 || 12).padStart(2, '0')}:${m[5]} ${h >= 12 ? 'PM' : 'AM'}`;
+};
 
 const getAnalyticsSummary = async (): Promise<AnalyticsSummary> => {
   const { data } = await http.get('/admin/rider-analytics/summary');
@@ -455,7 +473,7 @@ const getRecentUsers = async (limit = 5): Promise<RecentUser[]> => {
     id: u.id,
     name: u.username,
     city: u.city || '-',
-    join: new Date(u.joined_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
+   join: apiDate(u.joined_at),
     status: u.status,
     status_key: u.status_key,
   }));
@@ -476,7 +494,7 @@ const getRecentActivities = async (limit = 5): Promise<RecentActivity[]> => {
     return {
       type: cfg.iconType,
       title: a.message,
-      time: new Date(a.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+     time: apiTime(a.at),
       color: cfg.color,
       bg: cfg.bg,
     };
@@ -735,6 +753,186 @@ function RecentUserActivities({ data }: { data: RecentActivity[] }) {
   );
 }
 
+// ==========================================
+// SKELETONS
+// ==========================================
+function SkeletonBox({ className }: { className?: string }) {
+  return <div className={cn('animate-pulse rounded bg-[#E5E5E5]', className)} />;
+}
+
+function StatsSkeleton() {
+  return (
+    <div className="grid grid-cols-5 gap-3.5">
+      {Array.from({ length: 5 }).map((_, i) => (
+        <div
+          key={i}
+          className="bg-white rounded-[10px] p-2.5 px-2.5 flex flex-col shadow-[0px_6px_20px_0px_rgba(20,25,40,0.05)] animate-pulse"
+        >
+          <div className="flex items-start justify-between">
+            <SkeletonBox className="h-4 w-20" />
+            <SkeletonBox className="size-[30px] rounded-[5px]" />
+          </div>
+          <SkeletonBox className="mt-2 h-7 w-16" />
+          <div className="mt-1 flex items-center gap-1.5">
+            <SkeletonBox className="size-3.5 rounded-full" />
+            <SkeletonBox className="h-3 w-10" />
+            <SkeletonBox className="h-3 w-20" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function FunnelSkeleton() {
+  // Roughly mirror funnel geometry
+  const segCount = 5;
+  return (
+    <div className="bg-white rounded-[15px] p-5 shadow-[0px_6px_20px_0px_rgba(20,25,40,0.05)]">
+      <div className="flex items-center justify-between mb-4">
+        <SkeletonBox className="h-5 w-40" />
+        <SkeletonBox className="h-[30px] w-[130px] rounded-[5px]" />
+      </div>
+      <div className="flex gap-5 animate-pulse">
+        <div className="shrink-0 flex flex-col gap-[5px]" style={{ width: FUNNEL_W }}>
+          {Array.from({ length: segCount }).map((_, i) => {
+            const topW = FUNNEL_W - i * STEP;
+            const botW = Math.max(0, topW - DROP);
+            return (
+              <div
+                key={i}
+                className="bg-[#E5E5E5]"
+                style={{
+                  height: SEG_H,
+                  width: botW,
+                  marginLeft: (FUNNEL_W - botW) / 2,
+                  clipPath: `polygon(${((FUNNEL_W - topW) / 2) - ((FUNNEL_W - botW) / 2) >= 0 ? 0 : 0}px 0, 100% 0, calc(100% - ${(topW - botW) / 2}px) 100%, ${(topW - botW) / 2}px 100%)`,
+                }}
+              />
+            );
+          })}
+        </div>
+        <div className="flex-1 flex flex-col" style={{ gap: GAP }}>
+          {Array.from({ length: segCount }).map((_, i) => (
+            <div
+              key={i}
+              className="flex items-end justify-between border-b pb-1"
+              style={{ height: SEG_H, borderColor: '#E5E5E5' }}
+            >
+              <SkeletonBox className="h-3 w-20" />
+              <SkeletonBox className="h-3 w-16" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function GrowthChartSkeleton() {
+  return (
+    <div className="bg-white rounded-[15px] p-5 shadow-[0px_6px_20px_0px_rgba(20,25,40,0.05)]">
+      <div className="flex items-center justify-between mb-[27px]">
+        <SkeletonBox className="h-5 w-32" />
+        <div className="flex items-center gap-5">
+          <div className="flex items-center gap-2">
+            <SkeletonBox className="size-[16px] rounded-full" />
+            <SkeletonBox className="h-3 w-16" />
+          </div>
+          <div className="flex items-center gap-2">
+            <SkeletonBox className="size-[16px] rounded-full" />
+            <SkeletonBox className="h-3 w-16" />
+          </div>
+          <SkeletonBox className="h-[30px] w-[130px] rounded-[5px]" />
+        </div>
+      </div>
+      <div className="flex animate-pulse">
+        <div className="relative w-[33px] shrink-0 flex flex-col justify-between" style={{ height: PLOT_H }}>
+          {Array.from({ length: 6 }).map((_, i) => (
+            <SkeletonBox key={i} className="h-3 w-6 ml-auto mr-1" />
+          ))}
+        </div>
+        <div className="relative flex-1" style={{ height: PLOT_H }}>
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div
+              key={i}
+              className="absolute left-0 w-full border-t border-dashed border-[#E5E5E5]"
+              style={{ top: i * (PLOT_H / 5) }}
+            />
+          ))}
+          {/* Shimmering line placeholders */}
+          <svg
+            viewBox={`0 0 100 ${PLOT_H}`}
+            preserveAspectRatio="none"
+            className="absolute inset-0 w-full h-full"
+          >
+            <path
+              d={`M 0 ${PLOT_H - 60} L 20 ${PLOT_H - 90} L 40 ${PLOT_H - 70} L 60 ${PLOT_H - 110} L 80 ${PLOT_H - 100} L 100 ${PLOT_H - 120}`}
+              fill="none"
+              stroke="#E5E5E5"
+              strokeWidth="2"
+              vectorEffect="non-scaling-stroke"
+            />
+          </svg>
+          <div className="flex justify-between mt-2" style={{ marginTop: PLOT_H + 12 }}>
+            {Array.from({ length: 5 }).map((_, i) => (
+              <SkeletonBox key={i} className="h-3 w-12" />
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function RecentUsersSkeleton() {
+  return (
+    <div className="bg-white rounded-[15px] p-5 shadow-[0px_6px_20px_0px_rgba(20,25,40,0.05)] h-full">
+      <SkeletonBox className="h-5 w-52 mb-[15px]" />
+      <div className="animate-pulse">
+        <div className="bg-[#E5E5E5] rounded-t-[7px] flex">
+          {['w-16', 'w-32', 'w-20', 'w-16', 'w-24'].map((w, i) => (
+            <div key={i} className="flex-1 py-[6px] px-4">
+              <SkeletonBox className={cn('h-3 bg-[#D4D4D4]', w)} />
+            </div>
+          ))}
+        </div>
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="flex border-b border-[#F0F0F0] last:border-0">
+            <div className="flex-1 py-[8px] px-4"><SkeletonBox className="h-3 w-6" /></div>
+            <div className="flex-1 py-[8px] px-4"><SkeletonBox className="h-3 w-24" /></div>
+            <div className="flex-1 py-[8px] px-4"><SkeletonBox className="h-3 w-20" /></div>
+            <div className="flex-1 py-[8px] px-4 flex justify-center"><SkeletonBox className="h-3 w-16" /></div>
+            <div className="flex-1 py-[8px] px-4 flex justify-center">
+              <SkeletonBox className="h-[22px] w-[100px] rounded-[5px]" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ActivitiesSkeleton() {
+  return (
+    <div className="bg-white rounded-[15px] p-5 shadow-[0px_6px_20px_0px_rgba(20,25,40,0.05)] h-full">
+      <SkeletonBox className="h-5 w-48 mb-[8px]" />
+      <div className="animate-pulse flex flex-col">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="flex items-center gap-3 py-2 border-b border-b-[#E5E5E5]">
+            <SkeletonBox className="size-[30px] rounded-[7px]" />
+            <div className="flex-1 flex items-center justify-between">
+              <SkeletonBox className="h-4 w-56" />
+              <SkeletonBox className="h-3 w-14" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+
 export function UserAnalyticsPanel() {
   const [funnelPeriod, setFunnelPeriod] = useState<AnalyticsPeriod>('monthly');
   const [growthPeriod, setGrowthPeriod] = useState<AnalyticsPeriod>('monthly');
@@ -744,10 +942,9 @@ export function UserAnalyticsPanel() {
     queryFn: getAnalyticsSummary,
   });
 
-  const { data: funnelData } = useQuery({
+  const { data: funnelData, isLoading: funnelLoading } = useQuery({
     queryKey: ['analytics-funnel', funnelPeriod],
     queryFn: () => getAnalyticsFunnel(funnelPeriod),
-    
   });
 
   const { data: growthData, isLoading: growthLoading } = useQuery({
@@ -765,7 +962,8 @@ export function UserAnalyticsPanel() {
     queryFn: () => getRecentActivities(5),
   });
 
-  if (summaryLoading) return <div className="p-10 text-center text-[#6B6B6B]">Loading analytics...</div>;
+  // ✅ Don't block the whole page on summary — show skeletons
+  // if (summaryLoading) return ...
 
   const stats = summaryData || {
     total_users: { value: 0, change_percent: 0 },
@@ -788,96 +986,131 @@ export function UserAnalyticsPanel() {
 
   return (
     <div className="flex flex-col gap-5 w-full">
-      <div className="grid grid-cols-5 gap-3.5">
-        {STATS_CONFIG.map((stat, i) => {
-          const isPositive = (stat.data?.change_percent ?? 0) > 0;
-          const changeText = stat.data?.change_percent === null ? 'N/A' : `${Math.abs(stat.data?.change_percent ?? 0)}%`;
-          
-          return (
-            <div key={i} className="bg-white rounded-[10px] p-2.5 px-2.5 flex flex-col shadow-[0px_6px_20px_0px_rgba(20,25,40,0.05)]">
-              <div className="flex items-start justify-between">
-                <span className="text-[14px] font-semibold text-[#1C1C1C] leading-5">{stat.label}</span>
-                <div className="size-[30px] rounded-[5px] flex items-center justify-center" style={{ backgroundColor: stat.bg }}>
-                  <img src={stat.icon} alt={stat.label} />
+      {/* Stats */}
+      {summaryLoading ? (
+        <StatsSkeleton />
+      ) : (
+        <div className="grid grid-cols-5 gap-3.5">
+          {STATS_CONFIG.map((stat, i) => {
+            const isPositive = (stat.data?.change_percent ?? 0) > 0;
+            const changeText =
+              stat.data?.change_percent === null
+                ? 'N/A'
+                : `${Math.abs(stat.data?.change_percent ?? 0)}%`;
+
+            return (
+              <div
+                key={i}
+                className="bg-white rounded-[10px] p-2.5 px-2.5 flex flex-col shadow-[0px_6px_20px_0px_rgba(20,25,40,0.05)]"
+              >
+                <div className="flex items-start justify-between">
+                  <span className="text-[14px] font-semibold text-[#1C1C1C] leading-5">
+                    {stat.label}
+                  </span>
+                  <div
+                    className="size-[30px] rounded-[5px] flex items-center justify-center"
+                    style={{ backgroundColor: stat.bg }}
+                  >
+                    <img src={stat.icon} alt={stat.label} />
+                  </div>
+                </div>
+                <h3 className="text-[25px] font-bold leading-8 text-[#1C1C1C]">
+                  {stat.data?.value ?? 0}
+                </h3>
+                <div className="flex items-center gap-1">
+                  {isPositive ? (
+                    <TrendingUp className="size-3.5 text-[#00A431]" />
+                  ) : (
+                    <TrendingDown className="size-3.5 text-[#DD4132]" />
+                  )}
+                  <span
+                    className={`text-[12px] font-normal ${
+                      isPositive ? 'text-[#00A431]' : 'text-[#DD4132]'
+                    }`}
+                  >
+                    {changeText}
+                  </span>
+                  <span className="text-[11px] text-[#6B6B6B]">From last month</span>
                 </div>
               </div>
-              <h3 className="text-[25px] font-bold leading-8 text-[#1C1C1C]">{stat.data?.value ?? 0}</h3>
-              <div className="flex items-center gap-1">
-                {isPositive ? (
-                  <TrendingUp className="size-3.5 text-[#00A431]" />
-                ) : (
-                  <TrendingDown className="size-3.5 text-[#DD4132]" />
-                )}
-                <span className={`text-[12px] font-normal ${isPositive ? 'text-[#00A431]' : 'text-[#DD4132]'}`}>
-                  {changeText}
-                </span>
-                <span className="text-[11px] text-[#6B6B6B]">From last month</span>
-              </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      )}
 
       <div className="grid grid-cols-[41%_59%] gap-5">
-        <div className="bg-white rounded-[15px] p-5 shadow-[0px_6px_20px_0px_rgba(20,25,40,0.05)]">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-[16px] font-bold text-[#1C1C1C]">User Growth Funnel</h2>
-            <PeriodSelect value={funnelPeriod} onChange={setFunnelPeriod} />
-          </div>
+        {/* Funnel */}
+        {funnelLoading ? (
+          <FunnelSkeleton />
+        ) : (
+          <div className="bg-white rounded-[15px] p-5 shadow-[0px_6px_20px_0px_rgba(20,25,40,0.05)]">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-[16px] font-bold text-[#1C1C1C]">User Growth Funnel</h2>
+              <PeriodSelect value={funnelPeriod} onChange={setFunnelPeriod} />
+            </div>
 
-          <div className="flex gap-5">
-            <svg width={FUNNEL_W} height={funnelHeight} viewBox={`0 0 ${FUNNEL_W} ${funnelHeight}`} className="shrink-0">
-             {funnel.map((_, i) => {
-                const topW = FUNNEL_W - i * STEP;
-                const botW = Math.max(0, topW - DROP);
-                const y = i * (SEG_H + GAP);
-                const tx = (FUNNEL_W - topW) / 2;
-                const bx = (FUNNEL_W - botW) / 2;
-                const points = `${tx},${y} ${tx + topW},${y} ${bx + botW},${y + SEG_H} ${bx},${y + SEG_H}`;
-                return <polygon key={i} points={points} fill={FUNNEL_COLORS[i % FUNNEL_COLORS.length]} />;
-              })}
-            </svg>
+            <div className="flex gap-5">
+              <svg
+                width={FUNNEL_W}
+                height={funnelHeight}
+                viewBox={`0 0 ${FUNNEL_W} ${funnelHeight}`}
+                className="shrink-0"
+              >
+                {funnel.map((_, i) => {
+                  const topW = FUNNEL_W - i * STEP;
+                  const botW = Math.max(0, topW - DROP);
+                  const y = i * (SEG_H + GAP);
+                  const tx = (FUNNEL_W - topW) / 2;
+                  const bx = (FUNNEL_W - botW) / 2;
+                  const points = `${tx},${y} ${tx + topW},${y} ${bx + botW},${y + SEG_H} ${bx},${y + SEG_H}`;
+                  return <polygon key={i} points={points} fill={FUNNEL_COLORS[i % FUNNEL_COLORS.length]} />;
+                })}
+              </svg>
 
-            <div className="flex-1 flex flex-col" style={{ gap: GAP }}>
-              {funnel.map((item, i) => (
-                <div
-                  key={i}
-                  className="flex items-end justify-between border-b pb-1 text-[12px] font-medium text-[#1C1C1C]"
-                  style={{ height: SEG_H, borderColor: FUNNEL_COLORS[i % FUNNEL_COLORS.length] }}
-                >
-                  <span>{item.label}</span>
-                  <span className="font-semibold">{item.percent}% • {item.count}</span>
-                </div>
-              ))}
+              <div className="flex-1 flex flex-col" style={{ gap: GAP }}>
+                {funnel.map((item, i) => (
+                  <div
+                    key={i}
+                    className="flex items-end justify-between border-b pb-1 text-[12px] font-medium text-[#1C1C1C]"
+                    style={{ height: SEG_H, borderColor: FUNNEL_COLORS[i % FUNNEL_COLORS.length] }}
+                  >
+                    <span>{item.label}</span>
+                    <span className="font-semibold">
+                      {item.percent}% • {item.count}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
-        <div className="bg-white rounded-[15px] p-5 shadow-[0px_6px_20px_0px_rgba(20,25,40,0.05)]">
-          <div className="flex items-center justify-between mb-[27px]">
-            <h2 className="text-[16px] font-bold text-[#1C1C1C]">User Growth</h2>
-            <div className="flex items-center gap-5">
-              <GrowthLegend />
-              <PeriodSelect value={growthPeriod} onChange={setGrowthPeriod} />
+        {/* Growth */}
+        {growthLoading ? (
+          <GrowthChartSkeleton />
+        ) : (
+          <div className="bg-white rounded-[15px] p-5 shadow-[0px_6px_20px_0px_rgba(20,25,40,0.05)]">
+            <div className="flex items-center justify-between mb-[27px]">
+              <h2 className="text-[16px] font-bold text-[#1C1C1C]">User Growth</h2>
+              <div className="flex items-center gap-5">
+                <GrowthLegend />
+                <PeriodSelect value={growthPeriod} onChange={setGrowthPeriod} />
+              </div>
             </div>
-          </div>
-          {growthLoading ? (
-            <div className="h-[180px] flex items-center justify-center text-[#6B6B6B]">Loading chart...</div>
-          ) : (
             <UserGrowthChart points={growthData?.points || []} />
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-[1.28fr_1fr] gap-5">
         {recentUsersLoading ? (
-          <div className="bg-white rounded-[15px] p-5 flex items-center justify-center text-[#6B6B6B]">Loading users...</div>
+          <RecentUsersSkeleton />
         ) : (
           <RecentlyRegisteredUsers data={recentUsersData || []} />
         )}
-        
+
         {activitiesLoading ? (
-          <div className="bg-white rounded-[15px] p-5 flex items-center justify-center text-[#6B6B6B]">Loading activities...</div>
+          <ActivitiesSkeleton />
         ) : (
           <RecentUserActivities data={activitiesData || []} />
         )}

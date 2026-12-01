@@ -789,13 +789,10 @@ import {
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getErrorMessage } from '@/apis/client';
 import { userDetailsQuery, walletSummaryQuery, walletTransactionsQuery } from '../hooks/use-directory';
-import type { WalletTransaction } from '../apis/directory.api';
+import type { WalletTransaction } from '@/types/directory.types';
 import { Pagination } from '@/components/common/ui/pagination';
-import {
-  adjustUserFunds,
-  updateRiderAccountStatus,
-  type AccountStatusPayload,
-} from '../apis/directory.api';
+import { adjustUserFunds, updateRiderAccountStatus } from '../apis/directory.api';
+import type { AccountStatusPayload } from '@/types/directory.types';
 const ADD_REASONS = [
   'Promotional Bonus',
   'Goodwill Credit',
@@ -843,25 +840,47 @@ const getStatusLabel = (statusKey: string) => {
 
 const formatBlockedTill = (value?: string | null) => {
   if (!value) return '';
-
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) return '';
-
-  const formattedDate = date.toLocaleDateString('en-GB', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  });
-
-  const formattedTime = date.toLocaleTimeString('en-US', {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-
-  return `${formattedDate} • ${formattedTime}`;
+  const d = apiDate(value);
+  return d === '--' ? '' : `${d} • ${apiTime(value)}`;
 };
  
+
+const API_DT_RE = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/;
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+
+const apiDate = (iso?: string | null) => {
+  const m = iso?.match(API_DT_RE);
+  return m ? `${m[3]} ${MONTHS[Number(m[2]) - 1]} ${m[1]}` : '--';
+};
+
+
+const apiTime = (iso?: string | null) => {
+  const m = iso?.match(API_DT_RE);
+  if (!m) return '';
+  const h = Number(m[4]);
+  return `${String(h % 12 || 12).padStart(2, '0')}:${m[5]} ${h >= 12 ? 'PM' : 'AM'}`;
+};
+
+// Figma style: "10min ago", "1h ago", "2d ago", "1w ago"
+const timeAgo = (value?: string | null) => {
+  if (!value) return '--';
+  const t = new Date(value).getTime();
+  if (Number.isNaN(t)) return '--';
+
+  const mins = Math.floor(Math.max(0, Date.now() - t) / 60000);
+  if (mins < 1) return 'Just now';
+  if (mins < 60) return `${mins}min ago`;
+
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours}h ago`;
+
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `${days}d ago`;
+  if (days < 30) return `${Math.floor(days / 7)}w ago`;
+  if (days < 365) return `${Math.floor(days / 30)}mo ago`;
+  return `${Math.floor(days / 365)}y ago`;
+};
 
 export function UserProfileModal({ isOpen, onClose, user }: UserProfileModalProps) {
   const [activeTab, setActiveTab] = useState('personal');
@@ -944,7 +963,7 @@ function PersonalDetailsTab({ user }: { user: User }) {
       updateRiderAccountStatus(user.id, payload),
 
     onSuccess: async () => {
-      // ✅ Local status update hata diya, sirf API refetch hoga
+      
       await Promise.all([
         queryClient.invalidateQueries({
           queryKey: ['user-details', user.id],
@@ -955,6 +974,18 @@ function PersonalDetailsTab({ user }: { user: User }) {
       ]);
     },
   });
+
+    const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  
+  const handleCopy = async (text: string, key: string) => {
+    await navigator.clipboard.writeText(text);
+    setCopiedKey(key);
+
+    setTimeout(() => {
+      setCopiedKey(null);
+    }, 1500);
+  };
 
   const [status, setStatus] = useState<string>('Active');
   const [isStatusOpen, setIsStatusOpen] = useState(false);
@@ -989,12 +1020,12 @@ function PersonalDetailsTab({ user }: { user: User }) {
   }
 
   const fullName = [details.first_name, details.last_name].filter(Boolean).join(' ') || '--';
-  const joinedDate = details.joined_at ? new Date(details.joined_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '--';
+ const joinedDate = apiDate(details.joined_at);
 
   return (
     <div className="flex gap-6 w-full mx-auto">
       
-      {/* Left Column (Main Content) */}
+    
       <div className="flex-1 flex flex-col gap-5">
         
         {/* Profile Card */}
@@ -1025,12 +1056,12 @@ function PersonalDetailsTab({ user }: { user: User }) {
           </div>
         </div>
 
-        {/* Lower Details Layout */}
+       
         <div className="grid grid-cols-[1fr_1fr] gap-5">
           
-          {/* Left Sub-column */}
+         
           <div className="flex flex-col gap-3  p-5 bg-white justify-between  shadow-[0px_6px_20px_0px_rgba(0,0,0,0.05)] rounded-[20px]">
-            {/* Referral & Device Card */}
+            
             <div className="bg-white rounded-[12px] p-2 px-5  flex items-center justify-between ">
               <div className="flex flex-col gap-1 flex-1 items-center justify-center">
                <div className="flex gap-2.5 items-center">
@@ -1071,10 +1102,10 @@ function PersonalDetailsTab({ user }: { user: User }) {
                 onClick={() => setIsStatusOpen(!isStatusOpen)}
                 className={cn(
                   "border rounded-[10px] p-2 px-4 flex flex-col justify-center cursor-pointer select-none transition-colors",
-                  // ✅ Height fix: Hold ab chota (55px) hoga
+                 
                   (status === 'Active' || status === 'Hold' || status === 'In-active') ? 'h-[55px]' : 'h-[75px]',
                   status === 'Active' ? 'border-[#00A431]' :
-                  (status === 'Hold' || status === 'In-active') ? 'border-[#3B82F6]' : // ✅ Hold color blue
+                  (status === 'Hold' || status === 'In-active') ? 'border-[#3B82F6]' : 
                  (status === 'Blocked' || status === 'Temporary Block')
   ? 'border-[#FFB500]' :
                   'border-[#DD4132]'
@@ -1084,7 +1115,7 @@ function PersonalDetailsTab({ user }: { user: User }) {
                   <span className={cn(
                     "text-[16px] font-semibold",
                     status === 'Active' ? 'text-[#00A431]' :
-                    (status === 'Hold' || status === 'In-active') ? 'text-[#3B82F6]' : // ✅ Hold color blue
+                    (status === 'Hold' || status === 'In-active') ? 'text-[#3B82F6]' : 
                     (status === 'Blocked' || status === 'Temporary Block')
   ? 'text-[#FFB500]' :
                     'text-[#DD4132]'
@@ -1095,7 +1126,7 @@ function PersonalDetailsTab({ user }: { user: User }) {
                     "size-4 transition-transform duration-200",
                     isStatusOpen && "rotate-180",
                     status === 'Active' ? 'text-[#00A431]' :
-                    (status === 'Hold' || status === 'In-active') ? 'text-[#3B82F6]' : // ✅ Hold color blue
+                    (status === 'Hold' || status === 'In-active') ? 'text-[#3B82F6]' : 
                     status === 'Blocked' ? 'text-[#FFB500]' :
                     'text-[#DD4132]'
                   )} />
@@ -1162,41 +1193,66 @@ function PersonalDetailsTab({ user }: { user: User }) {
                   <span className="text-[16px] font-medium text-[#1C1C1C]">
                     {details.email || '--'}
                   </span>
-                  {details.email && (
-                    <button
-                      type="button"
-                      onClick={() => navigator.clipboard.writeText(details.email)}
-                      className="shrink-0"
-                      title="Copy email"
-                    >
-                      <Copy className="size-5 text-[#1C1C1C]" />
-                    </button>
-                  )}
+                {details.email && (
+  <button
+    type="button"
+    onClick={() => handleCopy(details.email, 'profile-email')}
+    className="shrink-0"
+    title="Copy email"
+  >
+    {copiedKey === 'profile-email' ? (
+      <span className="text-[10px] font-medium text-[#1C1C1C] px-1">
+        Copied!
+      </span>
+    ) : (
+      <Copy className="size-5 text-[#1C1C1C]" />
+    )}
+  </button>
+)}
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center gap-4  p-3 pt-[12px] rounded-[8px]">
-               <Phone className="size-6 text-[#1C1c1c] shrink-0" />
-               <div className="flex flex-col w-full">
-                  <span className="text-[16px] font-medium">Phone no.</span>
-                   <div className="h-[40px] flex items-center justify-between bg-[#F7F7F7] w-full px-3 rounded-[10px]">
+         <div className="flex items-center gap-4 p-3 pt-[12px] rounded-[8px]">
+  <Phone className="size-6 text-[#1C1c1c] shrink-0" />
+  <div className="flex flex-col w-full">
+    <span className="text-[16px] font-medium">Phone no.</span>
+    <div className="h-[40px] flex items-center justify-between bg-[#F7F7F7] w-full px-3 rounded-[10px]">
       <span className="flex items-center gap-2 text-[16px] font-medium text-[#1C1C1C]">
-        {details.country_code} {details.contact || '--'}
+        {String(details.country_code).includes('91') ? (
+          <img
+            src="https://cdn-icons-png.flaticon.com/128/206/206606.png"
+            className="h-[15px]"
+            alt="India"
+          />
+        ) : (
+          <img
+            src="https://cdn-icons-png.flaticon.com/128/5975/5975506.png"
+            className="h-[15px]"
+            alt="Canada"
+          />
+        )}
+       {"+"} {details.country_code} {details.contact || '--'}
       </span>
-      {details.contact && (
-        <button
-          type="button"
-          onClick={() => navigator.clipboard.writeText(`${details.country_code}${details.contact}`)}
-          className="shrink-0"
-          title="Copy phone number"
-        >
-          <Copy className="size-5 text-[#1C1C1C]" />
-        </button>
-      )}
+     {details.contact && (
+  <button
+    type="button"
+    onClick={() => handleCopy(`${details.country_code}${details.contact}`, 'profile-phone')}
+    className="shrink-0"
+    title="Copy phone number"
+  >
+    {copiedKey === 'profile-phone' ? (
+      <span className="text-[10px] font-medium text-[#1C1C1C] px-1">
+        Copied!
+      </span>
+    ) : (
+      <Copy className="size-5 text-[#1C1C1C]" />
+    )}
+  </button>
+)}
     </div>
-               </div>
-            </div>
+  </div>
+</div>
           </div>
         </div>
       </div>
@@ -1204,12 +1260,12 @@ function PersonalDetailsTab({ user }: { user: User }) {
       {/* Right Column (Stats Card) */}
       <div className="w-[360px] shrink-0 bg-white rounded-[20px] p-5 border border-[#E5E5E5] flex flex-col gap-4 " style={{height:"fit-content"}}>
         {[
-          { label: 'Last App Open', value: details.activity.last_app_open_at ? new Date(details.activity.last_app_open_at).toLocaleString() : '--' },
-          { label: 'Last Ride Booked', value: details.activity.last_ride_booked_at ? new Date(details.activity.last_ride_booked_at).toLocaleString() : '--' },
-          { label: 'Last Ride Completed', value: details.activity.last_ride_completed_at ? new Date(details.activity.last_ride_completed_at).toLocaleString() : '--' },
-          { label: 'Last Wallet Top-up', value: details.activity.last_wallet_top_up_at ? new Date(details.activity.last_wallet_top_up_at).toLocaleString() : '--' },
-          { label: 'Last Notification Opened', value: details.activity.last_notification_opened_at ? new Date(details.activity.last_notification_opened_at).toLocaleString() : '--' },
-          { label: 'Total Rides(Lifetime)', value: String(details.activity.total_rides ?? '--') },
+   { label: 'Last App Open', value: timeAgo(details.activity.last_app_open_at) },
+{ label: 'Last Ride Booked', value: timeAgo(details.activity.last_ride_booked_at) },
+{ label: 'Last Ride Completed', value: timeAgo(details.activity.last_ride_completed_at) },
+{ label: 'Last Wallet Top-up', value: timeAgo(details.activity.last_wallet_top_up_at) },
+{ label: 'Last Notification Opened', value: timeAgo(details.activity.last_notification_opened_at) },      
+{ label: 'Total Rides(Lifetime)', value: String(details.activity.total_rides ?? '--') },
           { label: 'Monthly Ride Count', value: String(details.activity.monthly_ride_count ?? '--').padStart(2, '0') },
         ].map((stat, i) => (
           <div key={i} className="flex items-center justify-between border-b border-[#E5E5E5] pb-4  ">
@@ -1287,10 +1343,8 @@ function useDebounce<T>(value: T, delay = 400) {
   return debounced;
 }
 
-const fmtDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-const fmtTime = (iso: string) =>
-  new Date(iso).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+const fmtDate = (iso: string) => apiDate(iso);
+const fmtTime = (iso: string) => apiTime(iso);
 
 function getTxnStyle(txn: WalletTransaction) {
   const kind = txn.kind.toLowerCase();
