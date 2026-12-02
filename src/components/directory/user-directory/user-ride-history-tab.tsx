@@ -862,7 +862,8 @@ import { Search, ArrowRight, Download, Copy, Info, ShieldCheck, Star } from 'luc
 import { cn } from '@/utils/cn';
 import car from '@/assets/icons/car.svg';
 import { riderRidesQuery, rideDetailsQuery } from '../hooks/use-directory';
-import { getRideReceipt, type RideTab } from '../apis/directory.api';
+import { getRideReceipt, } from '../apis/directory.api';
+import {type RideTab} from '@/types/directory.types';
 import type { Ride } from '@/types/directory.types';
 import userBg from '@/assets/icons/user-bg-new.svg';
 import carFill from '@/assets/icons/carFill.svg';
@@ -963,23 +964,29 @@ const initials = (name?: string) =>
     .toUpperCase();
 const firstPart = (s?: string) => s?.split(',')[0] ?? '';
 
-const TZ = 'America/Toronto';
 
 const num = (v: any) => (v == null || v === '' ? 0 : Number(v));
 
-const fmtDay = (iso?: string | null) =>
-  iso
-    ? new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: TZ })
-    : '';
-const fmtClock = (iso?: string | null) =>
-  iso
-    ? new Date(iso).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', timeZone: TZ })
-    : '';
-// "2026-11-22" -> "22 Nov 2026" (timezone shift se bachne ke liye local midnight)
+const API_DT_RE = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/;
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+const fmtDay = (iso?: string | null) => {
+  const m = iso?.match(API_DT_RE);
+  return m ? `${m[3]} ${MONTHS[Number(m[2]) - 1]} ${m[1]}` : '';
+};
+
+const fmtClock = (iso?: string | null) => {
+  const m = iso?.match(API_DT_RE);
+  if (!m) return '';
+  const h = Number(m[4]);
+  return `${String(h % 12 || 12).padStart(2, '0')}:${m[5]} ${h >= 12 ? 'PM' : 'AM'}`;
+};
+
+
 const fmtDateOnly = (d: string) =>
   new Date(`${d}T00:00:00`).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 
-// "13:30" -> "01:30 PM"
+
 const to12 = (t?: string | null) => {
   if (!t) return '';
 
@@ -990,7 +997,7 @@ const to12 = (t?: string | null) => {
   return `${String(h % 12 || 12).padStart(2, '0')}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`;
 };
 
-// undefined values hata deta hai, taaki spread me list ke fields overwrite na ho
+
 const defined = <T extends object>(o: T) =>
   Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as Partial<T>;
 
@@ -1005,18 +1012,18 @@ function useDebounce<T>(value: T, delay = 400) {
 
 /* ------------------------------------------------------------------ */
 /* RESPONSE MAPPERS                                                    */
-/* Response alag hua to SIRF ye 2 functions edit karne hain            */
+           
 /* ------------------------------------------------------------------ */
 
-// LIST API: /admin/riders/{riderId}/ride-bookings
+
 function mapRide(r: any): RideDetail {
   const day = r.depart_date ? fmtDateOnly(r.depart_date) : fmtDay(r.created_at);
   const isCancelled = !!r.cancelled_at;
   const fee = num(r.cancellation_fee);
 
   return {
-    id: String(r.id), // API calls ke liye
-    reference: r.reference, // display: BID-00234
+    id: String(r.id), 
+    reference: r.reference, 
     status: STATUS_MAP[String(r.status ?? '').toLowerCase()] ?? r.status,
     date: day,
     scheduledPickup: r.depart_date ? `${day} • ${to12(r.depart_time)}` : 'ASAP',
@@ -1066,7 +1073,7 @@ function mapRideDetails(d: any): Partial<RideDetail> {
   const pickup = tl.find((t) => t.kind === 'pickup');
   const dropoff = tl.find((t) => t.kind === 'dropoff');
 
-  // multi-stop: stops array ya timeline me 2 se zyada entries
+
   const stopSrc: any[] = d.stops?.length ? d.stops : tl.length > 2 ? tl : [];
   const stops = stopSrc.map((s) => ({
     label: s.address ?? s.label,
@@ -1139,24 +1146,34 @@ export function UserRideHistoryTab({ userId }: { userId: string | number }) {
   const [page, setPage] = useState(1);
   const debouncedSearch = useDebounce(search);
 
-  const { data, isLoading, isFetching } = useQuery(
-    riderRidesQuery(userId, {
-      page,
-      limit: 20,
-      tab: FILTER_TO_TAB[activeFilter] ?? 'all',
-      search: debouncedSearch,
-    })
-  );
+  const [prevSearch, setPrevSearch] = useState(debouncedSearch);
+if (prevSearch !== debouncedSearch) {
+  setPrevSearch(debouncedSearch);
+  setPage(1);
+  setSelectedRideId(null);
+}
 
-  const rawItems: any[] = data?.data ?? [];
-  const hasMore = !!data?.has_more_pages;
+const { data, isLoading, isFetching } = useQuery(
+  riderRidesQuery(userId, {
+    page,
+    limit: 20,
+    tab: FILTER_TO_TAB[activeFilter] ?? 'all',
+    search: debouncedSearch,
+  })
+);
+
+
+const lastPage = data?.last_page ?? 1;
+
+// Show skeleton only when there is nothing to show yet (first load).
+// For refetches, keep the old rows visible + dim them.
+const rawItems: any[] = data?.data ?? [];
+const showListSkeleton = isLoading || (isFetching && rawItems.length === 0);
+const dimList = isFetching && rawItems.length > 0;
+ 
   const filteredRides = rawItems.map(mapRide);
 
-  const { data: rawDetails } = useQuery(rideDetailsQuery(userId, selectedRideId));
-  const listRide = filteredRides.find((r) => r.id === selectedRideId);
-  const selectedRide: RideDetail | undefined = listRide
-    ? { ...listRide, ...defined(mapRideDetails(rawDetails)) }
-    : undefined;
+ 
 
   const groupedRides = filteredRides.reduce<{ date: string; items: RideDetail[] }[]>((acc, ride) => {
     const last = acc[acc.length - 1];
@@ -1164,6 +1181,18 @@ export function UserRideHistoryTab({ userId }: { userId: string | number }) {
     else acc.push({ date: ride.date, items: [ride] });
     return acc;
   }, []);
+
+  const { data: rawDetails, isFetching: detailsFetching } = useQuery(
+  rideDetailsQuery(userId, selectedRideId)
+);
+
+const listRide = filteredRides.find((r) => r.id === selectedRideId);
+const detailsReady = !!rawDetails && !detailsFetching;
+const selectedRide: RideDetail | undefined =
+  listRide && detailsReady ? { ...listRide, ...defined(mapRideDetails(rawDetails)) } : undefined;
+
+// While the details query is in flight for a newly selected ride:
+const showDetailsSkeleton = !!selectedRideId && listRide && !detailsReady;
 
   return (
     // 👇 Parent container ko fixed height dein (apne modal ke hisaab se adjust karein)
@@ -1191,7 +1220,7 @@ export function UserRideHistoryTab({ userId }: { userId: string | number }) {
         <div className='flex gap-3'>
            <Pagination
             page={page}
-            totalPages={data?.last_page || 1} 
+totalPages={lastPage}
             disabled={isFetching}
             onPageChange={setPage}
           />
@@ -1200,10 +1229,7 @@ export function UserRideHistoryTab({ userId }: { userId: string | number }) {
           <input
             type="text"
             value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
+onChange={(e) => setSearch(e.target.value)}
             placeholder="Search..."
             className="w-full h-[35px] pl-8 pr-3 rounded-full border border-[#6B6B6B] border-[0.5px] text-[12px] outline-none placeholder:text-[#1C1C1C]"
           />
@@ -1215,16 +1241,17 @@ export function UserRideHistoryTab({ userId }: { userId: string | number }) {
       {/* Body: Left List & Right Details */}
       <div className="flex gap-5 flex-1 min-h-0">
         {/* LEFT COLUMN: Rides List (Independent Scroll) */}
-        <div
-          className={cn(
-            'flex-1 flex flex-col gap-4 overflow-y-auto transition-opacity [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden',
-            isFetching && 'opacity-60'
-          )}
-        >
-          {isLoading && <p className="p-10 text-center text-[12px] text-[#6B6B6B]">Loading Rides...</p>}
-          {!isLoading && groupedRides.length === 0 && (
-            <p className="p-10 text-center text-[12px] text-[#6B6B6B]">No rides found.</p>
-          )}
+       <div
+  className={cn(
+    'flex-1 flex flex-col gap-4 overflow-y-auto transition-opacity [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden',
+    dimList && 'opacity-60'
+  )}
+>
+     {showListSkeleton ? (
+  <RideListSkeleton groups={3} rowsPerGroup={3} />
+) : groupedRides.length === 0 ? (
+  <p className="p-10 text-center text-[12px] text-[#6B6B6B]">No rides found.</p>
+) : null}
           {groupedRides.map((group) => (
             <div key={group.date} className="flex flex-col gap-2">
               <p className="text-[12px] font-medium text-[#6B6B6B]">{group.date}</p>
@@ -1281,47 +1308,153 @@ export function UserRideHistoryTab({ userId }: { userId: string | number }) {
             </div>
           ))}
 
-          {(page > 1 || hasMore) && (
-            <div className="flex items-center justify-end gap-2 pb-2">
-              <button
-                disabled={page === 1}
-                onClick={() => setPage((p) => p - 1)}
-                className="h-[32px] px-4 rounded-[7px] bg-[#1C1C1C] text-white text-[12px] font-medium disabled:opacity-40"
-              >
-                Prev
-              </button>
-              <span className="text-[12px] font-medium">Page {page}</span>
-              <button
-                disabled={!hasMore}
-                onClick={() => setPage((p) => p + 1)}
-                className="h-[32px] px-4 rounded-[7px] bg-[#1C1C1C] text-white text-[12px] font-medium disabled:opacity-40"
-              >
-                Next
-              </button>
-            </div>
-          )}
+        
         </div>
 
         {/* RIGHT COLUMN: Details (Independent Scroll) */}
         <div className="w-[450px] shrink-0 bg-white border border-[#E5E5E5] rounded-[20px] p-5 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-          {selectedRide ? (
-            <RideDetailsPanel ride={selectedRide} riderId={userId} />
-          ) : (
-            <div className="flex flex-col items-center justify-center h-full text-center px-10 pb-20 pt-10">
-              <div className="relative mb-6">
-                <div className="absolute inset-0 bg-[#D0FF13] blur-[50px] opacity-60 rounded-full" />
-                <div className="relative size-[100px] rounded-full bg-[#D0FF13] flex items-center justify-center">
-                  <img src={car} alt="Car" />
-                </div>
-              </div>
-              <h3 className="text-[20px] font-bold text-[#1C1C1C] mb-2">No Ride Selected</h3>
-              <p className="text-[16px] font-medium text-[#1C1C1C] max-w-[300px] leading-relaxed">
-                Please select a ride from list to view detail and more info.
-              </p>
-            </div>
-          )}
+        {showDetailsSkeleton ? (
+  <RideDetailsSkeleton />
+) : selectedRide ? (
+  <RideDetailsPanel ride={selectedRide} riderId={userId} />
+) : (
+  <div className="flex flex-col items-center justify-center h-full text-center px-10 pb-20 pt-10">
+    <div className="relative mb-6">
+      <div className="absolute inset-0 bg-[#D0FF13] blur-[50px] opacity-60 rounded-full" />
+      <div className="relative size-[100px] rounded-full bg-[#D0FF13] flex items-center justify-center">
+        <img src={car} alt="Car" />
+      </div>
+    </div>
+    <h3 className="text-[20px] font-bold text-[#1C1C1C] mb-2">No Ride Selected</h3>
+    <p className="text-[16px] font-medium text-[#1C1C1C] max-w-[300px] leading-relaxed">
+      Please select a ride from list to view detail and more info.
+    </p>
+  </div>
+)}
         </div>
       </div>
+    </div>
+  );
+}
+
+// ==========================================
+// SKELETONS
+// ==========================================
+function SkeletonBox({ className }: { className?: string }) {
+  return <div className={`animate-pulse rounded bg-[#E5E5E5] ${className ?? ''}`} />;
+}
+
+function RideRowSkeleton() {
+  return (
+    <div className="flex items-center gap-3 py-1.5 px-2.5 animate-pulse">
+      <SkeletonBox className="size-10 rounded-[10px] shrink-0" />
+      <div className="flex-1 min-w-0 flex flex-col gap-1.5">
+        <SkeletonBox className="h-3.5 w-3/5" />
+        <SkeletonBox className="h-2.5 w-2/5" />
+        <SkeletonBox className="h-2.5 w-1/3" />
+      </div>
+      <div className="flex flex-col items-end gap-2 shrink-0">
+        <div className="flex items-center gap-3">
+          <SkeletonBox className="h-4 w-14" />
+          <SkeletonBox className="h-[22px] w-[78px] rounded-[5px]" />
+        </div>
+        <SkeletonBox className="h-3 w-20" />
+      </div>
+    </div>
+  );
+}
+
+function RideListSkeleton({ groups = 3, rowsPerGroup = 3 }: { groups?: number; rowsPerGroup?: number }) {
+  return (
+    <>
+      {Array.from({ length: groups }).map((_, g) => (
+        <div key={g} className="flex flex-col gap-2">
+          <SkeletonBox className="h-3 w-20 animate-pulse" />
+          <div className="rounded-[15px] p-2.5 border border-[#E5E5E5] bg-white">
+            {Array.from({ length: rowsPerGroup }).map((_, r) => (
+              <div key={r}>
+                <RideRowSkeleton />
+                {r < rowsPerGroup - 1 && <div className="mx-4 border-b border-[#E5E5E5]" />}
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </>
+  );
+}
+
+function RideDetailsSkeleton() {
+  return (
+    <div className="flex flex-col gap-4 animate-pulse">
+      {/* Panel header */}
+      <div className="flex items-center justify-between">
+        <SkeletonBox className="h-[26px] w-32 rounded-[7px]" />
+        <SkeletonBox className="h-[26px] w-[100px] rounded-[7px]" />
+      </div>
+
+      {/* Step timeline */}
+      <div className="flex items-center">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="flex items-center flex-1 last:flex-none">
+            <SkeletonBox className="size-[25px] rounded-full" />
+            {i < 2 && <SkeletonBox className="h-[7px] flex-1 rounded-none" />}
+          </div>
+        ))}
+      </div>
+
+      {/* Route card */}
+      <div className="rounded-[10px] bg-white p-4 py-[9.5px] border border-[#E5E5E5]">
+        <div className="flex items-center justify-between">
+          <div className="flex flex-col gap-1.5">
+            <SkeletonBox className="h-3.5 w-24" />
+            <SkeletonBox className="h-2.5 w-28" />
+          </div>
+          <SkeletonBox className="h-4 w-6" />
+          <div className="flex flex-col gap-1.5 items-end">
+            <SkeletonBox className="h-3.5 w-24" />
+            <SkeletonBox className="h-2.5 w-28" />
+          </div>
+        </div>
+      </div>
+
+      {/* Info rows */}
+      <div className="flex flex-col gap-2.5">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <div key={i} className="flex justify-between items-center">
+            <SkeletonBox className="h-3 w-24" />
+            <SkeletonBox className="h-3.5 w-20" />
+          </div>
+        ))}
+      </div>
+
+      {/* Driver card */}
+      <div className="flex items-center justify-between rounded-[10px] border border-[#E5E5E5] p-2.5">
+        <div className="flex items-center gap-[5px]">
+          <SkeletonBox className="size-10 rounded-full" />
+          <div className="flex flex-col gap-1.5">
+            <SkeletonBox className="h-3.5 w-24" />
+            <SkeletonBox className="h-2.5 w-20" />
+          </div>
+        </div>
+        <SkeletonBox className="h-[30px] w-[150px] rounded-[15px]" />
+      </div>
+
+      {/* Payment table */}
+      <div className="flex flex-col gap-2">
+        <SkeletonBox className="h-5 w-40" />
+        <SkeletonBox className="h-[26px] w-full rounded-none" />
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="grid grid-cols-2 py-1.5 border-b border-[#EDEDED]">
+            <SkeletonBox className="h-3 w-24 mx-auto" />
+            <SkeletonBox className="h-3 w-14 mx-auto" />
+          </div>
+        ))}
+        <SkeletonBox className="h-[28px] w-full rounded-none" />
+      </div>
+
+      {/* Download button */}
+      <SkeletonBox className="h-[50px] w-full rounded-[10px] mt-2" />
     </div>
   );
 }

@@ -28,7 +28,7 @@ const esc = (v: unknown) =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 
-// "2026-11-17T09:58:12.726Z" -> "17 Nov 2026, 04:58 AM" (sirf ISO timestamp ko readable banata hai)
+
 const ISO_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
 const prettyValue = (v: string) => {
   if (!ISO_RE.test(v)) return v;

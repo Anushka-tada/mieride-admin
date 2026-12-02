@@ -20,9 +20,9 @@ export interface User {
   first_name: string | null;
   last_name: string | null;
   dob: string | null;
-  image: string | null;              // e.g. "User/165/profileImage.jpg"
+  image: string | null;             
   email: string | null;
-  country_code: string | null;       // e.g. "91"
+  country_code: string | null;     
   contact: string | null;            // phone number without country code
   device_type: 'android' | 'ios' | null;
   wallet_balance: string;            // e.g. "12442.47"
@@ -31,7 +31,6 @@ export interface User {
   status_key: string;                // machine key e.g. "active"
   created_at: string;                // ISO datetime
 
-  // ---- optional / legacy fields (kept so other components don't break) ----
   avatar?: string;
   gender?: string;
   joinedDate?: string;
@@ -54,7 +53,7 @@ export interface UserFilters {
   status?: string[];
 }
 
-// src/types/directory.types.ts
+
 
 export interface RideStop {
   label: string; 
@@ -204,4 +203,75 @@ export interface RecentActivity {
   time: string;
   color: string;
   bg: string;
+}
+
+// ==========================================
+// API response / payload types 
+// ==========================================
+
+export interface UserDetailsResponse {
+  id: number;
+  unique_id: string;
+  first_name: string;
+  last_name: string;
+  gender: string;
+  dob: string;
+  image: string;
+  email: string;
+  country_code: string;
+  contact: string;
+  referral_code: string;
+  device_type: 'android' | 'ios';
+  status: string;
+  status_key: string;
+  joined_at: string;
+  wallet_balance: string;
+  activity: {
+    last_app_open_at: string;
+    last_ride_booked_at: string;
+    last_ride_completed_at: string;
+    last_wallet_top_up_at: string;
+    last_notification_opened_at: string;
+    total_rides: number;
+    completed_rides: number;
+    cancelled_rides: number;
+    monthly_ride_count: number;
+  };
+  blocked_till?: number | null | string;
+  status_reason?: string | null;
+}
+
+export interface WalletSummary {
+  balance: string;
+  currency: string;
+  pending_top_up: { id: string; amount: string; requested_at: string } | null;
+}
+
+export interface WalletTransaction {
+  id: string;
+  kind: string;
+  title: string;
+  status: string;
+  amount: string;          // signed: "-35.00"
+  display_amount: string;  // "35.00"
+  method: string;
+  booking_reference: string | null;
+  occurred_at: string;
+  memo: string | null;
+}
+
+export interface WalletTransactionsResponse {
+  items: WalletTransaction[];
+  page: number;
+  limit: number;
+  has_more: boolean;
+  total: number;
+}
+
+export type RideTab = 'all' | 'completed' | 'cancelled' | 'refunded' | 'no_show';
+
+export interface AccountStatusPayload {
+  status: string;
+  blocked_till?: string;
+  reason?: string;
 }

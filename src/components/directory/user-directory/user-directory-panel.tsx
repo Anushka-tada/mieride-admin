@@ -737,6 +737,8 @@ const STATUS_FILTER_OPTIONS = [
   { label: 'Block', value: 'blocked' },
 ];
 
+
+
 function useDebounce<T>(value: T, delay = 400) {
   const [debounced, setDebounced] = useState(value);
   useEffect(() => {
@@ -744,6 +746,85 @@ function useDebounce<T>(value: T, delay = 400) {
     return () => clearTimeout(t);
   }, [value, delay]);
   return debounced;
+}
+
+function SkeletonCell({ children, className }: { children?: React.ReactNode; className?: string }) {
+  return <td className={cn(CELL, className)}>{children}</td>;
+}
+
+function UserTableSkeleton({ rows = 10 }: { rows?: number }) {
+  return (
+    <>
+      {Array.from({ length: rows }).map((_, i) => (
+        <tr key={`skeleton-${i}`} className="animate-pulse">
+          {/* Sr no. */}
+          <SkeletonCell className="text-center">
+            <div className="mx-auto h-3 w-5 rounded bg-[#E5E5E5]" />
+          </SkeletonCell>
+
+          {/* Profile */}
+          <SkeletonCell className="text-left">
+            <div className="flex items-center gap-5">
+              <div className="size-[41.6px] rounded-full bg-[#E5E5E5] shrink-0" />
+              <div className="flex flex-col gap-1.5">
+                <div className="h-2.5 w-16 rounded bg-[#E5E5E5]" />
+                <div className="h-3 w-24 rounded bg-[#E5E5E5]" />
+              </div>
+            </div>
+          </SkeletonCell>
+
+          {/* Contact Details */}
+          <SkeletonCell className="text-left">
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center gap-[7px]">
+                <div className="size-3.5 rounded bg-[#E5E5E5]" />
+                <div className="h-3 w-[140px] rounded bg-[#E5E5E5]" />
+                <div className="size-5 rounded bg-[#E5E5E5]" />
+              </div>
+              <div className="flex items-center gap-[7px]">
+                <div className="size-3.5 rounded bg-[#E5E5E5]" />
+                <div className="h-3 w-[120px] rounded bg-[#E5E5E5]" />
+                <div className="size-5 rounded bg-[#E5E5E5]" />
+              </div>
+            </div>
+          </SkeletonCell>
+
+          {/* Device Type */}
+          <SkeletonCell className="text-center">
+            <div className="flex items-center justify-start gap-2.5">
+              <div className="size-[30px] rounded-full bg-[#E5E5E5]" />
+              <div className="h-3 w-14 rounded bg-[#E5E5E5]" />
+            </div>
+          </SkeletonCell>
+
+          {/* Wallet */}
+          <SkeletonCell className="text-center">
+            <div className="mx-auto h-3 w-14 rounded bg-[#E5E5E5]" />
+          </SkeletonCell>
+
+          {/* Funds */}
+          <SkeletonCell className="text-center">
+            <div className="mx-auto h-[30px] w-[50px] rounded-[7px] bg-[#E5E5E5]" />
+          </SkeletonCell>
+
+          {/* Last App Open */}
+          <SkeletonCell className="text-center">
+            <div className="mx-auto h-3 w-24 rounded bg-[#E5E5E5]" />
+          </SkeletonCell>
+
+          {/* Status */}
+          <SkeletonCell className="text-center">
+            <div className="mx-auto h-[22px] w-[90px] rounded-[5px] bg-[#E5E5E5]" />
+          </SkeletonCell>
+
+          {/* Action */}
+          <SkeletonCell className="text-center">
+            <div className="mx-auto h-[30px] w-[90px] rounded-[7px] bg-[#E5E5E5]" />
+          </SkeletonCell>
+        </tr>
+      ))}
+    </>
+  );
 }
 
 export function UserDirectoryPanel() {
@@ -760,19 +841,19 @@ export function UserDirectoryPanel() {
 
   const debouncedSearch = useDebounce(search);
 
-  // Reset page to 1 when search changes
+  
   const [prevSearch, setPrevSearch] = useState(debouncedSearch);
   if (prevSearch !== debouncedSearch) {
     setPrevSearch(debouncedSearch);
     setPage(1);
   }
 
-  // Query WITHOUT keepPreviousData
+ 
   const { data: rawData, isLoading, isFetching } = useQuery({
     ...usersQuery({ search: debouncedSearch, page, status: selectedStatuses, device: selectedDevice }),
   });
 
-  // Local state to hold data, explicitly cleared on filter change
+  
   const [users, setUsers] = useState<any[]>([]);
   const [lastPage, setLastPage] = useState(1);
 
@@ -783,7 +864,7 @@ export function UserDirectoryPanel() {
     device: selectedDevice,
   });
 
-  // Effect: Clear data immediately when filters change
+ 
   useEffect(() => {
     const currentFilters = {
       search: debouncedSearch,
@@ -799,13 +880,13 @@ export function UserDirectoryPanel() {
       prevFiltersRef.current.device !== currentFilters.device;
 
     if (hasChanged) {
-      // 1. Clear old data instantly to avoid mixing
+     
       setUsers([]); 
       setLastPage(1);
       prevFiltersRef.current = currentFilters;
     }
 
-    // 2. Set new data when it arrives
+   
     if (rawData && !isFetching) {
       setUsers(rawData?.data || []);
       setLastPage(rawData?.last_page || 1);
@@ -840,6 +921,16 @@ export function UserDirectoryPanel() {
     return () => document.removeEventListener('pointerdown', handleClickOutside);
   }, []);
 
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+const handleCopy = async (text: string, key: string) => {
+  await navigator.clipboard.writeText(text);
+  setCopiedKey(key);
+
+  setTimeout(() => {
+    setCopiedKey(null);
+  }, 1500);
+};
   return (
     <div className="flex flex-col gap-5 w-full">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -984,13 +1075,9 @@ export function UserDirectoryPanel() {
             </tr>
           </thead>
           <tbody>
-            {/* ✅ Loading and Empty states checking local `users` state */}
-            {(isLoading || isFetching) ? (
-              <tr>
-                <td colSpan={9} className="p-10 text-center text-[#6B6B6B] bg-white border-t-[5px] border-t-[#F9FAF4]">
-                  Loading users...
-                </td>
-              </tr>
+           
+         {(isLoading || isFetching) ? (
+  <UserTableSkeleton rows={10} />
             ) : users.length === 0 ? (
               <tr>
                 <td colSpan={9} className="p-10 text-center text-[#6B6B6B] bg-white border-t-[5px] border-t-[#F9FAF4]">
@@ -1004,7 +1091,7 @@ export function UserDirectoryPanel() {
                 const displayPhone = user.contact ? `+${user.country_code ?? ''} ${user.contact}`.trim() : '—';
 
                 return (
-                  // ✅ Using unique key combination to avoid duplicate rendering bugs
+                
                   <tr key={user.id + '-' + user.unique_id + '-' + i}>
                     <td className={cn(CELL, 'text-center tabular-nums')}>
                       {user.sr_no ?? (page - 1) * 10 + i + 1}.
@@ -1033,12 +1120,22 @@ export function UserDirectoryPanel() {
                       <div className="flex flex-col gap-1">
                         <div className="flex items-center gap-[7px]">
                           <img src={mail} className="size-3.5" />
-                          <span className="text-[12px] font-medium text-[#1C1C1C] w-[160px] truncate">{user.email || '—'}</span>
-                          {user.email && (
-                            <button onClick={() => navigator.clipboard.writeText(user.email)} className="bg-[#E5E5E5] hover:bg-[#E5E7EB] p-[3px] rounded-[4px] transition-colors" title="Copy Email">
-                              <Copy className="size-3.5 text-[#1C1C1C]" />
-                            </button>
-                          )}
+                          <span className="text-[12px] font-medium text-[#1C1C1C] w-[180px] truncate ">{user.email || '—'}</span>
+                        {user.email && (
+  <button
+    onClick={() => handleCopy(user.email, `${user.id}-email`)}
+    className="bg-[#E5E5E5] hover:bg-[#E5E7EB] p-[3px] rounded-[4px] transition-colors"
+    title="Copy Email"
+  >
+    {copiedKey === `${user.id}-email` ? (
+      <span className="text-[10px] font-medium text-[#1C1C1C] px-1">
+        Copied!
+      </span>
+    ) : (
+      <Copy className="size-3.5 text-[#1C1C1C]" />
+    )}
+  </button>
+)}
                         </div>
                         <div className="flex items-center gap-[7px]">
                          <button
@@ -1066,12 +1163,27 @@ export function UserDirectoryPanel() {
                           >
                             <img src={call} className="size-3.5" />
                           </button>
-                          <span className="text-[12px] font-medium text-[#1C1C1C] w-[160px] truncate">{displayPhone}</span>
-                          {user.contact && (
-                            <button onClick={() => navigator.clipboard.writeText(`+${user.country_code ?? ''}${user.contact}`)} className="bg-[#E5E5E5] hover:bg-[#E5E7EB] p-[3px] rounded-[4px] transition-colors" title="Copy Phone Number">
-                              <Copy className="size-3.5 text-[#1C1C1C]" />
-                            </button>
-                          )}
+                          <span className="text-[12px] font-medium text-[#1C1C1C] w-[176px] truncate">{displayPhone}</span>
+                        {user.contact && (
+  <button
+    onClick={() =>
+      handleCopy(
+        `+${user.country_code ?? ''}${user.contact}`,
+        `${user.id}-phone`
+      )
+    }
+    className="bg-[#E5E5E5] hover:bg-[#E5E7EB] p-[3px] rounded-[4px] transition-colors"
+    title="Copy Phone Number"
+  >
+    {copiedKey === `${user.id}-phone` ? (
+      <span className="text-[10px] font-medium text-[#1C1C1C] px-1">
+        Copied!
+      </span>
+    ) : (
+      <Copy className="size-3.5 text-[#1C1C1C]" />
+    )}
+  </button>
+)}
                         </div>
                       </div>
                     </td>

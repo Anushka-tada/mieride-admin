@@ -86,9 +86,9 @@ export function UpdateUserFunds({
 
  const adjust = useMutation({
   mutationFn: () => {
-    // hamesha 2 decimal: "5" -> "5.00", "5.5" -> "5.50"
+    
     const formatted = Number(amount.trim()).toFixed(2);
-    // Add => "5.00", Deduct => "-5.00"
+   
     const signed = type === 'deduct' ? `-${formatted}` : formatted;
 
     return adjustUserFunds(userId, {
@@ -212,8 +212,7 @@ export function UpdateUserFunds({
                     />
                   </div>
 
-                  {/* Reason */}
-                                   {/* Reason */}
+                 
                   <p className="mb-[5px] mt-4 text-[12px] font-semibold text-[#1C1C1C]">Reason</p>
                   <div className="relative">
                     <button
@@ -228,7 +227,7 @@ export function UpdateUserFunds({
                       <ChevronDown className={cn("size-5 text-[#1C1C1C] transition-transform", isReasonOpen && "rotate-180")} />
                     </button>
 
-                    {/* Dropdown Menu */}
+                 
                     {isReasonOpen && (
                       <>
                         {/* Click outside to close */}

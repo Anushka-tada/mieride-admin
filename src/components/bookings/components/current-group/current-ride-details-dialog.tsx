@@ -499,6 +499,9 @@ import mail from '@/assets/icons/mail.svg';
 import { bookingDetailQuery } from '../../apis/ride-routes.api';
 import { toast } from 'sonner';
 import nextArrow from "@/assets/icons/nextArrow.svg";
+import type { User } from '@/types/directory.types';
+// eslint-disable-next-line no-restricted-imports
+import { UserProfileModal } from '@/components/directory/user-directory/user-profile-modal';
 
 function formatPhoneNumber(phone: string | number | null | undefined): string {
   if (!phone) return '--';
@@ -697,6 +700,7 @@ function ProfileColumn({
     .join('');
 
       const [copiedField, setCopiedField] = useState<'phone' | 'email' | null>(null);
+const [selectedUser, setSelectedUser] = useState<User | null>(null);
 
 
   const handleCopy = (text: string, field: 'phone' | 'email') => {
@@ -705,6 +709,7 @@ function ProfileColumn({
     setTimeout(() => setCopiedField(null), 2000); 
   };
   return (
+    <>
     <section className="flex h-full min-h-0 flex-col">
       <h2 className="shrink-0 px-5 py-3 text-center text-[20px] font-semibold text-[#1C1C1C]">Profile</h2>
 
@@ -834,16 +839,23 @@ disabled={!rider?.phone}
             </p>
 
            <button
-  disabled={true}
+  onClick={() => setSelectedUser(rider as unknown as User)}
   type="button"
-  className="flex h-[40px] w-full cursor-not-allowed items-center justify-center gap-2 rounded-full bg-[#D0FF13] text-[16px] font-semibold text-[#1C1C1C] opacity-50 transition-opacity"
+  className="flex h-[40px] w-full  items-center justify-center gap-2 rounded-full bg-[#D0FF13] text-[16px] font-semibold text-[#1C1C1C]  transition-opacity"
 >
   View Profile <ArrowRight className="size-4" />
 </button>
           </div>
         )}
       </div>
+    
     </section>
+      <UserProfileModal
+  isOpen={!!selectedUser}
+  onClose={() => setSelectedUser(null)}
+  user={selectedUser}
+/>
+    </>
   );
 }
 

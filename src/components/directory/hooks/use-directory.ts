@@ -9,8 +9,9 @@ import {
   getWalletTransactions,
   getRideDetails,
   getRiderRides,
-  type RideTab,
+ 
 } from '../apis/directory.api';
+import { type RideTab} from '@/types/directory.types';
 import { DIRECTORY_QUERY_KEYS } from '../config/directory.config';
 import type { UserFilters } from '@/types/directory.types';
 

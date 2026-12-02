@@ -423,7 +423,7 @@ function Toggle({
           disabled={disabled}
           className="relative h-[25px] w-[50px] mt-0.5 shrink-0 rounded-full transition-colors data-[state=checked]:bg-[#00A431] data-[state=unchecked]:bg-[#D4D4D4]"
         >
-          <SwitchPrimitive.Thumb className="block size-[19px] rounded-full bg-white shadow-sm transition-transform translate-x-[2px] data-[state=checked]:translate-x-[24px]" />
+          <SwitchPrimitive.Thumb className="block size-[19px] rounded-full bg-white shadow-sm transition-transform translate-x-[2px] data-[state=checked]:translate-x-[28px]" />
         </SwitchPrimitive.Root>
       ) : (
         <span className={cn('inline-flex h-[25px] min-w-[50px] items-center justify-center rounded-[15px] px-2 mt-0.5 shrink-0 text-[14px] font-medium text-white', checked ? 'bg-[#00A431]' : 'bg-[#D4D4D4]')}>
