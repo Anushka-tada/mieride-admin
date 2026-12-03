@@ -22,6 +22,7 @@ import { directoryHandlers } from './directory.handlers';
 import { driverAvailabilityHandlers } from './driver-availability.handlers';
 import { outOfAreaHandlers } from './out-of-area.handlers';
 import { driverPayoutsHandlers } from './driver-payouts.handlers';
+import { driverDirectoryHandlers } from './driver-directory.handlers';
 
 /**
  * Every mock API handler. They answer in the browser when VITE_API_MOCKING=enabled, and in tests.
@@ -53,4 +54,5 @@ export const handlers: RequestHandler[] = [
   ...driverAvailabilityHandlers,
   ...outOfAreaHandlers,
   ...driverPayoutsHandlers,
+  ...driverDirectoryHandlers,
 ];

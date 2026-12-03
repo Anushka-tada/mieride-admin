@@ -576,6 +576,14 @@ const getRideTypeIcon = (rideType: string) => {
   return crown;
 };
 
+const getRideTypeLabel = (rideType: string) => {
+  const type = (rideType || '').toLowerCase();
+  if (type.includes('premium')) return 'Premium Ride';
+  if (type.includes('share') || type.includes('sharing')) return 'Shared Ride';
+  if (type.includes('private') || type.includes('personal')) return 'Private Ride';
+  return rideType || 'Ride';
+};
+
 export function AssignPanel() {
   const { routeId } = useParams();
   const id = Number(routeId);
@@ -683,14 +691,7 @@ const picked = customOn ? undefined : chosen;
             Select a driver, set the payment, and assign or post the ride.
           </p>
         </div>
-        <Button
-          variant="outline"
-          onClick={back}
-          className="h-[50px] rounded-[10px] border border-[#1C1C1C] bg-white px-7 text-[16px] text-[#1C1C1C] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] hover:bg-[#F7F7F7]"
-        >
-          <img src={backArrow} alt="" />
-          Back to Manual
-        </Button>
+     
       </div>
 
       <div className="relative grid  lg:grid-cols-[1.1fr_1fr]">
@@ -738,7 +739,7 @@ const picked = customOn ? undefined : chosen;
               </span>
               <span className=" h-[24px] inline-flex items-center gap-[5px] rounded-[5px] bg-[#D0FF13] px-2.5 py-[5px] text-[12px] font-medium text-[#1C1C1C]">
                 <img src={getRideTypeIcon(route.ride_type)} alt="" />
-                {route.ride_type}
+                  {getRideTypeLabel(route.ride_type)}
               </span>
             </div>
           </div>
@@ -812,17 +813,25 @@ const picked = customOn ? undefined : chosen;
 
           {/* Action buttons — dark + lime */}
           <div className="flex gap-[15px] justify-end">
+               <Button
+          variant="outline"
+          onClick={back}
+          className="h-[50px] rounded-[10px] border border-[#1C1C1C] bg-white px-7 text-[16px] text-[#1C1C1C] shadow-[2px_2px_10px_0px_rgba(0,0,0,0.2)] hover:bg-[#F7F7F7]"
+        >
+          <img src={backArrow} alt="" />
+          Manual
+        </Button>
             <Button
               disabled={!payable || busy}
               onClick={() => board.mutate()}
-              className="h-[50px] rounded-[10px] bg-[#1C1C1C] text-[16px]  text-white w-[200px] hover:bg-[#1C1C1C] disabled:opacity-50"
+              className="h-[50px] rounded-[10px] bg-[#1C1C1C] text-[16px]  text-white w-[190px] hover:bg-[#1C1C1C] disabled:opacity-50"
             >
               {board.isPending ? 'Posting…' : 'Post to Ride Board'}
             </Button>
             <Button
               disabled={!payable || drivers.size === 0 || busy}
               onClick={() => assign.mutate()}
-              className="h-[50px] rounded-[10px] bg-[#D0FF13] text-[16px] font-semibold text-[#1C1C1C] hover:bg-[#D0FF13]  w-[200px]  disabled:opacity-50"
+              className="h-[50px] rounded-[10px] bg-[#D0FF13] text-[16px] font-semibold text-[#1C1C1C] hover:bg-[#D0FF13]  w-[145px]  disabled:opacity-50"
             >
               {assign.isPending ? 'Assigning…' : 'Assign Now'}
             </Button>

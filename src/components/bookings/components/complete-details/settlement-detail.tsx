@@ -25,7 +25,7 @@ import sourceIcon from '@/assets/icons/green_location.svg';
 import destinationIcon from '@/assets/icons/red_location.svg';
 import tripTime from '@/assets/icons/tripTime.svg';
 import adjustment from '@/assets/icons/adjusment.svg';
-// import schedulePickup from '@/assets/icons/schedulePickup.svg';
+import schedulePickup from '@/assets/icons/schedulePickup.svg';
 import actualCompletion from '@/assets/icons/actualCompletion.svg';
 import rideTotal from '@/assets/icons/rideTotal.svg';
 import driverPay from '@/assets/icons/driverPay.svg';
@@ -53,7 +53,7 @@ function parseRawDateTime(isoStr: string | null | undefined) {
   const [datePart, timePart] = isoStr.split('T');
   if (!datePart || !timePart) return { date: isoStr, time: '--' };
   
-  const [ month, day] = datePart.split('-');
+const [_year, month, day] = datePart.split('-');
   const [hourStr, minuteStr] = timePart.split(':');
   
   let hours = Number(hourStr);
@@ -299,7 +299,7 @@ function SettlementView({ id, data }: { id: number; data: Settlement }) {
       </section>
 
       {/* 3-column: Stats · Driver · Settlement */}
-      <div className="grid gap-5 xl:grid-cols-[1.7fr_1fr_1.3fr]">
+      <div className="grid gap-5 xl:grid-cols-[1.8fr_1fr_1.3fr]">
         {/* Stat cards — 2 × 3 */}
         <div className="grid grid-cols-2 gap-[15px]">
           <StatCard
@@ -326,19 +326,15 @@ function SettlementView({ id, data }: { id: number; data: Settlement }) {
             icon={<img src={adjustment} alt="" />}
             tone="amber"
           />
-        <StatCard
+      <StatCard
   value={(() => {
-    const latest = data.bookings.reduce<string | null>(
-      (latest, b) => b.dropoff_time && (latest === null || b.dropoff_time > latest) ? b.dropoff_time : latest,
-      null,
-    );
-    if (!latest) return '--';
-    const parsed = parseRawDateTime(latest);
+    if (!route.first_pickup_at) return '--';
+    const parsed = parseRawDateTime(route.first_pickup_at);
     return `${parsed.date} | ${parsed.time}`;
   })()}
-  label="Actual Completion"
-  icon={<img src={actualCompletion} alt="" />}
-  tone="red"
+  label="Scheduled Pickup"
+  icon={<img src={schedulePickup} alt="" />}  
+  tone="skyblue"
 />
         <StatCard
   value={(() => {
@@ -674,7 +670,7 @@ function StatCard({
   const t = STAT_TONE[tone];
 
   return (
-    <div className="flex h-[80px] w-[250px] items-center justify-between gap-3 rounded-[10px] border-[0.5px] border-[#E5E5E5] bg-white px-[15px]">
+    <div className="flex h-[80px] w-[255px] items-center justify-between gap-2.5 rounded-[10px] border-[0.5px] border-[#E5E5E5] bg-white px-[15px]">
       <div className="min-w-0">
         <div className="truncate text-[20px] font-bold leading-tight text-[#1C1C1C]">{value}</div>
         <div className="mt-0.5 text-[14px] font-medium leading-tight text-[#1C1C1C]">{label}</div>

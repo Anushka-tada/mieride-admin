@@ -308,7 +308,13 @@ function driversFromRoute(route: Route): AssignedDriver[] {
       name: offer.name,
       vehicle_number: offer.vehicle_no ?? '--',
       status,
-       level: null,
+      level: offer.driver_level
+        ? {
+            id: offer.driver_level.id,
+            name: offer.driver_level.name,
+            position: offer.driver_level.position,
+          }
+        : null,
     });
   });
 
@@ -320,7 +326,13 @@ function driversFromRoute(route: Route): AssignedDriver[] {
         name: route.driver.name,
         vehicle_number: route.driver.vehicle_no ?? '--',
         status: 'sent',
-         level: null,
+        level: (route.driver as any).driver_level
+          ? {
+              id: (route.driver as any).driver_level.id,
+              name: (route.driver as any).driver_level.name,
+              position: (route.driver as any).driver_level.position,
+            }
+          : null,
       });
     }
   }

@@ -805,7 +805,7 @@ export function CurrentGroupTable({ groups, isStale = false }: CurrentGroupTable
               Ride Schedule
             </th>
             <th scope="col" className={HEAD}>
-              Passengers
+             Capacity
             </th>
             <th scope="col" className={HEAD}>
               AI Confidence

@@ -553,7 +553,6 @@ function mapStopsToBookings(route: Route): ManualRouteBooking[] {
     scheduled_time: stop.scheduled_at ?? null,
     passengers: stop.passengers ?? null,
     stops: undefined, 
-    // 👇 is_guaranteed ko map karo
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     is_guaranteed: (stop as any).is_guaranteed ?? (route as any).is_guaranteed,
   } as ManualRouteBooking));
@@ -751,7 +750,7 @@ function ManualBookingRow({ booking , seats, onCancelClick }: { booking: ManualR
 
 /* ─────────────── ManualRegularRow ─────────────── */
 
-function ManualRegularRow({ booking, seats, onCancelClick }: { booking: ManualRouteBooking; seats: number | null; onCancelClick: (b: ManualRouteBooking) => void; }) {
+function ManualRegularRow({ booking,  onCancelClick }: { booking: ManualRouteBooking; seats: number | null; onCancelClick: (b: ManualRouteBooking) => void; }) {
   const initials = booking.rider.name
     .split(/\s+/)
     .slice(0, 2)
@@ -821,9 +820,9 @@ function ManualRegularRow({ booking, seats, onCancelClick }: { booking: ManualRo
         >
           {formatRideType(booking.ride_type)}
         </span>
-        {seats != null && (
+        {/* {seats != null && ( */}
           <p className="mt-0.5 font-medium text-[12px] text-[#1C1C1E]">{booking.ride_sub_type}</p>
-        )}
+        {/* )} */}
       </div>
 
       {/* 5. Time — fixed 80px */}

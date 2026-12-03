@@ -975,11 +975,17 @@ function DriverCard({ route }: { route: Route }) {
 
 /* ─────────────── Trip Progress stepper ─────────────── */
 
+/* ─────────────── Trip Progress stepper ─────────────── */
+
 function TripProgress({ route }: { route: Route }) {
-  const ordered = [
-    ...route.stops.filter((s) => s.kind === 'pickup'),
-    ...route.stops.filter((s) => s.kind === 'dropoff'),
-  ];
+  const pickups = route.stops
+    .filter((s) => s.kind === 'pickup')
+    .sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+  const dropoffs = route.stops
+    .filter((s) => s.kind === 'dropoff')
+    .sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+
+  const ordered = [...pickups, ...dropoffs];
   if (ordered.length === 0) return null;
 
   return (
@@ -991,46 +997,51 @@ function TripProgress({ route }: { route: Route }) {
           const done = stop.completed_at !== null;
           const isPickup = stop.kind === 'pickup';
           const isLastStop = i === ordered.length - 1;
+          const isOnlyTwoStops = ordered.length === 2; // 👈 Check: 1 Pickup + 1 Dropoff
+          const showNumber = isPickup;
 
           return (
             <Fragment key={stop.id}>
-              {/* Circle */}
-              <li className="flex shrink-0 items-center">
-                <span
-                  className={cn(
-                    'grid size-[34px] shrink-0 place-items-center rounded-full border-[3px] bg-white',
-                    done
-                      ? 'border-[#D0FF13]'
-                      : 'border-[#E5E5E5]',
-                  )}
-                  title={`${isPickup ? 'Pickup' : 'Drop-off'} — ${stop.address}`}
-                >
-                  <span
-                    className={cn(
-                      'grid size-[19px] place-items-center rounded-full text-[11px] font-bold',
-                      done
-                        ? isPickup
-                          ? 'bg-[#00A431] text-white'
-                          : 'bg-[#DD4132] text-white'
-                        : 'bg-white text-[#9B9B9B]',
-                    )}
-                  >
-                    {done && isPickup ? (
-                      <Check className="size-[13px]" strokeWidth={3} />
-                    ) : (
-                      i + 1
-                    )}
-                  </span>
-                </span>
-              </li>
+              {/* Hide the last dropoff circle if there are only 2 stops in total */}
+              {!(isOnlyTwoStops && !isPickup) && (
+                <>
+                  <li className="flex shrink-0 items-center">
+                    <span
+                      className={cn(
+                        'grid size-[34px] shrink-0 place-items-center rounded-full border-[3px] bg-white transition-colors',
+                        done ? 'border-[#D0FF13]' : 'border-[#E5E5E5]',
+                      )}
+                      title={`${isPickup ? 'Pickup' : 'Drop-off'} — ${stop.address}`}
+                    >
+                      <span
+                        className={cn(
+                          'grid size-[19px] place-items-center rounded-full text-[11px] font-bold',
+                          done
+                            ? isPickup
+                              ? 'bg-[#00A431] text-white'
+                              : 'bg-[#DD4132] text-white'
+                            : 'bg-white text-[#9B9B9B]',
+                        )}
+                      >
+                        {done && isPickup ? (
+                          <Check className="size-[13px]" strokeWidth={3} />
+                        ) : showNumber ? (
+                          i + 1
+                        ) : (
+                          <img src={destinationIcon} className="size-[12px] opacity-70" alt="" />
+                        )}
+                      </span>
+                    </span>
+                  </li>
 
-              {/* Connector line — flex-1, stretches to fill the gap before the next circle/flag.
-                  Hides on the last stop since the flag follows. */}
-              {!isLastStop && (
-                <span
-                  aria-hidden
-                  className="h-[4px] flex-1 bg-[#D0FF13]"
-                />
+                  {/* Connector Line */}
+                  {!isLastStop && (
+                    <span
+                      aria-hidden
+                      className="h-[4px] flex-1 bg-[#D0FF13]"
+                    />
+                  )}
+                </>
               )}
             </Fragment>
           );
@@ -1039,7 +1050,7 @@ function TripProgress({ route }: { route: Route }) {
         {/* Connector from last stop to flag */}
         <span aria-hidden className="h-[4px] flex-1 bg-[#D0FF13]" />
 
-        {/* Final flag — always at the end */}
+        {/* Final Flag */}
         <li className="flex shrink-0 items-center">
           <span
             className={cn(

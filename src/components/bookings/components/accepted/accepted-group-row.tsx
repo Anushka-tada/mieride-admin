@@ -219,7 +219,7 @@ export function AcceptedGroupRow({
         {/* Passengers */}
         <td className={cn(CELL, 'text-center')}>
           <span className="text-[12px] font-medium tabular-nums text-[#1C1C1C]">
-            {group.passengers !== null ? String(group.passengers).padStart(2, '0') : '--'}
+            {group.passengers !== null ? `${String(group.passengers).padStart(2)} passengers` : '--'} 
           </span>
         </td>
 
