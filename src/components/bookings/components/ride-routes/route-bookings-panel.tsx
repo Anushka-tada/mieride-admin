@@ -545,6 +545,7 @@ export function RouteBookingsPanel({ route }: { route: Route }) {
    const sourceBookings = bookings.filter((b) => b.source.length > 0);
   const destBookings = bookings.filter((b) => b.source.length === 0 && b.destination.length > 0);
 
+  
 
   return (
      <div className=" bg-[#F7F7F7] px-0.5 py-3">
@@ -601,7 +602,7 @@ function BookingRow({ booking, seats }: { booking: RouteBooking; seats: number |
 
 /* ─────────────── Regular booking ─────────────── */
 
-function RegularBookingRow({ booking, seats }: { booking: RouteBooking; seats: number | null }) {
+function RegularBookingRow({ booking }: { booking: RouteBooking; seats: number | null }) {
   const initials = booking.rider.name
     .split(/\s+/)
     .slice(0, 2)
@@ -660,9 +661,9 @@ function RegularBookingRow({ booking, seats }: { booking: RouteBooking; seats: n
         >
          {formatRideType(booking.ride_type)}
         </span>
-        {seats != null && (
+        {/* {seats != null && ( */}
            <p className="mt-0.5 text-[12px] font-medium text-[#1C1C1E]">{booking.ride_sub_type}</p>
-        )}
+        {/* )} */}
       </div>
 
       <span className="w-[100px] shrink-0 text-center text-[12px] font-medium tabular-nums text-[#1C1C1C]">

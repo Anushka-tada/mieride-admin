@@ -233,8 +233,8 @@ function PaymentContent({
             </div>
               
                <div className="grid grid-cols-2 gap-5 pb-2.5">
-              <InfoPair label="Earning Rate" value={(route as any).earning_rate ? `$${(route as any).earning_rate}/Hr` : '--'} />
-              <InfoPair label="Distance Rate" value={(route as any).distance_rate ? `$${(route as any).distance_rate}/Km` : '--'} />
+              <InfoPair label="Earning Rate" value={(route as any).earning_rate_per_hour ? `$${(route as any).earning_rate_per_hour}/Hr` : '--'} />
+              <InfoPair label="Distance Rate" value={(route as any).distance_rate_per_km ? `$${(route as any).distance_rate_per_km}/Km` : '--'} />
              </div>
             <div className="border-b border-[#E5E5E5]" />
           </div>

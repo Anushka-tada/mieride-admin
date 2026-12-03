@@ -699,6 +699,8 @@ function ProfileColumn({
     .map((w) => w[0]?.toUpperCase())
     .join('');
 
+    const isCallActive = useCallStore((s) => !!s.activeCall);
+
       const [copiedField, setCopiedField] = useState<'phone' | 'email' | null>(null);
 const [selectedUser, setSelectedUser] = useState<User | null>(null);
 
@@ -759,33 +761,39 @@ const [selectedUser, setSelectedUser] = useState<User | null>(null);
                   )}
                 </div>
                 {/* {callStatus === 'idle' ? ( */}
-                  <button
+            {!isCallActive ? (
+  <button
     type="button"
-  onClick={() => {
-  const rawPhone = rider?.phone ?? '';
-  //  const rawPhone = '+916267023142';
-  const e164Phone = rawPhone
-    ? rawPhone.startsWith('+')
-      ? rawPhone          // already has +
-      : `+${rawPhone}`    // add +
-    : '';
+    onClick={() => {
+       const rawPhone = rider?.phone ?? '';
+     // const rawPhone = '+916267023142'
+      const e164Phone = rawPhone
+        ? rawPhone.startsWith('+')
+          ? rawPhone
+          : `+${rawPhone}`
+        : '';
 
-  if (!e164Phone) {
-    toast.error('Rider has no phone number');
-    return;
-  }
+      if (!e164Phone) {
+        toast.error('Rider has no phone number');
+        return;
+      }
 
-  useCallStore.getState().startCall({
-    phoneNumber: e164Phone,
-    riderName: rider?.name ?? 'Rider',
-    riderImage: rider?.image ? storageUrl(rider.image) : null,
-  });
-}}
-disabled={!rider?.phone}
+      useCallStore.getState().startCall({
+        phoneNumber: e164Phone,
+        riderName: rider?.name ?? 'Rider',
+        riderImage: rider?.image ? storageUrl(rider.image) : null,
+      });
+    }}
+    disabled={!rider?.phone}
     className="flex h-[30px] items-center justify-self-end rounded-[15px] bg-[#D0FF13] px-7 text-[12px] font-semibold text-[#1C1C1C] hover:bg-[#E5E5E5] disabled:opacity-50"
   >
     Call
   </button>
+) : (
+  <span className="flex h-[30px] items-center justify-self-end rounded-[15px] bg-[#E5E5E5] px-[17px] text-[12px] font-medium text-[#1C1C1C]">
+    In Progress
+  </span>
+)}
                 {/* ) : (
                   <span className="flex h-[30px] items-center justify-self-end rounded-[15px] bg-[#E5E5E5] px-5 text-[12px] font-medium text-[#1C1C1C]">
                     In Progress

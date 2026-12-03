@@ -3,6 +3,7 @@ import { paths } from '@/config/paths';
 
 import { UserAnalyticsPanel } from '../../components/directory/user-analytics/user-analytics-panel';
 import { UserDirectoryPanel } from '../../components/directory/user-directory/user-directory-panel';
+import { DriverDirectoryPanel } from '@/components/directory/driver-directory/driver-directory-panel';
 
 export function DirectoryPage() {
   const { pathname } = useLocation();
@@ -20,7 +21,7 @@ export function DirectoryPage() {
   }
 
   if (pathname === paths.directoryDriverDirectory) {
-    return <div className="p-10 text-center text-[#6B6B6B]">Driver Directory Coming Soon</div>;
+   return <DriverDirectoryPanel/>
   }
 
   return null;

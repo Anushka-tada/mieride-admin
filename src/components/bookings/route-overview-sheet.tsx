@@ -165,6 +165,14 @@ interface Props {
   onOpenChange: (open: boolean) => void;
 }
 
+const getRideTypeLabel = (rideType: string) => {
+  const type = (rideType || '').toLowerCase();
+  if (type.includes('premium')) return 'Premium Ride';
+  if (type.includes('share') || type.includes('sharing')) return 'Shared Ride';
+  if (type.includes('private') || type.includes('personal')) return 'Private Ride';
+  return rideType || 'Ride';
+};
+
 /** View Route: the stop order, read-only. Edit Route is the same list with the figures editable. */
 export function RouteOverviewSheet({ route, open, onOpenChange }: Props) {
   return (
@@ -258,7 +266,7 @@ export function RouteSummaryCard({ route }: { route: Route }) {
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <span className="inline-flex h-[25px] items-center gap-1.5 border border-[#E5E5E5] rounded-full bg-white px-[10px] text-[12px] font-medium text-[#1C1C1C]">
         <img src={multiUser}/>
-          {route.ride_type}
+         {getRideTypeLabel(route.ride_type)}
         </span>
         {route.passengers !== null && (
           <span className="inline-flex h-[25px] items-center gap-1.5 border border-[#E5E5E5] rounded-full bg-white px-[10px] text-[12px] font-medium text-[#1C1C1C]">

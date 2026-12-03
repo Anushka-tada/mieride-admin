@@ -548,11 +548,11 @@ export function CancelledPanel() {
               <col className="w-[4%]" />
               <col className="w-[7%]" />
               <col className="w-[11%]" />
-              <col className="w-[9%]" />
-              <col className="w-[8%]" />
-              <col className="w-[8%]" />
+              <col className="w-[12%]" />
+              <col className="w-[12%]" />
+              <col className="w-[7%]" />
               <col className="w-[10.2%]" />
-              <col className="w-[10%]" />
+              <col className="w-[9%]" />
               <col className="w-[6%]" />
               <col className="w-[7%]" />
               <col className="w-[8%]" />
@@ -643,7 +643,8 @@ export function CancelledPanel() {
                       <div className="flex items-start gap-1.5">
                         <img src={location} alt="" className="mt-[2px] size-3.5 shrink-0" />
                         <span className="text-[12px] font-medium leading-snug text-[#1C1C1C]">
-                          {row.from_city}
+                          {/* {row.from_city} */}
+                          {row.pickup_address}
                         </span>
                       </div>
                     </td>
@@ -652,7 +653,8 @@ export function CancelledPanel() {
                       <div className="flex items-start gap-1.5">
                         <img src={redLocation} alt="" className="mt-[2px] size-3.5 shrink-0" />
                         <span className="text-[12px] font-medium leading-snug text-[#1C1C1C]">
-                          {row.to_city}
+                          {/* {row.to_city} */}
+                          {row.dropoff_address}
                         </span>
                       </div>
                     </td>
